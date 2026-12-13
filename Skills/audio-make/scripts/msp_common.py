@@ -2,8 +2,8 @@
 """共享运行时层：依赖自举、路径、scoreproof 调用、音色库/编码器解析、报告工具。
 
 所有脚本都先经过 ensure_runtime()：
-  * 当前解释器缺依赖时，自动 re-exec 到技能自带的 .venv（由 setup_env.py 创建）；
-  * 没有 .venv 时给出明确的安装指引并退出，不做半途而废的尝试。
+  * 当前解释器缺依赖时，自动 re-exec 到 scripts/.venv（由 setup_env.py 创建）；
+  * 没有可用的虚拟环境时给出安装指引并退出。
 
 可移植性约定：除 Python 解释器与 pip 依赖外不依赖任何本机文件或命令行程序。
 默认音色库放在技能目录 assets/soundfonts/basic/ 下（进阶库放 advanced/ 按需指定，缺失时由 setup_env.py 下载），
@@ -24,7 +24,7 @@ from pathlib import Path
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = SKILL_DIR / "scripts"
-VENV_DIR = SKILL_DIR / ".venv"
+VENV_DIR = SCRIPTS_DIR / ".venv"
 REQUIREMENTS = SKILL_DIR / "requirements.txt"
 
 REQUIRED_MODULES = ("music21", "scoreproof", "pydub", "requests", "tinysoundfont", "lameenc")

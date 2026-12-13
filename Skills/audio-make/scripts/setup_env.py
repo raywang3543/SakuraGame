@@ -2,12 +2,12 @@
 """一次性环境准备：创建技能虚拟环境、安装 pip 依赖、把 GM 音色库下载到技能目录。
 
 不需要任何系统级安装（无 brew、无 fluidsynth、无 ffmpeg、无 uv）：
-  * 虚拟环境用 Python 标准库 venv 在技能目录内创建，依赖用 pip 安装；
+  * 虚拟环境用 Python 标准库 venv 在 scripts/.venv 创建，依赖用 pip 安装；
   * WAV 由 tinysoundfont 进程内渲染，MP3 由 lameenc 进程内编码；
   * 默认音色库放在 assets/soundfonts/basic/ 下（进阶库放 advanced/ 按需使用），随技能目录一起迁移。
 
 用法：
-  python3 scripts/setup_env.py                    # 建 .venv + 装依赖 + 准备音色库
+  python3 scripts/setup_env.py                    # 建 scripts/.venv + 装依赖 + 准备音色库
   python3 scripts/setup_env.py --skip-soundfont   # 只装 Python 依赖
   python3 scripts/setup_env.py --force-soundfont  # 强制重新下载音色库
   python3 scripts/setup_env.py --force-venv       # 删除并重建虚拟环境
@@ -81,7 +81,7 @@ def _has_pip(python: Path) -> bool:
 
 
 def create_venv(python_version: str, force: bool) -> Path:
-    """用标准库 venv 在技能目录内建虚拟环境，并用 pip 安装依赖（不使用 uv）。"""
+    """用标准库 venv 创建虚拟环境，并用 pip 安装依赖（不使用 uv）。"""
     if VENV_DIR.exists() and force:
         shutil.rmtree(VENV_DIR)
     venv_python = VENV_DIR / "bin" / "python"
@@ -90,7 +90,7 @@ def create_venv(python_version: str, force: bool) -> Path:
     log(f"用标准库 venv 建环境（解释器：{base}）")
     if venv_python.exists() and not _has_pip(venv_python):
         # 没有 pip 的虚拟环境（例如由别的工具创建）无法装依赖，必须重建
-        log("现有 .venv 没有 pip，重建为标准 venv")
+        log(f"现有虚拟环境 {VENV_DIR} 没有 pip，重建为标准 venv")
         shutil.rmtree(VENV_DIR)
     if not venv_python.exists():
         run([base, "-m", "venv", str(VENV_DIR)])

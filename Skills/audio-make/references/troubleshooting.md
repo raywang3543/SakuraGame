@@ -12,12 +12,12 @@ python3 scripts/env_check.py --full
 
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |
-| `运行环境不满足要求` | 用系统 Python（可能是 3.9）且没有 `.venv`；脚本只报错退出（退出码 2），**不会自动重建** | 先 `python3 scripts/setup_env.py` 重建环境，再重跑原来的脚本 |
+| `运行环境不满足要求` | 当前 Python 版本或依赖不满足要求，且 `scripts/.venv` 不可用，脚本以退出码 2 结束 | 先 `python3 scripts/setup_env.py` 准备环境，再重跑原来的脚本 |
 | `scoreproof` / `music21` 装不上 | Python < 3.12 | `setup_env.py` 会找 >= 3.12 的解释器，用标准库 `venv` + `pip` 建环境（不需要 uv）；不要用系统 pip |
 | `未找到 GM 音色库` | `assets/soundfonts/` 下没有 `.sf2/.sf3` | `python3 scripts/setup_env.py`（自动下载到技能目录），或 `export MSP_SOUNDFONT=/path/to.sf2` |
 | `tinysoundfont 不可用` | 依赖没装全 | `python3 scripts/setup_env.py` |
 | `MP3 编码失败` | lameenc 不可用且找不到可用 ffmpeg | `python3 scripts/setup_env.py`；或 `pip install imageio-ffmpeg`；或 `export MSP_FFMPEG=/path/to/ffmpeg` |
-| 换机器后脚本报缺依赖 | 把旧机器的 `.venv` 一起拷过来了（含绝对路径） | 删掉 `.venv`，在新机器上跑 `python3 scripts/setup_env.py` |
+| 换机器或移动技能后脚本报缺依赖 | `scripts/.venv` 中的启动脚本仍指向旧的绝对路径 | 在技能根目录运行 `python3 scripts/setup_env.py --force-venv` 重建环境 |
 | 首次检索 music21 曲库很慢 | 需要建立曲库索引 | 正常，第一次几十秒；之后有缓存 |
 | 报告里的路径是 `../…` 或打不开 | 报告路径相对报告文件所在目录；输入谱/音色库在输出目录之外时会写成 `../…` | 只移动输出目录会让这两条失效；用 `--out-dir` 指向最终目录重新生成即可 |
 | 报告里出现绝对路径 | 用了旧版本脚本 | 升级后重跑；现在的报告一律写相对路径 |

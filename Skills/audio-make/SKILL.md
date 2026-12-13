@@ -62,31 +62,30 @@ description: 从描述原创作曲、写旋律、配伴奏、移调改编、检�
 | 音色库 | `assets/soundfonts/basic/GeneralUser-GS.sf2` | 技能默认库，随技能目录迁移；缺失时 `setup_env.py` 自动下载；进阶库放 `assets/soundfonts/advanced/` 按需指定 |
 
 换到另一台机器只需要：拷贝技能目录 → `python3 scripts/setup_env.py` → `python3 scripts/env_check.py`。
-`.venv` 含绝对路径、不要一起拷贝，让 `setup_env.py` 在新机器上重建。
+`scripts/.venv` 含绝对路径，拷贝技能时跳过该目录，让 `setup_env.py` 在新机器上重建。
 
 ## 运行前先确认虚拟环境（每次执行脚本前）
 
-任何脚本启动时都会做一次运行时自检（`ensure_runtime()`）：当前解释器缺依赖就自动切到技能自带的 `.venv`；
-但 **`.venv` 不存在时它只报错退出（退出码 2），不会自动重建**。所以执行任何脚本前，先确认 `.venv` 在不在，
-不在就先重建，再跑脚本：
+运行脚本时，`ensure_runtime()` 会在当前解释器版本过低或缺少依赖时自动切换到 `scripts/.venv`。
+如果此时虚拟环境不存在，脚本会以退出码 2 结束，不会自动重建。运行前先在技能根目录执行以下检查。
 
 ```bash
-test -x .venv/bin/python || python3 scripts/setup_env.py   # 没有 .venv 就先重建（约 1–2 分钟）
-python3 scripts/env_check.py                               # 可选：确认解释器、依赖、引擎、音色库都就绪
+test -x scripts/.venv/bin/python || python3 scripts/setup_env.py
+python3 scripts/env_check.py   # 可选，确认解释器、依赖、引擎、音色库都就绪
 ```
 
 看到 `运行环境不满足要求 … 请先执行一次环境准备` 就是这个情况：先跑 `setup_env.py`，再重跑原来的脚本。
-`.venv` 含绝对路径，换机器、被删除或从别处拷来后都不可用——不要恢复旧目录，直接重建。
-默认音色库在 `assets/soundfonts/basic/GeneralUser-GS.sf2`（进阶库在 `assets/soundfonts/advanced/`）、不属于 `.venv`，重建时会自动检测并跳过下载。
+如果技能路径变了且保留了旧环境，执行 `python3 scripts/setup_env.py --force-venv` 重建 `scripts/.venv`。
+默认音色库在 `assets/soundfonts/basic/GeneralUser-GS.sf2`（进阶库在 `assets/soundfonts/advanced/`），重建环境时会自动检测并跳过已有音色库的下载。
 
 ## 首次使用
 
 ```bash
-python3 scripts/setup_env.py     # 建 .venv（Python 3.12）+ 装 pip 依赖 + 下载音色库到 assets/soundfonts/basic/
+python3 scripts/setup_env.py     # 建 scripts/.venv（Python 3.12）+ 装 pip 依赖 + 下载音色库到 assets/soundfonts/basic/
 python3 scripts/env_check.py --full   # 自检：解释器、依赖、WAV 引擎、音色库、MP3 编码器、曲库、API
 ```
 
-所有脚本都可以直接用 `python3 scripts/xxx.py` 调用：脚本检测到依赖缺失时会自动切换到技能自带的 `.venv`。**不要**用系统 Python 直接 `import music21`——scoreproof 与 music21 ≥10 都需要 Python ≥3.12。
+所有脚本都可以直接用 `python3 scripts/xxx.py` 调用。要直接导入 `music21` 时，使用 `scripts/.venv/bin/python`。scoreproof 与 music21 ≥10 都需要 Python ≥3.12。
 
 默认用 Python 3.12 建环境（`setup_env.py --python 3.13` 可改）。虚拟环境**一律用 Python 标准库 `venv` 在技能目录内创建、依赖用 `pip` 安装**，不需要 `uv`。
 3.13/3.14 也能跑，但 pydub 0.25.1 在 3.13+ 上需要 `audioop` 垫片，`requirements.txt` 已按版本声明 `audioop-lts`，无需额外处理。
@@ -299,6 +298,7 @@ audio-make/
 ├── SKILL.md
 ├── requirements.txt
 ├── scripts/
+│   ├── .venv/             # 本地虚拟环境，由 setup_env.py 创建，Git 忽略
 │   ├── msp_common.py      # 运行时自举、scoreproof 调用、音色库/编码器解析
 │   ├── setup_env.py       # 一次性环境准备（建 venv + 装依赖 + 下载音色库）
 │   ├── env_check.py       # 依赖自检
