@@ -13,7 +13,17 @@
 
 ## 美术资产
 
-按 `art-plan.md` 的统一美术方向、资产表与参考编号确定资产规格。将复用或制作的资产文件先保存到 `project/arts/`，再复制到 `project/packages/GameAsset/assets/`。2D 精灵、图集、动画与 Shader 按 [GameAsset 规则](../../../Books/packages/GameAsset.md) 放入各自类别，通用图片和字体归共享目录，3D 模型、贴图和材质按类别存放。3D 独立模型按资产表直接复用、转换或制作后导出 `.glb`，采用程序化建模时也以 GLB 文件接入游戏。2D 计划指定用 Dart 绘制时，将成品代码先保存到 `project/arts/`，再复制到 GameAsset 的 `lib/` 及适当子目录，并提供可引用的入口。
+按 `art-plan.md` 的统一美术方向、资产表与参考编号制作。优先执行用户指定的制作方式和格式，直接复用的资产保留原件。2D 新制图像遵循[策划选定的方式](../../plan-game/references/art-references.md#2d-游戏)。实现时生图工具不可用或未获得可用图片，也按以下流程转用 `svg-make`，记录原因和源文件路径，保持已确认的画风、尺寸、状态与运行时文件名。用户锁定制作方式时遵守该约束。
+
+### 用 svg-make 制作 2D 图像
+
+1. 阅读并调用 [svg-make](../../svg-make/SKILL.md)，按技能初始化环境。依据文字规格、本地参考和可用裁图创作，只有要求忠实转换时才按原图转换流程执行。将可编辑源稿保存在 `project/arts/svg/<资产名>/`，多部件作品同目录保存 `scene.json`。按部件分组，统一各帧的画布、比例和锚点。
+2. 用技能的 `validate_svg.py` 校验源稿，有绑定场景时附加 `--scene scene.json`。用 `render_svg.py` 按目标宽度和画布比例导出 PNG，例如将 `project/arts/svg/runner/runner.svg` 导出为 `project/arts/runner.png`。按技能复核预览，检查输出尺寸、实际显示大小和深浅底色下的透明边缘。需要图集时按计划排列各帧并核对帧序、间距及配套数据。修改时先改 SVG，再重新校验、导出和更新插件副本。
+3. 由 Dart 根据玩法状态驱动部件变换、切帧和循环，继续用代码实现粒子、拖尾、镜头和交互反馈，按需使用 Shader。用连续帧检查起势、响应、收尾及锚点。缺少生图工具时不要改用 Dart 重画角色、道具或背景。若导出失败，按[工具说明](../../svg-make/references/tooling.md)排查并记录未解决的阻塞。
+
+### 运行时接入
+
+将运行时文件先保存到 `project/arts/`，再复制到 `project/packages/GameAsset/assets/`。默认不打包 SVG 源稿、场景映射和检查预览。按 [GameAsset 规则](../../../Books/packages/GameAsset.md) 将精灵 PNG 放入 `2d/sprites/`、图集图片放入 `2d/atlases/`，动画数据和 Shader 放入各自类别，通用图片和字体归共享目录。3D 模型、贴图和材质按类别存放。3D 独立模型按资产表直接复用、转换或制作后导出 `.glb`，采用程序化建模时也以 GLB 文件接入游戏。
 
 按文件类型登记 `flutter.assets`、`flutter.shaders` 或 `flutter.fonts`。按[实机质感要求](../../../Books/品质准则.md#商业级实机质感)把主体、近景道具和背景放到同一游玩镜头中检查比例、轮廓、透明边缘、材质及识别度。对照资产表逐个触发动作和外观变体，替换临时占位物，检查复用素材与新制素材的风格是否一致。
 
