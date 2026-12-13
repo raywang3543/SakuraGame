@@ -33,5 +33,15 @@
     "description": "用 Dart 和 Flutter Scene 重写的巨树树屋。树干剖面露出壁炉厨房、客厅和阁楼卧室，外侧木梯绕树而上，灯串沿吊桥通向枝头小屋。程序化树干和实例化叶簇构成树冠下的立体场景，藤蔓和吊灯随风轻摆，炉火、炊烟与萤火虫持续变化。拖动旋转，右键拖动平移，滚轮缩放，双击或按 R 复位。",
     "codePath": "apidemo/lib/giantTreehouse/main.dart",
     "screenshotPath": "giantTreehouse.png"
+  },
+  "tidelightIsle": {
+    "description": "驮光屿。巨龟驮着秋林、木屋与灯塔穿行于日落云海，瀑布从龟背垂落，海鸥绕塔飞行，鲸尾洒下星光。Dart 和 Flutter Scene 用体素表面网格与方块实例搭建场景，按关节驱动龟鳍、鲸尾和鸟翼，自定义材质绘制云层和旋转灯光。拖动环绕，滚轮或双指缩放，空格暂停，R 复位，L 锁定自动环绕，H 隐藏界面。",
+    "codePath": "apidemo/lib/tidelightIsle/main.dart",
+    "screenshotPath": "tidelightIsle.png"
+  },
+  "fourSeasons": {
+    "description": "四季小树。陶盆里的小树每 10.8 秒走过一年，春天开花，夏日池塘泛起涟漪，秋叶转红飘落，冬雪覆上枝头，池水结冰又消融。Dart 和 Flutter Scene 用实例化网格驱动花叶生长与飘落，自定义材质绘制陶土、树皮、池面和积雪。点选四季跳转，空格或播放按钮暂停和继续，拖拽或方向键旋转，滚轮、双指或加减键缩放。",
+    "codePath": "apidemo/lib/fourSeasons/main.dart",
+    "screenshotPath": "fourSeasons.png"
   }
 }

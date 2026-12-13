@@ -1,0 +1,144 @@
+material {
+  name: "SeasonGarden",
+  shading_model: lit,
+  culling: none,
+  parameters: [
+    { type: vec4, name: cycle },
+    { type: vec3, name: clay },
+    { type: vec3, name: bark },
+    { type: vec3, name: blade },
+    { type: vec3, name: grassShade },
+    { type: vec3, name: grassSun },
+    { type: vec3, name: sand },
+  ],
+}
+
+vertex {
+  void Vertex(inout VertexInputs vertex) {
+    float kind = vertex.uv1.x, detail = vertex.uv1.y;
+    float snow = material_params.cycle.y;
+    if (kind == 1.) {
+      vertex.world_position.y += .057 * snow * smoothstep(1.005,1.17,detail)
+        * (1.-smoothstep(3.04,3.16,length(vertex.position.xz)));
+    } else if (kind == 4.) {
+      vec3 origin = vertex.model_transform[3].xyz;
+      float gust = sin(material_params.cycle.x*18.84956+origin.x*.8+origin.z*.9);
+      vec3 local = vertex.position + vec3(.72,0.,-.22)*detail*detail*gust;
+      local *= 1.-.61*snow;
+      local.y -= .052*snow;
+      vertex.world_position = (vertex.model_transform*vec4(local,1.)).xyz;
+    } else if (kind == 6.) {
+      vertex.world_position -= vertex.color.xyz*(1.-smoothstep(detail-.16,detail+.23,snow));
+    }
+  }
+}
+
+fragment {
+  float grainHash(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+  float grainNoise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f *= f * (3.0 - 2.0 * f);
+    return mix(mix(grainHash(i), grainHash(i + vec2(1, 0)), f.x),
+               mix(grainHash(i + vec2(0, 1)), grainHash(i + 1.0), f.x), f.y);
+  }
+
+  // Apply the fitted ACES curve to lit surfaces only. The backdrop stays
+  // in the same colour space as the Flutter controls.
+  vec3 film(vec3 x) {
+    const mat3 inputMatrix=mat3(.59719,.076,.0284, .35458,.90834,.13383, .04823,.01566,.83777);
+    const mat3 outputMatrix=mat3(1.60475,-.10208,-.00327, -.53108,1.10813,-.07276, -.07367,-.00605,1.07602);
+    x=inputMatrix*(1.8*x);
+    vec3 a=x*(x+.0245786)-.000090537;
+    vec3 b=x*(.983729*x+.432951)+.238081;
+    return clamp(outputMatrix*(a/b),0.,1.);
+  }
+
+  void Surface(inout MaterialInputs material) {
+    vec3 pos = GetWorldPosition(), n = GetWorldNormal();
+    vec3 albedo = GetVertexColor().rgb;
+    vec3 uPowder = vec3(.8,.847,.871);
+    float kind = floor(GetUV1().x+.5);
+    float detail = GetUV1().y, snow = material_params.cycle.y;
+    if (kind == 0.) {
+      vec3 vClay = pos;
+      albedo = material_params.clay;
+      vec2 p = vec2(atan(vClay.z, vClay.x) * 2.5, vClay.y);
+      float uneven = grainNoise(p * vec2(4.0, 9.0));
+      float grit = grainNoise(p * vec2(58.0, 193.0));
+      float wheel = .5 + .5 * sin(vClay.y * 217.0 + uneven * 1.8);
+      float foot = smoothstep(.054, .097, vClay.y);
+      float band = smoothstep(.493, .535, vClay.y) * (1.0 - smoothstep(.61, .644, vClay.y));
+      albedo *= mix(.72, 1.0, foot) * (.86 + .16 * uneven + .13 * grit + .039 * wheel);
+      albedo = mix(albedo, albedo * 1.19 + vec3(.021, .016, .009), band * .72);
+      albedo *= 1.0 - .11 * exp(-pow(abs(vClay.y - .128) * 144.0, 2.0));
+    } else if (kind == 1.) {
+      vec3 vTerrain = pos;
+      float vPond = detail;
+      vec2 p = vTerrain.xz;
+      float patches = grainNoise(p * 2.96 + vec2(5.0, 0.0));
+      float flecks = grainNoise(p * 15.0 + 5.0);
+      float bits = grainNoise(p * 86.0);
+      float grass = smoothstep(1.017, 1.165, vPond + .043 * (flecks - .5));
+      vec3 meadow = mix(material_params.grassShade, material_params.grassSun, smoothstep(.12, .87, patches));
+      meadow *= .80 + .20 * flecks + .17 * bits;
+      vec3 bank = material_params.sand * (.67 + .38 * smoothstep(.63, 1.06, vPond)) * (.85 + .23 * flecks + .13 * bits);
+      vec3 groundColor = mix(bank, meadow, grass);
+      vec2 root = (p - vec2(-.97, -.44)) * vec2(1.66, 1.85);
+      groundColor *= 1.0 - .38 * exp(-dot(root, root));
+      float spill = material_params.cycle.y * (1.0 - .15 * smoothstep(2.80, 3.16, length(p))) + .38 * patches + .11 * flecks;
+      float cover = smoothstep(.43, 1.03, spill) * smoothstep(.983, 1.046, vPond);
+      vec3 powder = uPowder * (.91 + .09 * patches + .064 * flecks + .038 * bits);
+      albedo *= mix(groundColor, powder, cover);
+    } else if (kind == 2.) {
+      vec2 vBark = GetUV0();
+      albedo *= material_params.bark;
+      vec2 q = vec2(vBark.x * 17.0, vBark.y * 2.2);
+      float flex = grainNoise(q * vec2(.53, .52));
+      float channels = grainNoise(q * vec2(2.75, 1.1) + vec2(flex * 1.9, 0.0));
+      float fibres = grainNoise(q * vec2(7.2, 3.1) + channels * .52);
+      albedo *= .84 + .32 * channels + .095 * fibres - .24 * smoothstep(.53, .94, flex - channels * .39);
+    } else if (kind == 3.) {
+      vec3 vStone = vec3(GetUV0().x,detail,GetUV0().y);
+      vec2 p = vStone.xz + vec2(vStone.y * .64, vStone.y * .38);
+      float coarse = grainNoise(p * 5.2 + vStone.y * 3.7);
+      float mottling = grainNoise(p * 17.0 + 2.5);
+      float dust = grainNoise(p * 65.0 + vStone.y * 57.0);
+      albedo *= .78 + .21 * coarse + .15 * mottling + .16 * dust;
+      albedo *= .90 + .10 * smoothstep(-.3, .9, vStone.y);
+    } else if (kind == 4.) {
+      albedo *= material_params.blade;
+      albedo = mix(albedo,albedo*.38+uPowder*.44,snow*smoothstep(.03,.28,detail));
+    } else if (kind == 5.) {
+      albedo = vec3(.85,.88,.88)*(.944+.093*grainNoise(pos.xz*75.));
+    } else if (kind == 6.) {
+      float fuzz = grainNoise(pos.xz*42.+pos.y*23.6);
+      if (snow+.056*(fuzz-.5)<detail) discard;
+      albedo = vec3(.888,.896,.855)*(.93+.10*fuzz);
+    } else if (kind == 7.) {
+      vec3 vLeaf = vec3(GetUV0().x,detail,GetUV0().y);
+      vec2 p = vLeaf.xz + vec2(vLeaf.y * .52, vLeaf.y * .75);
+      float velvet = grainNoise(p * 23.0 + vLeaf.y * 17.0);
+      float tips = grainNoise(p * 58.0 - vLeaf.y * 31.0);
+      float mottling = grainNoise(p * 6.0 + vLeaf.y * 5.6);
+      albedo *= (.77 + .14 * mottling + .12 * velvet + .08 * tips) * (.85 + .16 * smoothstep(-.65, .92, vLeaf.y));
+      vec3 textureBump = vec3(grainNoise(vLeaf.xy * 43.0), grainNoise(vLeaf.yz * 49.0), grainNoise(vLeaf.zx * 45.0));
+      n=normalize(n+(textureBump-.5)*.07);
+    }
+    float shadow=1.;
+    if (frag_info.casts_shadow>.5) shadow=SampleShadow(v_position,n);
+    vec3 sky=mix(vec3(1.,.896,.738), vec3(.82,.896,.956),snow*.73);
+    vec3 key=mix(vec3(1.,.871,.694),vec3(1.,.922,.84),snow);
+    vec3 light=1.88*mix(vec3(.462,.402,.314),sky,.5+.5*n.y);
+    light+=2.18*key*max(0.,dot(n,normalize(vec3(-4.7,8.1,5.1))))*shadow;
+    light+=.77*vec3(.665,.8,.88)*max(0.,dot(n,normalize(vec3(4.,5.,-6.))));
+    material.base_color=vec4(0.,0.,0.,1.);
+    material.roughness=1.;
+    material.specular=0.;
+    material.emissive=kind==9.?albedo:film(albedo*light/3.14159265);
+    PrepareMaterial(material);
+  }
+}

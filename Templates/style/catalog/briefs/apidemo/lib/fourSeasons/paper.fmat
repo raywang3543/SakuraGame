@@ -1,0 +1,32 @@
+material {
+  name: "SeasonPaper",
+  shading_model: unlit,
+  culling: none,
+  parameters: [
+    { type: vec3, name: right },
+    { type: vec3, name: up },
+  ],
+}
+
+fragment {
+  float shade(vec2 p) {
+    return pow(max(0.,1.-smoothstep(.49,1.,length(p))),1.64);
+  }
+  void Surface(inout MaterialInputs material) {
+    vec3 p=GetWorldPosition();
+    vec3 delta=p-vec3(0.,1.79,0.);
+    vec2 coord=vec2(dot(delta,material_params.right),-dot(delta,material_params.up));
+    float r=length((coord+vec2(.03,.11))/vec2(.53,.61));
+    vec3 paper=mix(vec3(251.,246.,236.),vec3(245.,237.,223.),min(1.,r/.49));
+    paper=mix(paper,vec3(232.,221.,203.),clamp((r-.49)/.51,0.,1.));
+    // Intersect the orthographic ray with the tabletop for the contact shadow.
+    vec3 ray=normalize(cross(material_params.right,material_params.up));
+    p+=ray*((-.04-p.y)/ray.y);
+    vec2 local=mat2(.969,-.247,.247,.969)*(p.xz-vec2(.58,-.35));
+    vec3 umber=vec3(112.,78.,51.);
+    paper=mix(paper,umber,.17*shade(local/vec2(5.275,4.25)));
+    paper=mix(paper,umber,.47*shade((p.xz-vec2(.08,-.04))/vec2(3.71,3.55)));
+    material.base_color=vec4(pow(paper/255.,vec3(2.2)),1.);
+    PrepareMaterial(material);
+  }
+}
