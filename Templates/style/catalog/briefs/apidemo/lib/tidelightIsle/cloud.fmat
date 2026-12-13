@@ -1,0 +1,19 @@
+material {
+  name: "TidelightBillows",
+  shading_model: unlit,
+  culling: none,
+}
+
+fragment {
+  void Surface(inout MaterialInputs material) {
+    vec3 d = -GetViewDirection();
+    float warm=exp(-length(d-normalize(vec3(-.055,-.064,-.996)))*2.);
+    vec3 shade=mix(vec3(.67,.64,.72),vec3(.81,.68,.66),warm);
+    vec3 light=mix(vec3(.99,.88,.78),vec3(1.,.94,.80),warm);
+    vec3 c=mix(shade,light,smoothstep(.09,.87,GetVertexColor().r));
+    float f=smoothstep(33.,132.,length(v_viewvector))*.85;
+    vec3 haze=mix(vec3(.91,.77,.72),vec3(1.,.85,.68),warm);
+    material.base_color=vec4(pow(mix(c,haze,f),vec3(2.2)),1.);
+    PrepareMaterial(material);
+  }
+}

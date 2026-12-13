@@ -1,0 +1,20 @@
+material {
+  name: "TreehouseMist",
+  parameters: [
+    { type: vec3, name: forward, default: [0.0, -0.31, -0.95] },
+  ],
+}
+
+sky {
+  vec3 Sky(vec3 direction) {
+    vec3 f = material_params.forward;
+    vec3 up = normalize(vec3(0.,1.,0.)-f*f.y);
+    float screen = .5 + dot(direction,up) / (.461736*max(.01,dot(direction,f)));
+    float h = clamp(screen*.88+(direction.y+.34)*.19,0.,1.);
+    vec3 col = mix(vec3(.54,.67,.63), vec3(.33,.55,.53), smoothstep(.04,.27,h));
+    col = mix(col,vec3(.133,.416,.406),smoothstep(.25,.54,h));
+    col = mix(col,vec3(.021,.22,.252),smoothstep(.51,.76,h));
+    col = mix(col,vec3(.001,.117,.155),smoothstep(.72,.99,h));
+    return col;
+  }
+}

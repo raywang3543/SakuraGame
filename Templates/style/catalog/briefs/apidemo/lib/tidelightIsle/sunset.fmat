@@ -1,0 +1,43 @@
+material {
+  name: "TidelightSunset"
+}
+
+sky {
+  float hash21(vec2 p) {
+    p = fract(p*vec2(.1031,.1030));
+    p += dot(p,p.yx+33.33);
+    return fract((p.x+p.y)*p.x);
+  }
+
+  float valueNoise(vec2 p) {
+    vec2 i=floor(p), f=fract(p);
+    f=f*f*(3.-2.*f);
+    return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x),
+               mix(hash21(i+vec2(0,1)),hash21(i+1.),f.x), f.y);
+  }
+
+  float billow(vec2 u) {
+    return valueNoise(u)*.55+valueNoise(u*2.02+12.4)*.27
+          +valueNoise(u*4.03+4.2)*.13+valueNoise(u*8.01)*.05;
+  }
+
+  vec3 Sky(vec3 d) {
+    float a=d.y, dist=length(d-normalize(vec3(-.055,-.064,-.996)));
+    vec3 c=mix(vec3(.61,.67,.76),vec3(.97,.80,.66),smoothstep(-.61,-.17,a));
+    c=mix(c,vec3(.88,.77,.75),smoothstep(-.16,-.006,a));
+    c=mix(c,vec3(.43,.62,.74),smoothstep(-.076,.135,a));
+    c=mix(c,vec3(1.,.83,.55),.68*exp(-dist*3.1));
+    c+=vec3(.12,.08,.04)*exp(-dist*12.);
+    float w=smoothstep(.58,.78,billow(vec2(atan(d.x,-d.z)*3.3,a*47.)));
+    c=mix(c,vec3(1.,.89,.78),w*.38*smoothstep(-.30,.01,a));
+    c=mix(c,vec3(1.,.975,.82),1.-smoothstep(.031,.032,dist));
+    if (a<-.07) {
+      float h=billow(d.xz/max(.012,-a-.056)*2.4);
+      float surf=smoothstep(.26,.65,h)*(1.-smoothstep(-.22,-.07,a));
+      vec3 sea=mix(vec3(.69,.69,.76),vec3(.98,.855,.76),smoothstep(.30,.70,h));
+      c=mix(c,sea,surf*.77);
+    }
+    c+=(hash21(gl_FragCoord.xy)-.5)*.007;
+    return pow(c,vec3(2.2));
+  }
+}

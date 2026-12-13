@@ -1,0 +1,30 @@
+material {
+  name: "TidelightGlow",
+  shading_model: unlit,
+  blending: alpha,
+  culling: none,
+  depth_layer: 2,
+}
+
+fragment {
+  void Surface(inout MaterialInputs material) {
+    vec4 c = GetVertexColor();
+    float kind = GetUV1().x;
+    if (kind > 1.5) {
+      c.a *= .25*pow(max(0.,1.-GetUV0().x),1.25);
+    } else if (kind > .5) {
+      vec2 p = abs(GetUV0()*2.-1.);
+      if (c.b > .85 || c.b < .03) {
+        float r = length(p);
+        c.a *= mix(1.-smoothstep(0.,.5,r),1.-smoothstep(0.,1.,r),.39);
+        if(c.b<.03) c.rgb=vec3(2.6,1.85,.54);
+      } else {
+        float core=1.-smoothstep(.18,.7,p.x+p.y);
+        float star=(1.-smoothstep(.03,.21,min(p.x,p.y)))*(1.-smoothstep(.1,.98,max(p.x,p.y)));
+        c.a *= min(1.,.22*exp(-7.*dot(p,p))+core+star*.76);
+      }
+    }
+    material.base_color = c;
+    PrepareMaterial(material);
+  }
+}

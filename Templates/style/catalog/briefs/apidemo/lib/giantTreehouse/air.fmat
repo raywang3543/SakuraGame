@@ -1,0 +1,21 @@
+material {
+  name: "TreehouseAir",
+  shading_model: unlit,
+  blending: alpha,
+  culling: none,
+  depth_layer: 2,
+}
+
+fragment {
+  void Surface(inout MaterialInputs material) {
+    vec4 color = GetVertexColor();
+    float r = min(1.,length(GetUV0()*2.-1.));
+    bool smoke = color.b > .8;
+    float center = 1.-smoothstep(.02,.31,r);
+    float fade = (1.-r)*(1.-r);
+    vec3 rgb = smoke ? color.rgb : mix(color.rgb,vec3(3.3,2.7,1.1),center);
+    float a = smoke ? 1.-smoothstep(.51,1.,r) : min(1.,fade+.8*center);
+    material.base_color = vec4(rgb,color.a*a);
+    PrepareMaterial(material);
+  }
+}

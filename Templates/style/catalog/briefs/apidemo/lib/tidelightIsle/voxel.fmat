@@ -1,0 +1,26 @@
+material {
+  name: "TidelightVoxel",
+  shading_model: lit,
+  culling: none,
+}
+
+fragment {
+  void Surface(inout MaterialInputs material) {
+    vec3 n = GetWorldNormal();
+    float shadow = 1.;
+    if (frag_info.casts_shadow > .5) shadow = SampleShadow(v_position,n);
+    // Diffuse hemisphere and two directional lights in linear colour.
+    vec3 sky = mix(vec3(.665,.687,.768),vec3(1.,.855,.776),.5+.5*n.y);
+    vec3 sun = vec3(1.,.768,.509)*max(0.,dot(n,normalize(vec3(-15.,27.,18.))));
+    vec3 fill = vec3(1.,.738,.31)*max(0.,dot(n,normalize(vec3(8.,12.,-17.))));
+    vec3 col = GetVertexColor().rgb*(1.91*sky+2.27*sun*shadow+1.1*fill)/3.14159265;
+    float z = -dot(v_viewvector,frag_info.camera_forward.xyz);
+    float haze = smoothstep(25.,118.,z);
+    vec3 srgb = mix(pow(max(col,vec3(0.)),vec3(.454545)),vec3(.941,.804,.714),haze);
+    material.base_color = vec4(0.,0.,0.,1.);
+    material.specular = 0.;
+    material.roughness = 1.;
+    material.emissive = pow(srgb,vec3(2.2));
+    PrepareMaterial(material);
+  }
+}

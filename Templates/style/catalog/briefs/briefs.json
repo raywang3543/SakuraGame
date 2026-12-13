@@ -28,5 +28,10 @@
     "description": "用 Dart 和 Flutter Scene 重写的维京长船峡湾航行演示。十名桨手随船桨俯仰，红白条纹帆随风鼓动。水面用多层噪声扰动实时平面反射，映出松林、木屋和瀑布。桨叶触水时在世界坐标留下涟漪，船尾拖出两道逐渐消散的水痕。默认自动往返，A/D 转向，W/S 调速，拖动环顾，滚轮缩放，C 切换镜头，L 切换晨光、阴天和月光。",
     "codePath": "apidemo/lib/vikingLongship/main.dart",
     "screenshotPath": "vikingLongship.png"
+  },
+  "giantTreehouse": {
+    "description": "用 Dart 和 Flutter Scene 重写的巨树树屋。树干剖面露出壁炉厨房、客厅和阁楼卧室，外侧木梯绕树而上，灯串沿吊桥通向枝头小屋。程序化树干和实例化叶簇构成树冠下的立体场景，藤蔓和吊灯随风轻摆，炉火、炊烟与萤火虫持续变化。拖动旋转，右键拖动平移，滚轮缩放，双击或按 R 复位。",
+    "codePath": "apidemo/lib/giantTreehouse/main.dart",
+    "screenshotPath": "giantTreehouse.png"
   }
 }

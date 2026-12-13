@@ -24,3 +24,5 @@ flutter:
     - flutter_scene_generated/
     - assets/voxelWoodland/
     - lib/vikingLongship/textures/
+    - lib/giantTreehouse/assets/
+    - lib/tidelightIsle/assets/
