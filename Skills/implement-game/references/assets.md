@@ -12,7 +12,7 @@
 
 按 `art-plan.md` 的统一美术方向、资产表与参考编号确定资产规格。将复用或制作的资产文件先保存到 `project/arts/`，再复制到 `project/packages/GameAsset/assets/`。2D 精灵、图集、动画与 Shader 按 [GameAsset 规则](../../../Books/packages/GameAsset.md) 放入各自类别，通用图片和字体归共享目录，3D 模型、贴图和材质按类别存放。3D 独立模型按资产表直接复用、转换或制作后导出 `.glb`，采用程序化建模时也以 GLB 文件接入游戏。2D 计划指定用 Dart 绘制时，将成品代码先保存到 `project/arts/`，再复制到 GameAsset 的 `lib/` 及适当子目录，并提供可引用的入口。
 
-按文件类型登记 `flutter.assets`、`flutter.shaders` 或 `flutter.fonts`。在实际画幅和游戏镜头中检查比例、轮廓、透明边缘、材质及识别度。
+按文件类型登记 `flutter.assets`、`flutter.shaders` 或 `flutter.fonts`。按[实机质感要求](../../../Books/品质准则.md#商业级实机质感)把主体、近景道具和背景放到同一游玩镜头中检查比例、轮廓、透明边缘、材质及识别度。对照资产表逐个触发动作和外观变体，替换临时占位物，检查复用素材与新制素材的风格是否一致。
 
 ## 3D 场景
 

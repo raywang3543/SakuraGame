@@ -5,7 +5,7 @@ description: 按 SakuraGame 已有的 game-design、manifest 和专项计划实�
 
 # 实现游戏
 
-在 SakuraGame 工作区执行。按以下 1–10 步完成现有计划，确认每步的产物可接入后再推进。按计划保留已确认的需求和验收门槛。新增的复制、生成、转换和校验脚本一律用 Python，可直接调用 Flutter、Dart 和 MCP 工具。游戏运行时代码及程序化资产按工程约定使用 Dart。
+在 SakuraGame 工作区执行。先读[游戏品质准则](../../Books/品质准则.md)，按以下步骤完成现有计划，确认每步的产物可接入后再推进。保留已确认的需求和验收门槛。新增的复制、生成、转换和校验脚本一律用 Python，可直接调用 Flutter、Dart 和 MCP 工具。游戏运行时代码及程序化资产按工程约定使用 Dart。
 
 下文的计划文件统一从 `project/plans/` 读取。
 
@@ -22,6 +22,7 @@ description: 按 SakuraGame 已有的 game-design、manifest 和专项计划实�
 7. **接入 3D 场景。** `manifest.json` 的 `dimension` 为 `3d` 且插件清单列有 `game_asset` 时，按 `art-plan.md` 组织场景。需要新建时，参考 [Vegetation Studio MCP 说明](../../Books/thirdParty/foliage-mass-prototype.md)，适合的部分优先使用该工具。将场景 `.glb` 和所需的同次导出光照 `.json` 等文件先保存到 `project/arts/`，再按 [3D 场景接入](references/assets.md#3d-场景)复制到 `project/packages/GameAsset/` 并验证运行时加载。2D 游戏或清单未列出该插件时跳过本步。
 8. **制作 AI 行为树。** 清单列有 `game_ai` 时，按 `ai-plan.md` 使用 Behavior Trees MCP 制作、校验和导出 Behavior3 JSON。将行为树及计划所需的 AI 资源文件先保存到 `project/AIs/`，再按[行为树接入](references/assets.md#行为树)复制到 `project/packages/GameAI/assets/AI/`，登记应用资源与运行时节点。没有该插件时跳过。
 9. **开发游戏。** 按 `development-plan.md` 的模块、实现顺序和入口，在 Flutter 应用目录 `project/game/` 完成开发。让真实游戏流程调用前面生成的配置、配乐、音效、美术、场景和 AI 产物中适用的部分。用实际运行验证加载与生命周期，按项目计划处理失败、暂停、重开、离焦及联机同步。
-10. **校验、修正并验收。** 按 `development-plan.md` 和 `game-design.md` 的[验收流程](references/acceptance.md)执行构建、测试、浏览器试玩和适用的实机验证。修复问题后复测对应条目和受影响的流程，直至所有必需验收通过。缺少可以取得的证据时继续验证。真正受工具、设备或用户决策阻塞时，报告具体未通过项及原因，保留实际完成的产物与证据。
+10. **实机画面检查与品质打磨。** 从正式入口进入各主要场景，对照 `art-plan.md`、可用的策划效果图和 `game-design.md` 允许的界面，按[实机画面对照](references/acceptance.md#实机画面对照)检查并修正。代码绘制或未使用 `game_asset` 的游戏也要执行本步。
+11. **校验、修正并验收。** 按 `development-plan.md` 和 `game-design.md` 的[验收流程](references/acceptance.md)执行构建、测试、浏览器试玩和实机验证。修复问题后复测对应条目和受影响的流程，直至所有必需验收通过。缺少可以取得的证据时继续验证。真正受工具、设备或用户决策阻塞时，报告具体未通过项及原因，保留实际完成的产物与证据。交付游戏时按[交付说明规范](../../Books/品质准则.md#交付说明规范)生成或更新 `project/交付说明.md`。
 
 专项步骤按本次完整插件清单和对应计划执行。插件接入后，按计划制作或接入所需的配置、行为树及资源。有产出要求的步骤遇到 MCP 或输入缺失时，先恢复连接或补足已有上下文能确定的信息，再记录仍然存在的阻塞。
