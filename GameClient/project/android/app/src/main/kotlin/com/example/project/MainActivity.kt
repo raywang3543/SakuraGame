@@ -1,5 +1,6 @@
 package com.example.project
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.core.view.ViewCompat
@@ -53,6 +54,24 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         flutterEngine.plugins.add(WebViewFocusPlugin())
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sakura_game/native_game")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "open") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                val intent = Intent(this, GameActivity::class.java).apply {
+                    putExtra("url", call.argument<String>("url"))
+                    putExtra("home", call.argument<String>("home"))
+                    putExtra("shortcut", call.argument<String>("shortcut"))
+                }
+                try {
+                    startActivity(intent)
+                    result.success(null)
+                } catch (error: RuntimeException) {
+                    result.error("open_failed", error.message, null)
+                }
+            }
     }
 }
 

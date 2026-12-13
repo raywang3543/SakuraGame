@@ -33,7 +33,7 @@ description: 在 SakuraGame 的 Web 游戏工程中通过问卷新建或全面�
 
 开发计划优先复用插件已提供的能力。只有现有接口满足不了具体需求时，才在主应用规划补充实现，并写明缺口和补充范围。按[开发计划契约](references/plan-contract.md#development-planmd)记录分工。
 
-按[音频计划规则](references/audio-planning.md)优先安排接入用户提供的音频。新制音效默认使用 [audio-make](../audio-make/SKILL.md) 技能制作并导出 `.wav` 文件。
+按[音频计划规则](references/audio-planning.md)优先安排接入用户提供的音频。需要新制配乐时，默认在音频计划中写明由实现阶段调用 [audio-make](../audio-make/SKILL.md) **为游戏创作音乐**，说明玩家行为、场景情绪和循环需求。背景音乐默认导出 `.mp3`，新制音效默认用同一技能制作并导出 `.wav`。
 
 需要用下列 MCP 制作资产时，从 [`Books/thirdParty/`](../../Books/thirdParty/) 阅读对应工具说明，再对照当前 MCP 工具清单，按实际支持的能力和产出格式制定计划。
 

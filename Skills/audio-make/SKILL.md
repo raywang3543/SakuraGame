@@ -1,12 +1,31 @@
 ---
 name: audio-make
-description: 当用户提出创作乐谱要求时（如写旋律、作曲或创作游戏 BGM），由 Agent 根据描述从零编写旋律、和声、节奏和所需声部，保存为本地乐谱，再用 pipeline.py --input 编配、校验与渲染。支持按关键词从 music21 内置曲库或 thesession.org 检索现有曲谱，用 music21 做二次创作（移调/变速/换拍/截取/换乐器、和声编配、旋律变奏、前奏尾奏与组曲拼接），用 scoreproof 修复并生成校验报告与 SVG 五线谱，再用 tinysoundfont 渲染 WAV、lameenc 编码 MP3。交付最终 MusicXML、SVG、WAV、MIDI、MP3 和 Report.md，中间产物自动清理。用户提到乐谱、五线谱、ABC、MusicXML、MIDI、MP3、WAV、配伴奏、移调、改编、导出音频与谱面、爱尔兰民间音乐、thesession、music21、scoreproof，或者给出 .abc/.musicxml 文件要求“转成音频和谱面”时，也使用本技能。用户说“从技能的曲库中寻找乐谱”时，按 music21 内置曲库处理，检索时用 --source corpus。
+description: 从描述原创作曲、写旋律、配伴奏、移调改编、检索乐谱或将 ABC、MusicXML、MIDI 转为音频和五线谱。支持按游戏项目和玩法创作或评审 BGM、整套 OST、探索与 Boss 战配乐、主题变奏、循环与动态分层乐谱。用 music21 内置曲库或 thesession.org 检索（含爱尔兰民间音乐），用 scoreproof 校验修复，渲染 MusicXML、SVG、WAV、MIDI、MP3 和 Report.md。
 ---
 
 # 乐谱管线（audio-make）
 
 把「一段音乐描述或一份乐谱」变成 6 类交付文件：**最终 MusicXML 乐谱 + SVG 五线谱 + WAV + MIDI + MP3 + Report.md**。
 中间产物（原始谱、编曲谱、修复谱、各步 JSON 报告）在管线结束前自动清理，交付目录不留冗余。
+
+## 任务选择与游戏音乐知识
+
+先判断用户要创作、改编、转换、检索、设计还是评审。普通作曲、曲库检索、单纯转谱和指定参数处理沿用原流程，即使文件名含游戏名称也无需加载游戏知识。只有实际出谱与渲染时才需要执行环境检查和六类交付流程。只要方案、分析、评审或候选时按需给出结果，不主动生成或改写作品。
+
+按需阅读下表，专项任务可组合。所有路径相对本技能目录。
+
+| 任务 | 阅读与动作 |
+|---|---|
+| 游戏原创、重新编曲、按项目配乐、整套 OST | 用 [01 创作工作流](references/game-music/01-design-workflow.md) 提炼场景及主题，按 [02 作曲理论](references/game-music/02-composition-theory.md) 和 [05 配器](references/game-music/05-orchestration.md) 写谱，最后用 08 复核 |
+| 城镇、探索、潜行、解谜等场景 | 加读 [03 场景](references/game-music/03-scene-recipes.md)，按玩家动作挑选相应条目 |
+| 遭遇、Boss、追逐、战斗阶段 | 加读 [04 战斗](references/game-music/04-battle-music.md)，检查主动交战的前五秒 |
+| 循环、同步分层、状态切换 | 加读 [06 循环与动态音乐](references/game-music/06-adaptive-music.md)，区分谱内实现和引擎建议 |
+| 研究参考曲、保留原主题改编 | 读 [07 乐谱研究](references/game-music/07-score-study.md)，区分保留项和重写项 |
+| 评价、诊断、交付游戏配乐 | 读 [08 音乐性复核](references/game-music/08-quality-review.md)，按问题补读相关指南 |
+
+游戏创作时，先按用户要求和可用项目资料建立简短内部设计卡，再试写主题、低音与回接，检查后完成多声部编曲。自然语言即可启动，不强制提供配置或逐步确认。按项目创作时由 Agent 阅读策划和相关资源，现有 `--manifest` 只负责音色库与峰值目标。整套 OST 先统一主题，再逐曲创作、渲染和复核。
+
+已有完整配器的源谱默认直接用 `pipeline.py --input`，避免重复叠加 `--harmonize`、`--vary`、前尾奏或改写指定保留声部。最后一次管线成功后，Agent 按 08 在现有 `Report.md` 补写游戏音乐设计与复核，保留技术结果和六类交付。多声部乐谱可用于分层设计，当前管线输出整曲混音，未自动导出独立 WAV 分轨或实现游戏引擎切换。
 
 ## 管线
 
@@ -125,9 +144,9 @@ python3 scripts/pipeline.py --input a.abc --append b.abc --suite-title "Set"
 **单步脚本的产物是中间态，规整只由 `pipeline.py` 保证**：调试时把它们的 `--out-dir` 指到临时目录，
 不要指向交付目录，否则会重新引入中间文件。
 
-## 游戏 BGM：音色库选型与响度统一
+## 游戏 BGM：音色库选型与峰值对齐
 
-制作游戏背景音乐时，音色库决定听感与风格，且不同库的原始响度差异很大，必须做归一化处理。
+制作游戏背景音乐时，音色库决定听感与风格，且不同库的原始响度差异很大，按项目需要对齐峰值，并单独复核听感响度。
 
 ### 按游戏类型选音色库
 
@@ -169,7 +188,7 @@ manifest 里可写显式字段（最高优先级，供人工或上游 Agent 定�
 
 **优先级（高 → 低）**：命令行 `--soundfont` / `--normalize-to` > manifest `audio` 显式字段 > manifest 标签推断 > `MSP_SOUNDFONT` 环境变量 > 技能默认库 `basic/GeneralUser-GS.sf2`。报告 `audio.engine.soundfont_source` / `normalize_source` 记录本次的值来自哪一层，便于核对。
 
-### 响度归一化
+### 峰值归一化
 
 不同音色库原始峰值差异可达 7 倍（实测 SGM_V2_01 峰值 0.067、Arachno 0.468）。直接用会导致游戏里不同关卡的 BGM 忽大忽小。用 `--normalize-to` 把 WAV 峰值统一到同一水平：
 
@@ -182,10 +201,10 @@ python3 scripts/pipeline.py --input level1.mid --name level1 \
 
 - 取值 `0~1`，推荐 `0.89`；默认 `0` 表示不归一化，保持原行为。
 - 报告 `audio.wav.peak_before` / `peak` 记录归一化前后峰值，`audio.engine.normalize_to` 记录目标值。
-- 归一化在 WAV 写出前完成，MP3 由该 WAV 编码，因此两种产物响度一致。
-- `--gain` 是合成器增益（影响整体音量与动态），`--normalize-to` 是输出峰值对齐（只缩放最终波形），两者可同时使用；统一响度用后者，不要靠手动调 gain。
+- 归一化在 WAV 写出前完成，MP3 由该 WAV 编码，编码后峰值可能变化。峰值对齐不能保证听感响度一致，当前管线不执行 LUFS 匹配。
+- `--gain` 是合成器增益（影响整体音量与动态），`--normalize-to` 是输出峰值对齐（只缩放最终波形），两者可同时使用；对齐峰值用后者，不要靠手动调 gain。
 - 若曲子含 `--fade-out-ms`，淡出在归一化之后作用于 MP3，不影响已写出的 WAV 峰值。
-- BGM 循环用 `--tail-seconds 0`（技能默认已关），保证时长等于乐谱时值、可无缝 loop。
+- BGM 循环用 `--tail-seconds 0`（技能默认已关），只关闭额外尾音。按 06 核对 WAV 帧数、回接和听感，未经验证不宣称无缝。
 
 ## 二次创作参数（速查）
 
@@ -258,12 +277,12 @@ python3 scripts/pipeline.py --input level1.mid --name level1 \
 8. **音频引擎**：`Report.md` 的「音频」章节（或 `--json` 的 `audio.engine`）记录实际使用的 WAV 引擎（tinysoundfont）、MP3 编码器（lameenc 或 pydub+ffmpeg）与音色库路径；若 MP3 回退到了 ffmpeg，要在回复里说明。
 9. **报告路径**：`Report.md` 里的路径相对报告文件所在目录，且只指向 6 类交付文件；交付前确认产物路径能在报告旁边解析到（`../…` 形式的输入谱/音色库除外）。若发现报告里是绝对路径，说明用的是旧版本脚本，重跑即可。
 
-## 已知坑（都已在脚本内处理）
+## 已知限制与排错
 
 - **音色库再分发条款未确认**：GeneralUser GS 仓库里没有 LICENSE 文件，所以技能不随仓库分发该文件，而是由 `setup_env.py` 按需下载到 `assets/soundfonts/basic/`。要把音色库一起打包给别人时，先自行确认授权。
 - **MP3 编码有回退链**：默认 `lameenc`（纯库、无子进程）；它不可用时自动改用 `pydub` + ffmpeg，ffmpeg 优先取 `imageio-ffmpeg` 自带二进制，其次才是系统 PATH。任何一条路径都要求产出非空文件，否则直接报错，不会静默失败。
 - **系统 ffmpeg 可能损坏**：本机就出现过 `libx265.215.dylib` 缺失导致 ffmpeg 崩溃。脚本会实际执行 `-version` 探测；因为默认走 lameenc，这条路径平时用不到。
-- **尾音**：默认不渲染额外尾音（`--tail-seconds 0`），WAV 时长与乐谱时值一致，便于 BGM 无缝循环。需要释音自然衰减时显式加 `--tail-seconds 1~2`，此时 WAV 会比乐谱时值略长。
+- **尾音**：默认不渲染额外尾音（`--tail-seconds 0`），实际 WAV 长度仍受 MIDI 事件和渲染块影响。需要释音自然衰减时显式加 `--tail-seconds 1~2`，此时 WAV 会比乐谱时值略长。
 - **扁平声部导出 MusicXML 会让长度翻倍**：所有合成声部（伴奏等）在导出前统一 `makeMeasures`；重建声部时保持原有结构风格，避免“小节 + 扁平元素”混合。
 - **thesession 的 ABC 只有正文**：拍号由曲式推断、调性字段（`Edorian`、`Dmajor`）需要转成 ABC 的 `K:` 写法，
   速度按曲式补 `Q:`（如 jig 用 `Q:3/8=116`），规则见 `references/thesession-api.md`。推断不出时会在报告里给出警告。
@@ -294,6 +313,7 @@ audio-make/
 │       │   └── GeneralUser-GS.sf2 # 技能默认库，setup_env.py 按需下载，不随仓库分发
 │       └── advanced/              # 进阶库：FluidR3_GM_GS / TimGM6mb / SGM_V2_01 / Arachno，按需指定
 ├── references/
+│   ├── game-music/        # 8 份按需读取的中文指南与 ATTRIBUTION.md
 │   ├── compose-ops.md     # 二次创作参数完整说明
 │   ├── scoreproof.md      # scoreproof 接口与报告字段
 │   ├── thesession-api.md  # API 结构与 ABC 头合成规则

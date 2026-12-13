@@ -14,7 +14,7 @@ GameAudio 管理一局游戏的背景音乐、短音效、混音设置与音源�
 
 ### 音源格式与缓存
 
-SoLoud 直接解码 GameAsset 中的 MP3、PCM WAV 等音频文件。新制背景音乐默认使用 `audio-make` 导出的 MP3。`MusicCue.loop` 控制整段音乐是否循环。迁移已有项目时，将旧 `.json` 乐谱替换为 MP3 或 WAV，在 GameAsset 登记新文件，并用目录 ID 播放。 [audio-make 技能](../../Skills/audio-make/SKILL.md)
+SoLoud 直接解码 GameAsset 中的 MP3、PCM WAV 等音频文件。需要新制背景音乐时，默认调用 [audio-make](../../Skills/audio-make/SKILL.md) 根据玩法和场景创作游戏配乐，再将导出的 MP3 登记到 GameAsset。`MusicCue.loop` 控制整段音乐是否循环。迁移已有项目时，将旧 `.json` 乐谱替换为 MP3 或 WAV，在 GameAsset 登记新文件，并用目录 ID 播放。
 
 用 `AudioCatalog` 中的字符串 ID 播放、预加载或卸载音源。缓存按底层资源键共享，多个 ID 引用同一音频文件时只需加载一次。失败条目可重试。`unload()` 标记某个资源待释放，仍在使用时延后到最后一个使用者退出。 [播放控制源码](../../Templates/project/packages/GameAudio/lib/src/game_audio.dart) · [缓存源码](../../Templates/project/packages/GameAudio/lib/src/audio_source_cache.dart)
 

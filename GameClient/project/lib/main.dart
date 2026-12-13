@@ -127,6 +127,9 @@ class GameWebView extends StatefulWidget {
 class _GameWebViewState extends State<GameWebView> {
   static const _webViewFocus = MethodChannel('sakura_game/webview_focus');
 
+  static const _nativeGame = MethodChannel('sakura_game/native_game');
+  bool _openingGame = false;
+
   late final WebViewController _controller;
   late final _returnHomeScript = rootBundle.loadString('assets/return_home.js');
   late Uri _loadingUrl;
@@ -153,6 +156,10 @@ class _GameWebViewState extends State<GameWebView> {
     }
     await _controller.setNavigationDelegate(
       NavigationDelegate(
+        onNavigationRequest: switch (defaultTargetPlatform) {
+          TargetPlatform.android || TargetPlatform.macOS => _routeGame,
+          _ => null,
+        },
         onPageStarted: (url) {
           if (!mounted) return;
           _loadingUrl = Uri.tryParse(url) ?? widget.initialUrl;
@@ -181,36 +188,76 @@ class _GameWebViewState extends State<GameWebView> {
     if (mounted) await _controller.loadRequest(widget.initialUrl);
   }
 
-  Future<void> _installReturnHomeShortcut(String url) async {
-    final page = Uri.tryParse(url);
+  String? _gamePath(Uri? page) {
     final home = widget.initialUrl;
-    if (!mounted ||
-        page == null ||
+    if (page == null ||
         !const {'http', 'https'}.contains(page.scheme) ||
         !page.hasAuthority ||
         page.origin != home.origin) {
-      return;
+      return null;
     }
 
     final homePath = home.path.endsWith('/index.html')
         ? home.resolve('.').path
         : home.path;
     final portalPath = homePath.endsWith('/') ? homePath : '$homePath/';
-    if (!page.path.startsWith(portalPath)) return;
+    if (!page.path.startsWith(portalPath)) return null;
 
     final game = page.path.substring(portalPath.length).split('/').first;
     final gamePath = '$portalPath$game/';
     if (game.isEmpty ||
         const {'icons', '_portal'}.contains(game) ||
         !page.path.startsWith(gamePath)) {
-      return;
+      return null;
     }
+    return gamePath;
+  }
 
+  NavigationDecision _routeGame(NavigationRequest request) {
+    if (!request.isMainFrame) return NavigationDecision.navigate;
+    final page = Uri.tryParse(request.url);
+    final path = _gamePath(page);
+    // GameService publishes launch links as /<slug>/.
+    if (page == null || path == null ||
+        (page.path != path && page.path != '${path}index.html')) {
+      return NavigationDecision.navigate;
+    }
+    if (mounted && !_openingGame) unawaited(_openGame(page, path));
+    return NavigationDecision.prevent;
+  }
+
+  Future<String> _shortcut(String path) async {
     final script = await _returnHomeScript;
-    if (!mounted) return;
-    await _controller.runJavaScript(
-      '$script(${jsonEncode(home.toString())}, ${jsonEncode(gamePath)});',
-    );
+    final home = jsonEncode(widget.initialUrl.toString());
+    return '$script($home, ${jsonEncode(path)});';
+  }
+
+  Future<void> _openGame(Uri page, String path) async {
+    _openingGame = true;
+    try {
+      final script = await _shortcut(path);
+      if (!mounted) return;
+      await _nativeGame.invokeMethod<void>('open', {
+        'url': page.toString(),
+        'home': widget.initialUrl.toString(),
+        'shortcut': script,
+      });
+    } on PlatformException {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('无法打开游戏，请重试')),
+        );
+      }
+    } finally {
+      _openingGame = false;
+    }
+  }
+
+  Future<void> _installReturnHomeShortcut(String url) async {
+    final path = _gamePath(Uri.tryParse(url));
+    if (path == null) return;
+    final script = await _shortcut(path);
+    if (mounted) await _controller.runJavaScript(script);
   }
 
   Future<void> _updateHistory() async {
