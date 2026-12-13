@@ -2,46 +2,46 @@
   "water": {
     "description": "基于 Flutter Scene 的湖面演示。实时平面反射让远山和坠落的星星映在水中，双层 Simplex 噪声扰动倒影，形成闪动的水波。星星循环下落，触水时激起两道扩散的涟漪和水花粒子。右上角可切换昼夜，天空、水色、山体和倒影同步变化。",
     "codePath": "apidemo/lib/water/main.dart",
-    "screenshotPath": "water.png"
+    "screenshotPath": "water.webp"
   },
   "sakuraCrossing": {
     "description": "基于 Flutter Scene 的日式商店街演示，可步行探索。画面沿用 Sakura Crossing 的卡通分段光照、深度描边与调色，让暖米色的受光路面和紫灰色的店面阴影形成对比。街道两侧的樱树呈明亮的粉色，花瓣随风飘落，天空由浅蓝过渡到淡桃色。",
     "codePath": "apidemo/lib/sakuraCrossing/main.dart",
-    "screenshotPath": "sakuraCrossing.png"
+    "screenshotPath": "sakuraCrossing.webp"
   },
   "tugSpirit": {
     "description": "基于 Flutter Scene 的琥珀精灵演示。暖金色水滴精灵悬浮在光点之间。按住精灵会在触点形成凹陷，向外拖时轮廓和五官一起拉长，嘴巴张开，松手后会轻晃并回到原形。CPU 用 12 个弹簧控制点驱动网格顶点，材质按随网格变形的表面坐标绘制五官。",
     "codePath": "apidemo/lib/tugSpirit/main.dart",
-    "screenshotPath": "tugSpirit.png"
+    "screenshotPath": "tugSpirit.webp"
   },
   "moonlightSalvo": {
     "description": "基于 Flutter Scene 的月下焰火演示。青紫极光在满月前漂移，上半画面的烟花从升空、闪爆到拖尾冷却和残烟消散，六种炸型按 12 秒时间轴循环。底部双喷口持续喷出白热火芯、橙红火羽、余烬和轻烟。粒子按时间求解并批量绘制，右下角可暂停或继续。",
     "codePath": "apidemo/lib/moonlightSalvo/main.dart",
-    "screenshotPath": "moonlightSalvo.png"
+    "screenshotPath": "moonlightSalvo.webp"
   },
   "voxelWoodland": {
     "description": "沿用 DashCraft 的程序化地形、树木和花草，使用原版方块 PBR 图集及包含波纹、折射、泡沫和屏幕空间反射的水材质。物理天空、云层、阴影、雾、景深和自动曝光使用原场景设置。画面只显示场景，WASD 步行，方向键转向和俯仰。",
     "codePath": "apidemo/lib/voxelWoodland/main.dart",
-    "screenshotPath": "voxelWoodland.png"
+    "screenshotPath": "voxelWoodland.webp"
   },
   "vikingLongship": {
     "description": "用 Dart 和 Flutter Scene 重写的维京长船峡湾航行演示。十名桨手随船桨俯仰，红白条纹帆随风鼓动。水面用多层噪声扰动实时平面反射，映出松林、木屋和瀑布。桨叶触水时在世界坐标留下涟漪，船尾拖出两道逐渐消散的水痕。默认自动往返，A/D 转向，W/S 调速，拖动环顾，滚轮缩放，C 切换镜头，L 切换晨光、阴天和月光。",
     "codePath": "apidemo/lib/vikingLongship/main.dart",
-    "screenshotPath": "vikingLongship.png"
+    "screenshotPath": "vikingLongship.webp"
   },
   "giantTreehouse": {
     "description": "用 Dart 和 Flutter Scene 重写的巨树树屋。树干剖面露出壁炉厨房、客厅和阁楼卧室，外侧木梯绕树而上，灯串沿吊桥通向枝头小屋。程序化树干和实例化叶簇构成树冠下的立体场景，藤蔓和吊灯随风轻摆，炉火、炊烟与萤火虫持续变化。拖动旋转，右键拖动平移，滚轮缩放，双击或按 R 复位。",
     "codePath": "apidemo/lib/giantTreehouse/main.dart",
-    "screenshotPath": "giantTreehouse.png"
+    "screenshotPath": "giantTreehouse.webp"
   },
   "tidelightIsle": {
     "description": "驮光屿。巨龟驮着秋林、木屋与灯塔穿行于日落云海，瀑布从龟背垂落，海鸥绕塔飞行，鲸尾洒下星光。Dart 和 Flutter Scene 用体素表面网格与方块实例搭建场景，按关节驱动龟鳍、鲸尾和鸟翼，自定义材质绘制云层和旋转灯光。拖动环绕，滚轮或双指缩放，空格暂停，R 复位，L 锁定自动环绕，H 隐藏界面。",
     "codePath": "apidemo/lib/tidelightIsle/main.dart",
-    "screenshotPath": "tidelightIsle.png"
+    "screenshotPath": "tidelightIsle.webp"
   },
   "fourSeasons": {
     "description": "四季小树。陶盆里的小树每 10.8 秒走过一年，春天开花，夏日池塘泛起涟漪，秋叶转红飘落，冬雪覆上枝头，池水结冰又消融。Dart 和 Flutter Scene 用实例化网格驱动花叶生长与飘落，自定义材质绘制陶土、树皮、池面和积雪。点选四季跳转，空格或播放按钮暂停和继续，拖拽或方向键旋转，滚轮、双指或加减键缩放。",
     "codePath": "apidemo/lib/fourSeasons/main.dart",
-    "screenshotPath": "fourSeasons.png"
+    "screenshotPath": "fourSeasons.webp"
   }
 }
