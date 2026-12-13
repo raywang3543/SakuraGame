@@ -55,7 +55,9 @@ python3 -B Skills/publish-game/scripts/install_icon.py "$slug" "$staging_dir"
 
 图标安装到 `GameService/icons/<slug>/`。在游戏库确认对应卡片已使用本次安装的图标。
 
-## 4. 归档
+## 4. 清理并归档
+
+归档前检查非标准目录中的测试脚本和临时产物，仅移除确认不参与重新编译、运行或重做的文件。保留运行源码、资源、配置、依赖清单和锁文件、平台工程及重做需要的规划文件。
 
 用第一步的同一个 slug 和游戏 ID 归档：
 
@@ -63,4 +65,11 @@ python3 -B Skills/publish-game/scripts/install_icon.py "$slug" "$staging_dir"
 python3 -B Skills/publish-game/scripts/archive_game.py "$slug" --game-id "$game_id"
 ```
 
-脚本核对第一步创建的发布记录，在同一份 `.build-deployment.json` 中填入本步执行时的 UTC 时间 `publishedAt`，并把它移到 `GameService/apps/<slug>/`。其余工程文件归档到 `Templates/product/<slug>/`，同一个游戏 ID 登记到 `Templates/product/index.json`。交付游戏地址、游戏 ID、图标和源码归档路径。步骤失败时报告已完成的步骤和失败原因。
+将工程移入 `Templates/product/` 前，脚本自动清理以下内容，无需手动删除。
+
+- 工程根目录、游戏应用和各 Dart 包下的编译产物、依赖缓存、覆盖率报告及测试目录，包括 `build/`、`.dart_tool/`、`coverage/`、`test/`、`tests/`、`integration_test/` 和 `test_driver/`。
+- Android 测试目录和构建缓存、Apple 平台的 Pods、Flutter 平台临时文件及本机 IDE 生成文件。
+
+脚本先暂存待清理的文件，再将工程移入 `Templates/product/<slug>/`，并将游戏 ID 登记到 `Templates/product/index.json`。脚本在第一步的 `.build-deployment.json` 中填入当前 UTC 时间 `publishedAt`，将记录移到 `GameService/apps/<slug>/`。归档成功后删除暂存内容，失败时随工程恢复。
+
+交付游戏地址、游戏 ID、图标和源码归档路径。步骤失败时报告已完成的步骤和失败原因。

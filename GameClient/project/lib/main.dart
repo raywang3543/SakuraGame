@@ -10,9 +10,17 @@ import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 import 'game_service_theme.dart';
+import 'game_toolbar.dart';
 import 'server_settings_dialog.dart';
 
-void main() => runApp(const GameClientApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Android uses WindowInsetsControllerCompat in MainActivity for target SDK 36.
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  }
+  runApp(const GameClientApp());
+}
 
 class GameClientApp extends StatefulWidget {
   const GameClientApp({super.key});
@@ -317,50 +325,11 @@ class _GameWebViewState extends State<GameWebView> {
                 ),
               ),
             ),
-          SafeArea(
-            child: Align(
-              alignment: Alignment.bottomRight,
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Material(
-                  color: GameServiceTheme.surface,
-                  shape: const StadiumBorder(
-                    side: BorderSide(color: GameServiceTheme.edge),
-                  ),
-                  elevation: 4,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          tooltip: '后退',
-                          onPressed: _canGoBack ? _controller.goBack : null,
-                          icon: const Icon(Icons.arrow_back_rounded),
-                        ),
-                        IconButton(
-                          tooltip: '前进',
-                          onPressed: _canGoForward
-                              ? _controller.goForward
-                              : null,
-                          icon: const Icon(Icons.arrow_forward_rounded),
-                        ),
-                        IconButton(
-                          tooltip: '刷新',
-                          onPressed: _refresh,
-                          icon: const Icon(Icons.refresh_rounded),
-                        ),
-                        IconButton(
-                          tooltip: '设置',
-                          onPressed: _showSettings,
-                          icon: const Icon(Icons.settings_outlined),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
+          GameToolbar(
+            onBack: _canGoBack ? _controller.goBack : null,
+            onForward: _canGoForward ? _controller.goForward : null,
+            onRefresh: _refresh,
+            onSettings: _showSettings,
           ),
         ],
       ),

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Move the complete working project into Templates/product after publication."""
+"""Move the cleaned working project into Templates/product after publication."""
 
 import argparse
 from contextlib import ExitStack
 from datetime import datetime, timezone
 from pathlib import Path
 import sys
+import tempfile
 import uuid
 
 from publish_game import (
@@ -23,9 +24,48 @@ from publish_game import (
 )
 
 
+PACKAGE_EXCLUDES = {
+    'build', 'coverage', 'test', 'tests', 'integration_test', 'test_driver',
+    '.dart_tool', '.packages', '.pub', '.pub-cache', '.flutter-plugins',
+    '.flutter-plugins-dependencies', '.idea', '.widget_preview',
+}
+PLATFORM_EXCLUDES = {
+    'android/.gradle', 'android/local.properties', 'android/build', 'android/app/build',
+    'android/app/debug', 'android/app/profile', 'android/app/release',
+    'android/app/src/test', 'android/app/src/androidTest',
+    'ios/Pods', 'ios/.symlinks', 'ios/Flutter/ephemeral', 'ios/Flutter/Generated.xcconfig',
+    'ios/Flutter/flutter_export_environment.sh', 'ios/Flutter/.last_build_id',
+    'macos/Pods', 'macos/Flutter/ephemeral',
+    'linux/flutter/ephemeral', 'windows/flutter/ephemeral',
+}
+
+
+def stage_cleanup(project, app, staging, rollback):
+    # Match package roots only. Runtime assets can also be named build or test.
+    def raise_error(error):
+        raise error
+
+    for directory, dirs, files in project.walk(on_error=raise_error):
+        package = directory in (project, app) or 'pubspec.yaml' in files
+        for name in dirs + files:
+            path = directory / name
+            if not (
+                name in {'.DS_Store', '__pycache__'}
+                or (package and (name in PACKAGE_EXCLUDES or name.endswith('.iml')))
+                or (path.is_relative_to(app) and path.relative_to(app).as_posix() in PLATFORM_EXCLUDES)
+            ):
+                continue
+            if name in dirs:
+                dirs.remove(name)
+            saved = staging / path.relative_to(project)
+            saved.parent.mkdir(parents=True, exist_ok=True)
+            path.rename(saved)
+            rollback.callback(saved.rename, path)
+
+
 def archive(workspace, slug, game_id):
     with publication_lock(workspace):
-        find_project(workspace)
+        app, _ = find_project(workspace)
         project = workspace / 'project'
         marker = workspace / 'GameService/apps' / slug / MARKER
         record, deployment = read_release_record(workspace, slug)
@@ -51,7 +91,12 @@ def archive(workspace, slug, game_id):
             raise ValueError(f'发布记录缺少发布时间：{marker}')
         index[game_id] = slug
 
-        with ExitStack() as rollback:
+        # Restore the project before putting excluded files back on failure.
+        with (
+            tempfile.TemporaryDirectory(dir=workspace, prefix='.archive-') as staging,
+            ExitStack() as rollback,
+        ):
+            stage_cleanup(project, app, Path(staging), rollback)
             project.rename(destination)
             rollback.callback(destination.rename, project)
             write_atomic(index_path, json_bytes(index))
