@@ -106,6 +106,7 @@ main {
 .filters { display: flex; flex: none; gap: var(--grid-gap); }
 
 .filters button,
+#music-toggle,
 .library-notice button {
   border: 1px solid var(--edge);
   border-radius: var(--radius);
@@ -113,6 +114,21 @@ main {
   color: var(--ink);
   font-weight: 700;
 }
+
+#music-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  color: var(--muted);
+}
+
+#music-toggle svg { width: 55%; }
+#music-toggle[aria-pressed="true"] { color: var(--accent); }
+#music-toggle[aria-pressed="true"] .sound-off,
+#music-toggle[aria-pressed="false"] .sound-on { display: none; }
 
 .filters button {
   min-width: calc(var(--control-height) * 1.55);
@@ -474,6 +490,7 @@ main {
 .remake:disabled { opacity: .45; }
 
 .filters button:focus,
+#music-toggle:focus,
 .search-box input:focus,
 .library-notice button:focus,
 .launch:focus,

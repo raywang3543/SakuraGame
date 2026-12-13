@@ -21,7 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from msp_common import (  # noqa: E402
-    DEFAULT_OUT_DIR,
+    add_out_dir_arg,
     ensure_music_dir,
     ensure_runtime,
     log,
@@ -1379,11 +1379,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="对乐谱做二次创作并导出 MusicXML")
     parser.add_argument("--input", required=True, help="输入乐谱（.abc / .musicxml / .mxl / .mid）")
     add_compose_args(parser)
-    parser.add_argument(
-        "--out-dir",
-        default=DEFAULT_OUT_DIR,
-        help=f"输出根目录（默认 ./{DEFAULT_OUT_DIR}）；每首音乐会在其下建一个以音乐名为名的子目录",
-    )
+    add_out_dir_arg(parser)
     parser.add_argument("--name", help="输出文件名（不含扩展名）")
     parser.add_argument("--json", action="store_true", help="输出 JSON")
     args = parser.parse_args()

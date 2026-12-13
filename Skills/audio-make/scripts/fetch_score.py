@@ -19,7 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from msp_common import (  # noqa: E402
-    DEFAULT_OUT_DIR,
+    add_out_dir_arg,
     ensure_music_dir,
     ensure_runtime,
     log,
@@ -325,7 +325,7 @@ def fetch_corpus_entry(corpus_path: str) -> dict:
 
 
 def materialise(info: dict, out_root: Path, name: str | None) -> dict:
-    """把取到的谱写进 output/<音乐名>/，并用 music21 解析一次以确认可用。"""
+    """把取到的谱写进曲目子目录，并用 music21 解析一次以确认可用。"""
     from music21 import converter
 
     slug = slugify(name or info["title"])
@@ -420,11 +420,7 @@ def _print_candidates(candidates: list[dict]) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description="按关键词检索并获取曲谱")
     add_fetch_args(parser)
-    parser.add_argument(
-        "--out-dir",
-        default=DEFAULT_OUT_DIR,
-        help=f"输出根目录（默认 ./{DEFAULT_OUT_DIR}）；每首音乐会在其下建一个以音乐名为名的子目录",
-    )
+    add_out_dir_arg(parser)
     parser.add_argument("--name", help="输出文件名（不含扩展名）")
     parser.add_argument("--json", action="store_true", help="输出 JSON")
     args = parser.parse_args()

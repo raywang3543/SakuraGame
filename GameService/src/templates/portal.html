@@ -27,6 +27,13 @@
           <label class="search-box"><span class="sr-only">搜索游戏</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="search" type="search" placeholder="搜索游戏" autocomplete="off" maxlength="200"></label>
         </div>
         <p class="game-count" id="game-count" role="status" aria-live="polite">{{count}}款游戏</p>
+        <button id="music-toggle" type="button" aria-label="游戏库音乐" aria-pressed="false" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 4 5.5 9H2v6h3.5l5.5 5z"/>
+            <path class="sound-on" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>
+            <path class="sound-off" d="m16 9 6 6m0-6-6 6"/>
+          </svg>
+        </button>
       </div>
       <section class="game-library{{#unless count}} is-empty{{/unless}}" id="games" data-count="{{count}}" aria-label="游戏列表" tabindex="-1">
         {{#each games}}{{> card canDelete=../canDelete}}{{/each}}

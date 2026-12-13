@@ -5,6 +5,7 @@
 ## manifest.json
 
 - 必填 `schemaVersion: 1`、`projectSlug`、`title`、`originalDescription`、`gameplaySummary`、`dimension`、`genre`、`artStyle`、`theme`、`orientation`、`targetPlatform: "web"`、`playMode`、`inputMethods` 和 `camera`。
+- 有背景音乐时按[音频计划](audio-planning.md)填写 `mainBgm`，指定游戏库聚焦该游戏时循环播放的曲目。无配乐时省略该字段。
 - slug 使用小写字母、数字和连字符。保留 `genreNotes`、`artStyleNotes`、`themeNotes` 中的用户细节。自定义主要玩法类型填 `genre: "custom"`，并在 `genreNotes` 中保存非空的用户原文。
 - `artStyle` 和 `theme` 必须填写最终采用的选项 ID。自定义画风填 `artStyle: "custom"`，并在 `artStyleNotes` 中保存非空的用户原文。自定义题材填 `theme: "custom"`，原文写入必填的 `themeNotes`。`artStyleSelection` 和 `themeSelection` 均为可选字段。记录来源时，用户交给 Agent 决定的填 `auto`，用户直接选定的填对应的最终 ID。
 - `constraints` 记录确认的约束，`assumptions` 记录 Agent 推导的决策，均为字符串数组。不要把推断标成用户已确认。

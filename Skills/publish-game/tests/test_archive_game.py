@@ -18,7 +18,7 @@ class ArchiveTest(unittest.TestCase):
         self.project = self.workspace / 'project'
         self.destination = self.workspace / 'Templates/product/sample'
         self.game_id = str(uuid4())
-        self.record = json.dumps({'name': 'sample', 'gameId': self.game_id})
+        self.record = json.dumps({'name': 'sample', 'gameId': self.game_id, 'mainBgm': 'music/theme.mp3'})
         for name in ('apps/sample/index.html', 'icons/sample/icon.png', 'icons/sample/icon.webp'):
             path = self.workspace / 'GameService' / name
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -52,6 +52,7 @@ class ArchiveTest(unittest.TestCase):
             self.assertFalse((self.destination / name).exists(), name)
         marker = self.workspace / 'GameService/apps/sample' / archive_game.MARKER
         self.assertTrue(json.loads(marker.read_text())['publishedAt'])
+        self.assertEqual(json.loads(marker.read_text())['mainBgm'], 'music/theme.mp3')
         self.assertEqual(json.loads((self.destination.parent / 'index.json').read_text()),
                          {self.game_id: 'sample'})
 

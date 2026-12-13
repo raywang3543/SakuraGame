@@ -1,7 +1,9 @@
 import { focusControl, initPortalNavigation } from './portal-navigation.js';
+import { initPortalAudio } from './portal-audio.js';
 
 (() => {
   const library = document.querySelector('#games');
+  const music = initPortalAudio(library);
   const cards = [...library.querySelectorAll('.game-card')];
   const search = document.querySelector('#search');
   const filters = [...document.querySelectorAll('[data-filter]')];
@@ -126,6 +128,7 @@ import { focusControl, initPortalNavigation } from './portal-navigation.js';
         const matchIndex = matchingCards().indexOf(card);
         cards.splice(cards.indexOf(card), 1);
         card.remove();
+        music?.removed(card);
         count.textContent = `${cards.length}款游戏`;
         const matches = refresh();
         const nextCard = matches[matchIndex] ?? matches.at(-1);

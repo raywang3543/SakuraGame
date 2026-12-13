@@ -29,6 +29,22 @@ async function isFile(filename) {
   }
 }
 
+const audioRoot = 'assets/packages/game_asset/assets/shared/audio';
+
+async function musicUrl(directory, slug, name) {
+  if (typeof name !== 'string' || !/\.(mp3|wav|ogg)$/i.test(name)) return '';
+  const parts = name.split('/');
+  if (parts.some(part => !/^[\p{L}\p{N}_-][\p{L}\p{N}_. -]*$/u.test(part))) return '';
+  try {
+    const filename = path.join(await fs.realpath(directory), audioRoot, ...parts);
+    // A linked directory anywhere in the asset path could point outside the game.
+    if (await fs.realpath(filename) !== filename || !await isFile(filename)) return '';
+    return `/${encodeURIComponent(slug)}/${audioRoot}/${parts.map(encodeURIComponent).join('/')}`;
+  } catch {
+    return '';
+  }
+}
+
 async function legacyPublishedAt(filename, fallback) {
   try {
     const stat = await fs.lstat(filename);
@@ -98,6 +114,7 @@ async function scanGames(root, { iconsRoot, indexPage = 'index.html' } = {}) {
       }
       return {
         slug, title, description, type, icon, publishedAt,
+        bgm: await musicUrl(directory, slug, marker.mainBgm),
         gameId: typeof marker.gameId === 'string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(marker.gameId) ? marker.gameId : '',
         label: type ? `${type.toUpperCase()} · 网页游戏` : '网页游戏',
         href: `/${encodeURIComponent(slug)}/`,

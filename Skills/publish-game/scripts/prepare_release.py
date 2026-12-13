@@ -16,6 +16,7 @@ from publish_game import (
     read_metadata,
     require_available_release,
     require_unused_path,
+    validate_main_bgm,
     write_atomic,
 )
 
@@ -32,6 +33,9 @@ def read_plan_metadata(path):
     if dimension not in GAME_TYPES:
         raise ValueError(f'{path} 中的 dimension 必须为 2d 或 3d。')
     metadata['type'] = dimension
+    if 'mainBgm' in manifest:
+        validate_main_bgm(manifest['mainBgm'])
+        metadata['mainBgm'] = manifest['mainBgm']
     return metadata
 
 

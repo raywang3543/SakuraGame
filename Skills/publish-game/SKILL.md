@@ -9,11 +9,12 @@ description: 将当前游戏工程作为新游戏发布到 GameService。从策�
 
 ## 1. 创建发布信息并验收图标
 
-先读取 `project/plans/manifest.json`，核对当前游戏的三项发布信息。
+先读取 `project/plans/manifest.json`，核对当前游戏的发布信息。
 
 - **名字**取 `title`。
 - **描述**取 `originalDescription`。
 - **类型**取 `dimension`，支持 `2d` 和 `3d`。
+- **游戏库主背景音乐**取 `mainBgm`，有配乐时核对它与音频计划和 GameAsset 的 `assets/shared/audio/` 下的路径一致，例如 `music/theme.mp3`。无配乐时省略。构建后脚本会检查指定的文件，归档后在游戏库聚焦新卡片，确认循环播放的是所选曲目。
 
 清单缺失或字段无效时，先补齐策划信息。Slug、游戏 ID 和图标使用用户为本次发布指定的内容，其余按下列规则准备。
 
@@ -21,7 +22,7 @@ description: 将当前游戏工程作为新游戏发布到 GameService。从策�
 - **游戏 ID**。为本次发布生成 UUID，例如运行 `python3 -c 'from uuid import uuid4; print(uuid4())'`，保存生成的值供后续步骤使用。
 - **图标**。用内置 ImageGen 生成与本次游戏主题相符的方形透明底图标。将同一张图导出为 `512 × 512` 的 `icon.png` 和 `icon.webp`，放在同一个暂存目录。检查两份文件的外观、尺寸和实际透明度，验收通过后保留该目录供第三步使用。
 
-确定 slug 和游戏 ID 后，在仓库根目录运行以下命令。脚本自动从清单读取上述三项并创建 `project/.build-deployment.json`。
+确定 slug 和游戏 ID 后，在仓库根目录运行以下命令。脚本自动从清单读取上述信息并创建 `project/.build-deployment.json`。
 
 ```sh
 python3 -B Skills/publish-game/scripts/prepare_release.py "$slug" --game-id "$game_id"

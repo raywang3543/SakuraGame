@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from compose import add_compose_args, apply_ops, has_compose_ops, load_score, save_score  # noqa: E402
 from fetch_score import add_fetch_args, fetch  # noqa: E402
 from msp_common import (  # noqa: E402
-    DEFAULT_OUT_DIR,
+    add_out_dir_arg,
     ensure_music_dir,
     ensure_runtime,
     human_size,
@@ -56,11 +56,7 @@ def build_parser() -> argparse.ArgumentParser:
     add_compose_args(parser)
     add_repair_args(parser)
     add_audio_args(parser)
-    parser.add_argument(
-        "--out-dir",
-        default=DEFAULT_OUT_DIR,
-        help=f"输出根目录（默认 ./{DEFAULT_OUT_DIR}）；每首音乐会在其下建一个以音乐名为名的子目录",
-    )
+    add_out_dir_arg(parser)
     parser.add_argument("--name", help="输出文件名（不含扩展名）")
     parser.add_argument(
         "--keep-intermediates",
@@ -133,7 +129,7 @@ def _notes_section(notes: list[str]) -> list[str]:
 
 
 def finalize_output(out_dir: Path, slug: str, report: dict, keep_intermediates: bool = False) -> dict:
-    """把 output/<name>/ 规整成只含交付文件的目录。
+    """整理曲目子目录，只保留交付文件。
 
     交付文件（单页谱面时恰好 6 个）：
       <name>.musicxml / <name>.svg / <name>.mid / <name>.wav / <name>.mp3 / Report.md
@@ -245,7 +241,7 @@ def run(args) -> dict:
             return fetched
         slug = fetched["slug"]
         source = Path(fetched["path"])
-        # 取谱阶段已经在 output/<音乐名>/ 下落好原始谱，这里沿用同一个目录
+        # 沿用取谱阶段写入原始谱的曲目子目录
         out_dir = ensure_music_dir(args.out_dir, slug)
         input_info = {"mode": "retrieved", **{k: v for k, v in fetched.items() if k not in ("candidates", "out_dir")}}
         input_info["candidates"] = len(fetched.get("candidates") or [])

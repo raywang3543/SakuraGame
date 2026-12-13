@@ -1,4 +1,4 @@
-<article class="game-card"{{#if featured}} data-featured{{/if}} data-type="{{type}}" data-search="{{search}}" aria-labelledby="game-{{id}}" aria-describedby="game-description-{{id}}">
+<article class="game-card"{{#if featured}} data-featured{{/if}} data-type="{{type}}" data-search="{{search}}"{{#if bgm}} data-bgm="{{bgm}}"{{/if}} aria-labelledby="game-{{id}}" aria-describedby="game-description-{{id}}">
   <div class="card-media">
     <img class="card-art" src="{{icon}}" alt="" width="512" height="512" decoding="async"{{#unless eager}} loading="lazy"{{/unless}}>
   </div>

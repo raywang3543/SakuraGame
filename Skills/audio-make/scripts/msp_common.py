@@ -11,6 +11,7 @@ WAV 由 tinysoundfont 进程内渲染，MP3 由 lameenc 进程内编码。
 """
 from __future__ import annotations
 
+import argparse
 import importlib.util
 import json
 import os
@@ -29,7 +30,7 @@ REQUIREMENTS = SKILL_DIR / "requirements.txt"
 
 REQUIRED_MODULES = ("music21", "scoreproof", "pydub", "requests", "tinysoundfont", "lameenc")
 MIN_PYTHON = (3, 12)
-DEFAULT_OUT_DIR = "output"
+DEFAULT_OUT_DIR = SKILL_DIR.parent.parent / "Tools" / "Agent" / "audio-make"
 
 ASSETS_DIR = SKILL_DIR / "assets"
 SOUNDFONT_DIR = ASSETS_DIR / "soundfonts"
@@ -303,6 +304,14 @@ def read_json(path: Path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
+def add_out_dir_arg(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--out-dir",
+        default=str(DEFAULT_OUT_DIR),
+        help="输出根目录（默认 %(default)s），每首音乐会在其下创建同名子目录",
+    )
+
+
 def ensure_out_dir(path: str | Path) -> Path:
     out = Path(path).expanduser().resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -310,10 +319,7 @@ def ensure_out_dir(path: str | Path) -> Path:
 
 
 def ensure_music_dir(root: str | Path, slug: str) -> Path:
-    """每首音乐在输出根目录下独占一个子目录（默认 output/<音乐名>/）。
-
-    这样多次生成的产物不会互相覆盖，也便于整首曲子连同报告一起移动或删除。
-    """
+    """在输出根目录下创建该曲目的子目录。"""
     out = Path(root).expanduser().resolve() / slug
     out.mkdir(parents=True, exist_ok=True)
     return out

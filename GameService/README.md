@@ -25,6 +25,10 @@ apps/
 
 排序优先读取 `.build-deployment.json` 中的 UTC `publishedAt`，新游戏使用第 4 步归档时的时间。发布记录没有有效时间字段时，使用记录文件的修改时间；没有记录时使用 `index.html` 的修改时间。同一时间按目录名稳定排序。
 
+聚焦游戏卡片 250 毫秒后，游戏库以 35% 音量循环播放主背景音乐，切换曲目时交叉淡入淡出 600 毫秒。焦点在同一卡片内移动或移到工具栏时继续播放。进入游戏或页面转入后台时暂停。右上角扬声器开关记住静音偏好。浏览器限制自动播放时，点击开关或按方向键可唤起音乐，单独使用手柄可能无法取得首次播放授权。
+
+新游戏在 `project/plans/manifest.json` 中填写 `"mainBgm": "music/theme.mp3"`，发布流程将其写入 `.build-deployment.json`。已有游戏可直接在发布记录补充该字段。路径相对于 `apps/<游戏名>/assets/packages/game_asset/assets/shared/audio/`，支持 MP3、WAV 和 OGG。各段以字母、数字、下划线或连字符开头，后续还可用空格和点。游戏库遇到未配置、文件缺失、符号链接或无法解码的曲目时保持静音。
+
 图标按项目名放置，页面直接读取：
 
 ```text
@@ -43,7 +47,7 @@ icons/
 
 游戏路径继续沿用原地址；`/icons/`、`/_portal/` 是首页资源保留前缀。直接运行通用 `server` 时不启用游戏库，需显式传 `--portal`。
 
-本模块检查：在 `GameService/` 运行 `node --test src/game-library.test.js src/portal.test.js`。
+在 `GameService/` 运行 `node --test src/*.test.js` 检查游戏库、首页和音乐播放逻辑。
 
 ### 安装
 

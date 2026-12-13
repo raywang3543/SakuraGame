@@ -136,3 +136,24 @@ test('paths are encoded and markup remains ordinary text for the template', asyn
   assert.equal(game.href, `/${encodeURIComponent('中文 # game')}/`);
   assert.equal(game.title, '<script>alert(1)</script>');
 });
+
+test('mainBgm resolves only regular audio files inside the shared audio directory', async t => {
+  const f = await fixture(t);
+  const game = await f.game('my game');
+  const root = 'assets/packages/game_asset/assets/shared/audio';
+  const audio = path.join(game, root);
+  await fs.mkdir(path.join(audio, 'music'), { recursive: true });
+  await fs.writeFile(path.join(audio, 'music/主题 1.mp3'), 'audio');
+  await fs.writeFile(path.join(game, 'external.mp3'), 'external');
+  await fs.symlink(game, path.join(audio, 'outside'));
+  await fs.symlink(path.join(game, 'external.mp3'), path.join(audio, 'linked.mp3'));
+  async function resolve(mainBgm) {
+    await fs.writeFile(path.join(game, '.build-deployment.json'), JSON.stringify({ mainBgm }));
+    return (await f.scan())[0].bgm;
+  }
+  assert.equal(await resolve('music/主题 1.mp3'), `/my%20game/${root}/music/${encodeURIComponent('主题 1.mp3')}`);
+  for (const invalid of [undefined, null, 5, '', 'missing.mp3', 'linked.mp3', 'outside/external.mp3',
+    'music/../linked.mp3', '/external.mp3', '../external.mp3', 'https://example.org/example.mp3', 'sound.js']) {
+    assert.equal(await resolve(invalid), '');
+  }
+});

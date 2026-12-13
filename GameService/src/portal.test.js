@@ -54,8 +54,13 @@ test('the home page escapes game text and sees new and removed deployments', asy
   assert.match(html, /href="\/new-game\/"/);
   assert.match(html, /<button class="remake"[^>]+disabled/);
   const gameId = '158ae2bd-8c79-4c21-8280-5e476d15910c';
-  await fs.writeFile(path.join(f.root, 'new-game/.build-deployment.json'), JSON.stringify({ gameId, type: '3d' }));
+  const audio = 'assets/packages/game_asset/assets/shared/audio';
+  await fs.mkdir(path.join(f.root, 'new-game', audio), { recursive: true });
+  await fs.writeFile(path.join(f.root, 'new-game', audio, 'theme.mp3'), 'music');
+  await fs.writeFile(path.join(f.root, 'new-game/.build-deployment.json'), JSON.stringify({ gameId, type: '3d', mainBgm: 'theme.mp3' }));
   html = await (await fetch(f.url)).text();
+  assert.ok(html.includes(`data-bgm="/new-game/${audio}/theme.mp3"`));
+  assert.match(html, /id="music-toggle"/);
   assert.ok(html.includes(`data-game-id="${gameId}"`));
   assert.match(html, /data-type="3d"/);
   assert.match(html, /3D · 网页游戏/);
@@ -85,6 +90,7 @@ test('icons, favicons, local fonts and ZIP downloads have correct responses', as
     ['/favicon.ico', 'image/vnd.microsoft.icon'],
     ['/_portal/heading.ttf', 'font/ttf'],
     ['/_portal/portal.js', 'application/javascript'],
+    ['/_portal/portal-audio.js', 'application/javascript'],
     ['/_portal/empty-library.svg', 'image/svg+xml'],
     ['/_portal/card-surface.webp', 'image/webp'],
     ['/_portal/empty-slot.webp', 'image/webp'],

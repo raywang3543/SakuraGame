@@ -6,8 +6,8 @@
 - **创作游戏配乐。** 需要新制背景音乐时，默认调用 [audio-make](../../audio-make/SKILL.md) 为当前游戏创作原创旋律并完成编曲。用户已确认其他制作方式、改编来源或目标格式时按计划执行。沿用项目已有命名。
   1. 结合 `audio-plan.md` 中的创作提示词、玩家操作和关卡节奏，按技能的游戏音乐指南设计主题动机、和声、配器和段落。为关键音效留出空间，循环曲写好末句到首句的过渡。
   2. 编写多声部 MusicXML 源谱，在技能目录运行 `python3 scripts/pipeline.py --input <源谱路径> --name <曲名>`。按技能的「游戏 BGM：音色库选型与峰值对齐」选择 `--soundfont` 和 `--normalize-to`。若项目已配置 `audio`，传入 `--manifest ../../project/plans/manifest.json` 使用项目设置。
-  3. 复核旋律和编配是否符合玩法，按技能要求在 `Report.md` 记录结果。默认接入本次创作的 `output/<曲名>/<曲名>.mp3`。循环曲先检查 WAV 的时长与首尾衔接，再在游戏中试听实际接入文件的循环效果。
-- **新制音效。** 有其他已确认的制作方式或目标格式时按计划执行。默认使用 [audio-make](../../audio-make/SKILL.md) 技能，按提示词为每个音效编写短谱，选择音色并设置音高、力度和时长。在技能目录运行 `python3 scripts/pipeline.py --input <源谱路径> --name <音效名>`，音效名不含扩展名。需要自然衰减时用 `--tail-seconds` 指定额外的尾音秒数。检查实际时长和尾音，按计划文件名只接入 `output/<音效名>/<音效名>.wav`。
+  3. 复核旋律和编配是否符合玩法，按技能要求在 `Report.md` 记录结果。默认接入本次导出的 MP3，位于仓库根目录下的 `Tools/Agent/audio-make/<曲名>/<曲名>.mp3`。循环曲先检查 WAV 的时长与首尾衔接，再在游戏中试听实际接入文件的循环效果。
+- **新制音效。** 有其他已确认的制作方式或目标格式时按计划执行。默认使用 [audio-make](../../audio-make/SKILL.md) 技能，按提示词为每个音效编写短谱，选择音色并设置音高、力度和时长。在技能目录运行 `python3 scripts/pipeline.py --input <源谱路径> --name <音效名>`，音效名不含扩展名。需要自然衰减时用 `--tail-seconds` 指定额外的尾音秒数。检查实际时长和尾音，按计划文件名只接入本次导出的 WAV，默认位于仓库根目录下的 `Tools/Agent/audio-make/<音效名>/<音效名>.wav`。
 - **保存和复制。** 将要接入的音乐和音效先保存到 `project/audios/`，再复制到 `project/packages/GameAsset/assets/shared/audio/`。可按项目约定使用 `music/` 和 `sfx/` 子目录。
 - **登记和接入。** 在 GameAsset 的 `pubspec.yaml` 中通过 `flutter.assets` 登记实际子目录或文件，用 `AssetRef(AssetCategory.audio, ...)` 引用相对路径。配乐用 `MusicCue` 登记，音效用 `SoundCue` 登记，按目录 ID 播放。按 [GameAudio 规则](../../../Books/packages/GameAudio.md) 核对 Web 的 SoLoud 初始化、在真实用户手势中启用音频、静音回退和重开时的播放实例生命周期。在对应游戏场景中试听配乐并核对循环，在游戏中触发并试听音效。
 

@@ -20,6 +20,18 @@ from web_metadata import set_web_metadata
 MARKER = '.build-deployment.json'
 GAME_TYPES = ('2d', '3d')
 ICON_FILENAMES = ('icon.png', 'icon.webp')
+WEB_AUDIO_ROOT = Path('assets/packages/game_asset/assets/shared/audio')
+
+
+def validate_main_bgm(name, output=None):
+    if not isinstance(name, str) or not re.search(r'\.(mp3|wav|ogg)\Z', name, re.I):
+        raise ValueError('mainBgm 必须是 MP3、WAV 或 OGG 文件的相对路径。')
+    if any(not re.fullmatch(r'[\w-][\w. -]*', part) for part in name.split('/')):
+        raise ValueError(f'mainBgm 路径无效：{name}')
+    if output is not None:
+        track = output.resolve() / WEB_AUDIO_ROOT / name
+        if not track.is_file() or track.resolve() != track or not track.stat().st_size:
+            raise ValueError(f'构建产物中的 mainBgm 缺失或无效：{track}')
 
 
 def is_game_slug(slug):
@@ -180,6 +192,8 @@ def publish(workspace, slug):
             index = output / 'index.html'
             if not index.is_file() or f'<base href="{base_href}">' not in index.read_text(encoding='utf-8'):
                 raise RuntimeError('构建产物缺少 index.html 或 Web base-href 与发布目录不匹配。')
+            if 'mainBgm' in metadata:
+                validate_main_bgm(metadata['mainBgm'], output)
 
             (output / MARKER).unlink(missing_ok=True)
             (output / '.last_build_id').unlink(missing_ok=True)

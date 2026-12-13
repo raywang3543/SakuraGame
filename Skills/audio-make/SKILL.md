@@ -110,10 +110,10 @@ python3 scripts/pipeline.py --input ../../Tools/Agent/original.musicxml --name o
 ## 三种用法
 
 ```bash
-# 1) 本地乐谱（.abc / .musicxml / .mxl / .mid）→ output/my-tune/
+# 1) 本地乐谱（.abc / .musicxml / .mxl / .mid）→ 仓库根目录下的 Tools/Agent/audio-make/my-tune/
 python3 scripts/pipeline.py --input tune.abc --name my-tune
 
-# 2) 关键词检索（默认先 thesession.org，再 music21 曲库）→ output/<曲名>/
+# 2) 关键词检索（默认先 thesession.org，再 music21 曲库）→ 仓库根目录下的 Tools/Agent/audio-make/<曲名>/
 python3 scripts/pipeline.py --query "drowsy maggie" --source session
 python3 scripts/pipeline.py --query "bach" --source corpus --limit 5 --pick 0
 
@@ -227,7 +227,9 @@ python3 scripts/pipeline.py --input level1.mid --name level1 \
 
 ## 产物（交付目录只保留 6 类文件）
 
-`--out-dir` 根目录（默认 `./output`）下会得到 `<name>/` 子目录。管线结束前会做一次「规整」：
+默认导出到仓库根目录下的 `Tools/Agent/audio-make/<name>/`。脚本根据技能所在位置确定仓库根目录，从任何工作目录启动都使用同一默认路径。
+使用 `--out-dir` 可以指定其他输出根目录，每首音乐仍会创建独立的 `<name>/` 子目录。相对路径以运行命令时的工作目录为准。
+管线结束前会做一次「规整」：
 把修复后的乐谱定名为 `<name>.musicxml`、报告定名为 `Report.md`，**清理全部中间产物**。
 单页谱面时目录里恰好是下面 6 个文件：
 
@@ -254,11 +256,7 @@ python3 scripts/pipeline.py --input level1.mid --name level1 \
 两点例外：输入谱与音色库如果在输出目录之外，会写成 `../…` 形式——只移动输出目录时这两条会失效，需要时用 `--out-dir` 重新生成。
 终端摘要与 `--json` 仍打印绝对路径，便于直接打开。
 
-**每首音乐一个目录**：默认输出根目录是 `./output`，每次生成都会在根目录下建一个以音乐名为名的子目录
-（`output/<name>/`），该曲的全部交付文件与报告都放在里面——多次生成不会互相覆盖，整首曲子可以连同报告一起移动或删除。
-`--out-dir` 改的是**根目录**，子目录规则不变。
-
-**输出目录就是最终目录**：`--out-dir` 直接指向你要交付的根目录（默认 `./output`），不要先在临时目录生成再复制。
+所有交付文件与报告直接写入曲目子目录。需要交付到其他位置时，用 `--out-dir` 指定目标根目录，无需先生成再复制。
 
 ## 交付前必须确认
 
@@ -318,7 +316,6 @@ audio-make/
 │   ├── scoreproof.md      # scoreproof 接口与报告字段
 │   ├── thesession-api.md  # API 结构与 ABC 头合成规则
 │   └── troubleshooting.md # 环境与常见故障
-├── examples/
-│   └── drowsy-maggie.abc  # 可直接用于自测的示例
-└── output/                # 交付产物（默认根目录；每首音乐一个子目录 output/<name>/，内含 6 类交付文件）
+└── examples/
+    └── drowsy-maggie.abc  # 可直接用于自测的示例
 ```
