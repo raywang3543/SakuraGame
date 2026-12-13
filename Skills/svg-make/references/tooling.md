@@ -1,7 +1,7 @@
 # Helper tools
 
 Resolve `SKILL_DIR` to this skill's actual directory before running commands.
-Inputs are local UTF-8 files; scripts never download assets or install dependencies.
+Inputs are local UTF-8 files; artwork helpers never download assets.
 Python 3.10+ is needed. Validation, measurement, and normalization use only the
 standard library. Rendering requires an installed `rsvg-convert` or CairoSVG;
 comparison requires Pillow.
@@ -18,17 +18,11 @@ structural checks and visual review.
 current Python interpreter. It does not retry a failed render with a different
 backend, because that could conceal an SVG or renderer problem.
 
-Set `PYTHON` as shown in [the main workflow](../SKILL.md). The local
-environment takes priority. The original repository environment is optional.
-For standalone use with CairoSVG and Pillow, an isolated setup is:
-
-```bash
-python3 -m venv "$SKILL_DIR/.venv"
-"$SKILL_DIR/.venv/bin/python" -m pip install CairoSVG Pillow
-PYTHON="$SKILL_DIR/.venv/bin/python"
-```
-
-Use only the dependencies needed for the task. Report missing dependencies.
+Run [the startup step](../SKILL.md) on invocation. The bundled
+`scripts/ensure_env.sh` creates `scripts/.venv` if missing and prints its Python
+path to stdout. It uses pip inside that environment to install CairoSVG and
+Pillow only when missing. Initial installation may require network access.
+No other skill directory or shell activation is required.
 
 CairoSVG also needs a working native Cairo library; consult its
 [installation documentation](https://cairosvg.org/documentation/) if import fails.

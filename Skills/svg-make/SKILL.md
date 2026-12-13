@@ -1,9 +1,19 @@
 ---
 name: svg-make
-description: 规划插画风格与构图，创建、编辑、修复或优化可编辑 SVG 插画和图标，或把位图、Logo、线稿忠实转换为 SVG。适用于只需美术方向或 scene.json 的规划、参考图创作、图片矢量化、SVG 渲染核验和视觉修正。
+description: 规划插画风格与构图，创建、编辑、修复或优化可编辑 SVG 插画和图标，或把位图、Logo、线稿忠实转换为 SVG。适用于只需美术方向或 scene.json 的规划、参考图创作、图片矢量化、SVG 渲染核验和视觉修正。调用时自动检查 scripts/.venv，缺失时创建虚拟环境并安装依赖。
 ---
 
 # SVG 插画制作
+
+## 调用时初始化环境
+
+每次调用先将 `SKILL_DIR` 设为本文件所在目录的绝对路径，执行以下命令。脚本使用 Python 3.10+ 在技能的 `scripts/.venv` 中自动创建或复用虚拟环境，缺少 CairoSVG 或 Pillow 时自动安装。无需手动激活环境。
+
+```bash
+PYTHON="$(sh "$SKILL_DIR/scripts/ensure_env.sh")" || exit 1
+```
+
+后续命令使用返回的解释器路径。切换终端会话后重新执行初始化命令。若初始化失败，说明原因，继续不依赖脚本的工作。原生 Cairo 库等系统依赖见[工具说明](references/tooling.md)。
 
 ## 按交付目标选择流程
 
@@ -30,19 +40,11 @@ description: 规划插画风格与构图，创建、编辑、修复或优化可�
 
 ## 校验与视觉复核
 
-将 `SKILL_DIR` 设为本文件所在目录的绝对路径，在作品目录执行下列命令。按任务选择命令，依赖和支持范围见[工具说明](references/tooling.md)。
+在作品目录按任务选择命令。已绑定场景时给 SVG 校验命令加上 `--scene scene.json`。
 
 ```bash
-PYTHON=python3
-if [ -x "$SKILL_DIR/.venv/bin/python" ]; then
-  PYTHON="$SKILL_DIR/.venv/bin/python"
-elif [ -x "$SKILL_DIR/../svg/.venv/bin/python" ]; then
-  PYTHON="$SKILL_DIR/../svg/.venv/bin/python"
-fi
-
 # 仅检查场景结构
 "$PYTHON" "$SKILL_DIR/scripts/validate_scene.py" scene.json
-# 只有已绑定的场景才加 --scene scene.json
 "$PYTHON" "$SKILL_DIR/scripts/validate_svg.py" art.svg
 "$PYTHON" "$SKILL_DIR/scripts/render_svg.py" art.svg --output preview.png --width 1024
 ```
@@ -50,6 +52,6 @@ fi
 先修复校验错误。用户文件超出支持范围时保留原特性，说明限制，能安全处理时用合适的现有渲染器。打开预览，按照[视觉复核](references/visual-review.md)检查整体和实际显示尺寸，小图标另按目标宽度渲染，透明图检查深浅背景。先处理缺失部件、轮廓、比例和遮挡，再修细节。对照原图或最佳版本，记录问题所在 ID 和可见差异，每次针对性修改后重新校验、渲染并查看。达到目标或连续三轮无改善时保留最佳版本，说明遗留问题。
 
 - 精简或优化时读[进阶修整](references/advanced-refinement.md)。测量复杂度后再清理，XML 规范化不会简化几何。清理后重新渲染，同尺寸、同后端的像素比较只辅助判断回归。
-- 只有具体的轮廓或材质问题需要额外图像参考时才读[图像辅助](references/image-guidance.md)。从选定图片局部重建时按[候选稿约定](references/vector-handoff.md)保留基线。默认直接编辑，不自动生成新图、上传素材或安装工具。
+- 只有具体的轮廓或材质问题需要额外图像参考时才读[图像辅助](references/image-guidance.md)。从选定图片局部重建时按[候选稿约定](references/vector-handoff.md)保留基线。默认直接编辑，不自动生成新图、上传素材或安装额外的图像工具。
 
 交付最终 SVG 和可用的预览，多部件作品附场景文件。简述检查结果、近似处理和未验证项。未实际打开渲染图时明确说明，不能声称已完成视觉复核。
