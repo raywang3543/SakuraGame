@@ -31,11 +31,12 @@ description: 在 SakuraGame 的 Web 游戏工程中通过问卷新建或全面�
 
 开发计划优先复用插件已提供的能力。只有现有接口满足不了具体需求时，才在主应用规划补充实现，并写明缺口和补充范围。按[开发计划契约](references/plan-contract.md#development-planmd)记录分工。
 
-按[音频计划规则](references/audio-planning.md)优先安排接入用户提供的音频。需要用下列 MCP 制作资产时，从 [`Books/thirdParty/`](../../Books/thirdParty/) 阅读对应工具说明，再对照当前 MCP 工具清单，按实际支持的能力和产出格式制定计划。
+按[音频计划规则](references/audio-planning.md)优先安排接入用户提供的音频。新制音效默认使用 [audio-make](../audio-make/SKILL.md) 技能制作并导出 `.wav` 文件。
+
+需要用下列 MCP 制作资产时，从 [`Books/thirdParty/`](../../Books/thirdParty/) 阅读对应工具说明，再对照当前 MCP 工具清单，按实际支持的能力和产出格式制定计划。
 
 | 创建的产物 | MCP 使用规则 |
 | --- | --- |
-| 新制音效 | 默认使用 [PlinkFX MCP](../../Books/thirdParty/plinkfx.md) 导出 WAV。 |
 | 3D 场景环境 | 需要新建时查阅 [Vegetation Studio](../../Books/thirdParty/foliage-mass-prototype.md) 说明，适合的部分优先使用该 MCP。 |
 | AI 行为树文件 | 使用 [Behavior Trees MCP](../../Books/thirdParty/behaviortrees.md)。 |
 
