@@ -4,7 +4,7 @@ Flutter 跨平台音乐和音效播放器。一个游戏会话创建一个 `Game
 
 ## 接入
 
-在应用的 `pubspec.yaml` 中为 `game_audio` 和 `game_asset` 添加本地路径依赖。将音频文件放在 GameAsset 的 `assets/shared/audio/` 下，在 **GameAsset** 的 `flutter.assets` 登记对应文件或目录。模板的 Web 入口已包含 SoLoud 的加载脚本。如果接入其他 Flutter Web 应用，请在其 `web/index.html` 的 Flutter 启动脚本前加入以下标签。相对路径随页面的 base href 解析，SoLoud 的 JS 和 WASM 资源由 Flutter 打包。
+模板使用 `resolution: workspace`。先在工程根 `pubspec.yaml` 的 `workspace` 列出应用、`packages/GameAudio` 和 `packages/GameAsset`，再在应用的 `pubspec.yaml` 中为 `game_audio` 和 `game_asset` 添加本地路径依赖。将音频文件放在 GameAsset 的 `assets/shared/audio/` 下，在 **GameAsset** 的 `flutter.assets` 登记对应文件或目录。模板的 Web 入口已包含 SoLoud 的加载脚本。如果接入其他 Flutter Web 应用，请在其 `web/index.html` 的 Flutter 启动脚本前加入以下标签。相对路径随页面的 base href 解析，SoLoud 的 JS 和 WASM 资源由 Flutter 打包。
 
 ```html
 <script src="assets/packages/flutter_soloud/web/init_soloud.js" defer></script>

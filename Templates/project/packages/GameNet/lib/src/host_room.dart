@@ -44,6 +44,13 @@ final class HostRoom<S> {
   late S state;
   late String digest;
 
+  int get connectedMask => _slots
+      .whereType<GuestSlot>()
+      .where((s) => s.generation != null)
+      .fold(0, (mask, s) => mask | (1 << s.index));
+  int get reservedMask =>
+      _slots.whereType<GuestSlot>().fold(0, (mask, s) => mask | (1 << s.index));
+
   GuestSlot? slotFor(String memberId) => _slots
       .whereType<GuestSlot>()
       .where((slot) => slot.memberId == memberId)

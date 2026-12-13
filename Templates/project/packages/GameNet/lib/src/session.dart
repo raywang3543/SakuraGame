@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'frame_sync.dart';
 import 'host_room.dart';
 import 'protocol.dart';
+import 'relay_peer.dart';
 import 'signaling/client.dart';
 import 'signaling/messages.dart';
 import 'simulation.dart';
@@ -81,12 +82,37 @@ final class NetSession<S> {
     required this.peers,
     required this.simulation,
     required this.codec,
+    this.allowNewGuest,
+    this.relayAfter,
     this.reconnectGrace = const Duration(seconds: 60),
     this.handshakeTimeout = const Duration(seconds: 12),
     this.heartbeatInterval = const Duration(seconds: 15),
     this.peerTimeout = const Duration(seconds: 8),
-  });
+  }) {
+    if (relayAfter != null &&
+        (relayAfter!.isNegative ||
+            relayAfter == Duration.zero ||
+            relayAfter! >= handshakeTimeout)) {
+      throw ArgumentError.value(
+        relayAfter,
+        'relayAfter',
+        'Must be positive and below handshakeTimeout',
+      );
+    }
+  }
 
+  /// Host-only admission policy. A returning reserved guest still has to
+  /// authenticate its recovery key and generation in HostRoom.attach.
+  final bool Function()? allowNewGuest;
+  static const admissionClosed = 'Room admission closed';
+
+  /// Null keeps the ordinary direct-only peer path. The server and both
+  /// clients must opt in. The host determines the direct connection budget.
+  final Duration? relayAfter;
+
+  /// Bit zero is the host. These read-only masks are zero on guests.
+  int get connectedMask => _host?.connectedMask ?? 0;
+  int get reservedMask => _host?.reservedMask ?? 0;
   final String gameId;
   final int protocolVersion, simulationVersion;
   final SignalingClient signaling;
@@ -128,6 +154,7 @@ final class NetSession<S> {
       _guestTick = 0,
       _sequence = 0,
       _ack = 0;
+  bool _peerEnded = false;
   bool _paused = false, _stopping = false, _renewing = false;
 
   NetStatus get status => _status;
@@ -183,7 +210,11 @@ final class NetSession<S> {
     final requestId = newCredential();
     try {
       final member = await _register(
-        () => signaling.createRoom(spec, requestId: requestId),
+        () => signaling.createRoom(
+          spec,
+          requestId: requestId,
+          relay: relayAfter != null,
+        ),
       );
       if (_stopping) throw StateError('Session closed');
       _membership = member;
@@ -209,7 +240,11 @@ final class NetSession<S> {
     final requestId = newCredential();
     try {
       final member = await _register(
-        () => signaling.joinRoom(roomId, requestId: requestId),
+        () => signaling.joinRoom(
+          roomId,
+          requestId: requestId,
+          relay: relayAfter != null,
+        ),
       );
       if (_stopping) throw StateError('Session closed');
       _membership = member;
@@ -335,7 +370,7 @@ final class NetSession<S> {
           // A failed reconnect still has its previous membership to clean up.
         }
       }
-      if (member == null) return;
+      if (member == null || _peerEnded) return;
       await (member.isHost
               ? signaling.closeRoom(member)
               : signaling.leaveRoom(member))
@@ -358,10 +393,11 @@ final class NetSession<S> {
   }
 
   void _beginGuest(RoomMembership member) {
-    _upstream = _newLink((
-      memberId: member.hostId,
-      generation: member.generation,
-    ), false);
+    _upstream = _newLink(
+      (memberId: member.hostId, generation: member.generation),
+      false,
+      member.relayEnabled,
+    );
     _startPoll(member);
     _timer ??= Timer.periodic(
       const Duration(milliseconds: 8),
@@ -369,19 +405,29 @@ final class NetSession<S> {
     );
   }
 
-  _Link _newLink(GuestConnection key, bool initiator) {
+  _Link _newLink(GuestConnection key, bool initiator, bool relayEnabled) {
     final link = _Link(key, _now);
     _links[key] = link;
     link.deadline = Timer(
       handshakeTimeout,
-      () => _drop(link, 'Direct connection or game handshake timed out'),
+      () => _drop(link, 'Connection or game handshake timed out'),
     );
-    link.peer = Future.sync(
-      () => peers.create(
-        initiator: initiator,
-        onSignal: (signal) => _queueOutgoingSignal(link, signal),
-      ),
-    );
+    void send(PeerSignal signal) => _queueOutgoingSignal(link, signal);
+    final member = _membership!;
+    link.peer = Future.sync(() {
+      if (relayEnabled && member.relayEnabled && relayAfter != null) {
+        return RelayPeer(
+          direct: peers,
+          signaling: signaling,
+          member: member,
+          guestId: initiator ? key.memberId : member.memberId,
+          generation: key.generation,
+          relayAfter: relayAfter!,
+          onSignal: send,
+        );
+      }
+      return peers.create(initiator: initiator, onSignal: send);
+    });
     unawaited(_open(link));
     return link;
   }
@@ -408,7 +454,7 @@ final class NetSession<S> {
         });
       }
     } catch (error) {
-      _drop(link, 'Direct connection failed: $error');
+      _drop(link, 'Peer connection failed: $error');
     }
   }
 
@@ -482,12 +528,22 @@ final class NetSession<S> {
       for (final link in obsolete) {
         _drop(link, 'Superseded negotiation', unregister: false);
       }
-      if (!_links.containsKey(key)) _newLink(key, true);
+      if (!_links.containsKey(key)) _newLink(key, true, event.relayEnabled);
       return;
     }
     final link = _links[key];
+    if (link == null) return;
+    // A stalled RTC operation must not block the host's path selection.
+    if (!member.isHost && event.viaRelay != null) {
+      unawaited(
+        link.peer.then<void>((peer) {
+          if (_owns(link) && peer is RelayPeer) peer.select(event.viaRelay!);
+        }, onError: (Object _) {}),
+      );
+      return;
+    }
     final signal = event.signal;
-    if (link == null || signal == null) return;
+    if (signal == null) return;
     link.incoming = link.incoming.then((_) async {
       if (!_owns(link)) return;
       try {
@@ -537,6 +593,10 @@ final class NetSession<S> {
         throw const FormatException('Incompatible game handshake');
       }
       final token = body['recovery'];
+      if (host.slotFor(link.key.memberId) == null &&
+          allowNewGuest?.call() == false) {
+        throw const FormatException(admissionClosed);
+      }
       final slot = host.attach(
         link.key,
         token == null ? null : readId(token, 'recovery key'),
@@ -597,6 +657,7 @@ final class NetSession<S> {
       final reason = packet.type == PacketType.ended
           ? 'Host closed the room'
           : readString(body['reason'], 'rejection', max: 512);
+      _peerEnded = true;
       _finish(
         packet.type == PacketType.ended ? NetStatus.ended : NetStatus.failed,
         reason,
@@ -911,6 +972,7 @@ final class NetSession<S> {
         () => signaling.joinRoom(
           member.roomId,
           resume: member,
+          relay: relayAfter != null,
           requestId: requestId,
         ),
       );

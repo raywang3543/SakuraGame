@@ -15,11 +15,15 @@ class SceneHost extends StatefulWidget {
     this.sceneKey,
     this.camera,
     this.onTick,
+    this.maxFrameRate = 60,
     this.running = true,
     this.loadingBuilder,
     this.errorBuilder,
     this.viewBuilder,
-  });
+  }) : assert(
+         maxFrameRate == null ||
+             (maxFrameRate > 0 && maxFrameRate < double.infinity),
+       );
 
   final Scene Function() createScene;
 
@@ -34,6 +38,9 @@ class SceneHost extends StatefulWidget {
   final Object? sceneKey;
   final Camera? camera;
   final SceneTickCallback? onTick;
+
+  /// Set to null to align the scene with every display refresh and HUD frame.
+  final double? maxFrameRate;
   final bool running;
   final WidgetBuilder? loadingBuilder;
   final Widget Function(BuildContext, Object)? errorBuilder;
@@ -177,7 +184,7 @@ class _SceneHostState extends State<SceneHost> with WidgetsBindingObserver {
         loadingBuilder: (context, _) =>
             widget.loadingBuilder?.call(context) ?? const SizedBox.expand(),
         autoTick: true,
-        maxFrameRate: 60,
+        maxFrameRate: widget.maxFrameRate,
         onTick: _onSceneTick,
       ),
     );

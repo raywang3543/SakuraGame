@@ -2,6 +2,8 @@
 
 GameAudio 管理一局游戏的背景音乐、短音效、混音设置与音源缓存。包名为 `game_audio`，依赖 Flutter、GameAsset 和 `flutter_soloud`。Flame、Flutter Scene 和 Flutter HUD 可以共用一个会话。
 
+模板使用 `resolution: workspace`。在 `project/pubspec.yaml` 的 `workspace` 同时列出 `game`、`packages/GameAudio` 和 `packages/GameAsset`，然后在 `project/game/` 运行 `flutter pub get`。
+
 ## 详细功能
 
 ### 播放与混音

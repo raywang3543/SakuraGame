@@ -29,30 +29,57 @@ final class SignalingClient {
   final Duration timeout;
   bool _closed = false;
 
-  Future<RoomMembership> createRoom(RoomSpec spec, {String? requestId}) async =>
-      RoomMembership.fromJson(
-        await _request(
-          'POST',
-          ['rooms'],
-          body: {
-            'spec': spec.toJson(),
-            'requestId': requestId ?? newCredential(),
-          },
-        ),
-      );
+  Future<RoomMembership> createRoom(
+    RoomSpec spec, {
+    String? requestId,
+    bool relay = false,
+  }) async => RoomMembership.fromJson(
+    await _request(
+      'POST',
+      ['rooms'],
+      body: {
+        'spec': spec.toJson(),
+        if (relay) 'relay': true,
+        'requestId': requestId ?? newCredential(),
+      },
+    ),
+  );
 
   Future<RoomMembership> joinRoom(
     String roomId, {
     RoomMembership? resume,
+    bool relay = false,
     String? requestId,
   }) async => RoomMembership.fromJson(
     await _request(
       'POST',
       ['rooms', readId(roomId, 'room ID'), 'join'],
-      body: {'requestId': requestId ?? newCredential()},
+      body: {
+        'requestId': requestId ?? newCredential(),
+        if (relay) 'relay': true,
+      },
       credential: resume,
     ),
   );
+
+  Uri get relayUri => _base.replace(
+    scheme: _base.scheme == 'https' ? 'wss' : 'ws',
+    pathSegments: [..._base.pathSegments.where((s) => s.isNotEmpty), 'wire'],
+  );
+
+  Future<void> selectTransport(
+    RoomMembership host,
+    String guestId,
+    int generation, {
+    required bool viaRelay,
+  }) async {
+    await _request(
+      'POST',
+      ['rooms', host.roomId, 'transport'],
+      credential: host,
+      body: {'peerId': guestId, 'generation': generation, 'viaRelay': viaRelay},
+    );
+  }
 
   Future<void> sendSignal(
     RoomMembership from,

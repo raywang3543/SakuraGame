@@ -6,7 +6,7 @@ engine3d 将 Flutter Scene 的实时三维视图接入 Flutter 应用，管理�
 
 - **初始化与预热。** 先等待 `Scene.initializeStaticResources()`，再调用场景工厂和可选的 `prepareScene(scene)`。准备完成后挂载启用预热的 `SceneView`，加载中显示 `loadingBuilder`。初始化或准备失败时进入错误界面，默认界面带重试按钮。
 - **替换及释放。** 改变 `sceneKey` 或使用默认重试按钮会创建新场景。异步初始化使用代次检查，避免旧场景覆盖当前画面。清理依次拆除根节点下的场景内容、调用场景创建时绑定的 `releaseScene`，最后调用 `Scene.dispose()`。替换已挂载场景时，旧资源在该帧视图更新后清理。应用异步加载资源时应在挂载节点前检查自己的资源作用域是否仍存活。
-- **帧更新与暂停。** `SceneView` 的最大帧率设置为 60，`onTick` 收到 `Duration` 类型的累计时间及裁剪到 0–0.05 秒的 delta。宿主通过 `TickerMode` 在后台或 `running: false` 时暂停场景视图的 ticker。若玩法需要随暂停冻结计时，可在回调内累计有效 delta 作为自己的模拟时钟。
+- **帧更新与暂停。** `SceneView` 的最大帧率默认为 60。`maxFrameRate: null` 可取消宿主限帧，实际帧率仍受屏幕刷新率和渲染负载影响。`onTick` 收到 `Duration` 类型的累计时间及裁剪到 0–0.05 秒的 delta。宿主通过 `TickerMode` 在后台或 `running: false` 时暂停场景视图的 ticker。若玩法需要随暂停冻结计时，可在回调内累计有效 delta 作为自己的模拟时钟。
 - **宿主接入。** 输入适配可在同一 tick 中先采样手柄、发布输入帧，再执行业务更新。资源适配可在 `prepareScene` 中创建场景的资源作用域，再在 `releaseScene` 中清理。[GameInput 的 3D 接入设计](../game-input/development-plan.md#3dengine-和-flutter-scene) · [GameAsset 的 3D 接入设计](../game-asset/development-plan.md#3dengine-和-flutter-scene) · [GameNet 的 3D 接入设计](../game-net/development-plan.md#3dengine-和-flutter-scene)
 
 ## 公开 API
@@ -21,6 +21,7 @@ engine3d 将 Flutter Scene 的实时三维视图接入 Flutter 应用，管理�
 | `sceneKey` | `Object?` | 值变化时触发场景替换，也可用于从自定义错误界面触发重试。 |
 | `camera` | `Camera?` | 为视图指定观察相机。 |
 | `onTick` | `SceneTickCallback?` | 接收 `(Duration elapsed, double deltaSeconds)` 并更新玩法与节点。 |
+| `maxFrameRate` | `double?`，默认 `60` | 传入有限正数设置渲染帧率上限，传入 `null` 跟随显示刷新。网络 tick 和固定步长由应用单独管理。 |
 | `running` | `bool`，默认 `true` | 与应用前台状态共同控制场景视图的 ticker。 |
 | `loadingBuilder` | `WidgetBuilder?` | 构建 GPU 初始化、场景准备、视图预热期间的占位内容。 |
 | `errorBuilder` | `Widget Function(BuildContext, Object)?` | 构建错误画面。自定义后可用外部状态更新 `sceneKey` 重试。 |
@@ -106,5 +107,7 @@ Templates/project/packages/engine3d/
 │   └── src/
 │       ├── scene_host.dart
 │       └── vegetation_scene_lighting.dart
-└── pubspec.yaml
+├── pubspec.yaml
+└── test/
+    └── scene_host_test.dart
 ```

@@ -1,4 +1,5 @@
-export 'src/protocol.dart' show RoomSpec, SyncMode, TickSettings;
+export 'src/protocol.dart'
+    show RoomSpec, SyncMode, TickSettings, maxPacketBytes;
 export 'src/session.dart';
 export 'src/signaling/client.dart';
 export 'src/signaling/messages.dart';

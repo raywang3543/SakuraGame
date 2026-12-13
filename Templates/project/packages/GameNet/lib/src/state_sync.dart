@@ -58,7 +58,12 @@ final class StateSync<S> {
       _snapshots.removeFirst();
     }
 
-    _pending.removeWhere((frame) => frame.sequence <= ack);
+    // The host discards late inputs. On an overloaded client an entire
+    // window can arrive late during scene loading. Those ticks are final,
+    // even if no newer sequence was accepted to advance the ACK.
+    _pending.removeWhere(
+      (frame) => frame.sequence <= ack || frame.tick <= tick,
+    );
     simulation.restore(state);
     local = state;
     replayedInputs = _pending.length;

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:game_net/game_net.dart';
@@ -219,7 +220,8 @@ final class _WebRtcTransport implements NetTransport {
   _WebRtcTransport(this._channel) {
     _channel.onMessage = (message) {
       if (message.isBinary ||
-          message.text.length > 64 * 1024 ||
+          message.text.length > maxPacketBytes ||
+          utf8.encode(message.text).length > maxPacketBytes ||
           _messages.isClosed) {
         return;
       }
@@ -244,6 +246,10 @@ final class _WebRtcTransport implements NetTransport {
 
   @override
   Future<void> send(String message) async {
+    if (message.length > maxPacketBytes ||
+        utf8.encode(message).length > maxPacketBytes) {
+      throw const FormatException('Packet exceeds 64 KiB');
+    }
     if (_messages.isClosed ||
         _channel.state != RTCDataChannelState.RTCDataChannelOpen) {
       throw StateError('DataChannel is closed');
