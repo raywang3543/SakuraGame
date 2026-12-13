@@ -8,6 +8,7 @@
 | --- | --- |
 | 每个游戏必选 | `GameAsset`（`game_asset`）提供资源加载，`GameAudio`（`game_audio`）提供音频，`GameInput`（`game_input`）提供输入适配。 |
 | 问卷的游戏维度 | 只选一个宿主。选 2D 时使用 `engine2d`（`kinetic_engine_2d`），选 3D 时使用 `engine3d`（`kinetic_engine_3d`）。 |
+| 明确需要双目 VR 或 WebXR 的 3D 游戏 | 在 `engine3d` 基础上增选 [GameXR](../../../Books/packages/GameXR.md)（`game_xr`），分别列出两个包。记录目标设备、会话模式、权限拒绝和不支持时的入口、真机验收要求。普通 2D、3D 游戏跳过。 |
 | 问卷的游玩模式 | 局域网联机加入 `GameNet`（`game_net`）。采用仓库自带 WebRTC 路线时同时加入 `GameNet/flutter_adapter`（`game_net_flutter`）。 |
 | Agent 按玩法判断 | 需要逐关配置数据时选用 `GameConfig`（`game_config`），其他玩法按配置需求选用。需要行为树协调智能体决策时选用 `GameAI`（`game_ai`）。 |
 

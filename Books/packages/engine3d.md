@@ -20,6 +20,7 @@ engine3d 将 Flutter Scene 的实时三维视图接入 Flutter 应用，管理�
 | `releaseScene` | `void Function(Scene scene)?` | 场景拆除节点后同步释放应用持有的资源。 |
 | `sceneKey` | `Object?` | 值变化时触发场景替换，也可用于从自定义错误界面触发重试。 |
 | `camera` | `Camera?` | 为视图指定观察相机。 |
+| `viewsBuilder` | `SceneViewsBuilder?` | 与 `camera` 互斥。按帧返回 `List<RenderView>`，多个视图共享同一场景和一次逻辑更新。未设置时沿用单相机路径。双目和头显接入见 [GameXR](GameXR.md)。 |
 | `onTick` | `SceneTickCallback?` | 接收 `(Duration elapsed, double deltaSeconds)` 并更新玩法与节点。 |
 | `maxFrameRate` | `double?`，默认 `60` | 传入有限正数设置渲染帧率上限，传入 `null` 跟随显示刷新。网络 tick 和固定步长由应用单独管理。 |
 | `running` | `bool`，默认 `true` | 与应用前台状态共同控制场景视图的 ticker。 |

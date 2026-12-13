@@ -14,13 +14,15 @@ class SceneHost extends StatefulWidget {
     this.releaseScene,
     this.sceneKey,
     this.camera,
+    this.viewsBuilder,
     this.onTick,
     this.maxFrameRate = 60,
     this.running = true,
     this.loadingBuilder,
     this.errorBuilder,
     this.viewBuilder,
-  }) : assert(
+  }) : assert(camera == null || viewsBuilder == null),
+       assert(
          maxFrameRate == null ||
              (maxFrameRate > 0 && maxFrameRate < double.infinity),
        );
@@ -37,6 +39,10 @@ class SceneHost extends StatefulWidget {
   /// Change this value to replace the current scene or retry a failed load.
   final Object? sceneKey;
   final Camera? camera;
+
+  /// Optional multi-view rendering. All views share the scene and one tick.
+  /// Leave unset for the usual single-camera path.
+  final SceneViewsBuilder? viewsBuilder;
   final SceneTickCallback? onTick;
 
   /// Set to null to align the scene with every display refresh and HUD frame.
@@ -180,6 +186,7 @@ class _SceneHostState extends State<SceneHost> with WidgetsBindingObserver {
       child: SceneView(
         _scene!,
         camera: widget.camera,
+        viewsBuilder: widget.viewsBuilder,
         warmUp: true,
         loadingBuilder: (context, _) =>
             widget.loadingBuilder?.call(context) ?? const SizedBox.expand(),
