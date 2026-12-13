@@ -1,0 +1,20 @@
+material {
+  name: "NorthboundFoam",
+  shading_model: unlit,
+  blending: additive,
+  culling: none,
+  depth_layer: 2,
+}
+fragment {
+  #include <noise.glsl>
+  void Surface(inout MaterialInputs material) {
+    vec2 p=GetUV0()*2.-1.;
+    vec4 c=GetVertexColor();
+    float noise=NoiseSimplex2(GetWorldPosition().xz*13.,9);
+    float r=length(p)+noise*.14;
+    float crest=exp(-pow(abs(r-.74)*11.,2.));
+    float foam=(1.-smoothstep(.26,1.,r))*(.46+.39*noise);
+    material.base_color=vec4(c.rgb*c.a*(foam+.31*crest),1.);
+    PrepareMaterial(material);
+  }
+}

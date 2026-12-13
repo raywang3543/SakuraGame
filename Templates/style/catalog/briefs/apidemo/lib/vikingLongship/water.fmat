@@ -1,0 +1,47 @@
+material {
+  name: "NorthboundSea",
+  shading_model: lit,
+  engine_inputs: [ planar_reflection ],
+  parameters: [
+    { type: vec3, name: weather, default: [1,0,0] },
+    { type: float, name: time, default: 0 },
+    { type: vec4, name: keel, default: [0,0,0,1] },
+  ],
+}
+
+fragment {
+  #include <noise.glsl>
+  void Surface(inout MaterialInputs material) {
+    vec3 p=GetWorldPosition(),view=GetViewDirection();
+    vec3 w=material_params.weather;
+    float t=material_params.time;
+    vec2 q=p.xz*vec2(.55,1.68);
+    float swell=NoiseSimplex2(q+vec2(t*.18,t*.53),2);
+    float chop=NoiseSimplex2(q*2.37+vec2(.41,-.68)*t,7);
+    float fine=NoiseSimplex2(q*5.8+vec2(-.55,.84)*t,4);
+    float wave=.65*swell+.29*chop+.16*fine;
+    vec3 air=vec3(.51,.64,.71)*w.x+vec3(.45,.57,.62)*w.y+vec3(.06,.1,.16)*w.z;
+    vec3 reflected=air;
+    float d=length(v_viewvector);
+    if(planar_reflection_info.params.x>.5){
+      vec4 clip=planar_reflection_info.view_projection*vec4(p,1.);
+      vec2 uv=.5+vec2(.5,-.5)*clip.xy/clip.w;
+      vec2 offset=vec2(chop*.007+.002*fine,wave*.038)*min(1.,24./d);
+      reflected=texture(planar_reflection,clamp(uv+offset,.001,.999)).rgb;
+    }
+    float facing=clamp(view.y+.08*wave,0.,1.);
+    float fresnel=.12+.70*pow(1.-facing,4.5);
+    vec3 deep=vec3(.003,.086,.113)*w.x+vec3(.029,.096,.115)*w.y+vec3(.004,.019,.03)*w.z;
+    vec3 col=mix(deep*(.95+.29*wave),reflected*vec3(.74,.89,.94),fresnel);
+    col+=vec3(.0,.011,.018)*(1.-w.z);
+    vec4 keel=material_params.keel;
+    vec2 rel=p.xz-keel.xy;
+    float shadow=length(vec2(dot(rel,keel.zw)/8.5,dot(rel,vec2(keel.w,-keel.z))/2.4));
+    col*=.42+.58*smoothstep(.62,1.29,shadow);
+    float shine=max(0.,dot(reflect(-view,normalize(vec3(chop*.066,1.,wave*.145))),normalize(vec3(.24,.32,1.))));
+    col+=air*(.20*pow(shine,32.)+.42*pow(shine,330.));
+    material.base_color=vec4(0.,0.,0.,1.); material.roughness=1.;
+    material.emissive=mix(col,air,smoothstep(220.,705.,d));
+    PrepareMaterial(material);
+  }
+}

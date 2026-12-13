@@ -1,0 +1,110 @@
+material {
+  name: "NorthboundSurface",
+  shading_model: unlit,
+  culling: none,
+  parameters: [
+    { type: vec3, name: weather, default: [1,0,0] },
+    { type: float, name: time, default: 0 },
+    { type: sampler2d, name: timber, hint: default_white },
+    { type: sampler2d, name: granite, hint: default_white },
+    { type: sampler2d, name: cliff, hint: default_white },
+    { type: sampler2d, name: earth, hint: default_white },
+  ],
+}
+
+vertex {
+  void Vertex(inout VertexInputs vertex) {
+    float kind = vertex.uv1.x;
+    float u = vertex.uv.x, v = vertex.uv.y, t = material_params.time;
+    if (kind > 2.5 && kind < 4.5) {
+      vec3 local = vertex.position;
+      if (kind < 3.5) {
+        float f = sin(3.141593*u);
+        float wind = .145*f*sin(31.416*u+2.*v+.85*t)*sin(2.67*v)+.062*f*sin(28.*u-1.06*t)*v;
+        local += vec3(.678*wind,.055*f*sin(20.*u+t)*v,.735*wind);
+      } else {
+        local.x += .16*u*sin(8.*u-3.*t+.5*v);
+        local.y += .065*u*cos(5.*u-2.*t);
+      }
+      vertex.world_position = (vertex.model_transform*vec4(local,1.)).xyz;
+    }
+  }
+}
+
+fragment {
+  #include <noise.glsl>
+
+  vec3 CanvasColor(vec2 uv) {
+    float panel = fract(uv.x*9.);
+    float seam = min(panel,1.-panel);
+    float fold = .76+.24*smoothstep(.0,.18,seam)+.04*sin(uv.x*61.+uv.y*4.);
+    vec3 c = mix(vec3(.34,.040,.015),vec3(.78,.615,.383),mod(floor(uv.x*9.),2.));
+    vec2 p = abs(uv-vec2(.5,.51))*vec2(1.4,1.);
+    float diamond = abs(p.x*1.26+p.y-.09);
+    float inner = abs(p.x*1.26+p.y-.052);
+    c = mix(c,vec3(.85,.62,.33),.6*(1.-smoothstep(.001,.006,min(diamond,inner))));
+    float hem = min(abs(uv.y-.025),abs(uv.y-.975));
+    float stitch = abs(fract(uv.y*3.)-.02);
+    return c*fold*(.94+.055*NoiseSimplex2(uv*220.,7)+.1*sin(uv.y*13.))
+      *(.78+.22*smoothstep(.0,.006,min(hem,stitch)));
+  }
+
+  vec3 Ground(vec3 p,vec3 n) {
+    vec3 axis = pow(abs(n),vec3(4.));
+    axis /= dot(axis,vec3(1.))+.0001;
+    vec3 macro = texture(cliff,p.zy*.025).rgb*axis.x+texture(cliff,p.xz*.031).rgb*axis.y+texture(cliff,p.xy*.029).rgb*axis.z;
+    vec3 detail = texture(granite,vec2(p.z+.18*p.x,p.y+.05*p.z)*.065).rgb;
+    float luminance=dot(mix(macro,detail,.5),vec3(.3,.55,.15));
+    vec2 fault=vec2(p.z*.105+p.x*.072+p.y*.026,p.y*.037-p.x*.031);
+    float line=.52+.22*NoiseSimplex2(fault,1)+.13*NoiseSimplex2(fault*2.13,3);
+    vec3 stone=vec3(.83,.94,.92)*luminance*luminance*(.36+.78*line);
+    vec3 soil=texture(earth,p.xz*.16).rgb;
+    vec3 moss=mix(soil*soil,vec3(.115,.154,.071),.63);
+    float grass=smoothstep(.55,.87,n.y+.25*(luminance-.45))*smoothstep(-1.,3.,p.y)*(1.-smoothstep(48.,100.,p.y));
+    float snow=smoothstep(80.,142.,p.y+line*38.+sin(p.z*.042)*6.)*smoothstep(.32,.8,n.y+.4*line);
+    return mix(mix(stone,moss,grass),vec3(.68,.74,.76)*(.6+.7*line),snow);
+  }
+
+  void Surface(inout MaterialInputs material) {
+    vec3 p=GetWorldPosition(), n=GetWorldNormal();
+    vec2 uv=GetUV0();
+    float kind=GetUV1().x;
+    vec3 w=material_params.weather;
+    float t=material_params.time;
+    vec3 sun=normalize(vec3(-.68,.56,.47));
+    vec3 light=vec3(.25,.29,.34)+vec3(.75,.625,.44)*max(dot(sun,n),0.);
+    vec3 col=GetVertexColor().rgb;
+    if (kind>6.5) {
+      col*=GetUV1().y*(1.24+.23*sin(p.x*1.42+p.z*.43)+.28*NoiseSimplex2(p.xy*3.,2));
+    } else if(kind>5.5) {
+      col*=vec3(3.,1.8,1.)*(1.+.08*sin(t*8.));
+    } else if(kind>4.5) {
+      float flow=.64+.15*sin(uv.x*190.+2.*sin(uv.y*12.-3.*t))+.11*sin(uv.x*47.+uv.y*8.)+.095*sin(uv.y*123.-t*22.+uv.x*64.);
+      col=vec3(.92,.96,1.)*flow;
+      light=vec3(1.);
+    } else if(kind>3.5) {
+      col=vec3(.52,.08,.027);
+    } else if(kind>2.5) {
+      col=CanvasColor(uv);
+      light=vec3(.69,.63,.56)*(.86+.09*sin(uv.x*15.+2.*uv.y+t*.4));
+    } else if(kind>1.5) {
+      col=Ground(p,n);
+      float shade=.74+.19*NoiseSimplex2(p.xz*.055,7)+.09*NoiseSimplex2(p.zy*.17,4);
+      light*=shade*(.72+.38*smoothstep(0.,49.,p.y))*GetUV1().y;
+    } else if(kind>.5) {
+      vec3 wood=texture(timber,uv).rgb;
+      col*=mix(vec3(.38),wood*wood*1.65,.78)*(.29+.39*smoothstep(.0,1.8,p.y));
+    }
+    vec3 lit=col*(light*w.x+vec3(.56,.67,.72)*w.y+vec3(.117,.176,.29)*w.z);
+    if(kind>5.5 && kind<6.5)lit=col;
+    vec3 mist=vec3(.51,.60,.59)*w.x+vec3(.41,.49,.55)*w.y+vec3(.052,.093,.156)*w.z;
+    float d=length(v_viewvector);
+    float haze=1.-exp(-pow(d*dot(w,vec3(.00197,.003,.0036)),2.10));
+    // Preserve separation between the far ridge and pale sky.
+    if (kind>1.5 && kind<2.5 && d>500.) {
+      haze=min(haze,.87+.08*smoothstep(50.,180.,p.y));
+    }
+    material.base_color=vec4(mix(lit,mist,haze),1.);
+    PrepareMaterial(material);
+  }
+}

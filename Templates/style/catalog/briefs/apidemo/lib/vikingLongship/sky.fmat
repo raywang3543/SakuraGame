@@ -1,0 +1,26 @@
+material {
+  name: "NorthboundSky",
+  parameters: [
+    { type: vec3, name: weather, default: [1,0,0] },
+    { type: float, name: time, default: 0 },
+  ],
+}
+
+sky {
+  #include <noise.glsl>
+  vec3 Sky(vec3 direction){
+    vec3 d=normalize(direction);
+    vec3 w=material_params.weather;
+    float h=max(d.y,0.);
+    vec2 uv=d.xz/(h+.23)+vec2(.003*material_params.time,0.);
+    float cloud=.65*NoiseSimplex2(uv*1.6,1)+.24*NoiseSimplex2(uv*4.,2)+.11*NoiseSimplex2(uv*8.,7);
+    vec3 horizon=vec3(.724,.766,.788)*w.x+vec3(.57,.65,.71)*w.y+vec3(.075,.14,.23)*w.z;
+    vec3 high=vec3(.23,.4,.52)*w.x+vec3(.22,.29,.35)*w.y+vec3(.006,.018,.047)*w.z;
+    vec3 col=mix(horizon,high,smoothstep(.01,.65,h));
+    col+=horizon*(.045+.10*w.y)*cloud;
+    float sun=max(dot(d,normalize(vec3(.19,.27,1.))),0.);
+    col+=w.x*vec3(.125,.075,.052)*pow(sun,19.);
+    col+=w.z*vec3(.66,.83,1.)*(pow(sun,280.)*.65+smoothstep(.9993,.9996,sun));
+    return col;
+  }
+}
