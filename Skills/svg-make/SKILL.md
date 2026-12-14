@@ -24,6 +24,8 @@ if ($LASTEXITCODE -ne 0) { throw "SVG 环境初始化失败" }
 
 ## 按交付目标选择流程
 
+为 SakuraGame 制作游戏资源时，SVG 源稿、场景映射、脚本及预览统一放在 `Tools/Agent/svg-make/<资产名>/`。按[资源目录约定](../implement-game/references/assets.md#资源目录约定)只把确认用于游戏的最终导出结果复制到 `project/arts/`。
+
 | 用户目标 | 从哪里开始 | 停止条件 |
 | --- | --- | --- |
 | 探索风格、规划构图或拆分部件 | 见下方「规划」 | 只要选项就给出选项。需要方案时交付方向或已校验的计划，不继续出图 |

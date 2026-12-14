@@ -58,6 +58,8 @@ python3 -B Skills/publish-game/scripts/install_icon.py "$slug" "$staging_dir"
 
 ## 4. 清理并归档
 
+归档前按[资源目录约定](../implement-game/references/assets.md#资源目录约定)核对 `project/audios/`、`project/arts/` 只含最终导出结果及随附许可。中间产物统一放在 `Tools/Agent/`。确认编译依赖、许可及署名已在应用、插件或计划中保留。清理计划、交付说明中指向临时文件和 `project/review/` 的链接。
+
 归档前检查非标准目录中的测试脚本和临时产物，仅移除确认不参与重新编译、运行或重做的文件。保留运行源码、资源、配置、依赖清单和锁文件、平台工程及重做需要的规划文件。
 
 用第一步的同一个 slug 和游戏 ID 归档：
@@ -66,11 +68,15 @@ python3 -B Skills/publish-game/scripts/install_icon.py "$slug" "$staging_dir"
 python3 -B Skills/publish-game/scripts/archive_game.py "$slug" --game-id "$game_id"
 ```
 
+脚本对照本次 Web 包内的 GameAsset 资源键和文件内容筛选成品。音频匹配 `shared/audio/` 下的相对路径，美术兼容完整分类路径及省略前缀的旧布局。构建转换过的文件可与同键的插件副本比对。未匹配项按原相对路径移至 `Tools/Agent/<slug>-exports-<唯一标识>/`，脚本会输出实际路径。若有未匹配项，核实没有遗漏成品。临时目录会在后续验收收尾时清空。
+
 将工程移入 `Templates/product/` 前，脚本自动清理以下内容，无需手动删除。
+
+- 工程根目录的 `review/`，包括验收报告、录音、截图、日志和测试快照。完成发布前核对后再运行归档。发布检查的临时文件放在 `Tools/Agent/`，归档完成后不要再向源码归档写入检查记录。
 
 - 工程根目录、游戏应用和各 Dart 包下的编译产物、依赖缓存、覆盖率报告及测试目录，包括 `build/`、`.dart_tool/`、`coverage/`、`test/`、`tests/`、`integration_test/` 和 `test_driver/`。
 - Android 测试目录和构建缓存、Apple 平台的 Pods、Flutter 平台临时文件及本机 IDE 生成文件。
 
-脚本先暂存待清理的文件，再将工程移入 `Templates/product/<slug>/`，并将游戏 ID 登记到 `Templates/product/index.json`。脚本在第一步的 `.build-deployment.json` 中填入当前 UTC 时间 `publishedAt`，将记录移到 `GameService/apps/<slug>/`。归档成功后删除暂存内容，失败时随工程恢复。
+脚本先暂存待清理的文件，再将工程移入 `Templates/product/<slug>/`，并将游戏 ID 登记到 `Templates/product/index.json`。脚本在第一步的 `.build-deployment.json` 中填入当前 UTC 时间 `publishedAt`，将记录移到 `GameService/apps/<slug>/`。归档成功后删除验收材料与构建缓存等暂存内容。归档失败时，已移出的文件和目录随工程一并恢复。
 
 交付游戏地址、游戏 ID、图标和源码归档路径。步骤失败时报告已完成的步骤和失败原因。
