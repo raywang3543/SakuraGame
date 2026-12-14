@@ -9,6 +9,8 @@ description: 按 SakuraGame 的游戏计划审查已实现的 Flutter Web 游戏
 
 ## 执行顺序
 
+范围包含 XR 时，按[清单契约](../plan-game/references/plan-contract.md#manifestjson)读取 `displayModes` 和 `xrInputs`，结合旧计划中明确的 XR 需求，逐模式复核 [XR 真机验收](../plan-game/references/acceptance.md#xr-真机验收)。下方的本机试玩链接仅用于本机访问。报告中分开记录普通页面与各 XR 模式的实测环境、结果及缺口。
+
 1. **确定验收范围和版本。** 读取 `project/plans/` 下的 `manifest.json`、`game-design.md`、`development-plan.md`、`plugin-plan.md`、`art-plan.md` 和适用的专项计划。用 `dimension`、`orientation`、`inputMethods`、`playMode` 及计划指定的环境确定检查范围。从核心策划的「硬验收」和开发计划的「验收方案」提取原有 `AC-xx`、`F-xx`、前置条件、操作、阈值和证据。对照[必需品质检查](../plan-game/references/acceptance.md#必需品质检查)补列旧计划遗漏的检查，沿用检查名称。记录实际审查的工程快照或构建产物标识。计划文件缺失时，注明受影响项目并继续可验证的部分。
 2. **复核实现证据和 Web 构建。** 证据与当前审查版本、验收项和目标环境匹配时可复用。按 [实现验收](../implement-game/references/acceptance.md) 补跑缺项，在 `project/game/` 使用现有的 `flutter pub get`、`flutter analyze`、`flutter test` 和 `flutter build web` 检查依赖、测试和构建。通过本地 HTTP 服务打开实际构建产物。计划要求子路径时，按配置的 `--base-href` 验证入口、脚本和资源请求。若正式入口经核实仍是空白模板，将入口可玩性记为失败，无法执行的玩法条目记为未验证。
 3. **验证真实游戏规则。** 有独立规则层时，复用现有测试、自检或重放，按计划的固定种子、初始状态、输入和门槛复核。熟练、弱化和闲置路线按实际设计选用。开放式玩法可以验证里程碑、建造、保存退出或安全停留，无操作失败仅用于策划明确要求的场景。使用与实际游戏相同的规则。

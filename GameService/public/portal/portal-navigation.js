@@ -135,7 +135,7 @@ function gamepadDirection(gamepad) {
   return y < 0 ? 'up' : 'down';
 }
 
-function startGamepadNavigation() {
+function startGamepadNavigation(finishEntry) {
   if (typeof navigator.getGamepads !== 'function') return;
 
   let frame = null;
@@ -178,6 +178,10 @@ function startGamepadNavigation() {
     if (!previous && (direction || confirm || back)) return;
     const last = previous;
     previous = { direction, confirm, back };
+    if (finishEntry && (direction || confirm || back)) {
+      finishEntry();
+      finishEntry = null;
+    }
     if (back && !last?.back) {
       backFromFocus();
     } else if (confirm && !last?.confirm) {
@@ -208,7 +212,7 @@ function startGamepadNavigation() {
   resumePolling();
 }
 
-export function initPortalNavigation() {
+export function initPortalNavigation(finishEntry) {
   const search = document.querySelector('#search');
   // Tab and pointer input keep the native editing behavior.
   search.addEventListener('blur', () => { search.readOnly = false; });
@@ -236,5 +240,5 @@ export function initPortalNavigation() {
     event.preventDefault();
     moveFocus(direction);
   });
-  startGamepadNavigation();
+  startGamepadNavigation(finishEntry);
 }

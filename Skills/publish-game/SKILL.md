@@ -13,7 +13,7 @@ description: 将当前游戏工程作为新游戏发布到 GameService。从策�
 
 - **名字**取 `title`。
 - **描述**取 `originalDescription`。
-- **类型**取 `dimension`，支持 `2d` 和 `3d`。
+- **类型**取 `dimension`，支持 `2d` 和 `3d`。XR 游戏仍归入 `3d`，核对验收报告已覆盖[各模式的真机检查](../plan-game/references/acceptance.md#xr-真机验收)。WebXR 跨设备游玩时，在交付信息中注明可信 HTTPS 入口及已验证的设备和浏览器。
 - **游戏库主背景音乐**取 `mainBgm`，有配乐时核对它与音频计划和 GameAsset 的 `assets/shared/audio/` 下的路径一致，例如 `music/theme.mp3`。无配乐时省略。构建后脚本会检查指定的文件，归档后在游戏库聚焦新卡片，确认循环播放的是所选曲目。
 
 清单缺失或字段无效时，先补齐策划信息。Slug、游戏 ID 和图标使用用户为本次发布指定的内容，其余按下列规则准备。

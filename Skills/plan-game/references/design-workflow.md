@@ -48,6 +48,8 @@
 
 使用问卷约定的横屏或竖屏 Web、单机或局域网和输入方式。用户明确要求试玩广告时，读 [试玩广告规范](../../../Templates/style/docs/game/references/game-playable-ad.md)，应用 [试玩广告验收](acceptance.md#试玩广告) 分支。如果策划需要深入处理经济、系统反馈或玩家感知，再查 [游戏设计原则](../../../Templates/style/docs/game/references/game-design-system.md)。
 
+选择 XR 时，按[清单中的各模式](plan-contract.md#manifestjson)分别规划玩家视点、场景尺度、可触及范围、移动与回正、操作反馈和[界面操作映射](plan-contract.md#界面操作映射)。横竖屏用于普通网页，手机双目另核对横屏分屏布局，头显按设备视图取景。在美术计划中标明双眼可读性、空间界面距离和适用的透视背景要求。开发计划写明目标设备与浏览器、所需权限、模式切换与失败回退，按 [XR 真机验收](acceptance.md#xr-真机验收)安排性能预算和证据。
+
 ## 2. 定稿前按需查参考
 
 以 Brief 的画风和题材为输入，按 [参考选择规则](art-references.md#按-brief-选参考) 查阅美术规范及适用的专项材料。优先查看用户指定的参考和当前工程的现有内容。需要本地演示时，从 [briefs.json](../../../Templates/style/catalog/briefs/briefs.json) 按效果名称选条目，查看对应的描述、截图和代码。实际采纳的资料登记到 `references/art/index.md`。

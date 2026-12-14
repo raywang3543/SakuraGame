@@ -11,6 +11,8 @@ description: 按 SakuraGame 已有的 game-design、manifest 和专项计划实�
 
 先读取 `project/plans/plugin-plan.md`，进入适用的资源步骤时按需创建当前工程下的目录。只有清单列有 `game_asset` 时才创建 `project/audios/` 和 `project/arts/`，列有 `game_config` 时才创建 `project/configs/`，列有 `game_ai` 时才创建 `project/AIs/`。先将本次计划要接入的文件保存到对应目录，再将运行时所需文件复制到 `project/packages/` 中对应的插件，保留源文件。更新时先改源文件，再复制更新对应的插件副本。资源登记与运行时加载使用插件内的副本。
 
+计划包含 XR 时，核对[模式与交互字段](../plan-game/references/plan-contract.md#manifestjson)和插件清单，按 [GameXR 接入说明](../../Books/packages/GameXR.md)配置 `engine3d` 与 `GameXR`。按模式实现 `xrInputs` 和普通入口的 `inputMethods`。手机双目使用 `XRMobileVR` 和 `XRSceneHost`。WebXR 通过 `XRWebSession.supported` 检测，在用户操作中启动对应的 `XRMode.vr`、`XRMode.ar` 或 `XRMode.mr` 会话，按实际能力处理扩展和权限。避免与普通视图同时驱动同一场景，失败和退出时释放资源并恢复入口。
+
 ## 执行顺序
 
 1. **读取计划并开始实现。** 直接读 `project/plans/game-design.md`、`project/plans/manifest.json`、适用的专项计划与本地引用，按计划中的游戏维度、平台、玩法、输入、锁定需求和验收编号推进。以 `project/game/pubspec.yaml` 和应用入口为工程接入点。使用 GameConfig 时按配置计划重建全部配置和关卡。局域网按计划中的传输方式、信令和目标人数实现，采用替代路线时使用计划内的能力依据。读取未决事项，先推进已有明确设计的部分。

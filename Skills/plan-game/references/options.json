@@ -3,6 +3,20 @@
     "2d": "2D",
     "3d": "3D"
   },
+  "displayModes": {
+    "standard_3d": "普通 3D",
+    "mobile_vr": "手机双目 VR",
+    "webxr_vr": "WebXR VR（虚拟现实）",
+    "webxr_ar": "WebXR AR（增强现实）",
+    "webxr_mr": "WebXR MR（混合现实）"
+  },
+  "xrInputs": {
+    "head_rotation": "头部转动",
+    "gaze": "凝视交互",
+    "xr_controller": "XR 控制器",
+    "hand_tracking": "手势追踪",
+    "position_tracking": "空间位置追踪"
+  },
   "genre": {
     "platformer": "平台跳跃",
     "action": "动作",

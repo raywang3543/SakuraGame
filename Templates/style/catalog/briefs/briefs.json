@@ -43,5 +43,10 @@
     "description": "四季小树。陶盆里的小树每 10.8 秒走过一年，春天开花，夏日池塘泛起涟漪，秋叶转红飘落，冬雪覆上枝头，池水结冰又消融。Dart 和 Flutter Scene 用实例化网格驱动花叶生长与飘落，自定义材质绘制陶土、树皮、池面和积雪。点选四季跳转，空格或播放按钮暂停和继续，拖拽或方向键旋转，滚轮、双指或加减键缩放。",
     "codePath": "apidemo/lib/fourSeasons/main.dart",
     "screenshotPath": "fourSeasons.webp"
+  },
+  "paperCity": {
+    "description": "纸上都市。拖动珊瑚色纸环，住宅、咖啡馆和钟楼从书页上立起，树冠像折扇一样张开，百叶窗打开露出小猫。Dart 按拉环位置计算折墙和屋顶的角度，Flutter Scene 用印刷图集、纸张纹理与实时阴影表现立体书。松手停在当前位置，完全展开后可拖动画面环绕观看。支持自动预览、暂停、重置和随拖动速度变化的纸声。",
+    "codePath": "apidemo/lib/paperCity/main.dart",
+    "screenshotPath": "paperCity.webp"
   }
 }

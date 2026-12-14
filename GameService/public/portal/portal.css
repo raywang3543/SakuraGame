@@ -183,6 +183,41 @@ main {
   white-space: nowrap;
 }
 
+.release-pending .game-library { opacity: 0; }
+
+/* Let the spring travel past the grid edges without changing track sizes. */
+.is-tv .game-library.is-entering {
+  margin: calc(-1 * var(--section-gap)) calc(-1 * var(--outer-x));
+  padding: calc(4px + var(--section-gap)) calc(4px + var(--outer-x));
+  overflow-x: hidden;
+}
+
+/* Keep the last partially visible row clipped at its normal scroll boundary. */
+.is-tv .game-library.entry-scrollable {
+  margin-bottom: 0;
+  padding-bottom: 4px;
+}
+
+.is-entering .game-card:first-of-type {
+  z-index: 2;
+}
+
+.is-entering .game-card:first-of-type::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 3px #d2ffff, inset 0 0 24px 4px #40c7ffab;
+  opacity: 0;
+  animation: release-glow 350ms 500ms;
+}
+
+@keyframes release-glow {
+  0%, 100% { opacity: 0; }
+  25% { opacity: 1; }
+}
+
 .game-library {
   container-type: inline-size;
   position: relative;
@@ -263,6 +298,20 @@ main {
 /* Keep one continuous gradient behind the first visible cover and its text. */
 .game-card:not([hidden]) ~ .game-card .card-copy {
   background: linear-gradient(155deg, #172847, #101a2e 72%);
+}
+
+/* Keep the copy panel flush with the edges while its text is counter-scaled. */
+.is-entering .game-card ~ .game-card .card-copy {
+  position: relative;
+  isolation: isolate;
+  transform-origin: bottom center;
+}
+.is-entering .game-card ~ .game-card .card-copy::before {
+  content: "";
+  position: absolute;
+  inset: 0 -150%;
+  background: inherit;
+  z-index: -1;
 }
 
 .is-tv .game-card { cursor: pointer; }

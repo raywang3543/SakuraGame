@@ -10,6 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_scene: 0.24.3
+  flutter_soloud: ^5.5.2
   hooks: ^2.0.2
   vector_math: ^2.4.3
 
@@ -27,3 +28,4 @@ flutter:
     - lib/giantTreehouse/assets/
     - lib/tidelightIsle/assets/
     - lib/fourSeasons/assets/
+    - lib/paperCity/assets/

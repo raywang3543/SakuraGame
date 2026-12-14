@@ -5,6 +5,8 @@
 ## manifest.json
 
 - 必填 `schemaVersion: 1`、`projectSlug`、`title`、`originalDescription`、`gameplaySummary`、`dimension`、`genre`、`artStyle`、`theme`、`orientation`、`targetPlatform: "web"`、`playMode`、`inputMethods` 和 `camera`。
+- 3D 新计划增加 `displayModes`，填第 3A 题选中的非空、去重 ID 数组。选了 XR 时增加 `xrInputs` 对象，键恰好是已选的各 XR 模式 ID，值为对应 3B 答案的非空、去重 ID 数组。只选普通 3D 时省略 `xrInputs`，2D 省略两个字段。ID 取自[选项表](options.json)，按 [3D 条件题](intake.md#3d-条件题)核对组合。
+- 旧版 3D 计划缺少 `displayModes` 时，先核对已有策划和插件清单。无 XR 需求按普通 3D 处理，有明确 XR 需求则沿用已有模式与交互，信息有歧义时只补问影响本次任务的部分。无关的局部修改无需迁移。
 - 有背景音乐时按[音频计划](audio-planning.md)填写 `mainBgm`，指定游戏库聚焦该游戏时循环播放的曲目。无配乐时省略该字段。
 - slug 使用小写字母、数字和连字符。保留 `genreNotes`、`artStyleNotes`、`themeNotes` 中的用户细节。自定义主要玩法类型填 `genre: "custom"`，并在 `genreNotes` 中保存非空的用户原文。
 - `artStyle` 和 `theme` 必须填写最终采用的选项 ID。自定义画风填 `artStyle: "custom"`，并在 `artStyleNotes` 中保存非空的用户原文。自定义题材填 `theme: "custom"`，原文写入必填的 `themeNotes`。`artStyleSelection` 和 `themeSelection` 均为可选字段。记录来源时，用户交给 Agent 决定的填 `auto`，用户直接选定的填对应的最终 ID。
@@ -12,6 +14,19 @@
 - `references` 保存实际使用的参考数组，条目至少有 `id`、`purpose`、`path` 或 `url`。本地路径指向真实存在的计划内文件。引用仓库内的选项图、文字规范或案例设计时，各用自己的参考 ID，`path` 指向 `references/art/index.md` 或单项说明。说明中记录原件的仓库相对路径，文字资料注明采用的章节。每张生成的策划效果图各填一条 `"kind": "concept-art"`，沿用索引中对应的参考 ID，`path` 直接指向 `references/art/` 内各自的图文件。网络资料也可用描述文件加原始 URL。
 - `handoffBlockers` 为可选字符串数组，随计划交付，记录仍需解决的锁定需求冲突或使核心方案无法实施的前置条件。一项写清受影响的需求、证据与待决事项。完成调整后更新关联文档，再清除对应条目。
 - 选择局域网时追加 `network`，填写 `maxPlayers`、`relationship`、`joinFlow`、`disconnectPolicy`、`syncMode`、`transport` 和 `signaling`。`signaling` 说明部署、浏览器访问和建房发现路径。仓库自带路线填 `transport: "webrtc"`，人数取 2–4，`syncMode` 取 `frame` 或 `state`。已确认的替代路线填 `transport: "custom"`，用 `transportDetails` 说明传输方式及与 GameNet 的边界，用 `capabilityReference` 引用 `references` 中有本地文件的 ID，依据需覆盖选定浏览器和目标人数。
+
+普通 3D、手机双目和头显 VR 共存的清单片段如下。
+
+```json
+{
+  "dimension": "3d",
+  "displayModes": ["standard_3d", "mobile_vr", "webxr_vr"],
+  "xrInputs": {
+    "mobile_vr": ["head_rotation", "gaze"],
+    "webxr_vr": ["head_rotation", "xr_controller"]
+  }
+}
+```
 
 ## game-design.md
 
@@ -35,7 +50,9 @@
 
 ### 界面操作映射
 
-在 `game-design.md` 的「操作手感」中，按界面状态列出玩家可执行的每项操作。每行写「界面状态、操作、预期结果」，再为 `inputMethods` 中的每一项单列一栏。盘点本作实际提供的主菜单、游玩 HUD、设置、弹窗、结算和异常恢复界面；静音与恢复声音、确认与取消、失败后重试等操作均计入。仅供阅读的文字和装饰不需要映射。
+XR 游戏按模式拆表。普通界面（含网页入口、回退界面和普通 3D 玩法）按下方逐输入规则分列。设备特有的会话启动和授权动作写在对应 XR 表的入口行。各 XR 模式按 `xrInputs` 写明视角与移动、指向、选择、取消和退出等操作的组合路径，以及追踪中断后的恢复方式。每套承诺独立可用的组合都要覆盖该模式的全部操作。若只选了追踪能力，补齐实际触发方式并标明依据，无法完成必要操作时向用户确认取舍。
+
+在 `game-design.md` 的「操作手感」中，按普通界面的状态列出玩家可执行的每项操作。普通界面表每行写「界面状态、操作、预期结果」，再为 `inputMethods` 中的每一项单列一栏。盘点本作实际提供的主菜单、游玩 HUD、设置、弹窗、结算和异常恢复界面；静音与恢复声音、确认与取消、失败后重试等操作均计入。仅供阅读的文字和装饰不需要映射。
 
 每格写出只用该输入方式即可完成操作的具体路径。可以直接绑定按键，也可以通过焦点导航到控件再激活；采用导航时写清入口、移动焦点及激活方式。例如，若本作采用此方案，静音与恢复声音可映射为键盘按 `M`、鼠标点击声音按钮、触屏轻点声音按钮、手柄用十字键选中声音按钮后按南键。两个切换方向都要能操作，并能识别当前状态。
 

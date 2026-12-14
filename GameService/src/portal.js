@@ -153,6 +153,7 @@ async function servePortal(root, req, res, { indexPage = 'index.html', workspace
   }
   const games = (await scanGames(root, { indexPage, iconsRoot })).map((game, id, sorted) => ({
     ...game, id, eager: id < eagerIconCount, featured: id === 0 && sorted.length >= 4,
+    releaseKey: `${game.gameId || game.slug}:${game.publishedAt}`,
   }));
   const render = await template();
   const html = render({

@@ -57,11 +57,13 @@ test('the home page escapes game text and sees new and removed deployments', asy
   const audio = 'assets/packages/game_asset/assets/shared/audio';
   await fs.mkdir(path.join(f.root, 'new-game', audio), { recursive: true });
   await fs.writeFile(path.join(f.root, 'new-game', audio, 'theme.mp3'), 'music');
-  await fs.writeFile(path.join(f.root, 'new-game/.build-deployment.json'), JSON.stringify({ gameId, type: '3d', mainBgm: 'theme.mp3' }));
+  const publishedAt = '2026-01-01T00:00:00Z';
+  await fs.writeFile(path.join(f.root, 'new-game/.build-deployment.json'), JSON.stringify({ gameId, publishedAt, type: '3d', mainBgm: 'theme.mp3' }));
   html = await (await fetch(f.url)).text();
   assert.ok(html.includes(`data-bgm="/new-game/${audio}/theme.mp3"`));
   assert.match(html, /id="music-toggle"/);
   assert.ok(html.includes(`data-game-id="${gameId}"`));
+  assert.ok(html.includes(`data-release-key="${gameId}:${Date.parse(publishedAt)}"`));
   assert.match(html, /data-type="3d"/);
   assert.match(html, /3D · 网页游戏/);
   assert.match(html, /aria-label="开始游戏：/);
@@ -91,6 +93,7 @@ test('icons, favicons, local fonts and ZIP downloads have correct responses', as
     ['/_portal/heading.ttf', 'font/ttf'],
     ['/_portal/portal.js', 'application/javascript'],
     ['/_portal/portal-audio.js', 'application/javascript'],
+    ['/_portal/portal-release-animation.js', 'application/javascript'],
     ['/_portal/empty-library.svg', 'image/svg+xml'],
     ['/_portal/card-surface.webp', 'image/webp'],
     ['/_portal/empty-slot.webp', 'image/webp'],
@@ -133,16 +136,20 @@ test('games are ordered by latest publication and a republish moves a game to th
     await fs.writeFile(path.join(directory, 'index.html'), `<title>Game ${i}</title>`);
     await fs.writeFile(path.join(directory, '.build-deployment.json'), JSON.stringify({ publishedAt: `2026-01-0${i}T00:00:00Z` }));
   }
-  function slugs(html) {
+  function slugs(html, latestKey) {
     assert.equal((html.match(/data-featured/g) || []).length, 1);
     assert.match(html, /<article class="game-card" data-featured[^>]+aria-labelledby="game-0"/);
+    const keys = [...html.matchAll(/data-release-key="([^"]+)"/g)].map(match => match[1]);
+    assert.equal(keys.length, 4);
+    assert.ok(html.includes(`data-latest="${keys[0]}"`));
+    assert.equal(keys[0], latestKey);
     return [...html.matchAll(/href="\/(published-\d)\/"/g)].map(match => match[1]);
   }
-  assert.deepEqual(slugs(await (await fetch(f.url)).text()), [
+  assert.deepEqual(slugs(await (await fetch(f.url)).text(), `published-4:${Date.parse('2026-01-04T00:00:00Z')}`), [
     'published-4', 'published-3', 'published-2', 'published-1',
   ]);
   await fs.writeFile(path.join(f.root, 'published-1/.build-deployment.json'), JSON.stringify({ publishedAt: '2026-01-05T00:00:00Z' }));
-  assert.deepEqual(slugs(await (await fetch(f.url)).text()), [
+  assert.deepEqual(slugs(await (await fetch(f.url)).text(), `published-1:${Date.parse('2026-01-05T00:00:00Z')}`), [
     'published-1', 'published-4', 'published-3', 'published-2',
   ]);
 });

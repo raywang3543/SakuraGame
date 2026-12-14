@@ -1,5 +1,6 @@
 import { focusControl, initPortalNavigation } from './portal-navigation.js';
 import { initPortalAudio } from './portal-audio.js';
+import { initReleaseAnimation } from './portal-release-animation.js';
 
 (() => {
   const library = document.querySelector('#games');
@@ -194,6 +195,7 @@ import { initPortalAudio } from './portal-audio.js';
   document.querySelector('#game-tools').hidden = false;
   document.querySelector('.page-shell').classList.add('is-tv');
   const [firstCard] = refresh();
-  initPortalNavigation();
+  const finishEntry = initReleaseAnimation(library, cards, refresh, Boolean(search.value.trim()));
+  initPortalNavigation(finishEntry);
   if (document.activeElement === document.body && !location.hash) focusControl(firstCard?.querySelector('.launch'));
 })();

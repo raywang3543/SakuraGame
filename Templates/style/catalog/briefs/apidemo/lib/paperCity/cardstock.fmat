@@ -1,0 +1,69 @@
+material {
+  name: "PopUpCardstock",
+  shading_model: lit,
+  culling: none,
+  parameters: [
+    { type: sampler2d, name: press, hint: default_white },
+  ],
+}
+
+fragment {
+  float speckle(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+
+  float contact(vec2 p, vec2 center, vec2 radius) {
+    vec2 d = (p - center) / radius;
+    return exp(-dot(d,d) * 2.6);
+  }
+
+  void Surface(inout MaterialInputs material) {
+    vec3 p = GetWorldPosition();
+    vec3 n = GetWorldNormal();
+    if (dot(n, GetViewDirection()) < 0.) n = -n;
+    vec3 ink = texture(press, GetUV0()).rgb;
+    vec3 base = GetVertexColor().rgb * pow(ink,vec3(2.2));
+    float shade = 1.;
+    if (frag_info.casts_shadow > .5) shade = SampleShadow(v_position,n);
+    vec3 sky = mix(vec3(.49,.47,.43),vec3(.65,.624,.575),.5+.5*n.y);
+    vec3 key = vec3(.607,.581,.545) * max(0., dot(n,normalize(vec3(-1.,2.,1.))));
+    vec3 fill = vec3(.112,.126,.139) * max(0., dot(n,normalize(vec3(5.,6.,-4.))));
+    vec3 light = sky + key * shade + fill;
+    vec2 sheet = p.xz + p.y * vec2(.39,.93);
+    float grain = speckle(floor(sheet*184.))-.5;
+    float fibre = speckle(floor(sheet*vec2(32.,96.)))-.5;
+    if (p.y < -.01) {
+      vec2 offset = p.xz + vec2(6.,1.);
+      float sunny = exp(-dot(offset,offset)/132.);
+      base = mix(vec3(.569,.533,.471),vec3(.716,.660,.564),sunny);
+      vec2 q = max(abs(p.xz-vec2(.085,-.065))-vec2(6.43,3.89),0.);
+      base *= 1.-.32*exp(-dot(q,q)/.14);
+      base *= 1.+grain*.04+fibre*.026;
+    } else if (p.y > .399 && p.y < .449 && n.y > .96) {
+      // Soft contact ink where each model is pasted to the book.
+      vec2 v = p.xz;
+      float a = contact(v, vec2(-4.2,-.53),vec2(1.19,1.26))
+              + contact(v, vec2(-2.7,-.75),vec2(1.08,1.18))
+              + contact(v, vec2(.09,.39),vec2(1.875,1.325))
+              + contact(v, vec2(3.16,-1.27),vec2(1.13,1.25))
+              + contact(v, vec2(-5.5,-1.61),vec2(1.,.73))
+              + contact(v, vec2(-1.45,-2.73),vec2(.89,.66))
+              + contact(v, vec2(4.7,-2.41),vec2(.85,.63))
+              + contact(v, vec2(5.33,-1.5),vec2(.7,.52))
+              + contact(v, vec2(4.54,1.47),vec2(.73,.54))
+              + contact(v, vec2(-5.59,1.18),vec2(.63,.47));
+      base *= 1.-.27*a;
+    }
+    vec3 result = base * light * (1.+grain*.036+fibre*.016);
+    // Keep the cream leaves warm even in direct sunlight.
+    vec3 excess = max(vec3(0.),result-.84);
+    result += excess / (1. + 3.5 * excess) - excess;
+    material.base_color = vec4(0.,0.,0.,1.);
+    material.specular = 0.;
+    material.roughness = 1.;
+    material.emissive = result;
+    PrepareMaterial(material);
+  }
+}

@@ -11,6 +11,20 @@
   <link rel="apple-touch-icon" href="/icons/site/favicon-192.png">
   <link rel="preload" href="/_portal/heading.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="/_portal/portal.css">
+  {{#if count}}
+  <script data-latest="{{games.[0].releaseKey}}">
+    // Avoid painting the final grid before the entry animation is ready.
+    // If the module fails to load, fall back to the server-rendered links.
+    try {
+      const seen = JSON.parse(localStorage.getItem('portal.seenReleases') || '[]');
+      if (!seen.includes(document.currentScript.dataset.latest)) {
+        const root = document.documentElement;
+        root.classList.add('release-pending');
+        setTimeout(() => root.classList.replace('release-pending', 'release-static'), 500);
+      }
+    } catch {}
+  </script>
+  {{/if}}
   <script type="module" src="/_portal/portal.js"></script>
 </head>
 <body>
