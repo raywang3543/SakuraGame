@@ -1,0 +1,51 @@
+material {
+  name: "QingchengAir",
+  shading_model: unlit,
+  blending: alpha,
+  culling: none,
+  parameters: [
+    { type: vec4, name: weather, default: [1,1,1,0] },
+    { type: float, name: time, default: 0 },
+    { type: vec3, name: eye, default: [0,0,0] },
+  ],
+}
+
+vertex {
+  void Vertex(inout VertexInputs vertex){
+    vec3 p=vertex.position;
+    float t=material_params.time;
+    float seed=vertex.uv1.y;
+    float kind=vertex.uv1.x;
+    vec3 eye=material_params.eye;
+    vec2 q=vertex.uv-.5;
+    vec3 axis=vec3(.006,0.,0.);
+    vec3 longAxis=vec3(.016,-.36,.0);
+    if(kind<.5){
+      p+=vec3(.68,-8.7,.18)*t;
+    }else if(kind<1.5){
+      p+=vec3(.32*t+sin(t+seed),-.77*t,.65*cos(seed+t));
+      axis=vec3(.077*cos(t+seed),.04,.065*sin(t+seed));
+      longAxis=vec3(.054*sin(4.*t+seed),.067*cos(3.*t+seed),-.07);
+    }else{
+      p+=vec3(sin(t*1.6+seed),.34*cos(t*2.8+seed),cos(t+seed));
+      axis=vec3(.022,0.,.013);
+      longAxis=vec3(0.,.024,.0);
+    }
+    p=mod(p-eye+vec3(9.,4.,9.),vec3(18.,8.,18.))-vec3(9.,4.,9.)+eye;
+    vertex.world_position=p+q.x*axis+q.y*longAxis;
+  }
+}
+
+fragment {
+  void Surface(inout MaterialInputs material){
+    vec4 w=material_params.weather;
+    float kind=GetUV1().x,seed=GetUV1().y;
+    float fade=1.-smoothstep(.26,.5,length(GetUV0()-.5));
+    float d=length(v_viewvector);
+    fade*=smoothstep(.48,1.5,d)*(1.-smoothstep(6.5,9.,d));
+    if(kind<.5)fade*=.45*max(w.w,step(seed,1.1)*w.z);
+    if(kind>1.5)fade*=w.x*(1.-w.w);
+    material.base_color=vec4(GetVertexColor().rgb,fade);
+    PrepareMaterial(material);
+  }
+}

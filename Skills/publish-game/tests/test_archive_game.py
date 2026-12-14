@@ -26,9 +26,11 @@ class ArchiveTest(unittest.TestCase):
         self.keep = [
             'pubspec.yaml', 'pubspec.lock', 'plans/manifest.json', 'game/pubspec.yaml',
             'game/lib/main.dart', 'game/assets/test/image.png', 'game/lib/build/data.dart',
+            'game/assets/review/icon.png', 'game/shaders/example.frag',
             'packages/net/flutter_adapter/pubspec.yaml', 'packages/net/flutter_adapter/lib/net.dart',
         ]
         self.remove = [
+            'review/report.md', 'review/evidence/recording.wav',
             '.dart_tool/package_config.json', 'game/build/web/main.dart.js',
             'game/test/unit.dart', 'game/integration_test/smoke.dart', 'game/test_driver/main.dart',
             'game/coverage/lcov.info', 'game/macos/Pods/file', 'game/.flutter-plugins-dependencies',
@@ -39,6 +41,64 @@ class ArchiveTest(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(name)
         (self.project / archive_game.MARKER).write_text(self.record)
+
+    def write(self, path, data):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+
+    def test_only_final_exports_are_archived(self):
+        bundle = self.workspace / 'GameService/apps/sample/assets/packages/game_asset/assets'
+        assets = self.project / 'packages/GameAsset/assets'
+        for source, key in (
+            ('audios/music/theme.mp3', 'shared/audio/music/theme.mp3'),
+            ('audios/sfx/hit.wav', 'shared/audio/sfx/hit.wav'),
+            ('arts/models/scenes/a.lighting.json', '3d/models/scenes/a.lighting.json'),
+            ('arts/3d/models/a.glb', '3d/models/a.glb'),
+            ('arts/icon.png', 'shared/images/icon.png'),
+            ('arts/fonts/OFL.txt', 'shared/fonts/OFL.txt'),
+            ('arts/2d/shaders/paper.frag', '2d/shaders/paper.frag'),
+        ):
+            content = key.encode()
+            self.write(self.project / source, content)
+            self.write(assets / key, content)
+            self.write(bundle / key, b'compiled' if key.endswith('.frag') else content)
+
+        extra = ['audios/stems/hit.wav', 'audios/music/old.mp3', 'audios/mix.py',
+                 'arts/prints/icon.png', 'arts/source/hero.svg', 'arts/models/build.py',
+                 'arts/3d/models/a.lighting.json', 'arts/images/icon.png']
+        for name in extra:
+            self.write(self.project / name, b'preview')
+        self.write(assets / 'shared/audio/music/old.mp3', b'preview')
+        self.write(self.workspace / 'Tools/Agent/another-task/notes', b'keep')
+        archive_game.archive(self.workspace, 'sample', self.game_id)
+        temp, = (self.workspace / 'Tools/Agent').glob('sample-exports-*')
+        self.assertEqual((self.workspace / 'Tools/Agent/another-task/notes').read_bytes(), b'keep')
+        for name in extra:
+            self.assertFalse((self.destination / name).exists(), name)
+            self.assertEqual((temp / name).read_bytes(), b'preview')
+        self.assertFalse((self.destination / 'arts/prints').exists())
+        self.assertTrue((self.destination / 'arts/icon.png').is_file())
+        self.assertEqual((self.destination / 'arts/2d/shaders/paper.frag').read_bytes(),
+                         b'2d/shaders/paper.frag')
+        self.assertEqual(sum(p.is_file() for root in ['arts', 'audios']
+                             for p in (self.destination / root).rglob('*')), 7)
+
+    def test_links_and_unmatched_exports_without_bundle(self):
+        outside = self.workspace / 'outside'
+        self.write(outside / 'keep', b'untouched')
+        for name in ['arts', 'review']:
+            if name == 'review':
+                (self.project / name).rename(self.project / 'old-results')
+            (self.project / name).symlink_to(outside, target_is_directory=True)
+        self.write(self.project / 'audios/unconfirmed.wav', b'unknown')
+        archive_game.archive(self.workspace, 'sample', self.game_id)
+        self.assertEqual((outside / 'keep').read_bytes(), b'untouched')
+        for name in ['arts', 'audios', 'review']:
+            self.assertFalse((self.destination / name).is_symlink())
+            self.assertFalse((self.destination / name).exists())
+        temp, = (self.workspace / 'Tools/Agent').glob('sample-exports-*')
+        self.assertTrue((temp / 'arts').is_symlink())
+        self.assertEqual((temp / 'audios/unconfirmed.wav').read_bytes(), b'unknown')
 
     def test_clean_archive(self):
         (self.project / 'game/external').symlink_to(self.workspace, target_is_directory=True)
@@ -57,10 +117,13 @@ class ArchiveTest(unittest.TestCase):
                          {self.game_id: 'sample'})
 
     def test_index_failure_restores_excluded_files(self):
+        self.write(self.project / 'audios/stems/take.wav', b'backup')
         with patch.object(archive_game, 'write_atomic', side_effect=OSError('index failure')):
             with self.assertRaisesRegex(OSError, 'index failure'):
                 archive_game.archive(self.workspace, 'sample', self.game_id)
         self.assertFalse(self.destination.exists())
+        self.assertEqual((self.project / 'audios/stems/take.wav').read_bytes(), b'backup')
+        self.assertFalse(list((self.workspace / 'Tools/Agent').glob('sample-exports-*')))
         for name in self.keep + self.remove:
             self.assertEqual((self.project / name).read_text(), name)
         self.assertEqual((self.project / archive_game.MARKER).read_text(), self.record)

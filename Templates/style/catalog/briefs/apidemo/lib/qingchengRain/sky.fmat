@@ -1,0 +1,23 @@
+material {
+  name: "QingchengSky",
+  parameters: [
+    { type: vec4, name: weather, default: [1,1,1,0] },
+    { type: float, name: time, default: 0 },
+  ],
+}
+
+sky {
+  #include <noise.glsl>
+  vec3 Sky(vec3 direction) {
+    vec3 d=normalize(direction);
+    vec4 w=material_params.weather;
+    float h=max(d.y,.0);
+    float cloud=NoiseSimplex2(d.xz/(h+.13)*2.+vec2(material_params.time*.013,0.),3);
+    float clearDay=smoothstep(.95,1.5,w.x);
+    vec3 high=mix(vec3(.73,.87,.85),vec3(.23,.56,.82),clearDay);
+    vec3 horizon=vec3(.91,1.,.96);
+    vec3 sky=mix(horizon,high,smoothstep(.02,.81,h))+.12*cloud;
+    float sun=max(0.,dot(d,normalize(vec3(.53,1.,-.47))));
+    return sky*(1.-.48*w.w)+vec3(.98,.89,.63)*w.x*pow(sun,16.);
+  }
+}

@@ -4,6 +4,7 @@
 import argparse
 from contextlib import ExitStack
 from datetime import datetime, timezone
+import filecmp
 from pathlib import Path
 import sys
 import tempfile
@@ -40,30 +41,90 @@ PLATFORM_EXCLUDES = {
 }
 
 
-def stage_cleanup(project, app, staging, rollback):
-    # Match package roots only. Runtime assets can also be named build or test.
-    def raise_error(error):
-        raise error
+def raise_error(error):
+    raise error
 
+
+def final_exports(project, web):
+    """Match exports to the actual GameAsset bundle, including older flat art layouts."""
+    bundle = web / 'assets/packages/game_asset/assets'
+    if not bundle.exists() and not bundle.is_symlink():
+        return set()
+    if bundle.resolve() != bundle or not bundle.is_dir():
+        raise ValueError(f'无效的发布资源目录：{bundle}')
+
+    keep = set()
+    for directory, _, files in bundle.walk(on_error=raise_error):
+        for name in files:
+            if name.startswith('.'):
+                continue
+            built = directory / name
+            if built.is_symlink() or not built.is_file():
+                continue
+            key = built.relative_to(bundle)
+            if key.is_relative_to('shared/audio'):
+                candidates = [project / 'audios' / key.relative_to('shared/audio')]
+            else:
+                # e.g. 3d/models/scenes/a.glb, models/scenes/a.glb or a.glb.
+                candidates = [project.joinpath('arts', *key.parts[i:]) for i in range(len(key.parts))]
+            for path in candidates:
+                if path.resolve() != path or not path.is_file():
+                    continue
+                # Flutter can transform a shader or font while building the Web bundle.
+                original = project / 'packages/GameAsset/assets' / key
+                if filecmp.cmp(path, built, shallow=False) or (
+                    original.resolve() == original and original.is_file()
+                    and filecmp.cmp(path, original, shallow=False)
+                ):
+                    keep.add(path)
+                    keep.update(project / parent for parent in path.relative_to(project).parents)
+                    break
+    return keep
+
+
+def stage_cleanup(project, app, staging, rollback, web):
+    # Only filter these two project roots. Runtime directories can also be named review or test.
+    keep = final_exports(project, web)
+    extras = staging / 'exports'
     for directory, dirs, files in project.walk(on_error=raise_error):
         package = directory in (project, app) or 'pubspec.yaml' in files
         for name in dirs + files:
             path = directory / name
-            if not (
+            relative = path.relative_to(project)
+            if relative.parts[0] in ('audios', 'arts'):
+                if path in keep:
+                    continue
+                saved = extras / relative
+            elif (
                 name in {'.DS_Store', '__pycache__'}
+                or (directory == project and name == 'review')
                 or (package and (name in PACKAGE_EXCLUDES or name.endswith('.iml')))
                 or (path.is_relative_to(app) and path.relative_to(app).as_posix() in PLATFORM_EXCLUDES)
             ):
+                saved = staging / 'discard' / relative
+            else:
                 continue
             if name in dirs:
                 dirs.remove(name)
-            saved = staging / path.relative_to(project)
             saved.parent.mkdir(parents=True, exist_ok=True)
             path.rename(saved)
             rollback.callback(saved.rename, path)
 
+    if not extras.exists():
+        return None
+    agent = staging.parent / 'Tools/Agent'
+    if agent.resolve() != agent:
+        raise ValueError(f'临时目录不能是符号链接：{agent}')
+    agent.mkdir(parents=True, exist_ok=True)
+    temporary = agent / f'{web.name}-exports-{uuid.uuid4().hex}'
+    require_unused_path(temporary)
+    extras.rename(temporary)
+    rollback.callback(temporary.rename, extras)
+    return temporary
+
 
 def archive(workspace, slug, game_id):
+    workspace = workspace.resolve()
     with publication_lock(workspace):
         app, _ = find_project(workspace)
         project = workspace / 'project'
@@ -96,7 +157,7 @@ def archive(workspace, slug, game_id):
             tempfile.TemporaryDirectory(dir=workspace, prefix='.archive-') as staging,
             ExitStack() as rollback,
         ):
-            stage_cleanup(project, app, Path(staging), rollback)
+            extras = stage_cleanup(project, app, Path(staging), rollback, marker.parent)
             project.rename(destination)
             rollback.callback(destination.rename, project)
             write_atomic(index_path, json_bytes(index))
@@ -114,6 +175,8 @@ def archive(workspace, slug, game_id):
                 rollback.callback(write_atomic, archived_record, original_record)
                 archived_record.rename(marker)
             rollback.pop_all()
+    if extras is not None:
+        print(f'未匹配到发布资源的文件已移至临时目录：{extras}')
     return destination
 
 

@@ -1,0 +1,72 @@
+material {
+  name: "QingchengBrook",
+  shading_model: lit,
+  culling: none,
+  engine_inputs: [ planar_reflection ],
+  parameters: [
+    { type: vec4, name: weather, default: [1,1,1,0] },
+    { type: float, name: time, default: 0 },
+  ],
+}
+
+fragment {
+  #include <noise.glsl>
+  vec3 Fog(vec3 p, vec3 color) {
+    vec4 w=material_params.weather;
+    float t=material_params.time;
+    float d=length(v_viewvector);
+    float veil=NoiseSimplex2(p.xz*.094+vec2(.052*t,p.y*.12),3);
+    float depth=max(d-2.,0.)*(.041+.006*veil)*w.y;
+    float density=1.-exp(-depth*depth*.74);
+    vec3 air=mix(vec3(.48,.69,.62),vec3(.34,.46,.49),w.w);
+    air=mix(air,vec3(.59,.72,.77),clamp((w.x-1.)*2.,0.,1.));
+    air=mix(air,vec3(.60,.71,.68),smoothstep(1.5,2.25,w.y));
+    return mix(color,air,max(density,smoothstep(37.,51.,d)));
+  }
+
+  float ripple(vec2 q,float t){
+    vec2 id=floor(q);
+    float seed=fract(sin(dot(id,vec2(23.81,41.1)))*581.32);
+    float age=fract(seed+t*.74);
+    float radius=length(fract(q)-.5+.23*vec2(sin(seed*31.),cos(seed*14.)));
+    float wave=radius-.32*age;
+    return (1.-age)*exp(-abs(wave)*46.)*cos(wave*177.);
+  }
+  void Surface(inout MaterialInputs material) {
+    vec3 p=GetWorldPosition(), eye=GetViewDirection();
+    vec4 w=material_params.weather;
+    vec2 uv=GetUV0();
+    float t=material_params.time;
+    float rapid=smoothstep(.11,.74,uv.y);
+    float impact=GetUV1().y;
+    vec2 st=vec2(uv.x*3.,p.z-p.y);
+    float wave=NoiseSimplex2(st*vec2(2.4,4.8)-vec2(.22,t*1.24),7);
+    float chop=NoiseSimplex2(st*vec2(5.8,14.)-vec2(-.59,t*3.57),5);
+    float rings=ripple(p.xz*1.14,t)*w.z+w.w*ripple(p.xz*2.4,t*1.61);
+    float swell=.55*wave+.24*chop+.48*rings;
+    vec3 reflected=vec3(.19,.32,.26);
+    if(planar_reflection_info.params.x>.5){
+      vec4 clip=planar_reflection_info.view_projection*vec4(p,1.);
+      vec2 ref=.5+vec2(.5,-.5)*clip.xy/clip.w;
+      reflected=texture(planar_reflection,clamp(ref+vec2(chop*.009,swell*.052),.002,.998)).rgb;
+    }
+    float edge=smoothstep(.61,.97,abs(uv.x));
+    vec3 deep=mix(vec3(.008,.092,.081),vec3(.078,.136,.084),edge);
+    float caustic=pow(max(0.,1.-abs(wave+chop*.46)),14.);
+    float fresnel=.19+.63*pow(1.-clamp(eye.y+.16*swell,0.,1.),3.);
+    vec3 water=mix(deep*(.82+.21*wave+.23*caustic),reflected*vec3(.77,.93,.91),fresnel);
+    float ribbon=NoiseSimplex2(vec2(st.x*24.+.6*wave,st.y*1.4-4.*t),6);
+    float froth=NoiseSimplex2(vec2(st.x*19.,st.y*33.-t*14.),5);
+    float white=rapid*(.15+.18*ribbon+.07*wave)+impact*(.17+.18*froth+.09*wave);
+    white+=.52*smoothstep(.49,.71,ribbon)*rapid+.14*rings;
+    white+=.55*smoothstep(.12,.57,impact)*(1.-rapid)*smoothstep(-.2,.59,froth);
+    water*=1.-.36*rapid;
+    white+=.24*smoothstep(.81,.91,chop+.23*wave);
+    water=mix(water,vec3(.67,.82,.79),clamp(white,0.,.94));
+    material.base_color=vec4(0.,0.,0.,1.);
+    material.specular=0.;
+    material.roughness=1.;
+    material.emissive=Fog(p,water*(1.-.18*w.w));
+    PrepareMaterial(material);
+  }
+}

@@ -1,0 +1,52 @@
+material {
+  name: "QingchengCanopy",
+  shading_model: unlit,
+  culling: none,
+  alpha_to_coverage: true,
+  parameters: [
+    { type: vec4, name: weather, default: [1,1,1,0] },
+    { type: float, name: time, default: 0 },
+    { type: sampler2d, name: branches, hint: default_white },
+  ],
+}
+
+vertex {
+  void Vertex(inout VertexInputs vertex) {
+    vec3 p=vertex.position;
+    float t=material_params.time;
+    float wave=sin(t*1.42+p.x+p.z*.58)+.3*sin(3.8*t+p.y*4.);
+    float bend=vertex.uv.y*vertex.uv.y*(1.+.56*material_params.weather.w);
+    p+=vec3(.067,-.021,.024)*bend*wave;
+    vertex.world_position=(vertex.model_transform*vec4(p,1.)).xyz;
+  }
+}
+
+fragment {
+  #include <noise.glsl>
+  vec3 Fog(vec3 p, vec3 color) {
+    vec4 w=material_params.weather;
+    float t=material_params.time;
+    float d=length(v_viewvector);
+    float veil=NoiseSimplex2(p.xz*.094+vec2(.052*t,p.y*.12),3);
+    float depth=max(d-2.,0.)*(.041+.006*veil)*w.y;
+    float density=1.-exp(-depth*depth*.74);
+    vec3 air=mix(vec3(.48,.69,.62),vec3(.34,.46,.49),w.w);
+    air=mix(air,vec3(.59,.72,.77),clamp((w.x-1.)*2.,0.,1.));
+    air=mix(air,vec3(.60,.71,.68),smoothstep(1.5,2.25,w.y));
+    return mix(color,air,max(density,smoothstep(37.,51.,d)));
+  }
+
+  void Surface(inout MaterialInputs material) {
+    vec2 uv=GetUV0();
+    vec4 tex=texture(branches,vec2((uv.x+GetUV1().x)/3.,1.-uv.y));
+    if(tex.a<.12) discard;
+    vec3 p=GetWorldPosition();
+    vec4 w=material_params.weather;
+    float shafts=smoothstep(.13,.69,NoiseSimplex2((p.xz-p.y*vec2(.53,-.47))*.66,4));
+    float glow=pow(max(0.,dot(-GetViewDirection(),normalize(vec3(.53,1.,-.47)))),4.);
+    vec3 light=vec3(.51,.63,.54)*(1.-.26*w.w)+vec3(1.64,1.42,.68)*w.x*(shafts+.57*glow);
+    vec3 leaves=GetVertexColor().rgb*GetUV1().y*tex.rgb*light;
+    material.base_color=vec4(Fog(p,leaves),smoothstep(.14,.72,tex.a));
+    PrepareMaterial(material);
+  }
+}
