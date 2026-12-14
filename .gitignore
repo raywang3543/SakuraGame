@@ -4,5 +4,6 @@ work-log/
 Tools/Agent/
 Templates/product/
 /project/
+/Releases/
 __pycache__/
 *.py[cod]

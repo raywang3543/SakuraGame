@@ -1,6 +1,6 @@
 ---
 name: release-game
-description: 将 SakuraGame 工作区当前开发的 Flutter 游戏打包成安卓 APK、iOS IPA、MacOS 应用、Windows 客户端或 Bilibili Toy Web ZIP。用于导出单个游戏的本地 Release 包，按项目生成包名并提示缺失的签名材料。
+description: 将 SakuraGame 工作区当前开发的 Flutter 游戏打包成安卓 APK、iOS IPA、MacOS 应用、Windows 客户端或 Bilibili Toy Web 项目和 ZIP。用于导出单个游戏的本地 Release 产物，按项目保存到 Releases 目录并提示缺失的签名材料。
 ---
 
 # 打包游戏 Release 版
@@ -15,7 +15,7 @@ description: 将 SakuraGame 工作区当前开发的 Flutter 游戏打包成安�
 | iOS | `ios` | 按分发描述文件导出的 IPA |
 | MacOS | `macos` | Developer ID 签名的 .app，未公证 |
 | Windows | `windows` | ZIP，含已签名的 EXE、DLL 和 data 等运行文件 |
-| Bilibili Toy | `toy` | Flutter Web ZIP，根目录含 index.html，使用相对资源路径 |
+| Bilibili Toy | `toy` | 编译后的 `web/` 目录及同内容的 ZIP，根目录含 `index.html`，使用相对资源路径 |
 
 ## 2. 确定工程和签名
 
@@ -31,7 +31,7 @@ description: 将 SakuraGame 工作区当前开发的 Flutter 游戏打包成安�
 - **iOS** 需要 Mac、Xcode、钥匙串中的 Apple Distribution 证书及私钥，以及已安装且匹配包名和证书的分发描述文件（`.mobileprovision`）。多个匹配项时用环境变量 `SAKURA_IOS_PROFILE_UUID` 和 `SAKURA_APPLE_CERT_SHA1` 指定描述文件 UUID 和证书指纹。按描述文件类型导出 App Store Connect、Ad Hoc 或企业分发包。
 - **MacOS** 需要 Mac、Xcode 和钥匙串中的 Developer ID Application 证书及私钥。多个证书时设置 `SAKURA_APPLE_CERT_SHA1`。
 - **Windows** 需要 Windows 主机、Visual Studio 的 C++ 桌面开发工具和 PATH 中的 Windows SDK SignTool。将代码签名证书及私钥导入当前用户的个人证书库，设置 `SAKURA_WINDOWS_CERT_SHA1` 为证书的 SHA-1 指纹。签名摘要使用 SHA-256。
-- **Bilibili Toy** 无需原生签名或平台登录。只导出本地 ZIP，不上传、预览或提交审核。
+- **Bilibili Toy** 无需原生签名或平台登录。仅在本地导出 Web 项目和 ZIP，不上传、预览或提交审核。
 
 ## 3. 构建与交付
 
@@ -41,6 +41,8 @@ description: 将 SakuraGame 工作区当前开发的 Flutter 游戏打包成安�
 python3 -B Skills/release-game/scripts/release_game.py --platform android
 ```
 
-用户在终端直接运行脚本时可省略 `--platform`，脚本会显示相同的五项菜单。可用 `--workspace` 指定仓库根目录，`--output-dir` 指定产物根目录。
+用户在终端直接运行脚本时可省略 `--platform`，脚本会显示相同的五项菜单。可用 `--workspace` 指定仓库根目录。
 
-默认输出到 `GameClient/Build/Release/<包名>/<平台参数>/<时间戳>/`。每次构建独立保存。成功后交付所选平台、完整包名、签名情况和本次产物的绝对路径。失败时说明失败步骤和缺失项，不引用旧包。此技能只做本地构建，不安装、不发布到 GameService，也不归档或替换工作工程。
+构建成功后，将本次产物保存到仓库根目录下的 `Releases/<projectSlug>/<平台参数>/<时间戳>/`。项目目录名取自清单的 `projectSlug`，传入 `--project-slug` 时使用该值。每次构建独立保存。仅在用户明确指定其他输出位置时，使用 `--output-dir` 替换 `Releases/` 根目录，保留其下的目录结构。
+
+交付前核对本次目录中的产物。原生平台应有以完整包名命名的 APK、IPA、.app 或 Windows ZIP。Bilibili Toy 应同时有 `web/index.html`、配套资源和 `<包名>.zip`。向用户报告所选平台、完整包名、签名情况和本次产物的绝对路径，Toy 同时列出 Web 目录和 ZIP 的路径。失败时说明失败步骤和缺失项，不引用旧包。此技能只做本地构建，不安装、不发布到 GameService，也不归档或替换工作工程。

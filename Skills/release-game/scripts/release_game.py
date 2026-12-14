@@ -301,7 +301,8 @@ def release(args, platform):
             source, legacy = find_project(workspace)
             manifest = project / 'plans/manifest.json'
             plan = read_metadata(manifest) if manifest.is_file() else {}
-            package = package_name(args.project_slug or plan.get('projectSlug'))
+            slug = args.project_slug or plan.get('projectSlug')
+            package = package_name(slug)
             print(f'平台：{PLATFORMS[platform]}  包名：{package}', flush=True)
             properties = android_signing(source, package, args) if platform == 'android' else None
             certificate = windows_certificate() if platform == 'windows' else None
@@ -313,12 +314,22 @@ def release(args, platform):
             prepare = Path(__file__).resolve().parents[2] / 'implement-game/scripts/prepare_config.py'
             subprocess.run([sys.executable, '-B', str(prepare), '--project', str(staged)], check=True)
         artifact = build(app, platform, package, plan, properties, certificate)
-        root = args.output_dir or workspace / 'GameClient/Build/Release'
-        destination = root.expanduser().resolve() / package / platform / datetime.now().strftime('%Y%m%d-%H%M%S-%f')
-        destination.mkdir(parents=True)
+        root = args.output_dir or workspace / 'Releases'
+        directory = root.expanduser().resolve() / slug / platform
+        directory.mkdir(parents=True, exist_ok=True)
+        destination = directory / datetime.now().strftime('%Y%m%d-%H%M%S-%f')
         result = destination / (package + artifact.suffix)
-        shutil.move(artifact, result)
+        # 在目标磁盘上备齐产物后再整体交付，避免只留下 ZIP 或不完整的 Web 目录。
+        with TemporaryDirectory(prefix='.release-', dir=directory) as temp:
+            bundle = Path(temp) / 'bundle'
+            bundle.mkdir()
+            shutil.move(artifact, bundle / result.name)
+            if platform == 'toy':
+                shutil.move(app / 'build/web', bundle / 'web')
+            bundle.rename(destination)
         print(f'Release 产物：{result}')
+        if platform == 'toy':
+            print(f'Web 项目：{destination / "web"}')
 
 
 def main():
@@ -329,7 +340,7 @@ def main():
     parser.add_argument('--android-key-properties', type=Path, help='安卓正式签名配置文件路径')
     parser.add_argument('--generate-android-signing', action='store_true',
                         help='仅在用户已明确同意后使用，缺少安卓签名时生成并保存')
-    parser.add_argument('--output-dir', type=Path, help='指定产物根目录')
+    parser.add_argument('--output-dir', type=Path, help='指定产物根目录（默认为工作区下的 Releases）')
     args = parser.parse_args()
     try:
         platform = args.platform or choose_platform()
