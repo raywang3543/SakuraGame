@@ -11,11 +11,40 @@ class ScenePage extends StatefulWidget {
 }
 
 class _ScenePageState extends State<ScenePage> {
+  Animation<double>? _entrance;
+  bool _showScene = false;
+
   @override
   void initState() {
     super.initState();
     // Several scenes consume every key. Handle Escape before their Focus nodes.
     FocusManager.instance.addEarlyKeyEventHandler(_escape);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_showScene) return;
+    final animation = ModalRoute.of(context)?.animation;
+    if (animation == null) {
+      _showScene = true;
+      return;
+    }
+    if (animation == _entrance) return;
+    _entrance?.removeStatusListener(_onTransition);
+    _entrance = animation;
+    animation.addStatusListener(_onTransition);
+    _onTransition(animation.status);
+  }
+
+  void _onTransition(AnimationStatus status) {
+    if (status != AnimationStatus.completed) return;
+    // Submit the final slide frame before scene initialization can block it.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _showScene || _entrance?.isCompleted != true) return;
+      _entrance?.removeStatusListener(_onTransition);
+      setState(() => _showScene = true);
+    });
   }
 
   KeyEventResult _escape(KeyEvent event) {
@@ -29,6 +58,7 @@ class _ScenePageState extends State<ScenePage> {
 
   @override
   void dispose() {
+    _entrance?.removeStatusListener(_onTransition);
     FocusManager.instance.removeEarlyKeyEventHandler(_escape);
     super.dispose();
   }
@@ -84,7 +114,16 @@ class _ScenePageState extends State<ScenePage> {
       body: LayoutBuilder(
         builder: (context, constraints) => MediaQuery(
           data: MediaQuery.of(context).copyWith(size: constraints.biggest),
-          child: SizedBox.expand(child: brief.scene),
+          child: SizedBox.expand(
+            child: _showScene
+                ? brief.scene
+                : const Center(
+                    child: CircularProgressIndicator(
+                      color: Colors.white70,
+                      semanticsLabel: '正在加载场景',
+                    ),
+                  ),
+          ),
         ),
       ),
     );

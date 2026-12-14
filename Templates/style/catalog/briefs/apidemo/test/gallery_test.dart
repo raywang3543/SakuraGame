@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:apidemo/catalog.dart';
 import 'package:apidemo/main.dart';
+import 'package:apidemo/scene_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -63,6 +64,53 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('Scene mounts only after the last entrance frame', (
+    tester,
+  ) async {
+    var builds = 0;
+    final entry = Brief(
+      'sample',
+      '场景名称',
+      '',
+      '',
+      Builder(
+        builder: (_) {
+          builds++;
+          return const Text('正在演示');
+        },
+      ),
+    );
+    await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    const half = Duration(milliseconds: 400);
+    Future<void> enterHalfway() async {
+      final route = PageRouteBuilder<void>(
+        transitionDuration: half * 2,
+        pageBuilder: (_, _, _) => ScenePage(entry),
+      );
+      navigator.push(route);
+      await tester.pump();
+      await tester.pump(half);
+      expect(route.animation!.status, AnimationStatus.forward);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(builds, 0);
+    }
+
+    await enterHalfway();
+    navigator.pop();
+    await tester.pumpAndSettle();
+    expect(builds, 0);
+
+    await enterHalfway();
+    await tester.pump(half + const Duration(milliseconds: 16));
+    final page = tester.element(find.byType(ScenePage));
+    expect(ModalRoute.of(page)!.animation!.isCompleted, isTrue);
+    expect(builds, 0);
+    await tester.pump();
+    expect(builds, 1);
+    expect(find.text('正在演示'), findsOneWidget);
+  });
 
   testWidgets(
     'Back and Escape both pop a scene, with dialog taking precedence',
