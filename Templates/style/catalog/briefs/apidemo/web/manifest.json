@@ -1,11 +1,11 @@
 {
-    "name": "apidemo",
-    "short_name": "apidemo",
+    "name": "效果演示",
+    "short_name": "效果演示",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#25262d",
+    "theme_color": "#25262d",
+    "description": "浏览并体验交互式游戏场景和视觉效果。",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -44,9 +44,14 @@ void main() {
         MaterialApp(home: Gallery(load: () async => briefs!)),
       );
       await tester.pumpAndSettle();
+      expect(find.text('效果演示'), findsOneWidget);
+      expect(
+        find.image(const AssetImage('assets/app_icon.png')),
+        findsOneWidget,
+      );
       expect(find.text('${scenes.length} 个场景'), findsOneWidget);
       expect(find.text('星落湖面'), findsOneWidget);
-      expect(find.byType(Image), findsWidgets);
+      expect(find.byType(Image), findsAtLeast(2));
       expect(tester.takeException(), isNull);
       for (final term in ['青城山', 'QingchengRain']) {
         await tester.enterText(find.byType(TextField), term);

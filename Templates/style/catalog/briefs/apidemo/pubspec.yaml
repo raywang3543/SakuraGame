@@ -23,6 +23,7 @@ flutter:
   uses-material-design: true
   assets:
     - flutter_scene_generated/
+    - assets/app_icon.png
     - assets/briefs/
     - assets/voxelWoodland/
     - lib/vikingLongship/textures/

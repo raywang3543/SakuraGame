@@ -8,6 +8,7 @@ import 'scene_page.dart';
 
 void main() => runApp(const ApiDemoApp());
 
+const _appName = '效果演示';
 const _accent = Color(0xffc84437);
 const _ink = Color(0xff20232a);
 const _secondary = Color(0xff626670);
@@ -19,7 +20,7 @@ class ApiDemoApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'API Demo · 演示库',
+      title: _appName,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: _accent, primary: _accent),
@@ -70,10 +71,15 @@ class _GalleryState extends State<Gallery> {
     final heading = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(Icons.filter_vintage_rounded, color: _accent, size: 33),
+        Image.asset(
+          'assets/app_icon.png',
+          width: 36,
+          height: 36,
+          excludeFromSemantics: true,
+        ),
         const SizedBox(width: 10),
         const Text(
-          '演示库',
+          _appName,
           style: TextStyle(
             fontWeight: FontWeight.w700,
             fontSize: 26,

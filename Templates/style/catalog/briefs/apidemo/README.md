@@ -1,4 +1,4 @@
-# API Demo 演示库
+# 效果演示
 
 在 `apidemo/` 下执行下列命令启动演示库。
 
@@ -7,7 +7,7 @@ flutter pub get
 flutter run -d macos
 ```
 
-也可执行 `flutter build macos --release`，双击 `build/macos/Build/Products/Release/apidemo.app`。macOS 的 Info.plist 已启用 Flutter GPU。
+也可执行 `flutter build macos --release`，双击 `build/macos/Build/Products/Release/效果演示.app`。macOS 的 Info.plist 已启用 Flutter GPU。
 
 首页支持按名称、效果键和介绍搜索。点击卡片进入场景，右上角可查看介绍。点击左上角「演示库」或按 Esc 返回，保留搜索和滚动位置。独立演示仍可通过 `flutter run -d macos -t lib/qingchengRain/main.dart` 等命令运行。
 
