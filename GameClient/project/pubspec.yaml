@@ -66,6 +66,7 @@ flutter:
 
   assets:
     - assets/return_home.js
+    - assets/pointer_lock.js
 
   # To add assets to your application, add an assets section, like this:
   # assets:

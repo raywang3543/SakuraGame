@@ -53,14 +53,14 @@ class MainFlutterWindow: NSWindow {
         let args = call.arguments as? [String: String],
         let url = args["url"].flatMap({ URL(string: $0) }),
         let home = args["home"].flatMap({ URL(string: $0) }),
-        let shortcut = args["shortcut"]
+        let shortcut = args["shortcut"], let pointerLock = args["pointerLock"]
       else {
         result(FlutterError(code: "open_failed", message: "无法打开游戏", details: nil))
         return
       }
       if self.gameWindow == nil {
         self.gameWindow = GameWindow(
-          screen: screen, url: url, home: home, shortcut: shortcut
+          screen: screen, url: url, home: home, shortcut: shortcut, pointerLockScript: pointerLock
         ) { [weak self] in
           self?.gameWindow = nil
           self?.makeKeyAndOrderFront(nil)
@@ -76,16 +76,20 @@ class MainFlutterWindow: NSWindow {
 
 private final class GameWindow: NSWindow, WKNavigationDelegate {
   private let game: WKWebView
+  private let pointerLock: PointerLockController
   private let home: URL
   private let launchURL: URL
   private var onClose: (() -> Void)?
   private var previousOptions: NSApplication.PresentationOptions?
 
-  init(screen: NSScreen, url: URL, home: URL, shortcut: String, onClose: @escaping () -> Void) {
+  init(screen: NSScreen, url: URL, home: URL, shortcut: String, pointerLockScript: String,
+       onClose: @escaping () -> Void) {
     self.home = home
     self.launchURL = url
     self.onClose = onClose
     let configuration = WKWebViewConfiguration()
+    pointerLock = PointerLockController(gameURL: url)
+    pointerLock.install(in: configuration.userContentController, script: pointerLockScript)
     configuration.userContentController.addUserScript(
       WKUserScript(source: shortcut, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
     )
@@ -113,11 +117,21 @@ private final class GameWindow: NSWindow, WKNavigationDelegate {
   }
 
   override func resignKey() {
+    pointerLock.releaseCapture()
     if let options = previousOptions {
       NSApp.presentationOptions = options
       previousOptions = nil
     }
     super.resignKey()
+  }
+
+  override func sendEvent(_ event: NSEvent) {
+    if pointerLock.handle(event) { return }
+    // Let the game and the long-press return shortcut see the original Escape first.
+    super.sendEvent(event)
+    if event.type == .keyDown && event.keyCode == 53 {
+      pointerLock.releaseCapture()
+    }
   }
 
   override func performKeyEquivalent(with event: NSEvent) -> Bool {
@@ -127,6 +141,7 @@ private final class GameWindow: NSWindow, WKNavigationDelegate {
         close()
         return true
       case "r":
+        pointerLock.releaseCapture()
         game.reload()
         return true
       default: break
@@ -136,12 +151,21 @@ private final class GameWindow: NSWindow, WKNavigationDelegate {
   }
 
   override func close() {
+    pointerLock.uninstall(from: game.configuration.userContentController)
     game.navigationDelegate = nil
     game.stopLoading()
     super.close()
     let callback = onClose
     onClose = nil
     callback?()
+  }
+
+  func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+    pointerLock.releaseCapture()
+  }
+
+  func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+    pointerLock.releaseCapture(notifyPage: false)
   }
 
   private func portalPath(_ url: URL) -> String {

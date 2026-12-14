@@ -141,6 +141,7 @@ class _GameWebViewState extends State<GameWebView> {
 
   late final WebViewController _controller;
   late final _returnHomeScript = rootBundle.loadString('assets/return_home.js');
+  late final _pointerLockScript = rootBundle.loadString('assets/pointer_lock.js');
   late Uri _loadingUrl;
   Uri? _failedUrl;
   bool _loadedInitialPage = false;
@@ -235,8 +236,8 @@ class _GameWebViewState extends State<GameWebView> {
     return NavigationDecision.prevent;
   }
 
-  Future<String> _shortcut(String path) async {
-    final script = await _returnHomeScript;
+  Future<String> _gameScript(Future<String> source, String path) async {
+    final script = await source;
     final home = jsonEncode(widget.initialUrl.toString());
     return '$script($home, ${jsonEncode(path)});';
   }
@@ -244,12 +245,16 @@ class _GameWebViewState extends State<GameWebView> {
   Future<void> _openGame(Uri page, String path) async {
     _openingGame = true;
     try {
-      final script = await _shortcut(path);
+      final script = await _gameScript(_returnHomeScript, path);
+      final pointerLock = defaultTargetPlatform == TargetPlatform.macOS
+          ? await _gameScript(_pointerLockScript, path)
+          : null;
       if (!mounted) return;
       await _nativeGame.invokeMethod<void>('open', {
         'url': page.toString(),
         'home': widget.initialUrl.toString(),
         'shortcut': script,
+        if (pointerLock != null) 'pointerLock': pointerLock,
       });
     } on PlatformException {
       if (mounted) {
@@ -265,7 +270,7 @@ class _GameWebViewState extends State<GameWebView> {
   Future<void> _installReturnHomeShortcut(String url) async {
     final path = _gamePath(Uri.tryParse(url));
     if (path == null) return;
-    final script = await _shortcut(path);
+    final script = await _gameScript(_returnHomeScript, path);
     if (mounted) await _controller.runJavaScript(script);
   }
 
