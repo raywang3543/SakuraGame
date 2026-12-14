@@ -7,18 +7,18 @@ void main() => runApp(
   const MaterialApp(
     title: '月下焰火',
     debugShowCheckedModeBanner: false,
-    home: _NightDemo(),
+    home: NightDemo(),
   ),
 );
 
-class _NightDemo extends StatefulWidget {
-  const _NightDemo();
+class NightDemo extends StatefulWidget {
+  const NightDemo({super.key});
 
   @override
-  State<_NightDemo> createState() => _NightDemoState();
+  State<NightDemo> createState() => _NightDemoState();
 }
 
-class _NightDemoState extends State<_NightDemo> {
+class _NightDemoState extends State<NightDemo> {
   late final Future<NightScene> _loading = _load();
   NightScene? _night;
   bool _playing = true;

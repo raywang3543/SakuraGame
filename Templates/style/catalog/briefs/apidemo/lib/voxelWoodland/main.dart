@@ -7,18 +7,18 @@ import 'valley.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(
-    const MaterialApp(debugShowCheckedModeBanner: false, home: _WoodlandView()),
+    const MaterialApp(debugShowCheckedModeBanner: false, home: WoodlandView()),
   );
 }
 
-class _WoodlandView extends StatefulWidget {
-  const _WoodlandView();
+class WoodlandView extends StatefulWidget {
+  const WoodlandView({super.key});
 
   @override
-  State<_WoodlandView> createState() => _WoodlandViewState();
+  State<WoodlandView> createState() => _WoodlandViewState();
 }
 
-class _WoodlandViewState extends State<_WoodlandView> {
+class _WoodlandViewState extends State<WoodlandView> {
   final _keys = <PhysicalKeyboardKey>{};
   late final Future<WoodlandValley> _load;
   WoodlandValley? _valley;

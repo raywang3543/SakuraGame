@@ -111,7 +111,13 @@ class Trail {
   double ground(double d) {
     final a = d.abs(), edge = (d - creek).abs() - radius;
     final hill = max(0.0, a - 1.06);
-    final far = d * creek > 0 ? max(0.0, edge) : hill;
+    // Do not turn the inside shoulder into a wall when the stream
+    // swings away from the footpath. Only the outer bank climbs.
+    final streamSide = smooth(-.8, .8, d * creek);
+    final far = mix(hill, max(0.0, a - creek.abs() - radius), streamSide);
+    final shoulder =
+        smooth(0, 1, d * creek) *
+        (1 - smooth(creek.abs() - radius, creek.abs(), a));
     final noise =
         .34 * sin(d * 1.52 + s * .85) +
         .58 * cos(d * .83 - s * .46) +
@@ -119,7 +125,7 @@ class Trail {
     final h =
         y -
         .19 +
-        smooth(.88, 2.6, a) * (noise + .23) +
+        smooth(.88, 2.6, a) * (noise + .23) * (1 - .62 * shoulder) +
         far * (.72 + .35 * sin(s * .18 + d * .16) + .7 * gorge) -
         vista * far * 1.55;
     final bank = mix(water - .58 + .16 * noise, h, smooth(-.42, 1.22, edge));

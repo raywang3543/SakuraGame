@@ -55,13 +55,16 @@ fragment {
     float caustic=pow(max(0.,1.-abs(wave+chop*.46)),14.);
     float fresnel=.19+.63*pow(1.-clamp(eye.y+.16*swell,0.,1.),3.);
     vec3 water=mix(deep*(.82+.21*wave+.23*caustic),reflected*vec3(.77,.93,.91),fresnel);
-    float ribbon=NoiseSimplex2(vec2(st.x*24.+.6*wave,st.y*1.4-4.*t),6);
+    // Vary the discharge along the lip. Pools stay dark between
+    // narrow aerated jets, with white foam concentrated at the toe.
+    float jet=.5+.5*NoiseSimplex2(vec2(st.x*2.4,st.y*.18-.21*t),2);
+    float ribbon=NoiseSimplex2(vec2(st.x*14.+.14*wave,st.y*1.6-3.6*t),6);
     float froth=NoiseSimplex2(vec2(st.x*19.,st.y*33.-t*14.),5);
-    float white=rapid*(.15+.18*ribbon+.07*wave)+impact*(.17+.18*froth+.09*wave);
-    white+=.52*smoothstep(.49,.71,ribbon)*rapid+.14*rings;
-    white+=.55*smoothstep(.12,.57,impact)*(1.-rapid)*smoothstep(-.2,.59,froth);
-    water*=1.-.36*rapid;
-    white+=.24*smoothstep(.81,.91,chop+.23*wave);
+    float white=rapid*jet*(.15+.19*ribbon+.055*wave)+impact*(.09+.17*froth+.06*wave);
+    white+=.44*smoothstep(.57,.81,ribbon)*rapid*jet+.14*rings;
+    white+=.42*smoothstep(.18,.72,impact)*(1.-rapid)*smoothstep(-.2,.59,froth);
+    water=mix(water,vec3(.032,.079,.068)*(.62+.38*jet),.75*rapid);
+    white+=.17*smoothstep(.85,.955,chop+.23*wave);
     water=mix(water,vec3(.67,.82,.79),clamp(white,0.,.94));
     material.base_color=vec4(0.,0.,0.,1.);
     material.specular=0.;

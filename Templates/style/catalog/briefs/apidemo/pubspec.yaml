@@ -1,5 +1,5 @@
 name: apidemo
-description: A blank Flutter app with Flutter Scene.
+description: Interactive gallery of Flutter Scene demos.
 publish_to: none
 version: 1.0.0+1
 
@@ -23,6 +23,7 @@ flutter:
   uses-material-design: true
   assets:
     - flutter_scene_generated/
+    - assets/briefs/
     - assets/voxelWoodland/
     - lib/vikingLongship/textures/
     - lib/giantTreehouse/assets/

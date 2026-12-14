@@ -48,5 +48,10 @@
     "description": "纸上都市。拖动珊瑚色纸环，住宅、咖啡馆和钟楼从书页上立起，树冠像折扇一样张开，百叶窗打开露出小猫。Dart 按拉环位置计算折墙和屋顶的角度，Flutter Scene 用印刷图集、纸张纹理与实时阴影表现立体书。松手停在当前位置，完全展开后可拖动画面环绕观看。支持自动预览、暂停、重置和随拖动速度变化的纸声。",
     "codePath": "apidemo/lib/paperCity/main.dart",
     "screenshotPath": "paperCity.webp"
+  },
+  "qingchengRain": {
+    "description": "雨后青城山。沿湿石阶穿过竹林和木栈道，溪水在岩间形成层层跌水，林雾随风飘动。Dart 按路段生成山地、树木和步道，Flutter Scene 用平面反射和噪声绘制水波与涟漪。长按前进，松开停止，拖动环顾。可自动游览，在雨后、晴天、山雾和细雨间切换，听溪流、林鸟和脚步声。",
+    "codePath": "apidemo/lib/qingchengRain/main.dart",
+    "screenshotPath": "qingchengRain.webp"
   }
 }

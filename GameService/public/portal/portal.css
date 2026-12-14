@@ -280,7 +280,7 @@ main {
 .game-card {
   --scale: 9px;
   --radius: 11px;
-  --action-height: 32px;
+  --action-height: 34px;
   --action-text: 16px;
   --card-title: 22px;
 
@@ -426,7 +426,6 @@ main {
 .game-library[data-count="1"] .card-action { max-width: 28em; }
 .game-library[data-count="1"] .launch { flex-grow: 2; }
 .game-library:is([data-count="1"], [data-count="2"], [data-count="3"]) .card-action > * {
-  border-radius: 8px;
   font-size: clamp(14px, calc(var(--scale) * 1.4), 27px);
 }
 @media (orientation: landscape) and (max-width: 740px), (orientation: portrait) and (max-height: 740px) {
@@ -450,13 +449,23 @@ main {
 
 .card-action {
   display: flex;
-  gap: max(4px, calc(var(--scale) * .65));
+  gap: 10px;
+}
+
+.game-library:not([data-count="1"], [data-count="2"], [data-count="3"]) .card-action {
+  width: min(100%, 320px);
+  align-self: start;
+}
+
+.game-library:not([data-count="1"], [data-count="2"], [data-count="3"]) .game-card:focus-within {
+  box-shadow: 0 0 0 1px #63d9ff, 0 0 12px #25baff30;
 }
 
 .card-latest { display: none; }
 
 .game-card[data-featured] {
   --card-title: clamp(24px, 3.4cqi, 44px);
+  --action-height: 38px;
 }
 
 [data-featured] .card-latest {
@@ -479,7 +488,15 @@ main {
 }
 
 [data-featured] .card-art {
-  width: clamp(132px, calc(var(--layout-height) * .34), calc(var(--scale) * 17.5));
+  width: min(24cqi, 225px);
+  height: 82%;
+}
+
+[data-featured] .card-action { margin-top: 9px; }
+
+/* Leave space for the cover when the featured card stacks vertically. */
+@container (width < 420px) {
+  [data-featured] :is(.card-title, .card-description) { -webkit-line-clamp: 1; }
 }
 
 @container (min-width: 420px) {
@@ -491,7 +508,14 @@ main {
   [data-featured] .card-copy {
     grid-area: 1 / 1;
     gap: 6px;
-    padding: clamp(12px, 1.5cqi, 26px);
+    padding: 0 clamp(12px, 1.5cqi, 26px);
+  }
+}
+
+/* Wide, short rows cannot fit two lines of both large text blocks. */
+@media (orientation: landscape) and (max-height: 760px), (orientation: portrait) and (max-width: 760px) {
+  @container (min-width: 900px) {
+    [data-featured] .card-title { -webkit-line-clamp: 1; }
   }
 }
 
@@ -506,9 +530,26 @@ main {
   .game-library[data-count="4"] [data-featured] { grid-column: 1 / -1; }
 }
 
-.is-tv .game-library:not([data-count="1"], [data-count="2"], [data-count="3"]) .game-card:not([data-featured], :focus-within) .card-action {
-  height: 0;
-  overflow: hidden;
+/* Share the second row so focusing a card never moves its title or cover. */
+.is-tv [data-featured] ~ .game-card .card-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 11px 16px 13px;
+  gap: 10px;
+}
+
+.is-tv [data-featured] ~ .game-card :is(.card-category, .card-action) { grid-area: 2 / 1; }
+
+.is-tv [data-featured] ~ .game-card:not(:focus-within) .card-category {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  font: 500 14px/24px sans-serif;
+  color: #a1b6ce;
+}
+
+.is-tv [data-featured] ~ .game-card:not(:focus-within) .card-action {
   opacity: 0;
   pointer-events: none;
 }
@@ -524,7 +565,7 @@ main {
   min-width: 0;
   padding: 0 max(3px, calc(var(--scale) * .5));
   border: 1px solid #8498b2;
-  border-radius: max(5px, calc(var(--radius) * .56));
+  border-radius: 8px;
   font-size: var(--action-text);
   font-weight: 700;
   line-height: 1.15;
@@ -536,6 +577,14 @@ main {
 .launch { flex: 1.45; border-color: #70deff; }
 .remake { background: #0c172b; color: var(--ink); }
 .delete-game { background: #321d2b; border-color: #a56679; color: #ffc0c9; }
+.game-library:not([data-count="1"], [data-count="2"], [data-count="3"]) .launch { flex: 1.7; }
+.game-library:not([data-count="1"], [data-count="2"], [data-count="3"]) :is(.remake, .delete-game) {
+  background: #192942;
+  border-color: #405575;
+  font-size: 15px;
+  font-weight: 500;
+}
+.game-library:not([data-count="1"], [data-count="2"], [data-count="3"]) .delete-game { color: #f5afb4; }
 .remake:disabled { opacity: .45; }
 
 .filters button:focus,

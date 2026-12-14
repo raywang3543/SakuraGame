@@ -150,7 +150,10 @@ class _QingchengRainState extends State<QingchengRain> {
 
   void move(PointerMoveEvent e) {
     if (pointer != e.pointer) return;
-    if ((origin - e.position).distance < 6 && hold?.isActive == true) return;
+    if ((origin - e.position).distance < 6 &&
+        (walk.hold || hold?.isActive == true)) {
+      return;
+    }
     hold?.cancel();
     walk.hold = false;
     walk.turn(e.delta.dx * .004, -e.delta.dy * .004);
@@ -166,6 +169,7 @@ class _QingchengRainState extends State<QingchengRain> {
       button: true,
       label: title,
       selected: active,
+      onTap: () => setState(tap),
       excludeSemantics: true,
       child: GestureDetector(
         onTap: () => setState(tap),

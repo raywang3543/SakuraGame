@@ -54,7 +54,9 @@ extension Forest on ReachBuilder {
       if (i == 0) {
         for (int k = 0; k < 6; k++) {
           final a = tau * k / 6;
-          final tip = root + Vector3(cos(a), -.38, sin(a)) * (.75 + r(.56));
+          final tip = root + Vector3(cos(a), 0, sin(a)) * (.75 + r(.56));
+          final bank = Trail(-tip.z);
+          tip.y = bank.ground(tip.x - center(bank.s)) - .16;
           land.pole(root + up * (radius * 2.6), tip, radius * .53, .055);
         }
         continue;

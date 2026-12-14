@@ -3,6 +3,14 @@ import 'package:apidemo/qingchengRain/trail.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('A retreating stream leaves a low shoulder beside the bamboo walk', () {
+    for (int i = 0; i < 260; i++) {
+      final p = Trail(reach + i * .1);
+      for (double d = 1; d < p.creek - p.radius; d += .1) {
+        expect(p.ground(d) - p.y, lessThan(.45), reason: '${p.s} at $d');
+      }
+    }
+  });
   test(
     'Banks, walk and river join on either side of a reach including wrap',
     () {

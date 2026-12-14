@@ -220,7 +220,7 @@ extension Valley on ReachBuilder {
           ? p.creek + sign() * (p.radius - 1.46 + r(2.15))
           : -p.creek.sign * (1.43 + r(6.9));
       final w = min(
-        d.abs() - 1.11,
+        (d.abs() - 1.06) * .74,
         .15 + pow(r(), 2) * (riverside ? 1.3 : 2.25),
       ).toDouble();
       if (w < .12) continue;
@@ -229,7 +229,8 @@ extension Valley on ReachBuilder {
     }
     final kind = Trail(begin + 1).kind;
     if (kind == Habitat.steps) {
-      rock(Trail(begin + 4.8).at(-3.26, 1.33), 1.75, 2.4, 2.56);
+      final q = Trail(begin + 4.8);
+      rock(q.at(-3.63, q.y + 1.08), 1.64, 2.26, 2.28);
     }
     if (kind == Habitat.slot || kind == Habitat.cave || kind == Habitat.arch) {
       for (int j = 0; j < 12; j++) {
