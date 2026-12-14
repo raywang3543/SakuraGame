@@ -15,6 +15,8 @@ apps/
 
 在本目录运行 `./start.sh` 启动服务；使用 `./start.sh --no-openbrowser` 可关闭自动打开浏览器。
 
+Windows 在本目录执行 `npm install --omit=dev` 安装本地依赖，随后运行 `start.bat` 或 `start.bat --no-openbrowser`。两个平台均使用 `apps/` 作为游戏库根目录。
+
 游戏地址为 `http://服务器局域网IP:9000/tetris-web/`。发布当前游戏时，按 [publish-game 技能](../Skills/publish-game/SKILL.md) 准备发布信息、构建、安装图标和归档。
 
 ### 可扩展游戏库

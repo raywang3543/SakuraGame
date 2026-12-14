@@ -12,6 +12,7 @@ import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 import 'game_service_theme.dart';
 import 'game_toolbar.dart';
 import 'server_settings_dialog.dart';
+import 'windows_game_web_view.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -75,13 +76,14 @@ class _GameClientAppState extends State<GameClientApp> {
           TargetPlatform.android,
           TargetPlatform.iOS,
           TargetPlatform.macOS,
+          TargetPlatform.windows,
         }.contains(defaultTargetPlatform)) {
       return MaterialApp(
         title: _appName,
         debugShowCheckedModeBanner: false,
         theme: GameServiceTheme.data,
         home: const Scaffold(
-          body: Center(child: Text('请在 Android、iOS 或 macOS 上运行樱花游戏。')),
+          body: Center(child: Text('请在 Android、iOS、macOS 或 Windows 上运行樱花游戏。')),
         ),
       );
     }
@@ -97,6 +99,13 @@ class _GameClientAppState extends State<GameClientApp> {
           if (url == null) {
             return const Scaffold(
               body: Center(child: CircularProgressIndicator()),
+            );
+          }
+          if (defaultTargetPlatform == TargetPlatform.windows) {
+            return WindowsGameWebView(
+              key: ValueKey(url),
+              initialUrl: url,
+              onServerChanged: _saveServer,
             );
           }
           return GameWebView(

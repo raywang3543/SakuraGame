@@ -6,8 +6,8 @@ app_name="樱花游戏.app"
 applications_dir="$HOME/Applications"
 
 cd "$build_dir/../project"
-FLUTTER_STORAGE_BASE_URL="${FLUTTER_STORAGE_BASE_URL:-https://storage.flutter-io.cn}" \
-    flutter build macos --release
+source "$build_dir/build-common.sh"
+build_client_release macos --release
 
 release_app="$PWD/build/macos/Build/Products/Release/$app_name"
 bundle_id() {

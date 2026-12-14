@@ -1,6 +1,6 @@
 # SakuraGame 部署说明
 
-按本文可在 macOS 或 Linux 上启动 GameService，将已构建的 Web 游戏放入游戏库，并从浏览器或 GameClient 游玩。命令默认从 SakuraGame 仓库根目录运行。
+按本文可在 macOS、Linux 或 Windows 上启动 GameService，将已构建的 Web 游戏放入游戏库，并从浏览器或 GameClient 游玩。命令默认从 SakuraGame 仓库根目录运行。Windows 批处理示例使用命令提示符（cmd.exe）。
 
 ## 1. 准备目标环境
 
@@ -30,6 +30,12 @@
 - 使用 Xcode 27.2 时，开发机须为 Apple 芯片 Mac，系统满足 **macOS Tahoe 26.6 或更高版本**。本机为 macOS 27.2.1。见 [Xcode 系统要求](https://developer.apple.com/xcode/system-requirements)和 [Xcode 27 发布说明](https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes)。
 - 建议使用 **Xcode 27.2**，本机为 27.2（27B52），随附 iOS 和 macOS 27.2 SDK。仓库未锁定 Xcode 的最低版本。`GameClient` 工程设置的应用部署目标为 iOS 15.0 和 macOS 12.0。依据 `GameClient/project/ios/` 和 `GameClient/project/macos/` 中的 Xcode 工程配置及 [Xcode 27.2 发布说明](https://developer.apple.com/documentation/xcode-release-notes/xcode-27_2-release-notes)。
 
+#### Windows 客户端构建
+
+使用 Flutter SDK、Visual Studio 2022 的「使用 C++ 的桌面开发」工作负载和 Windows SDK。需要时在 Windows 设置中开启开发者模式以允许创建插件符号链接。建议将 `nuget.exe` 加入 PATH。打包脚本使用 Windows PowerShell 将完整程序目录压缩为 ZIP。
+
+运行端需要 Windows 10 1809 或更新版本和 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。Windows 版通过 [webview_flutter_windows](https://pub.dev/packages/webview_flutter_windows/versions/1.3.2) 在同一窗口中打开游戏库和游戏。
+
 #### 核验范围
 
 版本来自仓库配置、本机工具输出和官方兼容表。`flutter doctor -v` 的 Android 工具链检查通过，Xcode 检测到 27.2，但未能读取已安装的模拟器运行环境。本次未构建客户端。
@@ -53,6 +59,15 @@ mkdir -p GameService/apps
 ```sh
 ./GameService/start.sh --no-openbrowser
 ```
+
+在 Windows 上首次启动时，先安装项目本地依赖。启动脚本自动创建缺失的 `apps` 目录。
+
+```bat
+npm --prefix GameService install --omit=dev
+GameService\start.bat --no-openbrowser
+```
+
+`GameService\instal.bat` 与 `instal.sh` 一样用于全局安装 `yumu-static-server`，本项目的游戏库使用仓库内的服务代码和本地依赖。
 
 服务在前台运行，访问日志和错误显示在启动终端，按 `Ctrl+C` 停止。默认端口为 `9000`，启动时会打印实际监听地址。若端口已被占用，服务会尝试下一个端口。以日志中的实际端口为准，并相应调整浏览器地址、客户端或代理配置。
 
@@ -90,11 +105,57 @@ fi
 
 ## 5. 连接 GameClient
 
-在 Android、iOS 或 macOS 客户端打开右下角「设置」，填入服务的 IP 或主机名及端口。以同一局域网内的 Android 真机为例，服务器地址为 `192.168.1.10:9000` 时，主机填 `192.168.1.10`，端口填 `9000`。`10.0.2.2` 是项目给 Android 模拟器预设的宿主机地址。
+在 Android、iOS、macOS 或 Windows 客户端打开右下角「设置」，填入服务的 IP 或主机名及端口。以同一局域网内的 Android 真机为例，服务器地址为 `192.168.1.10:9000` 时，主机填 `192.168.1.10`，端口填 `9000`。`10.0.2.2` 是项目给 Android 模拟器预设的宿主机地址。
 
-需要预设完整服务地址时，构建时传入 `--dart-define=GAME_SERVICE_URL=<服务首页完整 URL>`。客户端优先使用设备上已保存的服务器设置，设置窗口可以更改主机和端口。需要预设 HTTPS 时，在构建参数中填写 `https://` 开头的 URL。
+客户端优先使用设备上已保存的服务器设置。没有有效的已保存地址时，`GameClient/Build/` 下的 Shell 和批处理构建脚本按以下顺序预设地址。
 
-Android APK 使用已有签名时，将签名配置放在 `GameClient/Build/key.properties`，其中 `storeFile` 的相对路径以该目录为基准。从仓库根目录运行 `./GameClient/Build/build-android.sh`，脚本将产物复制到 `GameClient/Build/app-release.apk`。若要自定义默认服务地址，可在 `GameClient/project/` 直接运行 `flutter build apk --release --dart-define=GAME_SERVICE_URL=http://192.168.1.10:9000/`，产物位于该 Flutter 工程的 `build/app/outputs/flutter-apk/app-release.apk`。构建工具版本见 [Android 客户端构建](#android-客户端构建)。
+1. 若构建时指定了环境变量 `GAME_SERVICE_URL`，使用该完整 URL，跳过自动检测。GameService 部署在其他机器、使用 HTTPS 或端口不是 9000 时，请手动指定。
+2. 否则，构建脚本使用 Node.js 检测构建机器的局域网 IPv4 地址。只有一个候选时自动使用 `http://<IP>:9000/`。有多个候选时，按网卡名称和 IP 选择序号，直接回车可跳过。非交互构建遇到多个候选时列出地址并跳过选择。
+3. 跳过选择、没有安装 Node.js 或检测失败时，沿用客户端的平台默认值。Android 使用 `http://10.0.2.2:9000/`，macOS 和 Windows 使用 `http://127.0.0.1:9000/`。
+
+在仓库根目录执行 `node GameClient/Build/get-lan-ip.js` 可以在 macOS 或 Windows 上单独查看或选择地址。自动检测只在构建时执行，服务器 IP 变化后可在客户端设置中更新。直接运行 Flutter 构建命令时，仍需通过 `--dart-define=GAME_SERVICE_URL=<服务首页完整 URL>` 预设地址。
+
+```bash
+# 自动检测构建机器的局域网地址
+./GameClient/Build/build-android.sh
+./GameClient/Build/build-macos.sh
+
+# 手动指定服务首页
+GAME_SERVICE_URL=http://192.168.1.10:9000/ ./GameClient/Build/build-android.sh
+```
+
+Android APK 使用已有签名时，将签名配置放在 `GameClient/Build/key.properties`，其中 `storeFile` 的相对路径以该目录为基准。Android 构建脚本将产物复制到 `GameClient/Build/app-release.apk`。构建工具版本见 [Android 客户端构建](#android-客户端构建)。
+
+### 从 Windows 打包
+
+从仓库根目录按目标选择一条命令。两个入口都调用 `build-common.bat`。macOS 客户端仍在 Mac 上运行 `build-macos.sh` 构建。
+
+```bat
+GameClient\Build\build-windows.bat
+GameClient\Build\build-android.bat
+```
+
+Windows 包输出到 `GameClient\Build\Release\SakuraGame-windows-x64.zip` 或 `SakuraGame-windows-arm64.zip`。解压整个目录后运行 `SakuraGame.exe`，保留旁边的 DLL 和 `data` 目录。要指定其他服务器，可在同一个命令提示符窗口中执行以下命令。
+
+```bat
+set "GAME_SERVICE_URL=http://192.168.1.10:9000/"
+GameClient\Build\build-windows.bat
+set "GAME_SERVICE_URL="
+```
+
+### Windows 工具入口
+
+先初始化四个子模块，安装各自所需的 Node.js 和包管理器。下列路径相对于仓库根目录。更多参数见[配套工具文档](Books/thirdParty/)。
+
+| 项目目录 | 批处理入口 | 用途 |
+| --- | --- | --- |
+| `Skills\svg-make\scripts` | `ensure_env.bat` | 创建或复用 Python 3.10+ 虚拟环境，输出解释器路径 |
+| `ThirdParty\BehaviorTrees` | `start-service.bat [端口]`、`start-client.bat` | 网页默认 7007，桌面使用 Electron |
+| `ThirdParty\BehaviorTrees` | `build-deploy.bat` | 合并经典编辑器和内容站到 `deploy`。使用 Node.js 24 和 pnpm，另用 `CLASSIC_NODE_DIR` 指定含 `node.exe` 和 npm 的 Node.js 16–22 目录供 gulp 使用 |
+| `ThirdParty\BehaviorTrees\apps\editor\scripts\btcpp-check` | `run.bat` | 使用 curl、Vitest 和 Docker Linux 容器检查 BT.CPP 导出，先在子模块根目录安装 pnpm 依赖 |
+| `ThirdParty\MidiConverter` | `start-service.bat [端口]`、`start-client.bat` | 网页默认 7002，桌面支持 Electron 参数 |
+| `ThirdParty\PlinkFX` | `start-service.bat [端口]`、`start-client.bat [链接]` | 网页默认 7003，桌面支持带引号的音效链接 |
+| `ThirdParty\VegetationStudio` | `start-service.bat web`、`start-service.bat mcp [参数]`、`start-client.bat` | 网页默认 7006，也可启动 MCP 或桌面端 |
 
 ## 6. 交付前检查
 

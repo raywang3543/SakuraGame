@@ -15,8 +15,8 @@ if [[ ! -r "$build_dir/key.properties" ]]; then
 fi
 
 cd "$project_dir"
-FLUTTER_STORAGE_BASE_URL="${FLUTTER_STORAGE_BASE_URL:-https://storage.flutter-io.cn}" \
-    flutter build apk --release
+source "$build_dir/build-common.sh"
+build_client_release apk --release
 
 apk="$build_dir/app-release.apk"
 temp_apk="$(mktemp "$build_dir/.app-release.apk.XXXXXX")"

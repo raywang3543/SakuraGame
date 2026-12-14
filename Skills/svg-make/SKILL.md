@@ -13,6 +13,13 @@ description: 规划插画风格与构图，创建、编辑、修复或优化可�
 PYTHON="$(sh "$SKILL_DIR/scripts/ensure_env.sh")" || exit 1
 ```
 
+Windows PowerShell 使用同目录的批处理入口。后续用 `& $PYTHON` 调用解释器。
+
+```powershell
+$PYTHON = & "$SKILL_DIR\scripts\ensure_env.bat"
+if ($LASTEXITCODE -ne 0) { throw "SVG 环境初始化失败" }
+```
+
 后续命令使用返回的解释器路径。切换终端会话后重新执行初始化命令。若初始化失败，说明原因，继续不依赖脚本的工作。原生 Cairo 库等系统依赖见[工具说明](references/tooling.md)。
 
 ## 按交付目标选择流程
