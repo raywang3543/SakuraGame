@@ -44,16 +44,24 @@
 
 ### 策划前查阅 brief 实现
 
-新建或重做游戏时，若用户指定参考一个或多个 brief（效果演示），须逐一找到并阅读对应实现，再调用 `plan-game`。未指定时跳过此步。
+新建或重做游戏时，工程准备完成后、调用 `plan-game` 前，按以下两种情况查阅 brief（效果演示）。
+
+**用户指定了一个或多个效果演示**，逐一查阅指定项。
 
 1. 在 [briefs.json](Templates/style/catalog/briefs/briefs.json) 中按效果键查找。用户给出中文名时，查 [catalog.dart](Templates/style/catalog/briefs/apidemo/lib/catalog.dart) 的 `scenes` 映射。只描述效果时，结合 `description` 匹配。
 2. 以 `Templates/style/catalog/briefs/` 为基准打开条目的 `codePath`，从入口追踪到用户关注的效果实现。将效果键、实际查阅的源码路径和实现要点带入策划。仅看描述或截图不能替代阅读源码。
 3. 若无法唯一匹配或入口缺失，先在该目录内检索源码。仍无法确定时，说明候选项或缺失文件，请用户澄清后再进入策划。
 
+**用户未指定效果演示**，必须完整读取 [briefs.json](Templates/style/catalog/briefs/briefs.json)，根据本次游戏需求和条目的 `description` 判断哪些效果匹配。重做时结合原有规划和本次改动范围判断。
+
+- 有匹配项时，逐项查看 `screenshotPath` 对应的参考图，并从 `codePath` 指向的演示入口追踪、阅读相关实现。两个路径均相对于 `briefs.json` 所在目录。将效果键、实际查阅的文件和实现要点带入策划。
+- 没有匹配项时，跳过演示源码和参考图，直接继续策划，无需询问用户。
+- 如果现有信息不足以判断，先读完整清单，待策划问卷补齐需求后再用该清单匹配，写计划前完成上述处理。
+
 ### 新建游戏
 
 1. 调用 [create-game](Skills/create-game/SKILL.md)，从模板创建游戏工程目录。
-2. 用户指定 brief 时，先[查阅对应实现](#策划前查阅-brief-实现)。再调用 [plan-game](Skills/plan-game/SKILL.md) 的创建流程，在 `project/plans/` 编写游戏规划文件。交付规划后暂停，等待用户确认或反馈。
+2. 先按[策划前查阅 brief 实现](#策划前查阅-brief-实现)处理效果参考，再调用 [plan-game](Skills/plan-game/SKILL.md) 的创建流程，在 `project/plans/` 编写游戏规划文件。交付规划后暂停，等待用户确认或反馈。
 3. 用户确认继续后，调用 [implement-game](Skills/implement-game/SKILL.md)，按已确认的规划制作游戏。
 4. 实现完成后，调用 [review-game](Skills/review-game/SKILL.md) 检查游戏功能并交付验收结论。暂停并等待用户确认或反馈。
 5. 验收通过且用户确认发布后，调用 [publish-game](Skills/publish-game/SKILL.md) 完成发布。
@@ -61,7 +69,7 @@
 ### 重做游戏
 
 1. 调用 [remake-game](Skills/remake-game/SKILL.md)，按用户提供的原作 `gameId`，将对应已发布游戏的归档工程复制到 `project/`。用户尚未提供 ID 时，先请用户补充。
-2. 用户指定 brief 时，先[查阅对应实现](#策划前查阅-brief-实现)。再调用 [plan-game](Skills/plan-game/SKILL.md) 的修改流程，根据用户要求更新原有规划文件。交付修改后的规划后暂停，等待用户确认或反馈。
+2. 先按[策划前查阅 brief 实现](#策划前查阅-brief-实现)处理效果参考，再调用 [plan-game](Skills/plan-game/SKILL.md) 的修改流程，根据用户要求更新原有规划文件。交付修改后的规划后暂停，等待用户确认或反馈。
 3. 用户确认继续后，调用 [implement-game](Skills/implement-game/SKILL.md)，按已确认的规划制作游戏。
 4. 实现完成后，调用 [review-game](Skills/review-game/SKILL.md) 检查游戏功能并交付验收结论。暂停并等待用户确认或反馈。
 5. 验收通过且用户确认发布后，调用 [publish-game](Skills/publish-game/SKILL.md) 完成发布。

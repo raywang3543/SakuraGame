@@ -13,7 +13,7 @@ python3 Skills/remake-game/scripts/remake_game.py <gameId>
 
 脚本按 `Templates/product/index.json` 中的 `gameId → 游戏目录名` 映射复制整个归档，保留原目录结构。复制成功后，用副本替换根目录的 `project/`。如果旧 `project/` 是符号链接，只移除链接本身。
 
-脚本成功退出后，报告原作 ID、归档路径和工作工程路径。若用户指定参考 brief，先[查阅对应实现](../../AGENTS.md#策划前查阅-brief-实现)。将工作副本、本次改版要求和已有的查阅结果交给 [plan-game](../plan-game/SKILL.md)。
+脚本成功退出后，报告原作 ID、归档路径和工作工程路径。先按[效果演示查阅规则](../../AGENTS.md#策划前查阅-brief-实现)处理参考。用户指定效果时逐一查阅指定项。未指定时必须完整读取 `briefs.json`，结合原有规划和本次改动范围，只对匹配项查阅源码和参考图，无匹配则直接继续。将工作副本、本次改版要求和查阅结果交给 [plan-game](../plan-game/SKILL.md)。
 
 仅当本次修改涉及美术资产时，才在交付重做规划前按[重做游戏时更新效果图](../plan-game/references/art-references.md#重做游戏时更新效果图)重新生成受影响场景的效果图。不涉及美术资产时，沿用已有参考。
 
