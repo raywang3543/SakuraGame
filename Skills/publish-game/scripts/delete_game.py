@@ -39,7 +39,6 @@ def delete_game(workspace, slug, game_id, index_page):
         raise GameMissing('找不到该游戏。')
 
     apps = workspace / 'GameService/apps'
-    icons = workspace / 'GameService/icons'
     product = workspace / 'Templates/product'
     index_path = product / 'index.json'
     staged = []
@@ -62,8 +61,6 @@ def delete_game(workspace, slug, game_id, index_page):
             raise DeleteConflict('该游戏的发布记录已更新，请刷新页面再试。')
 
         archive = game_directory(product, slug)
-        # The shared portal icons are also used by games without custom artwork.
-        artwork = None if slug.casefold() == 'site' else game_directory(icons, slug)
         index = read_product_index(index_path)
         registered = index.get(game_id) if game_id else None
         if registered is not None and registered != slug:
@@ -71,7 +68,7 @@ def delete_game(workspace, slug, game_id, index_page):
         remaining = {key: value for key, value in index.items() if value != slug}
 
         with ExitStack() as rollback:
-            for directory in (app, artwork, archive):
+            for directory in (app, archive):
                 if directory is None:
                     continue
                 holding = Path(tempfile.mkdtemp(prefix='.delete-game-', dir=directory.parent))

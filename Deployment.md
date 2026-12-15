@@ -52,7 +52,7 @@ npm --prefix GameService install --omit=dev
 mkdir -p GameService/apps
 ```
 
-记录 `git rev-parse HEAD` 的输出，便于后续更新和回滚。`GameService/apps/` 受 Git 忽略，干净检出后需要创建此目录或恢复已有产物。需要完整开发工程和配套工具时，按 [README 的克隆说明](README.md#克隆完整项目) 初始化子模块。
+记录 `git rev-parse HEAD` 的输出，便于后续更新和回滚。Git 忽略整个 `GameService/apps/` 目录，包括游戏图标。新检出后，按第 4 步恢复完整的游戏目录。需要完整开发工程和配套工具时，按 [README 的克隆说明](README.md#克隆完整项目) 初始化子模块。
 
 ## 3. 启动 GameService
 
@@ -78,26 +78,24 @@ GameService\start.bat --no-openbrowser
 
 ## 4. 同步已有游戏或发布新游戏
 
-从原服务器或发布包按 slug 复制游戏目录、图标和发布记录。游戏目录里应直接包含 `index.html`，连同资源子目录一起复制。保留隐藏的 `.build-deployment.json`，游戏库会读取其中的类型、游戏 ID 和发布时间。
+从原服务器或发布包按 slug 复制整个游戏目录，包含入口 `index.html`、图标、资源和隐藏的 `.build-deployment.json`。游戏库会读取其中的类型、游戏 ID 和发布时间。
 
 | 内容 | 目标位置 |
 | --- | --- |
 | Flutter Web 构建产物，含原有的 `.build-deployment.json` | `GameService/apps/<slug>/` |
-| 游戏图标，如 `icon.webp` 和 `icon.png` | `GameService/icons/<slug>/` |
+| 游戏目录内的卡片图标 `icon.webp` 和 `icon.png` | `GameService/apps/<slug>/icons/` |
 | 需要支持重做时的源码归档和索引 | `Templates/product/<slug>/` 和 `Templates/product/index.json` |
 
-首次部署时，假设已将发布包解压到 `/path/to/release`，且发布包中的 `apps/` 和 `icons/` 按 slug 存放。将示例路径和 slug 换成实际值，从仓库根目录运行下面的复制命令。
+首次部署时，假设已将发布包解压到 `/path/to/release`，且发布包中的 `apps/` 按 slug 存放。将示例路径和 slug 换成实际值，从仓库根目录运行下面的复制命令。
 
 ```sh
 release_dir=/path/to/release
 game_slug=example-game
 mkdir -p "GameService/apps/$game_slug"
 cp -R "$release_dir/apps/$game_slug/." "GameService/apps/$game_slug/"
-if [ -d "$release_dir/icons/$game_slug" ]; then
-  mkdir -p "GameService/icons/$game_slug"
-  cp -R "$release_dir/icons/$game_slug/." "GameService/icons/$game_slug/"
-fi
 ```
+
+若使用旧版发布包，将旧包中按 slug 单独存放的游戏卡片图标合并到对应游戏的 `icons/` 子目录，保留 Flutter 自带的 `Icon-*.png`。站点图标仍在 `GameService/icons/site/`。
 
 复制完成后刷新游戏库。游戏访问路径是 `/<slug>/`，应与构建产物的 Web base href 一致。迁移时沿用原 slug。要从 `project/` 构建新游戏，按仓库的验收和发布流程完成构建、图标安装和归档。[项目协作指南](AGENTS.md) · [游戏发布流程](Skills/publish-game/SKILL.md)
 
@@ -175,7 +173,7 @@ set "GAME_SERVICE_URL="
 | 服务启动失败 | 确认 `node` 在运行账号的 `PATH` 中，依赖已安装，且 `GameService/apps/` 存在。查看启动日志。 |
 | `9000` 无法访问或打开了其他服务 | 从启动日志确认 GameService 的实际端口，核对代理和客户端地址。 |
 | 首页没有预期的游戏 | 确认 `GameService/apps/<slug>/index.html` 存在，且 slug 对应的是普通目录。缺少类型时检查 `.build-deployment.json`。 |
-| 卡片显示默认图标 | 确认游戏和图标目录使用相同的 slug，并检查 `GameService/icons/<slug>/` 中的文件名。 |
+| 卡片显示默认图标 | 检查 `GameService/apps/<slug>/icons/` 中的文件名，并访问 `/<slug>/icons/icon.webp` 或 `/<slug>/icons/icon.png`。 |
 | 游戏页面打开但资源加载失败 | 检查 `index.html` 的 base href 是否为 `/<slug>/`，确认资源已完整同步，代理保留了请求路径。 |
 | 本机能打开，真机连不上 | 在真机浏览器先打开服务地址，核对局域网 IP、实际端口、客户端已保存的设置及目标机器的网络访问规则。 |
 

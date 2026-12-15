@@ -69,8 +69,18 @@ def require_unused_path(path):
 def require_available_release(workspace, slug, game_id):
     product = workspace / 'Templates/product'
     require_new_game(read_product_index(product / 'index.json'), slug, game_id)
-    for root in (workspace / 'GameService/apps', workspace / 'GameService/icons', product):
+    for root in (workspace / 'GameService/apps', product):
         require_unused_path(root / slug)
+
+
+def game_icons(web, *, require_unused=False):
+    icons = web / 'icons'
+    if icons.is_symlink() or (icons.exists() and not icons.is_dir()):
+        raise ValueError(f'无效的游戏图标目录：{icons}')
+    if require_unused:
+        for filename in ICON_FILENAMES:
+            require_unused_path(icons / filename)
+    return icons
 
 
 def write_atomic(path, content):
@@ -194,6 +204,7 @@ def publish(workspace, slug):
                 raise RuntimeError('构建产物缺少 index.html 或 Web base-href 与发布目录不匹配。')
             if 'mainBgm' in metadata:
                 validate_main_bgm(metadata['mainBgm'], output)
+            game_icons(output, require_unused=True)
 
             (output / MARKER).unlink(missing_ok=True)
             (output / '.last_build_id').unlink(missing_ok=True)

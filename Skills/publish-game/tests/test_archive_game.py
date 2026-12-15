@@ -8,6 +8,7 @@ from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import archive_game
+from install_icon import install_icon
 
 
 class ArchiveTest(unittest.TestCase):
@@ -19,10 +20,11 @@ class ArchiveTest(unittest.TestCase):
         self.destination = self.workspace / 'Templates/product/sample'
         self.game_id = str(uuid4())
         self.record = json.dumps({'name': 'sample', 'gameId': self.game_id, 'mainBgm': 'music/theme.mp3'})
-        for name in ('apps/sample/index.html', 'icons/sample/icon.png', 'icons/sample/icon.webp'):
-            path = self.workspace / 'GameService' / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.touch()
+        self.web = self.workspace / 'GameService/apps/sample'
+        self.write(self.web / 'index.html', b'game')
+        self.staged = self.workspace / 'staged'
+        self.write(self.staged / 'icon.png', b'png')
+        self.write(self.staged / 'icon.webp', b'webp')
         self.keep = [
             'pubspec.yaml', 'pubspec.lock', 'plans/manifest.json', 'game/pubspec.yaml',
             'game/lib/main.dart', 'game/assets/test/image.png', 'game/lib/build/data.dart',
@@ -41,10 +43,44 @@ class ArchiveTest(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(name)
         (self.project / archive_game.MARKER).write_text(self.record)
+        install_icon(self.workspace, 'sample', self.staged)
 
     def write(self, path, data):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
+
+    def test_game_icons_survive_archive_alongside_flutter_icons(self):
+        icons = self.web / 'icons'
+        icons.rename(self.workspace / 'previous')
+        self.write(icons / 'Icon-512.png', b'flutter')
+        self.assertEqual(install_icon(self.workspace, 'sample', self.staged), icons)
+        archive_game.archive(self.workspace, 'sample', self.game_id)
+        self.assertEqual((icons / 'Icon-512.png').read_bytes(), b'flutter')
+        self.assertEqual((icons / 'icon.png').read_bytes(), b'png')
+        self.assertEqual((icons / 'icon.webp').read_bytes(), b'webp')
+        self.assertFalse((self.workspace / 'GameService/icons').exists())
+
+    def test_partial_install_cannot_overwrite_existing_files_or_pass_archive(self):
+        icons = self.web / 'icons'
+        (icons / 'icon.png').unlink()
+        self.write(self.staged / 'icon.webp', b'changed')
+        with self.assertRaisesRegex(ValueError, '占用'):
+            install_icon(self.workspace, 'sample', self.staged)
+        self.assertFalse((icons / 'icon.png').exists())
+        self.assertEqual((icons / 'icon.webp').read_bytes(), b'webp')
+        with self.assertRaisesRegex(ValueError, 'icon.png'):
+            archive_game.archive(self.workspace, 'sample', self.game_id)
+        self.assertTrue(self.project.exists())
+
+    def test_linked_icon_directory_is_refused(self):
+        icons = self.web / 'icons'
+        outside = self.workspace / 'outside'
+        icons.rename(outside)
+        icons.symlink_to(outside, target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, '图标目录'):
+            install_icon(self.workspace, 'sample', self.staged)
+        with self.assertRaisesRegex(ValueError, '图标目录'):
+            archive_game.archive(self.workspace, 'sample', self.game_id)
 
     def test_only_final_exports_are_archived(self):
         bundle = self.workspace / 'GameService/apps/sample/assets/packages/game_asset/assets'

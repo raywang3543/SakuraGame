@@ -161,18 +161,23 @@ test('deleting from the portal removes only the selected game and its index mapp
   const gameId = '158ae2bd-8c79-4c21-8280-5e476d15910c';
   const otherId = '71ca62a5-4d11-40fb-afa1-37377d83d15c';
   const index = path.join(f.product, 'index.json');
-  for (const folder of [f.root, f.icons, f.product]) {
+  for (const folder of [f.root, f.product]) {
     await fs.mkdir(path.join(folder, slug));
     await fs.mkdir(path.join(folder, 'keep-me'));
   }
   await fs.writeFile(path.join(f.root, slug, 'index.html'), '<title>Delete me</title>');
   await fs.writeFile(path.join(f.root, slug, '.build-deployment.json'), JSON.stringify({ gameId }));
-  await fs.writeFile(path.join(f.icons, slug, 'icon.png'), 'icon');
+  await fs.mkdir(path.join(f.root, slug, 'icons'));
+  await fs.writeFile(path.join(f.root, slug, 'icons/icon.png'), 'icon');
+  await fs.mkdir(path.join(f.icons, 'site'));
+  await fs.writeFile(path.join(f.icons, 'site/icon.webp'), 'default');
   await fs.writeFile(path.join(f.product, slug, 'source.txt'), 'source');
   await fs.writeFile(index, JSON.stringify({ [gameId]: slug, [otherId]: 'keep-me' }));
 
   const endpoint = `${f.url}/_portal/games/${slug}`;
-  assert.match(await (await fetch(f.url)).text(), /class="delete-game"[^>]+data-slug="delete-me"/);
+  const html = await (await fetch(f.url)).text();
+  assert.match(html, /class="delete-game"[^>]+data-slug="delete-me"/);
+  assert.ok(html.includes('src="/delete-me/icons/icon.png"'));
   assert.equal((await fetch(endpoint)).status, 405);
   assert.equal((await fetch(endpoint, { method: 'DELETE', headers: { Origin: 'https://other.invalid', 'X-Game-Id': gameId } })).status, 403);
   assert.equal((await fetch(endpoint, { method: 'DELETE', headers: { Origin: f.url, 'X-Game-Id': otherId } })).status, 409);
@@ -181,7 +186,8 @@ test('deleting from the portal removes only the selected game and its index mapp
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { cleanupPending: false });
   assert.equal((await request()).status, 404);
-  for (const folder of [f.root, f.icons, f.product]) {
+  assert.equal(await (await fetch(f.url + '/icons/site/icon.webp')).text(), 'default');
+  for (const folder of [f.root, f.product]) {
     const entries = await fs.readdir(folder);
     assert.deepEqual(entries.sort(), folder === f.product ? ['index.json', 'keep-me'] : ['keep-me']);
   }

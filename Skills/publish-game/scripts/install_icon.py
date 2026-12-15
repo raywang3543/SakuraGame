@@ -2,32 +2,35 @@
 """Install the staged PNG and WebP icons for a published game."""
 
 import argparse
+from contextlib import ExitStack
 from pathlib import Path
 import shutil
 import sys
 from tempfile import TemporaryDirectory
 
-from publish_game import ICON_FILENAMES, is_game_slug, publication_lock, read_release_record, require_unused_path
+from publish_game import ICON_FILENAMES, game_icons, is_game_slug, publication_lock, read_release_record
 
 
 def install_icon(workspace, slug, staged_icons):
-    service = workspace / 'GameService'
-    icons = service / 'icons'
-    destination = icons / slug
+    web = workspace / 'GameService/apps' / slug
     with publication_lock(workspace):
         read_release_record(workspace, slug)
-        require_unused_path(destination)
-        icons.mkdir(parents=True, exist_ok=True)
-        with TemporaryDirectory(prefix=f'.{slug}-icon-', dir=icons) as staging:
-            ready = Path(staging) / 'ready'
-            ready.mkdir()
+        destination = game_icons(web, require_unused=True)
+        with TemporaryDirectory(prefix='.install-icon-', dir=web) as staging, ExitStack() as rollback:
             for filename in ICON_FILENAMES:
                 source = staged_icons / filename
                 if source.is_symlink() or not source.is_file():
                     raise ValueError(f'缺少验收后的图标文件：{source}')
-                shutil.copyfile(source, ready / filename)
-            require_unused_path(destination)
-            ready.rename(destination)
+                shutil.copyfile(source, Path(staging) / filename)
+            # Flutter can already have its own PWA icons in this directory.
+            if not destination.exists():
+                destination.mkdir()
+                rollback.callback(destination.rmdir)
+            for filename in ICON_FILENAMES:
+                target = destination / filename
+                (Path(staging) / filename).rename(target)
+                rollback.callback(target.unlink)
+            rollback.pop_all()
     return destination
 
 

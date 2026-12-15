@@ -14,6 +14,7 @@ from publish_game import (
     ICON_FILENAMES,
     MARKER,
     find_project,
+    game_icons,
     is_game_slug,
     json_bytes,
     publication_lock,
@@ -132,8 +133,9 @@ def archive(workspace, slug, game_id):
         record, deployment = read_release_record(workspace, slug)
         if deployment.get('gameId') != game_id:
             raise ValueError(f'游戏 ID 与发布记录不匹配：{slug}')
+        icons = game_icons(marker.parent)
         for filename in ICON_FILENAMES:
-            icon = workspace / 'GameService/icons' / slug / filename
+            icon = icons / filename
             if icon.is_symlink() or not icon.is_file():
                 raise ValueError(f'请先安装本次发布的图标：{icon}')
 

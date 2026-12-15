@@ -9,6 +9,9 @@ apps/
 └── tetris-web/       # 俄罗斯方块 Web 发布文件
     ├── index.html
     ├── main.dart.js
+    ├── icons/
+    │   ├── icon.webp  # 游戏库卡片首选图标
+    │   └── icon.png   # PNG 原版
     ├── assets/
     └── canvaskit/
 ```
@@ -39,19 +42,9 @@ Windows 在本目录执行 `npm install --omit=dev` 安装本地依赖，随后�
 
 新游戏在 `project/plans/manifest.json` 中填写 `"mainBgm": "music/theme.mp3"`，发布流程将其写入 `.build-deployment.json`。已有游戏可直接在发布记录补充该字段。路径相对于 `apps/<游戏名>/assets/packages/game_asset/assets/shared/audio/`，支持 MP3、WAV 和 OGG。各段以字母、数字、下划线或连字符开头，后续还可用空格和点。游戏库遇到未配置、文件缺失、符号链接或无法解码的曲目时保持静音。
 
-图标按项目名放置，页面直接读取：
+游戏库从 `apps/<游戏名>/icons/` 依次选择 `icon.webp`、`icon.png`、`icon.svg`、`icon.jpg`，例如 `/tetris-web/icons/icon.webp`。发布技能会在构建后安装 512×512 的透明底 WebP 和 PNG，保留 Flutter 的 `Icon-*.png`。手动替换 Web 包时也要带上卡片图标。
 
-```text
-icons/
-├── site/          # 网站标识、favicon、未知游戏的默认图标
-├── snake-web/
-│   ├── icon.webp  # 优先使用，512×512，透明底
-│   └── icon.png   # PNG 原版
-├── tetris-web/
-└── physics-lab/
-```
-
-新增游戏图标放入 `icons/<游戏名>/`，支持 `icon.webp`、`icon.png`、`icon.svg`、`icon.jpg`，按此顺序选择。访问地址为 `/icons/<游戏名>/icon.webp`；缺少图标时使用 `/icons/site/icon.webp`。运行图标不放在 `apps/`，重新构建发布不会覆盖它们。
+`icons/site/` 存放网站标识、favicon 和缺少游戏图标时使用的默认图标 `/icons/site/icon.webp`。
 
 网站 CSS/JS/本地标题字体在 `public/portal/`，通过 `/_portal/` 提供；图标合集可从 `/_portal/icons.zip` 下载。标题字体 Noto Sans SC Black 使用 SIL OFL，许可随资源发布为 `/_portal/OFL.txt`。
 

@@ -9,12 +9,10 @@ async function fixture(t) {
   const base = await fs.mkdtemp(path.join(os.tmpdir(), 'fileserver-library-'));
   t.after(() => fs.rm(base, { recursive: true, force: true }));
   const root = path.join(base, 'apps');
-  const iconsRoot = path.join(base, 'icons');
   await fs.mkdir(root);
-  await fs.mkdir(iconsRoot);
   return {
-    root, iconsRoot,
-    scan: () => scanGames(root, { iconsRoot }),
+    root,
+    scan: () => scanGames(root),
     async game(slug, html = '<title>A game</title>') {
       const directory = path.join(root, slug);
       await fs.mkdir(directory);
@@ -41,16 +39,32 @@ test('new deployments and icons are discovered on the next request', async t => 
   assert.equal((await f.scan()).length, 0);
   const directory = await f.game('new-game', '<title>新游戏</title>');
   await fs.writeFile(path.join(directory, '.build-deployment.json'), '{"type":"3d"}');
-  let [game] = await f.scan();
+  const [game] = await f.scan();
   assert.equal(game.title, '新游戏');
   assert.equal(game.type, '3d');
   assert.equal(game.icon, '/icons/site/icon.webp');
-  await fs.mkdir(path.join(f.iconsRoot, 'new-game'));
-  await fs.writeFile(path.join(f.iconsRoot, 'new-game/icon.png'), 'fixture');
-  [game] = await f.scan();
-  assert.equal(game.icon, '/icons/new-game/icon.png');
+  await fs.mkdir(path.join(directory, 'icons'));
+  await fs.writeFile(path.join(directory, 'icons/Icon-512.png'), 'Flutter');
+  assert.equal((await f.scan())[0].icon, '/icons/site/icon.webp');
+  for (const filename of ['icon.jpg', 'icon.svg', 'icon.png', 'icon.webp']) {
+    await fs.writeFile(path.join(directory, 'icons', filename), 'fixture');
+    assert.equal((await f.scan())[0].icon, `/new-game/icons/${filename}`);
+  }
   await fs.rm(directory, { recursive: true });
   assert.equal((await f.scan()).length, 0);
+});
+
+test('linked icon directories and files cannot supply game artwork', async t => {
+  const f = await fixture(t);
+  const directory = await f.game('demo');
+  const icons = path.join(directory, 'icons');
+  await fs.writeFile(path.join(f.root, 'icon.webp'), 'external');
+  await fs.symlink(f.root, icons, 'dir');
+  assert.equal((await f.scan())[0].icon, '/icons/site/icon.webp');
+  await fs.unlink(icons);
+  await fs.mkdir(icons);
+  await fs.symlink(path.join(f.root, 'icon.webp'), path.join(icons, 'icon.webp'));
+  assert.equal((await f.scan())[0].icon, '/icons/site/icon.webp');
 });
 
 test('metadata supports title entities and either meta attribute order', () => {
@@ -112,8 +126,8 @@ test('legacy timestamps fall back to deployment marker, then index; ties use slu
   assert.deepEqual(games.map(game => game.slug), ['a-invalid-time', 'b-invalid-json', 'z-legacy', 'manual']);
   assert.equal(games[0].publishedAt, newTime.getTime());
   assert.equal(games[3].publishedAt, oldTime.getTime());
-  await fs.mkdir(path.join(f.iconsRoot, 'manual'));
-  await fs.writeFile(path.join(f.iconsRoot, 'manual/icon.png'), 'new icon');
+  await fs.mkdir(path.join(f.root, 'manual/icons'));
+  await fs.writeFile(path.join(f.root, 'manual/icons/icon.png'), 'new icon');
   assert.deepEqual((await f.scan()).map(game => game.slug), games.map(game => game.slug));
 });
 
@@ -131,9 +145,12 @@ test('invalid deployment metadata preserves access and uses default presentation
 
 test('paths are encoded and markup remains ordinary text for the template', async t => {
   const f = await fixture(t);
-  await f.game('中文 # game', '<title>&lt;script&gt;alert(1)&lt;/script&gt;</title>');
+  const directory = await f.game('中文 # game', '<title>&lt;script&gt;alert(1)&lt;/script&gt;</title>');
+  await fs.mkdir(path.join(directory, 'icons'));
+  await fs.writeFile(path.join(directory, 'icons/icon.png'), 'fixture');
   const [game] = await f.scan();
   assert.equal(game.href, `/${encodeURIComponent('中文 # game')}/`);
+  assert.equal(game.icon, `${game.href}icons/icon.png`);
   assert.equal(game.title, '<script>alert(1)</script>');
 });
 

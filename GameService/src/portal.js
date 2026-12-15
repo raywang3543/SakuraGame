@@ -151,7 +151,7 @@ async function servePortal(root, req, res, { indexPage = 'index.html', workspace
     await serveAsset(pathname === '/favicon.ico' ? iconsRoot : assetRoot, filename, req, res);
     return true;
   }
-  const games = (await scanGames(root, { indexPage, iconsRoot })).map((game, id, sorted) => ({
+  const games = (await scanGames(root, { indexPage })).map((game, id, sorted) => ({
     ...game, id, eager: id < eagerIconCount, featured: id === 0 && sorted.length >= 4,
     releaseKey: `${game.gameId || game.slug}:${game.publishedAt}`,
   }));

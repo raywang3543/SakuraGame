@@ -71,8 +71,18 @@ function htmlMetadata(html) {
   return { title, description };
 }
 
-async function scanGames(root, { iconsRoot, indexPage = 'index.html' } = {}) {
-  iconsRoot ||= path.resolve(__dirname, '../icons');
+async function gameIcon(directory, href) {
+  const icons = path.join(directory, 'icons');
+  const stat = await fs.lstat(icons).catch(() => null);
+  if (stat?.isDirectory()) {
+    for (const filename of ['icon.webp', 'icon.png', 'icon.svg', 'icon.jpg']) {
+      if (await isFile(path.join(icons, filename))) return `${href}icons/${filename}`;
+    }
+  }
+  return '/icons/site/icon.webp';
+}
+
+async function scanGames(root, { indexPage = 'index.html' } = {}) {
   const entries = await fs.readdir(root, { withFileTypes: true });
   const candidates = entries.filter(entry => entry.isDirectory() && !entry.name.startsWith('.'));
   const results = await Promise.all(candidates.map(async (entry) => {
@@ -104,20 +114,13 @@ async function scanGames(root, { iconsRoot, indexPage = 'index.html' } = {}) {
       const type = ['2d', '3d'].includes(marker.type) ? marker.type : '';
       const title = metadata.title || slug;
       const description = metadata.description || '在浏览器中打开这个游戏。';
-      const iconDirectory = path.join(iconsRoot, slug);
-      let icon = '/icons/site/icon.webp';
-      for (const filename of ['icon.webp', 'icon.png', 'icon.svg', 'icon.jpg']) {
-        if (await isFile(path.join(iconDirectory, filename))) {
-          icon = `/icons/${encodeURIComponent(slug)}/${filename}`;
-          break;
-        }
-      }
+      const href = `/${encodeURIComponent(slug)}/`;
       return {
-        slug, title, description, type, icon, publishedAt,
+        slug, title, description, type, href, publishedAt,
+        icon: await gameIcon(directory, href),
         bgm: await musicUrl(directory, slug, marker.mainBgm),
         gameId: typeof marker.gameId === 'string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(marker.gameId) ? marker.gameId : '',
         label: type ? `${type.toUpperCase()} · 网页游戏` : '网页游戏',
-        href: `/${encodeURIComponent(slug)}/`,
         search: [title, slug, description].join(' ').toLocaleLowerCase(),
       };
     } catch (error) {
