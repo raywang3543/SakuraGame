@@ -39,11 +39,11 @@ description: 在 SakuraGame 的 Web 游戏工程中通过问卷新建或全面�
 
 按[音频计划规则](references/audio-planning.md)优先安排接入用户提供的音频。需要新制配乐时，默认在音频计划中写明由实现阶段调用 [audio-make](../audio-make/SKILL.md) **为游戏创作音乐**，说明玩家行为、场景情绪和循环需求。背景音乐默认导出 `.mp3`，新制音效默认用同一技能制作并导出 `.wav`。
 
-需要用下列 MCP 制作资产时，从 [`Books/thirdParty/`](../../Books/thirdParty/) 阅读对应工具说明，再对照当前 MCP 工具清单，按实际支持的能力和产出格式制定计划。
+需要制作下列资产时，从 [`Books/thirdParty/`](../../Books/thirdParty/) 阅读对应工具说明，核对本机工具和可用的 MCP 能力，按实际支持的产出格式制定计划。
 
-| 创建的产物 | MCP 使用规则 |
+| 创建的产物 | 工具使用规则 |
 | --- | --- |
-| 3D 场景环境 | 需要新建时查阅 [Vegetation Studio](../../Books/thirdParty/foliage-mass-prototype.md) 说明，适合的部分优先使用该 MCP。 |
+| 3D 场景环境 | 新建时按[场景环境需求](references/art-references.md#3d-场景环境需求)优先用 Vegetation Studio 生成适用的模型和光照。检测到 [Flutter Scene Editor](../../Books/thirdParty/flutter-scene-editor.md) 时，可规划在其中继续搭建、编辑并导出场景资源。 |
 | AI 行为树文件 | 使用 [Behavior Trees MCP](../../Books/thirdParty/behaviortrees.md)。 |
 
 当次无法确认 MCP 的连接状态或某项能力时，依据本地说明继续写计划，并把对应事项标为待核实。正式素材制作、行为树导出和场景搭建在实现阶段执行。

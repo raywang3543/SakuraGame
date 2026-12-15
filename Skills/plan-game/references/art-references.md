@@ -82,7 +82,10 @@
 
 ## 3D 场景环境需求
 
-需要新建 3D 场景环境时，先读 [Vegetation Studio MCP 说明](../../../Books/thirdParty/foliage-mass-prototype.md)。优先用 Scene Studio 完成它能满足的部分，其余部分按实际需求规划制作方式。采用 Scene Studio 时，写明哪些区域用 `scene_grass_and_terrain` 处理地表和草层，哪些地标或植被、岩石用 `scene_add_item` 和 `scene_update_item` 布置。写明关键对象的位置、朝向和比例，列出 `scene_export_glb` 的场景 GLB 产物。需要匹配光照时，注明同次导出的光照 JSON（`includeLighting: true`）。碰撞与交互触发等游戏逻辑写入相应的实现模块。
+需要新建 3D 场景环境时，先读 [Vegetation Studio MCP 说明](../../../Books/thirdParty/foliage-mass-prototype.md)，再按 [Flutter Scene Editor 说明](../../../Books/thirdParty/flutter-scene-editor.md)检测编辑器。按场景规划下列步骤，实际搭建留到实现阶段。
+
+1. **生成模型和光照。** 优先用 Vegetation Studio 的 Scene Studio 完成它能满足的部分，其余部分按实际需求规划制作方式。写明哪些区域用 `scene_grass_and_terrain` 处理地表和草层，哪些地标、植被或岩石用 `scene_add_item` 和 `scene_update_item` 布置。标明关键对象的位置、朝向和比例。后续交给编辑器加工或需要匹配光照时，列出 `scene_export_glb` 同次导出的 GLB 和光照 JSON（`includeLighting: true`）。
+2. **按需继续编辑。** 检测到 Flutter Scene Editor 时，可用上一步的模型和光照作为基础。采用时，在本节写明还要调整的布局、材质、机位和灯光，列出最终场景文件及依赖，在开发计划中说明打包、加载和光照应用方式。未采用时沿用原有场景接入流程。碰撞与交互触发等游戏逻辑写入相应的实现模块。
 
 在 `art-plan.md` 的资产表后加「场景环境需求」一节，用连续段落描述地图编辑器需要实现的目标场景。结合核心玩法与游玩镜头，写清地形轮廓、主要区域和通行关系、地标与视线、植被及岩石等环境元素的分布，以及光照和整体氛围。按玩法需要交代通行、遮挡和辨识度要求，场景元素作为整体环境的一部分描述。
 

@@ -35,11 +35,13 @@
 
 ## 3D 场景
 
-按场景需求组织地形、摆放、光照、镜头参考和玩法所需的出生点、可行走区域与碰撞。将场景 `.glb`、光照 `.json` 及运行所需的配套文件先保存到 `project/arts/` 下的场景目录，再复制到 GameAsset，保留场景文件之间的相对路径。新场景可放在 `project/packages/GameAsset/assets/3d/models/scenes/<场景名>/`。
+按场景需求组织地形、摆放、光照、镜头参考和玩法所需的出生点、可行走区域与碰撞。新建时按以下顺序制作，复用已有成品时直接核对接入。
 
-需要新建场景环境时，读取 [Vegetation Studio MCP 工具与导出指南](../../../Books/thirdParty/foliage-mass-prototype.md)，适合的部分优先使用它。采用该工具时，按当前 MCP 工作流切换至 Scene Studio，按玩法布置场景，检查关键视角和模型预算。以 `scene_export_glb` 导出场景并记录 GLB 路径。需要光照时设置 `includeLighting: true`，从同一次导出结果记录 `lightingPath` 并确认两个文件有效。
+1. **生成模型和光照。** 读取 [Vegetation Studio MCP 指南](../../../Books/thirdParty/foliage-mass-prototype.md)并按 [Flutter Scene Editor 说明](../../../Books/thirdParty/flutter-scene-editor.md)复查本机环境。适合的部分优先在 Vegetation Studio 的 Scene Studio 中布置，检查关键视角和模型预算。用 `scene_export_glb` 导出 GLB。要继续在编辑器中加工或需要光照时，设置 `includeLighting: true`，记录同次导出的 GLB 路径和 `lightingPath`，确认两份文件有效。
+2. **继续编辑（可选）。** Flutter Scene Editor 可用且适合当前场景时，导入上一步的 GLB，按配套光照 JSON 校准并继续搭建，按[编辑与导出流程](../../../Books/thirdParty/flutter-scene-editor.md#编辑与导出)保存最终场景和依赖。跳过此步时直接使用第一步的成品。
+3. **接入游戏。** 将最终场景及构建、运行所需的依赖先保存到 `project/arts/` 下的场景目录，再复制到 GameAsset，保留相对路径。新场景可放在 `project/packages/GameAsset/assets/3d/models/scenes/<场景名>/`。直接使用 GLB 时，在 GameAsset 的 `flutter.assets` 登记模型及所需的配套文件，用 GameAsset 资源键加载。使用 `.fscene` 时按[场景编译与加载](../../../Books/thirdParty/flutter-scene-editor.md#场景编译与加载)接入。
 
-在 GameAsset 的 `flutter.assets` 登记场景副本的实际目录或文件，用 GameAsset 的资源键加载。根据 [3D 引擎规则](../../../Books/packages/engine3d.md) 映射光的类型、位置、颜色和强度，并核对 GLB 尺寸、坐标系和材质。光照 JSON 含 Three.js 设置时，按目标引擎支持的字段显式转换。在真实游戏相机中验证模型和光照，以及玩家能走到、碰到和看见的内容。
+根据 [3D 引擎规则](../../../Books/packages/engine3d.md)核对尺寸、坐标系、材质和光的类型、位置、颜色及强度。光照 JSON 含 Three.js 设置时，按目标引擎支持的字段显式转换。在真实游戏相机中验证最终布局和光照，以及玩家能走到、碰到和看见的内容。
 
 ## 行为树
 
