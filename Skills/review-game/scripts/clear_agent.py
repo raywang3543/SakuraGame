@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""验收试玩结束后清空仓库的 Tools/Agent/，保留目录本身。"""
+"""验收、发布或演示收尾时清空仓库的 Tools/Agent/，保留目录本身。"""
 
 import argparse
 from pathlib import Path

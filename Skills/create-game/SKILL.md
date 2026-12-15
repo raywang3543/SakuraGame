@@ -13,4 +13,6 @@ python3 Skills/create-game/scripts/create_game.py
 
 脚本删除已有的 `project/`，创建新的 `project/`，然后将 `Templates/project/game/` 整个目录复制为 `project/game/`。
 
+新建游戏流程中，若用户指定参考 brief，脚本成功后先[查阅对应实现](../../AGENTS.md#策划前查阅-brief-实现)，再调用 [plan-game](../plan-game/SKILL.md)。
+
 脚本失败时，报告具体错误。
