@@ -7,7 +7,7 @@ const directions = {
 const portraitDirections = { up: 'right', right: 'down', down: 'left', left: 'up' };
 const portraitViewport = window.matchMedia('(orientation: portrait)');
 const cardActions = '.remake, .delete-game';
-const controlSelector = '[data-filter], #search, #music-toggle, .game-card .launch, .game-card .remake, .game-card .delete-game, #clear-filters';
+const controlSelector = '[data-filter], #search, #music-toggle, .fullscreen-toggle, .game-card .launch, .game-card .remake, .game-card .delete-game, #clear-filters';
 const selectedFilter = '[data-filter][aria-pressed="true"]';
 const repeatDelay = 300;
 const repeatInterval = 120;
@@ -135,7 +135,7 @@ function gamepadDirection(gamepad) {
   return y < 0 ? 'up' : 'down';
 }
 
-function startGamepadNavigation(finishEntry) {
+function startGamepadNavigation(finishEntry, shell) {
   if (typeof navigator.getGamepads !== 'function') return;
 
   let frame = null;
@@ -152,6 +152,7 @@ function startGamepadNavigation(finishEntry) {
 
   function poll(time) {
     frame = null;
+    if (shell.inert) return stopPolling();
     let gamepads;
     try {
       gamepads = navigator.getGamepads();
@@ -197,6 +198,7 @@ function startGamepadNavigation(finishEntry) {
   }
 
   window.addEventListener('gamepadconnected', resumePolling);
+  shell.addEventListener('focusin', resumePolling);
   window.addEventListener('gamepaddisconnected', event => {
     if (event.gamepad.index === gamepadIndex) stopPolling();
     resumePolling();
@@ -213,13 +215,14 @@ function startGamepadNavigation(finishEntry) {
 }
 
 export function initPortalNavigation(finishEntry) {
+  const shell = document.querySelector('.page-shell');
   const search = document.querySelector('#search');
   // Tab and pointer input keep the native editing behavior.
   search.addEventListener('blur', () => { search.readOnly = false; });
   search.addEventListener('pointerdown', () => { search.readOnly = false; });
 
   document.addEventListener('keydown', event => {
-    if (event.defaultPrevented || event.isComposing || event.keyCode === 229
+    if (shell.inert || event.defaultPrevented || event.isComposing || event.keyCode === 229
         || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
 
     if (event.key === 'Escape') {
@@ -240,5 +243,5 @@ export function initPortalNavigation(finishEntry) {
     event.preventDefault();
     moveFocus(direction);
   });
-  startGamepadNavigation(finishEntry);
+  startGamepadNavigation(finishEntry, shell);
 }

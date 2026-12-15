@@ -1,4 +1,5 @@
 import { focusControl, initPortalNavigation } from './portal-navigation.js';
+import { initPortalPlayer } from './portal-player.js';
 import { initPortalAudio } from './portal-audio.js';
 import { initReleaseAnimation } from './portal-release-animation.js';
 
@@ -159,6 +160,7 @@ import { initReleaseAnimation } from './portal-release-animation.js';
     applyFilters();
     search.focus();
   });
+  const launchGame = initPortalPlayer(library, music, announce);
   library.addEventListener('click', event => {
     const card = event.target.closest('.game-card');
     if (card && !event.target.closest('a, button')) {
@@ -168,6 +170,11 @@ import { initReleaseAnimation } from './portal-release-animation.js';
     const launch = event.target.closest('.game-card .launch');
     if (!launch || event.defaultPrevented || event.button !== 0
         || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (launchGame) {
+      event.preventDefault();
+      launchGame(launch);
+      return;
+    }
     const portalReturn = {
       href: launch.href, query: search.value, filter, scrollTop: library.scrollTop,
     };

@@ -147,3 +147,22 @@ test('backgrounding pauses without restarting and mute follows focus until enabl
   assert.equal(context.state, 'running');
   assert.equal(requests.length, 2);
 });
+
+test('an embedded game keeps the library quiet across gestures and tab changes', async t => {
+  const { music, context, focus, tick, sources, button } = await player(t);
+  focus(first);
+  await tick();
+  music.setPlayingGame(true);
+  document.dispatchEvent(new Event('click'));
+  document.dispatchEvent(new Event('keydown'));
+  document.dispatchEvent(new Event('visibilitychange'));
+  assert.equal(context.state, 'suspended');
+  music.setPlayingGame(false);
+  await tick();
+  assert.equal(context.state, 'running');
+  assert.equal(sources.length, 1);
+  button.dispatchEvent(new Event('click'));
+  music.setPlayingGame(true);
+  music.setPlayingGame(false);
+  assert.equal(context.state, 'suspended');
+});

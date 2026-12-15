@@ -15,6 +15,7 @@ export function initPortalAudio(library) {
   let outgoing;
   let muted = false;
   let away = false;
+  let playingGame = false;
   try {
     muted = localStorage.getItem(muteKey) === 'true';
   } catch {
@@ -91,14 +92,14 @@ export function initPortalAudio(library) {
 
   function schedule() {
     updateButton();
-    if (muted || away || document.hidden || context?.state !== 'running') return;
+    if (muted || playingGame || away || document.hidden || context?.state !== 'running') return;
     if (!timer && !pending && current?.url !== selected?.dataset.bgm) {
       timer = setTimeout(switchTrack, focusDelay);
     }
   }
 
   function resume() {
-    if (muted || away || document.hidden) return;
+    if (muted || playingGame || away || document.hidden) return;
     if (!context) {
       try {
         context = new AudioContext();
@@ -123,7 +124,7 @@ export function initPortalAudio(library) {
     selected = card;
     cancelSwitch();
     // Never resume the previous card after changing games while muted.
-    if (muted || away || document.hidden || context?.state === 'suspended') {
+    if (muted || playingGame || away || document.hidden || context?.state === 'suspended') {
       current?.source.stop();
       outgoing?.stop();
       current = outgoing = null;
@@ -171,6 +172,11 @@ export function initPortalAudio(library) {
   });
   select(document.activeElement?.closest('.game-card'));
   return {
+    setPlayingGame(playing) {
+      playingGame = playing;
+      if (playing) pause();
+      else if (selected) resume();
+    },
     removed(card) {
       if (selected === card) select(null);
       if (!library.querySelector('[data-bgm]')) button.hidden = true;

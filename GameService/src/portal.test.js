@@ -93,6 +93,7 @@ test('icons, favicons, local fonts and ZIP downloads have correct responses', as
     ['/_portal/heading.ttf', 'font/ttf'],
     ['/_portal/portal.js', 'application/javascript'],
     ['/_portal/portal-audio.js', 'application/javascript'],
+    ['/_portal/portal-player.js', 'application/javascript'],
     ['/_portal/portal-release-animation.js', 'application/javascript'],
     ['/_portal/empty-library.svg', 'image/svg+xml'],
     ['/_portal/card-surface.webp', 'image/webp'],
@@ -228,4 +229,19 @@ test('LAN hosts can manage games through their own origin', async t => {
   const headers = { Host: lanHost, 'X-Game-Id': '' };
   assert.equal((await request(endpoint, { ...headers, Origin: f.url }, 'DELETE')).status, 403);
   assert.equal((await request(endpoint, { ...headers, Origin: `http://${lanHost}` }, 'DELETE')).status, 404);
+});
+
+test('only plain F outside text editing toggles fullscreen', async () => {
+  const { fullscreenKey } = await import('../public/portal/portal-player.js');
+  const key = { key: 'f', composedPath: () => [{}] };
+  assert.ok(fullscreenKey(key));
+  assert.ok(fullscreenKey({ ...key, key: 'F' }));
+  for (const modifier of ['ctrlKey', 'altKey', 'metaKey', 'shiftKey', 'isComposing', 'defaultPrevented']) {
+    assert.equal(fullscreenKey({ ...key, [modifier]: true }), false, modifier);
+  }
+  assert.equal(fullscreenKey({ ...key, key: 'F11' }), false);
+  assert.equal(fullscreenKey({ ...key, keyCode: 229 }), false);
+  for (const field of [{ isContentEditable: true }, { closest: () => ({}) }]) {
+    assert.equal(fullscreenKey({ ...key, composedPath: () => [field] }), false);
+  }
 });
