@@ -1,0 +1,32 @@
+material {
+  name: "ReefDust",
+  shading_model: unlit,
+  blending: alpha,
+  culling: none,
+  parameters: [{ type: vec4, name: flow, default: [0,0,0,0] }],
+}
+
+vertex {
+  void Vertex(inout VertexInputs v) {
+    vec3 p=v.position;
+    vec3 flow=material_params.flow.xyz;
+    float phase=p.y*35.;
+    p.xz-=flow.xy;
+    p.x+=.17*sin(.53*flow.z+phase);
+    p.y+=.062*flow.z;
+    p=mod(p,vec3(16.,3.5,10.))-vec3(8.,.4,0.);
+    vec2 size=(v.uv-.5)*(.014+.014*fract(phase));
+    v.world_position=p+vec3(size.x,.796*size.y,.605*size.y);
+    v.color.a=smoothstep(.1,.75,p.y)*(1.-smoothstep(2.35,3.1,p.y));
+  }
+}
+
+fragment {
+  void Surface(inout MaterialInputs material) {
+    float d=length(v_viewvector);
+    float k=1.-smoothstep(.04,.49,length(GetUV0()-.5));
+    float fade=smoothstep(1.,2.2,d)*(1.-smoothstep(5.,8.,d));
+    material.base_color=vec4(.56,.95,1.,.54*k*fade*GetVertexColor().a);
+    PrepareMaterial(material);
+  }
+}
