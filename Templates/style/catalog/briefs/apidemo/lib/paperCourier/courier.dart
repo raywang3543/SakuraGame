@@ -19,7 +19,7 @@ Matrix4 _at(
   ..rotateY(yaw)
   ..rotateZ(roll)
   ..rotateX(pitch)
-  ..scaleByDouble(scale, scale, scale, 1);
+  ..scaleByDouble(scale, scale, scale, 1.0);
 
 /// Rigid print layers, with pivots inherited from the paper-city courier atlas.
 class CourierRig {
@@ -97,7 +97,7 @@ class CourierRig {
           _at(0, .421, s > 0 ? .029 : -.031, pitch: .027 * breath * free);
       final ear = side.ear;
       if (ear != null) {
-        final mount =
+        final Matrix4 mount =
             face *
             _at(
               s * (side.skin == 1 ? .486 : .345),
@@ -107,7 +107,7 @@ class CourierRig {
               yaw: s * .09 * fold,
               scale: side.skin == 2 ? .91 : .99,
             );
-        if (s > 0) mount.scaleByDouble(-1, 1, 1, 1);
+        if (s > 0) mount.scaleByDouble(-1.0, 1.0, 1.0, 1.0);
         ear.localTransform = mount;
       }
       // Attach the boot to the shin, independent of the coat's bob.
@@ -120,7 +120,7 @@ class CourierRig {
         roll: s * .087 * free,
         pitch: -swing,
       );
-      side.leg.localTransform = hip..scaleByDouble(1, 1.22, 1, 1);
+      side.leg.localTransform = hip..scaleByDouble(1.0, 1.22, 1.0, 1.0);
       side.boot.localTransform = _at(
         .181 * s,
         .187 + lift * free,

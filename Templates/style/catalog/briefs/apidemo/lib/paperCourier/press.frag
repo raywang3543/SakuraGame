@@ -78,7 +78,8 @@ float silhouette(vec3 p,vec2 slope){
 
 void main(){
   float kind = paper.params.x;
-  vec3 view = normalize(v_viewvector);
+  // Flutter Scene binds ViewInfo. Keep it live so Metal assigns a buffer slot.
+  vec3 view = GetViewDirection();
   if(kind==2.) {frag_color=vec4(space(-view),1.);return;}
   vec3 n = normalize(v_normal);
   vec4 tex = texture(print_texture,v_texture_coords);
