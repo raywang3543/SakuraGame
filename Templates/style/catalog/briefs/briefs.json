@@ -58,5 +58,10 @@
     "description": "无尽珊瑚海。镜头沿起伏的沙沟前进，光斑在海星、珊瑚和礁石间流动，远处的水草在光柱下摇摆。Flutter Scene 用一块有限网格按世界坐标采样海床高度和循环纹理，按网格编号确定布景并批量绘制，往返时可重访同一片珊瑚。点击或空格切换自动巡游，拖动、WASD 或方向键平移，R 回到起点。",
     "codePath": "apidemo/lib/infiniteReef/main.dart",
     "screenshotPath": "infiniteReef.webp"
+  },
+  "paperCourier": {
+    "description": "纸片信使。橘猫邮差站在太空邮局的纸板甲板上，收拢四肢、转到侧面时露出纸芯，脚下投影跟着转动。Flutter Scene 用双面印刷的薄片网格、分件动画、三阶光照和双层纸纹表现角色与建筑。点「折叠」或按空格切换，按住 E 临时折叠。拖动环绕，滚轮或双指缩放，可切换踏步和纸感，按 R 复位。",
+    "codePath": "apidemo/lib/paperCourier/main.dart",
+    "screenshotPath": "paperCourier.webp"
   }
 }

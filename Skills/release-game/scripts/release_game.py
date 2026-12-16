@@ -4,6 +4,7 @@
 import argparse
 from datetime import datetime
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -28,6 +29,9 @@ PLATFORMS = {
     'windows': 'Windows', 'toy': 'Bilibili Toy',
 }
 
+# --workspace 可以指向仅含 project/ 的独立副本，SDK 始终来自脚本所在仓库。
+TOY_SDK = Path(__file__).resolve().parents[3] / 'Templates/SDK/bilibiliToy'
+
 ANDROID_KEYSTORE = 'sakuraGame-release.jks'
 ANDROID_ALIAS = 'SakuraGame'
 ANDROID_PASSWORD = 'wl316214'
@@ -37,6 +41,16 @@ ANDROID_PROPERTIES = (
     f'keyAlias={ANDROID_ALIAS}\n'
     f'storeFile={ANDROID_KEYSTORE}\n'
 )
+
+
+def load_toy_sdk():
+    entry = TOY_SDK / 'toy_web.py'
+    if not entry.is_file():
+        raise ValueError(f'缺少 Bilibili Toy 打包脚本：{entry}')
+    spec = importlib.util.spec_from_file_location('toy_web', entry)
+    sdk = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sdk)
+    return sdk
 
 
 def choose_platform():
@@ -251,16 +265,20 @@ def build(app, platform, package, plan, properties, certificate):
         for field, value in [('InternalName', package), ('ProductName', package),
                              ('OriginalFilename', package + '.exe'), ('CompanyName', 'SakuraGame')]:
             replace_setting(resource, rf'VALUE "{field}", "[^"]*"', f'VALUE "{field}", "{value}"')
-    else:
-        options.append('--no-web-resources-cdn')
+    elif platform == 'toy':
+        toy = load_toy_sdk()
+        toy.stage_dart(app)
+        options.extend(toy.BUILD_OPTIONS)
         index = app / 'web/index.html'
         html = set_web_metadata(index.read_text(encoding='utf-8'), title, plan.get('originalDescription') or '')
-        index.write_text(html, encoding='utf-8')
+        index.write_text(toy.prepare_entry(html), encoding='utf-8')
         manifest = app / 'web/manifest.json'
         if manifest.is_file():
             data = read_metadata(manifest)
             data.update(id='./' + package, name=title, short_name=title, start_url='./')
             manifest.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
+    else:
+        raise ValueError(f'不支持的打包平台：{platform}')
 
     subprocess.run([shutil.which('flutter'), 'build', target, '--release', *options],
                    cwd=app, env=environment, check=True)
@@ -277,13 +295,7 @@ def build(app, platform, package, plan, properties, certificate):
         folder = exe.parent
     else:
         folder = output / 'web'
-        # Flutter 的 --base-href 需要绝对路径。构建后再改成 Toy 子目录可用的相对路径。
-        index = folder / 'index.html'
-        replace_setting(index, r"""(?i)<base\s+href=["'][^"']*["']\s*/?>""", '<base href="./">')
-        if index.stat().st_size > 1024 * 1024:
-            raise ValueError('Bilibili Toy 的 index.html 超过 1 MB，请将内联资源拆到独立文件。')
-        for name in ('.last_build_id', '.build-deployment.json', 'toy.yaml'):
-            (folder / name).unlink(missing_ok=True)
+        toy.finish_toy_web(folder)
     return Path(shutil.make_archive(str(output / package), 'zip', root_dir=folder))
 
 

@@ -39,6 +39,12 @@ void main(List<String> args) {
       manifestFileName: 'lib/sakuraCrossing/shaders/sakura.shaderbundle.json',
       glesLanguageVersion: 300,
     );
+    await buildTargetShaderBundleJson(
+      buildInput: input,
+      buildOutput: output,
+      manifestFileName: 'lib/paperCourier/paper_courier.shaderbundle.json',
+      glesLanguageVersion: 300,
+    );
     await buildMaterials(
       buildInput: input,
       buildOutput: output,
