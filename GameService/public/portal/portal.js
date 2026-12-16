@@ -134,7 +134,7 @@ import { initReleaseAnimation } from './portal-release-animation.js';
         count.textContent = `${cards.length}款游戏`;
         const matches = refresh();
         const nextCard = matches[matchIndex] ?? matches.at(-1);
-        focusControl(nextCard?.querySelector('.launch') || search);
+        focusControl(nextCard || search);
         announce(result.cleanupPending ? '游戏已移除，部分文件仍待清理。' : '游戏已删除。');
       } catch (error) {
         errorMessage.textContent = error.message;
@@ -164,7 +164,7 @@ import { initReleaseAnimation } from './portal-release-animation.js';
   library.addEventListener('click', event => {
     const card = event.target.closest('.game-card');
     if (card && !event.target.closest('a, button')) {
-      focusControl(card.querySelector('.launch'));
+      focusControl(card);
       return;
     }
     const launch = event.target.closest('.game-card .launch');
@@ -189,7 +189,7 @@ import { initReleaseAnimation } from './portal-release-animation.js';
     const matches = refresh();
     const launched = matches.find(card => card.querySelector('.launch').href === saved.href);
     library.scrollTop = saved.scrollTop ?? 0;
-    focusControl((launched ?? matches[0])?.querySelector('.launch'));
+    focusControl(launched ?? matches[0]);
   });
   for (const image of document.querySelectorAll('.card-art')) {
     const fallback = () => {
@@ -204,5 +204,5 @@ import { initReleaseAnimation } from './portal-release-animation.js';
   const [firstCard] = refresh();
   const finishEntry = initReleaseAnimation(library, cards, refresh, Boolean(search.value.trim()));
   initPortalNavigation(finishEntry);
-  if (document.activeElement === document.body && !location.hash) focusControl(firstCard?.querySelector('.launch'));
+  if (document.activeElement === document.body && !location.hash) focusControl(firstCard);
 })();

@@ -131,7 +131,7 @@ export function initPortalPlayer(library, music, announce) {
     player.hidden = true;
     status.textContent = '';
     shell.inert = false;
-    link.focus({ preventScroll: true });
+    link.closest('.game-card').focus({ preventScroll: true });
     music?.setPlayingGame(false);
   }
 

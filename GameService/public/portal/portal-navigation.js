@@ -6,8 +6,8 @@ const directions = {
 };
 const portraitDirections = { up: 'right', right: 'down', down: 'left', left: 'up' };
 const portraitViewport = window.matchMedia('(orientation: portrait)');
-const cardActions = '.remake, .delete-game';
-const controlSelector = '[data-filter], #search, #music-toggle, .fullscreen-toggle, .game-card .launch, .game-card .remake, .game-card .delete-game, #clear-filters';
+const controlSelector = '[data-filter], #search, #music-toggle, .fullscreen-toggle, .game-card, #clear-filters';
+const actionSelector = '.card-action > a, .card-action > button';
 const selectedFilter = '[data-filter][aria-pressed="true"]';
 const repeatDelay = 300;
 const repeatInterval = 120;
@@ -16,10 +16,6 @@ export function focusControl(control) {
   if (!control) return;
   control.focus({ preventScroll: true });
   (control.closest('.game-card') || control).scrollIntoView({ block: 'nearest', inline: 'nearest' });
-}
-
-function bounds(control) {
-  return (control.closest('.game-card') || control).getBoundingClientRect();
 }
 
 function directionScore(origin, target, direction) {
@@ -37,23 +33,24 @@ function directionScore(origin, target, direction) {
   return Math.max(0, distance) + crossGap * 4 + crossOffset * 0.25;
 }
 
-function visibleControls() {
-  return [...document.querySelectorAll(controlSelector)]
+function visibleControls(root = document, selector = controlSelector) {
+  return [...root.querySelectorAll(selector)]
     .filter(control => !control.matches(':disabled') && control.getClientRects().length > 0);
 }
 
-function focusFirstControl(controls = visibleControls()) {
-  focusControl(controls.find(control => control.closest('.game-card'))
+function focusFirstControl() {
+  const controls = visibleControls();
+  focusControl(controls.find(control => control.matches('.game-card'))
     || controls.find(control => control.matches(selectedFilter)));
 }
 
-function closestControl(active, controls, direction, getBounds) {
-  const origin = getBounds(active);
+function closestControl(active, controls, direction) {
+  const origin = active.getBoundingClientRect();
   let closest;
   let bestScore = Infinity;
   for (const control of controls) {
     if (control === active) continue;
-    const score = directionScore(origin, getBounds(control), direction);
+    const score = directionScore(origin, control.getBoundingClientRect(), direction);
     if (score < bestScore) {
       closest = control;
       bestScore = score;
@@ -68,32 +65,21 @@ function moveFocus(direction) {
   const dialog = document.querySelector('#delete-dialog[open]');
   if (dialog) {
     const buttons = [...dialog.querySelectorAll('button:enabled')];
-    focusControl(closestControl(active, buttons, direction, control => control.getBoundingClientRect()));
+    focusControl(closestControl(active, buttons, direction));
     return;
   }
   // The portrait viewport turns the whole interface clockwise, including its focus rectangles.
   const viewportDirection = portraitViewport.matches ? portraitDirections[direction] : direction;
 
-  const controls = visibleControls();
   if (!active || active === document.body || active.id === 'games') {
-    focusFirstControl(controls);
+    focusFirstControl();
     return;
   }
 
   const card = active.closest('.game-card');
-  if (card) {
-    // Use button positions within the card, including when the actions wrap.
-    const actions = controls.filter(control => card.contains(control));
-    const action = closestControl(active, actions, viewportDirection, control => control.getBoundingClientRect());
-    if (action) {
-      focusControl(action);
-      return;
-    }
-  }
-
-  // Enter another card through its launch link, using the card for spatial navigation.
-  const destinations = controls.filter(control => !card?.contains(control) && !control.matches(cardActions));
-  const destination = closestControl(active, destinations, viewportDirection, bounds);
+  // Directional input stays in the action row, even at its edges.
+  const destinations = card && active !== card ? visibleControls(card, actionSelector) : visibleControls();
+  const destination = closestControl(active, destinations, viewportDirection);
   if (destination?.id === 'search') destination.readOnly = true;
   focusControl(destination);
 }
@@ -109,14 +95,17 @@ function backFromFocus() {
     active.readOnly = true;
     return;
   }
-  focusControl(document.querySelector(selectedFilter));
+  const card = active?.closest('.game-card');
+  focusControl(card && active !== card ? card : document.querySelector(selectedFilter));
 }
 
 function confirmFocus() {
   const active = document.activeElement;
   if (active?.id === 'search') {
     active.readOnly = false;
-  } else if (active?.matches(`${controlSelector}, #delete-dialog[open] button:enabled`)) {
+  } else if (active?.matches('.game-card')) {
+    focusControl(visibleControls(active, actionSelector)[0]);
+  } else if (active?.matches(`${controlSelector}, ${actionSelector}, #delete-dialog[open] button:enabled`)) {
     active.click();
   } else if (active === document.body || active?.id === 'games') {
     focusFirstControl();
@@ -217,6 +206,12 @@ function startGamepadNavigation(finishEntry, shell) {
 export function initPortalNavigation(finishEntry) {
   const shell = document.querySelector('.page-shell');
   const search = document.querySelector('#search');
+  // Without JavaScript the launch links retain their native tab order.
+  for (const card of shell.querySelectorAll('.game-card')) {
+    card.tabIndex = 0;
+    card.setAttribute('aria-keyshortcuts', 'Enter Space');
+    for (const action of card.querySelectorAll(actionSelector)) action.tabIndex = -1;
+  }
   // Tab and pointer input keep the native editing behavior.
   search.addEventListener('blur', () => { search.readOnly = false; });
   search.addEventListener('pointerdown', () => { search.readOnly = false; });
@@ -238,6 +233,11 @@ export function initPortalNavigation(finishEntry) {
         return;
       }
     } else if (event.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
+    if ((event.key === 'Enter' || event.key === ' ') && event.target.closest('.game-card, #delete-dialog')) {
+      event.preventDefault();
+      if (!event.repeat) confirmFocus();
+      return;
+    }
     const direction = directions[event.key];
     if (!direction) return;
     event.preventDefault();
