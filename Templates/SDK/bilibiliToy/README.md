@@ -10,6 +10,59 @@
 
 [打包脚本](toy_web.py) 将 [lib/toy/](lib/toy/) 复制到临时 Flutter 应用的同名目录。若要在构建前单独分析或调试，可先将该目录复制到独立发布副本，调试 Web 时使用 `--dart-define=BILIBILI_TOY=true`，实际桥接验证使用脚本生成的 Web 包。不要把这些公共文件写入游戏补丁。
 
+## 接入排行榜
+
+在独立发布副本的 `lib/main.dart` 中导入 `toy/leaderboard.dart`。排行榜与安全区共用一个 SDK，打包脚本会复制 [Dart 接口](lib/toy/leaderboard.dart) 并嵌入桥接。游戏自行决定计分规则和界面，接入后不会自动上报。可运行[示例](example/main.dart)查看前十名和个人排名。
+
+| ToyLeaderboard 方法 | 返回值与用途 |
+| --- | --- |
+| `submitScore(score: finalScore)` | 返回平台合并本局成绩后的总榜最高分。需登录，首次上报由平台确认用户数据。 |
+| `getRankList(limit: 10)` | 返回 `List<ToyRankItem>`，每项含 `rank`、`score`、`nickname` 和 `avatar`。游客可读。 |
+| `getRankInfo(limit: 10)` | 返回 `list` 和当期去重参与人数 `total`。游客可读。旧宿主页不支持时自动改读普通榜单，`total` 为 `null`。 |
+| `getMyRank()` | 返回 `ranked`、`rank`、`score`。需登录，用 `ranked` 判断是否上榜，零分和负分都有效。 |
+| `clearScore(boards: [1, 3])` | **清除本人在选定榜位所有周期的成绩**。需登录，调用时必须明确传入非空榜位列表。 |
+
+- `board` 默认为 1，可选 1 至 5。三个查询接口均可指定 `period`，默认 `ToyRankPeriod.all`，另有 `month`、`week`、`day`。榜单的 `limit` 可选 1 至 100，省略时由平台决定。
+- 在一局结算时提交一次绝对分数，整数范围为 -16777216 至 16777215。高分优先，同分时先达成者靠前。只在打开榜单或手动刷新时读取，复用结果，避免轮询、自动重试和在 `build()` 内调用。
+- 参数越界会抛出 `ArgumentError`（包括 `RangeError`）。平台失败时捕获 `ToyRankException`，可读取 `type`、`code` 和 `message`。错误码 `307044` 表示限流，应提示稍后再试。非 Toy 构建、桥接缺失或 SDK 加载失败时，`type` 为 `unavailable`，游戏可保留本地结算结果。
+
+```dart
+import 'toy/leaderboard.dart';
+
+// 从结算事件调用，避免网络异常影响本局结算。
+Future<int?> uploadResult(int finalScore) async {
+  try {
+    return await ToyLeaderboard.submitScore(board: 1, score: finalScore);
+  } on ToyRankException {
+    return null;
+  }
+}
+
+// 打开周榜时调用，个人名次单独获取，游客也能看榜。
+Future<List<ToyRankItem>> weeklyTopTen() => ToyLeaderboard.getRankList(
+  board: 1,
+  period: ToyRankPeriod.week,
+  limit: 10,
+);
+```
+
+[官方排行榜文档](https://www.bilibili.com/toy/publish/sdk#api-submitscore) · [调用频率建议](https://github.com/bilibili/toy/blob/main/skills/toy/references/content-checklist.md)
+
+## 接入充电
+
+仅在用户明确要求时，在 Toy 独立发布副本中导入 [`toy/charge.dart`](lib/toy/charge.dart)。打包脚本与安全区、排行榜共用一次 SDK 加载，不自动查询、订阅或打开收银台。参考 [Flutter 示例](example/main.dart) 的 `_ChargeDemo`。示例中的 600 分仅用于演示，实际档位由用户指定。
+
+| ToyCharge 方法 | 用途 |
+| --- | --- |
+| [`getChargeUnlock(minPrice: price)`](https://www.bilibili.com/toy/publish/sdk#api-getchargeunlock) | 查询当前玩家对该 Toy 作者的包月充电档位，返回 `ToyChargeUnlock`。 |
+| [`onChargeUnlockChange(listener)`](https://www.bilibili.com/toy/publish/sdk#api-onchargeunlockchange) | 首次查询后订阅，回调参数与查询结果同型。保存并在离开时调用返回的取消函数。返回 `null` 时提供手动刷新。 |
+| [`openChargePanel(minPrice: price)`](https://www.bilibili.com/toy/publish/sdk#api-openchargepanel) | 在玩家点击事件中直接打开平台收银台。完成只表示已拉起，不提供付款凭证。 |
+
+- `minPrice` 为整数分，范围 1 至 1,000,000，越界抛出 `RangeError`。例如 12 元传 1200。显示金额、查询门槛和收银台预选档位应保持一致。
+- 仅 `status == 'ok'` 时 `unlocked` 才有布尔值。仅 `true` 表示达标，`false` 表示未达标。其他情况为 `null`，不可发放权益或提示玩家再次付费。区分 `unauthorized`（未登录）、`denied`（拒绝授权）、`unsupported`（含预览环境）和服务异常。
+- 收银台按钮防连点，点击后直接调用，不先等待查询。SDK 在页面重新可见时按**最近查询的档位**复查，仅状态变化时回调。多档位不要共用同一回调发放权益。切换前取消订阅，串行查询并为当前档位重新订阅。局部更新 UI，不轮询或整页刷新。
+- 调用失败捕获 `ToyChargeException`，保留 `type`、`code` 和 `message`。非 Toy 构建或桥接缺失时为 `unavailable`，限流码为 `307044`。保留基础玩法，按需提示稍后重试。前端状态只用于展示和游戏内判断，不能作为可信交易记录。
+
 ## 运行与构建检查
 
 - 桥接启动时读取 `getContainerState()`，通过 `onContainerChange` 更新，页面触发 `pagehide` 时取消订阅，`pageshow` 后重连。四边均为 CSS 像素，零值有效，无需再减胶囊高度或除以 DPR。SDK 不可用时回退到 Flutter 的 `MediaQuery.padding`。
@@ -19,5 +72,7 @@
 ```sh
 python3 -B -m unittest discover -s Skills/release-game/tests
 python3 -B -m unittest discover -s Templates/SDK/bilibiliToy/tests
-node --test Templates/SDK/bilibiliToy/tests/toy-safe-area.test.mjs
+dart --enable-asserts Templates/SDK/bilibiliToy/tests/leaderboard_test.dart
+dart --enable-asserts Templates/SDK/bilibiliToy/tests/charge_test.dart
+node --test Templates/SDK/bilibiliToy/tests/*.test.mjs
 ```

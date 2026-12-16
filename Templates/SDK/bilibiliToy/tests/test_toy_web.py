@@ -25,6 +25,39 @@ class ToyWebTest(unittest.TestCase):
             toy_web.stage_dart(app)
         self.assertEqual(path.read_text(), 'custom')
 
+    def test_leaderboard_uses_the_same_sdk_and_respects_game_customizations(self):
+        toy_web.stage_dart(self.root)
+        for name in ('leaderboard.dart', 'rank_stub.dart', 'rank_web.dart'):
+            path = Path('lib/toy') / name
+            self.assertEqual((self.root / path).read_bytes(), (toy_web.ROOT / path).read_bytes())
+        html = toy_web.prepare_entry('<head></head>')
+        self.assertEqual(html.count('toy-sdk.js'), 1)
+        self.assertIn('sakuraToyRank', html)
+        with self.assertRaisesRegex(ValueError, '重复订阅'):
+            toy_web.prepare_entry('<head><script>window.sakuraToyRank = fn</script></head>')
+        custom = self.root / 'lib/toy/leaderboard.dart'
+        custom.write_text('custom')
+        with self.assertRaisesRegex(ValueError, 'leaderboard.dart'):
+            toy_web.stage_dart(self.root)
+        self.assertEqual(custom.read_text(), 'custom')
+
+    def test_charge_shares_the_sdk_and_rejects_duplicate_bridges(self):
+        toy_web.stage_dart(self.root)
+        for name in ('charge.dart', 'charge_stub.dart', 'charge_web.dart'):
+            path = Path('lib/toy') / name
+            self.assertEqual((self.root / path).read_bytes(), (toy_web.ROOT / path).read_bytes())
+        html = toy_web.prepare_entry('<head></head>')
+        self.assertEqual(html.count('toy-sdk.js'), 1)
+        for name in ('sakuraToyCharge', 'sakuraWatchToyCharge'):
+            self.assertIn(name, html)
+            with self.assertRaisesRegex(ValueError, '重复订阅'):
+                toy_web.prepare_entry(f'<head><script>window.{name} = fn</script></head>')
+        custom = self.root / 'lib/toy/charge.dart'
+        custom.write_text('custom')
+        with self.assertRaisesRegex(ValueError, 'charge.dart'):
+            toy_web.stage_dart(self.root)
+        self.assertEqual(custom.read_text(), 'custom')
+
     def test_toy_preserves_viewport_and_detects_missing_foreground(self):
         web = self.root
         html = toy_web.prepare_entry(

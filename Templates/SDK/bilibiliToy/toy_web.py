@@ -1,4 +1,4 @@
-"""Toy-only Flutter Web entry, safe-area bridge and hosted asset preparation."""
+"""Toy-only Flutter Web entry, SDK adapters and hosted asset preparation."""
 
 import base64
 import json
@@ -14,7 +14,9 @@ def stage_dart(app):
     """Install the adapter in the disposable Flutter build copy only."""
     target = app / 'lib/toy'
     target.mkdir(parents=True, exist_ok=True)
-    for name in ('safe_area.dart', 'watch_stub.dart', 'watch_web.dart'):
+    for name in ('safe_area.dart', 'watch_stub.dart', 'watch_web.dart',
+                 'leaderboard.dart', 'rank_stub.dart', 'rank_web.dart',
+                 'charge.dart', 'charge_stub.dart', 'charge_web.dart'):
         source = ROOT / 'lib/toy' / name
         data = source.read_bytes()
         path = target / name
@@ -26,7 +28,8 @@ def stage_dart(app):
 
 
 def prepare_entry(html):
-    if 'sakuraWatchToySafeArea' in html or 'toy-sdk.js' in html:
+    if any(token in html for token in ('sakuraWatchToySafeArea', 'sakuraToyRank',
+                                       'sakuraToyCharge', 'sakuraWatchToyCharge', 'toy-sdk.js')):
         raise ValueError('网页已有 Toy SDK，请先合并为打包脚本统一接入，避免重复订阅。')
     viewport = re.compile(r"""<meta\s+[^>]*?\bname\s*=\s*["']viewport["'][^>]*>""", re.I)
     if not viewport.search(html):

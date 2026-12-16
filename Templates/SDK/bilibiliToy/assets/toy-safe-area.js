@@ -58,13 +58,63 @@
     connect();
   });
 
+  // Share the async SDK load with the foreground. A failed container query
+  // (e.g. on desktop) says nothing about leaderboard or charge support.
+  let loading;
   if (window.toy) {
     connect();
   } else {
     const sdk = document.createElement('script');
     sdk.src = 'https://s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js';
     sdk.async = true;
-    sdk.onload = connect;
+    loading = new Promise(resolve => {
+      // Only bound the wait for the script. The first submission may require
+      // user consent, so never time out and retry an in-flight write here.
+      const timer = setTimeout(resolve, 10000);
+      sdk.onload = sdk.onerror = () => {
+        clearTimeout(timer);
+        resolve();
+        connect();
+      };
+    });
     document.head.appendChild(sdk);
   }
+
+  async function call(methods, method, params) {
+    // Never queue a cashier launch. It must run in the original click event.
+    if (!window.toy && method !== 'openChargePanel') await loading;
+    const toy = window.toy;
+    if (!toy || suspended) return {error: 'unavailable'};
+    if (!methods.has(method) || typeof toy[method] !== 'function') {
+      return {error: 'unsupported'};
+    }
+    try {
+      return {data: await toy[method](params)};
+    } catch (error) {
+      // Error properties are not enumerable. Preserve them for Dart callers.
+      return {
+        error: error?.type || 'unknown',
+        code: error?.code,
+        message: error?.message || String(error),
+      };
+    }
+  }
+
+  const rankMethods = new Set([
+    'submitScore', 'getRankList', 'getRankInfo', 'getMyRank', 'clearScore',
+  ]);
+  window.sakuraToyRank = (method, params) => call(rankMethods, method, params);
+
+  const chargeMethods = new Set(['getChargeUnlock', 'openChargePanel']);
+  window.sakuraToyCharge = (method, params) => call(chargeMethods, method, params);
+  // Subscribe after the first query establishes the SDK's minPrice baseline.
+  window.sakuraWatchToyCharge = listener => {
+    if (suspended) return null;
+    try {
+      return window.toy?.onChargeUnlockChange?.(listener) ?? null;
+    } catch {
+      // Older hosts can still support manual queries.
+      return null;
+    }
+  };
 })();
