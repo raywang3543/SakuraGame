@@ -25,6 +25,17 @@ class CourtGame extends EngineGame {
   static const _night = Color(0xd0041231);
   final lights = LightingComponent(color: _night);
   bool auto = true, cone = false, shadows = true, night = true;
+  double lightHeight = 120;
+
+  void cycleHeight() {
+    lightHeight = switch (lightHeight) {
+      120 => 300,
+      300 => 45,
+      _ => 120,
+    };
+    _key.config = _key.config.copyWith(height: lightHeight);
+  }
+
   final _target = Vector2(645, 396);
   final _position = Vector2(645, 396);
   final _flight = Vector2(645, 396);
@@ -37,6 +48,7 @@ class CourtGame extends EngineGame {
   bool _ready = false;
 
   LightingConfig _keyConfig() => LightingConfig(
+    height: lightHeight,
     radius: cone ? 815 : 580,
     type: cone
         ? LightingType.arc(startRadAngle: -.62, endRadAngle: 1.24)
@@ -65,14 +77,41 @@ class CourtGame extends EngineGame {
     _key.config = _keyConfig();
   }
 
+  Future<ui.Image> _decode(String file) async {
+    final bytes = await rootBundle.load('lib/lighting2D/assets/$file');
+    final codec = await ui.instantiateImageCodec(Uint8List.sublistView(bytes));
+    try {
+      return (await codec.getNextFrame()).image;
+    } finally {
+      codec.dispose();
+    }
+  }
+
   @override
   Future<void> onLoad() async {
     await super.onLoad();
-    final bytes = await rootBundle.load('lib/lighting2D/assets/court.webp');
-    final codec = await ui.instantiateImageCodec(Uint8List.sublistView(bytes));
-    final frame = await codec.getNextFrame();
-    codec.dispose();
-    world.add(_Floor(frame.image));
+    final (floor, normals, program) = await (
+      _decode('court.webp'),
+      _decode('court_normal.webp'),
+      NormalSurface.loadProgram(),
+    ).wait;
+    world.add(_Floor(floor, normals));
+    lights.add(
+      NormalSurface(
+        image: normals,
+        program: program,
+        bounds: Rect.fromLTWH(
+          0,
+          0,
+          floor.width.toDouble(),
+          floor.height.toDouble(),
+        ),
+        encoding: NormalEncoding.rgSpecular,
+        normalStrength: .8,
+        specularStrength: 2.1,
+        shininess: 22,
+      ),
+    );
     for (final center in _pillars) {
       lights.addOccluder(
         LightingOccluder([
@@ -91,6 +130,7 @@ class CourtGame extends EngineGame {
         LightSource(
           position: Vector2(p.dx, p.dy),
           config: LightingConfig(
+            normalLighting: false,
             radius: radius,
             color: color,
             intensity: intensity,
@@ -124,6 +164,7 @@ class CourtGame extends EngineGame {
         position: _position,
         config: LightingConfig(
           mode: LightingMode.additive,
+          normalLighting: false,
           radius: 165,
           color: const Color(0x87ff9123),
         ),
@@ -133,6 +174,7 @@ class CourtGame extends EngineGame {
       LightSource(
         position: _position,
         config: LightingConfig(
+          normalLighting: false,
           radius: 100,
           color: const Color(0x38ffdf68),
           withPulse: true,
@@ -219,7 +261,8 @@ class CourtGame extends EngineGame {
 }
 
 class _Floor extends Component {
-  _Floor(this.image);
+  _Floor(this.image, this.normals);
+  final ui.Image normals;
   final ui.Image image;
   final _paint = Paint()..filterQuality = FilterQuality.low;
 
@@ -229,6 +272,7 @@ class _Floor extends Component {
   @override
   void onRemove() {
     image.dispose();
+    normals.dispose();
     super.onRemove();
   }
 }

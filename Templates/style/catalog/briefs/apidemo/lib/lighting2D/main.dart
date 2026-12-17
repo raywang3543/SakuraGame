@@ -34,12 +34,25 @@ class _LightingDemoState extends State<LightingDemo> {
 
   @override
   Widget build(BuildContext context) {
+    final normals = game.lights.normalLightingEnabled;
     final buttons = [
       (
         game.auto ? Icons.pause_rounded : Icons.play_arrow_rounded,
         '巡游',
         game.auto,
         () => game.auto = !game.auto,
+      ),
+      (
+        Icons.layers_rounded,
+        '法线光照',
+        normals,
+        () => game.lights.normalLightingEnabled = !normals,
+      ),
+      (
+        Icons.height_rounded,
+        '灯高 ${game.lightHeight.round()}',
+        normals,
+        normals && game.night ? game.cycleHeight : null,
       ),
       (Icons.flashlight_on_rounded, '扇形', game.cone, game.toggleCone),
       (Icons.tonality_rounded, '投影', game.shadows, game.toggleShadows),
@@ -107,34 +120,51 @@ class _LightingDemoState extends State<LightingDemo> {
                         ),
                         child: Padding(
                           padding: const EdgeInsets.all(5),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              for (final (icon, label, active, action)
-                                  in buttons)
-                                Semantics(
-                                  toggled: active,
-                                  child: TextButton.icon(
-                                    onPressed: () => setState(action),
-                                    icon: Icon(icon, size: 18),
-                                    label: Text(label),
-                                    style: TextButton.styleFrom(
-                                      backgroundColor: active
-                                          ? const Color(0xff1d3943)
-                                          : Colors.transparent,
-                                      foregroundColor: active
-                                          ? const Color(0xffffda8a)
-                                          : const Color(0xffbccecd),
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 13,
+                          child: SizedBox(
+                            width: MediaQuery.sizeOf(context).width < 675
+                                ? 365
+                                : 650,
+                            child: Wrap(
+                              alignment: WrapAlignment.center,
+                              children: [
+                                for (final (icon, label, active, action)
+                                    in buttons)
+                                  Semantics(
+                                    toggled: icon == Icons.height_rounded
+                                        ? null
+                                        : active,
+                                    child: TextButton.icon(
+                                      onPressed: action == null
+                                          ? null
+                                          : () => setState(action),
+                                      icon: Icon(icon, size: 18),
+                                      label: Text(label),
+                                      style: TextButton.styleFrom(
+                                        backgroundColor: active
+                                            ? const Color(0xff1d3943)
+                                            : Colors.transparent,
+                                        foregroundColor: active
+                                            ? const Color(0xffffda8a)
+                                            : const Color(0xffbccecd),
+                                        disabledForegroundColor: const Color(
+                                          0xff76858a,
+                                        ),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 11,
+                                        ),
+                                        minimumSize: Size(
+                                          icon == Icons.height_rounded
+                                              ? 106
+                                              : 76,
+                                          42,
+                                        ),
+                                        tapTargetSize:
+                                            MaterialTapTargetSize.shrinkWrap,
                                       ),
-                                      minimumSize: const Size(76, 42),
-                                      tapTargetSize:
-                                          MaterialTapTargetSize.shrinkWrap,
                                     ),
                                   ),
-                                ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),

@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/widgets.dart';
 
 part 'src/lighting/light_source.dart';
@@ -19,3 +20,4 @@ part 'src/lighting/lighting_quality.dart';
 part 'src/lighting/lighting_type.dart';
 part 'src/lighting/pulse_value.dart';
 part 'src/lighting/shadow_cache.dart';
+part 'src/lighting/normal_surface.dart';

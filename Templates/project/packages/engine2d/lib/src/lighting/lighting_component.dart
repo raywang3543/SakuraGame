@@ -8,6 +8,14 @@ class LightingComponent extends Component {
   final _layerPaint = Paint();
   final _lightSources = <LightSource>{};
   final _shadows = _Shadows();
+  final _surfaces = <NormalSurface>{};
+
+  /// Toggle all normal-mapped lighting without reloading any resources.
+  bool normalLightingEnabled = true;
+
+  /// Number of light/surface draws in the last render.
+  int get normalPasses => _normalPasses;
+  int _normalPasses = 0;
   late _LightingMembers _members;
 
   /// Number of visibility polygons actually computed by the last render.
@@ -67,6 +75,7 @@ class LightingComponent extends Component {
   @override
   void render(Canvas canvas) {
     _shadows.computations = 0;
+    _normalPasses = 0;
     final ambient = isEnabled();
     final visible = _bounds;
     final additive = <_PendingLight>[];
@@ -131,6 +140,7 @@ class LightingComponent extends Component {
     for (final light in additive) {
       _renderLight(canvas, light, cutout: false);
     }
+    _renderSurfaces(canvas, visible, additive, 1);
     if (ambient && cutout.isEmpty) {
       canvas.drawColor(color!, BlendMode.srcOver);
     } else if (ambient) {
@@ -140,6 +150,7 @@ class LightingComponent extends Component {
         _renderLight(canvas, light, cutout: true);
       }
       canvas.restore();
+      _renderSurfaces(canvas, visible, cutout, color!.a);
     }
     if (debug) {
       _renderDebug(
@@ -147,6 +158,22 @@ class LightingComponent extends Component {
         [...additive, ...cutout],
         [..._shadows.index.walls, ...moving],
       );
+    }
+  }
+
+  void _renderSurfaces(
+    Canvas canvas,
+    Rect? visible,
+    List<_PendingLight> lights,
+    double opacity,
+  ) {
+    if (!normalLightingEnabled || _surfaces.isEmpty || lights.isEmpty) return;
+    for (final surface in _surfaces) {
+      if (!surface.enabled) continue;
+      final region = visible?.intersect(surface.bounds) ?? surface.bounds;
+      if (!region.isEmpty) {
+        _normalPasses += surface._draw(canvas, region, lights, opacity);
+      }
     }
   }
 

@@ -63,6 +63,13 @@ class LightingConfig {
   /// Radius of the lighting
   final double radius;
 
+  /// Virtual height above the normal map, in world units. Does not resize
+  /// the footprint or change the 2D shadow polygon.
+  final double height;
+
+  /// Set false for decorative lights that should skip [NormalSurface]s.
+  final bool normalLighting;
+
   /// Color of the lighting
   final Color color;
 
@@ -132,6 +139,8 @@ class LightingConfig {
   LightingConfig({
     required this.radius,
     required this.color,
+    this.height = 100,
+    this.normalLighting = true,
     this.withPulse = false,
     this.useComponentAngle = false,
     this.pulseCurve = Curves.decelerate,
@@ -147,7 +156,8 @@ class LightingConfig {
     this.additiveBlendMode = BlendMode.plus,
     this.flicker,
     this.castShadows = false,
-  }) : assert(intensity >= 0 && intensity <= 1),
+  }) : assert(height > 0 && height.isFinite),
+       assert(intensity >= 0 && intensity <= 1),
        assert(innerRadius >= 0 && innerRadius <= 1),
        align = align?.clone() ?? Vector2.zero(),
        blurBorder = blurBorder ?? radius {
@@ -211,6 +221,8 @@ class LightingConfig {
   /// All fields are preserved, including [align], [mode] and [falloff].
   LightingConfig copyWith({
     double? radius,
+    double? height,
+    bool? normalLighting,
     Color? color,
     bool? withPulse,
     bool? useComponentAngle,
@@ -230,6 +242,8 @@ class LightingConfig {
   }) {
     return LightingConfig(
       radius: radius ?? this.radius,
+      height: height ?? this.height,
+      normalLighting: normalLighting ?? this.normalLighting,
       color: color ?? this.color,
       withPulse: withPulse ?? this.withPulse,
       useComponentAngle: useComponentAngle ?? this.useComponentAngle,
@@ -257,6 +271,8 @@ class LightingConfig {
     final discrete = t < 0.5;
     return LightingConfig(
       radius: ui.lerpDouble(radius, other.radius, t)!,
+      height: ui.lerpDouble(height, other.height, t)!,
+      normalLighting: discrete ? normalLighting : other.normalLighting,
       color: Color.lerp(color, other.color, t)!,
       withPulse: discrete ? withPulse : other.withPulse,
       useComponentAngle: discrete ? useComponentAngle : other.useComponentAngle,

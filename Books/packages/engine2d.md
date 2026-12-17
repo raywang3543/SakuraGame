@@ -95,6 +95,38 @@ class Courtyard extends World {
 | 地图 | `addOccluder` 接收矩形或多边形的静态快照。改变轮廓时先 `removeOccluder` 再登记。可以用 `mergeOccluderTileGrid` 合并阻光瓦片。Tiled 的对象读取和坐标换算由调用方负责。 |
 | 检查 | `lights.debug = true` 绘制绿色光源边界、红色遮挡轮廓和黄色可见多边形。`shadowComputations` 记录最近一次绘制实际重算的多边形数。 |
 
+### 法线贴图、镜面高光与灯高
+
+将 [NormalSurface](../../Templates/project/packages/engine2d/lib/src/lighting/normal_surface.dart) 直接添加到光照层。下面的 `map` 是已解码的 `dart:ui.Image`，`bounds` 与底图绘制的世界矩形对齐。贴图由调用方管理，移除材质后再释放。程序由 Flutter 按包内 [Shader 声明](../../Templates/project/packages/engine2d/pubspec.yaml) 打包，可在加载图片时并行调用 `NormalSurface.loadProgram()`，把结果传入 `program` 预热。
+
+```dart
+lights.add(NormalSurface(
+  image: map,
+  bounds: const Rect.fromLTWH(0, 0, 1672, 941),
+  encoding: NormalEncoding.rgSpecular,
+  normalStrength: .8,
+  specularStrength: 2.1,
+  shininess: 22,
+));
+final lamp = lights.addLight(LightSource(
+  position: Vector2(645, 396),
+  config: LightingConfig(
+    radius: 580,
+    height: 120,
+    color: const Color(0x50ffac44),
+    castShadows: true,
+  ),
+));
+lamp.config = lamp.config.copyWith(height: 300);
+lights.normalLightingEnabled = false; // 保留原有灯光、投影和已加载材质。
+```
+
+- 默认 `NormalEncoding.rgb` 用 RGB 存储 XYZ，值从 [0, 1] 映射至 [-1, 1]。X 向右、Y 向下、Z 朝向屏幕外，使用 Y 向上的贴图时设置 `flipY: true`。`rgSpecular` 将 X、Y 存在 RG，重建正 Z，蓝色通道控制镜面强度。两种格式都用透明度控制覆盖范围，推荐无损纹理。
+- [片元着色器](../../Templates/project/packages/engine2d/shaders/normal_light.frag) 计算相对平面的 Lambert 明暗变化，叠加正交视角下的 Blinn–Phong 镜面高光。`normalStrength` 调整法线倾斜程度，`specularStrength: 0` 关闭高光，`shininess` 越大高光越集中。平坦的哑光材质保留基础光效。
+- `LightingConfig.height` 是光源距受光面的垂直距离，与半径同单位，默认为 100，必须大于零。可用 `lighting.animateTo` 过渡。高度改变光线入射角和高光分布，光斑半径和二维遮挡轮廓保持不变。
+- 材质作用于光照层下方对应的世界区域，包括在该区域内先绘制的精灵。可按区块添加多个互不重叠的材质，或用透明像素排除局部区域。光源沿用形状与投影裁剪。`cutout` 的法线效果随环境暗色淡出，`additive` 在环境色之前绘制。推荐平滑或线性衰减，使用模糊边缘时法线效果只覆盖原始形状。
+- 不添加材质时无需加载 Shader 和贴图。可用 `surface.enabled` 停用材质，或对装饰灯设置 `normalLighting: false`。每个可见的受光组合复用既有形状、阴影与材质 Shader，采样一次贴图，无需额外的全屏离屏层。`lights.normalPasses` 记录上次绘制的材质次数。「萤火遗庭」夜间只给主灯启用，开关前后分别为 1 和 0。
+
 ### 投影与性能
 
 只有 `castShadows: true` 的光源计算硬阴影。灯在遮挡物内部时会被完全挡住。光斑边缘的渐变不改变阴影硬度。按需要设置 `lights.quality`，低、中、高分别使用 24、64、160 条基础射线，另对唯一角点方向及其两侧补射。
@@ -112,6 +144,7 @@ Templates/project/packages/engine2d/
 ├── README.md
 ├── analysis_options.yaml
 ├── benchmark/
+├── shaders/normal_light.frag
 ├── test/
 ├── lib/
 │   ├── engine_2d.dart

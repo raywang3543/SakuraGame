@@ -260,6 +260,150 @@ void main() {
       expect((await render(game))(400, 300), inInclusiveRange(134, 137));
     },
   );
+  test('light height interpolates independently of footprint', () {
+    final start = lamp().config.copyWith(height: 30);
+    final end = start.copyWith(height: 150, normalLighting: false);
+    expect(start.lerpTo(end, .25).height, 60);
+    expect(start.lerpTo(end, .25).normalLighting, isTrue);
+    expect(start.lerpTo(end, .5).normalLighting, isFalse);
+    expect(end.copyWith(color: white).height, 150);
+    expect(end.radius, start.radius);
+    expect(() => start.copyWith(height: 0), throwsAssertionError);
+  });
+
+  // The Chrome unit-test server does not serve compiled .frag assets.
+  // Exercise this path in the standalone release build of lighting2D.
+  const shaderPlatforms = {
+    'browser': Skip('Requires a bundled runtime shader'),
+  };
+
+  // The shader is a root asset when testing the package itself.
+  Future<NormalSurface> material(
+    Color left,
+    Color right, {
+    bool packed = false,
+    double specular = 0,
+  }) async {
+    final recorder = PictureRecorder();
+    final canvas = Canvas(recorder);
+    canvas.drawColor(left, BlendMode.src);
+    canvas.drawRect(
+      const Rect.fromLTWH(1, 0, 1, 1),
+      Paint()
+        ..color = right
+        ..blendMode = BlendMode.src,
+    );
+    final picture = recorder.endRecording();
+    final map = await picture.toImage(2, 1);
+    picture.dispose();
+    addTearDown(map.dispose);
+    return NormalSurface(
+      program: await FragmentProgram.fromAsset('shaders/normal_light.frag'),
+      image: map,
+      bounds: const Rect.fromLTWH(-90, -90, 180, 180),
+      encoding: packed ? NormalEncoding.rgSpecular : NormalEncoding.rgb,
+      specularStrength: specular,
+    );
+  }
+
+  testWithGame(
+    'RGB normal response tracks light and respects culling, shadows and toggle',
+    EngineGame.new,
+    (g) async {
+      const tilted = Color(0xffe580cc);
+      final surface = await material(tilted, tilted);
+      final layer = LightingComponent(color: dark)..add(surface);
+      final source = layer.addLight(lamp());
+      source.config = source.config.copyWith(height: 35);
+      g.world.addAll([Floor(const Color(0xff808080)), layer]);
+      var red = await render(g);
+      expect(layer.normalPasses, 1);
+      expect(red(345, 300), greaterThan(153));
+      expect(red(455, 300), lessThan(95));
+      layer.normalLightingEnabled = false;
+      red = await render(g);
+      expect(layer.normalPasses, 0);
+      expect(red(345, 300), 128);
+      expect(red(455, 300), 128);
+      layer.normalLightingEnabled = true;
+      source.config = source.config.copyWith(height: 500);
+      expect((await render(g))(345, 300), lessThan(110));
+      layer.addOccluder(
+        LightingOccluder.rect(const Rect.fromLTWH(-24, -30, 8, 60)),
+      );
+      expect((await render(g))(345, 300), 16);
+      source.config = source.config.copyWith(normalLighting: false);
+      await render(g);
+      expect(layer.normalPasses, 0);
+      source.config = source.config.copyWith(normalLighting: true);
+      source.position.x = 230;
+      await render(g);
+      expect(layer.normalPasses, 0);
+      source.position.x = 0;
+      surface.removeFromParent();
+      await render(g);
+      expect(layer.normalPasses, 0);
+      layer.add(surface);
+      await render(g);
+      expect(layer.normalPasses, 1);
+
+      // Two draws on one surface must snapshot different light uniforms.
+      source.position.x = -55;
+      source.config = source.config.copyWith(radius: 30, height: 12);
+      final second = layer.addLight(
+        LightSource(position: Vector2(55, 0), config: source.config.copyWith()),
+      );
+      red = await render(g);
+      expect(layer.normalPasses, 2);
+      expect(red(330, 300), greaterThan(155));
+      expect(red(360, 300), lessThan(95));
+      expect(red(440, 300), greaterThan(155));
+      expect(red(470, 300), lessThan(95));
+      second.enabled = false;
+      surface.enabled = false;
+      await render(g);
+      expect(layer.normalPasses, 0);
+    },
+    onPlatform: shaderPlatforms,
+  );
+
+  testWithGame(
+    'packed specular mask stays registered through camera zoom and rotation',
+    EngineGame.new,
+    (g) async {
+      final surface = await material(
+        const Color(0xff808000),
+        const Color(0xff8080ff),
+        packed: true,
+        specular: 1,
+      );
+      final layer = LightingComponent(color: dark)..add(surface);
+      final source = layer.addLight(lamp());
+      source.config = source.config.copyWith(height: 300);
+      g.world.addAll([Floor(const Color(0xff404040)), layer]);
+      g.camera.viewfinder
+        ..zoom = 1.5
+        ..angle = math.pi / 3
+        ..position = Vector2(18, 15);
+      var red = await render(g);
+      int sample(double x) {
+        final p = g.camera.localToGlobal(Vector2(x, 0));
+        return red(p.x.round(), p.y.round());
+      }
+
+      expect(sample(-55), inInclusiveRange(62, 68));
+      expect(sample(55), greaterThan(180));
+      source.config = source.config.copyWith(
+        type: LightingType.arc(startRadAngle: 2, endRadAngle: 2),
+      );
+      red = await render(g);
+      expect(sample(55), 16);
+      layer.color = clear;
+      await render(g);
+      expect(layer.normalPasses, 0);
+    },
+    onPlatform: shaderPlatforms,
+  );
 }
 
 class _Group extends PositionComponent with HasVisibility {}

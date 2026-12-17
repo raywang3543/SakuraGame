@@ -37,7 +37,7 @@ class LightingApi {
 
   /// Animates the current configuration to [config].
   ///
-  /// The radius, color, blur and alignment are interpolated. Discrete fields
+  /// The radius, height, color, blur and alignment are interpolated. Discrete fields
   /// (type, mode, pulses) switch when the animation crosses its middle point.
   /// When there is no current configuration, or [duration] is zero, the
   /// configuration is applied immediately.

@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:apidemo/catalog.dart';
 import 'package:apidemo/lighting2D/main.dart';
 import 'package:apidemo/main.dart' show Gallery;
@@ -59,6 +61,22 @@ void main() {
       await tester.dragFrom(const Offset(80, 320), const Offset(160, 100));
       await tester.pump();
       expect(game.auto, isFalse);
+      await tester.tap(find.text('灯高 120'));
+      await tester.pump();
+      expect(game.lightHeight, 300);
+      await tester.tap(find.text('法线光照'));
+      await tester.pump();
+      expect(game.lights.normalLightingEnabled, isFalse);
+      expect(game.auto, isFalse);
+      await tester.tap(find.text('灯高 300'));
+      await tester.pump();
+      expect(game.lightHeight, 300);
+      await tester.tap(find.text('法线光照'));
+      await tester.pump();
+      expect(game.lights.normalLightingEnabled, isTrue);
+      await tester.tap(find.text('灯高 300'));
+      await tester.pump();
+      expect(game.lightHeight, 45);
       for (final label in ['扇形', '投影', '夜色', '轮廓', '巡游']) {
         await tester.tap(find.text(label));
         await tester.pump();
@@ -76,6 +94,8 @@ void main() {
       final fresh = await open();
       expect(fresh, isNot(same(game)));
       expect(fresh.lights.debug, isFalse);
+      expect(fresh.lightHeight, 120);
+      expect(fresh.lights.normalLightingEnabled, isTrue);
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );
@@ -83,7 +103,32 @@ void main() {
   test('scene binds all six pillars and switches emitter shape', () async {
     final game = CourtGame();
     game.onGameResize(Vector2(1200, 700));
-    await game.onLoad();
+    // Mount the game outside a widget so the real shader and both images
+    // finish loading before we count draw calls.
+    // ignore: invalid_use_of_internal_member
+    await game.load();
+    // ignore: invalid_use_of_internal_member
+    game.mount();
+    addTearDown(game.onDispose);
+    await game.ready();
+    game.auto = false;
+    game.update(0);
+    void render() {
+      final recorder = ui.PictureRecorder();
+      game.renderTree(ui.Canvas(recorder));
+      recorder.endRecording().dispose();
+    }
+
+    render();
+    expect(game.lights.normalPasses, 1);
+    game.lights.normalLightingEnabled = false;
+    render();
+    expect(game.lights.normalPasses, 0);
+    game.lights.normalLightingEnabled = true;
+    game.cycleHeight();
+    render();
+    expect(game.lights.normalPasses, 1);
+    expect(game.lights.shadowComputations, 0);
     expect(game.lights.occluders, hasLength(6));
     final source = game.lights.lightSources.singleWhere(
       (s) => s.config.castShadows,
@@ -92,6 +137,10 @@ void main() {
     expect(source.config.type, isA<ArcLightingType>());
     game.toggleShadows();
     expect(source.config.castShadows, isFalse);
-    game.onDispose();
+    expect(source.config.height, 300);
+    game.toggleNight();
+    game.update(.7);
+    render();
+    expect(game.lights.normalPasses, 0);
   });
 }
