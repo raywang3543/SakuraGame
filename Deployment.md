@@ -17,7 +17,7 @@
 - 建议使用 **Flutter SDK stable 3.47.5**（自带 Dart 3.13.4）。游戏模板和 `GameClient` 均要求 Dart `>=3.13.4 <4.0.0`，`GameClient` 的依赖锁文件还要求 Flutter `>=3.47.0`。选择 Flutter 版本时需同时满足 Dart 约束。依据 `Templates/project/game/pubspec.yaml` 和 `GameClient/project/pubspec.lock`。
 - 建议使用 **Python 3.12.x**，本机为 3.12.16。新建、重做和发布脚本通过 `python3` 执行。`audio-make` 要求 Python 3.12 或更高版本，使用该技能时还需安装其 Python 依赖。依据 `Skills/audio-make/requirements.txt`。
 - 建议使用 **Node.js 24.x**。本机验证版本为 Node.js 24.22.1、npm 11.19.1 和 pnpm 10.30.1。`GameService` 继续使用 npm。
-- `ThirdParty/` 的六个工具各自声明 `pnpm@10.30.1`。没有 pnpm 时可用 `npm install --global pnpm@10.30.1` 安装。在所需工具的根目录运行 `pnpm install --frozen-lockfile`，可用 `pnpm store path` 核对共享存储。BehaviorTrees 的经典编辑器使用独立的 npm 和 gulp 3 工具链，详见下方的 Windows 工具入口。
+- `ThirdParty/` 的六个工具各自声明 `pnpm@10.30.1`。没有 pnpm 时可用 `npm install --global pnpm@10.30.1` 安装。在所需工具的根目录运行 `pnpm install --frozen-lockfile`，可用 `pnpm store path` 核对共享存储。[BehaviorTrees](Books/thirdParty/behaviortrees.md) 默认只安装 MCP 依赖，可用 `pnpm run mcp:test` 自检。网页与桌面启动脚本自动补装所需依赖。经典编辑器使用独立的 npm 和 gulp 3 工具链。
 
 只部署已构建的 Web 游戏时，服务器准备 Node.js 和 `GameService` 的 npm 依赖即可。开发和试玩时准备浏览器。
 
@@ -151,7 +151,7 @@ set "GAME_SERVICE_URL="
 | `Skills\svg-make\scripts` | `ensure_env.bat` | 创建或复用 Python 3.10+ 虚拟环境，输出解释器路径 |
 | `ThirdParty\BehaviorTrees` | `start-service.bat [端口]`、`start-client.bat` | 网页默认 7007，桌面使用 Electron |
 | `ThirdParty\BehaviorTrees` | `build-deploy.bat` | 合并经典编辑器和内容站到 `deploy`。使用 Node.js 24 和 pnpm，另用 `CLASSIC_NODE_DIR` 指定含 `node.exe` 和 npm 的 Node.js 16–22 目录供 gulp 使用 |
-| `ThirdParty\BehaviorTrees\apps\editor\scripts\btcpp-check` | `run.bat` | 使用 curl、Vitest 和 Docker Linux 容器检查 BT.CPP 导出，先在子模块根目录安装 pnpm 依赖 |
+| `ThirdParty\BehaviorTrees\apps\editor\scripts\btcpp-check` | `run.bat` | 使用 curl、Vitest 和 Docker Linux 容器检查 BT.CPP 导出，先在子模块根目录运行 `pnpm run setup:web` |
 | `ThirdParty\MidiConverter` | `start-service.bat [端口]`、`start-client.bat` | 网页默认 7002，桌面支持 Electron 参数 |
 | `ThirdParty\Material2D` | `start-service.bat [端口]`、`start-client.bat` | 网页默认 7010，开发服务固定为 7009。[材质工具说明](Books/thirdParty/material2d.md) |
 | `ThirdParty\DualGridTiles` | `start-service.bat [端口]`、`start-client.bat` | 网页默认 7011，静态服务只需 Node.js 24。[双网格地图编辑器说明](Books/thirdParty/dualgridtiles.md) |

@@ -1,24 +1,36 @@
 # Behavior Trees 行为树编辑器
 
-`ThirdParty/BehaviorTrees` 是行为树的可视化编辑器、命令行工具和 MCP 服务。用它可以为 NPC、敌人和机器人设计决策逻辑，将同一份逻辑交给应用的行为树运行时。当前本地 MCP 包版本为 0.2.0。[项目说明](https://github.com/raywang3543/BehaviorTrees/blob/e0d0238fbc08b6f80db77e650994201737f8e7e4/README.md) · [CLI 和 MCP 包定义](https://github.com/raywang3543/BehaviorTrees/blob/68e1c3b4f98cc0fa9754d310ee4848241cdf79fc/packages/cli/package.json)
+`ThirdParty/BehaviorTrees` 是行为树的可视化编辑器、命令行工具和 MCP 服务。用它可以为 NPC、敌人和机器人设计决策逻辑，将同一份逻辑交给应用的行为树运行时。当前本地 MCP 包版本为 0.2.0。[项目说明](https://github.com/raywang3543/BehaviorTrees/blob/e84a94d7810c3d790d099111817c77175674fca1/README.md) · [CLI 和 MCP 包定义](https://github.com/raywang3543/BehaviorTrees/blob/68e1c3b4f98cc0fa9754d310ee4848241cdf79fc/packages/cli/package.json)
 
 ## 项目功能与作用
 
 - **设计与维护行为树。** 现代编辑器基于 React Flow。一个项目可包含多棵树，支持画布连线、自动布局、节点属性和自定义组合、装饰、动作、条件节点。项目保存在浏览器的 localStorage；本地这份代码不含账号与云同步。
 - **导入、导出与转换。** 编辑器读写 Behavior3 JSON，可导出当前树或整个项目，也可导入和导出 BehaviorTree.CPP v3/v4 XML。转换可能对无法直接对应的节点给出诊断。
-- **校验与交接。** CLI 和 MCP 校验根节点、悬空子节点、重复父节点、循环、装饰节点与叶节点的子节点约束、未知节点等。分享链接把树编码在 URL 片段中，接收者打开链接后可继续编辑。[编辑器说明](https://github.com/raywang3543/BehaviorTrees/blob/99834639703f5b996f411aa43f99c530ba5a55cf/apps/editor/README.md) · [CLI 说明](https://github.com/raywang3543/BehaviorTrees/blob/99834639703f5b996f411aa43f99c530ba5a55cf/packages/cli/README.md)
+- **校验与交接。** CLI 和 MCP 校验根节点、悬空子节点、重复父节点、循环、装饰节点与叶节点的子节点约束、未知节点等。分享链接把树编码在 URL 片段中，接收者打开链接后可继续编辑。[编辑器说明](https://github.com/raywang3543/BehaviorTrees/blob/e84a94d7810c3d790d099111817c77175674fca1/apps/editor/README.md) · [CLI 说明](https://github.com/raywang3543/BehaviorTrees/blob/99834639703f5b996f411aa43f99c530ba5a55cf/packages/cli/README.md)
 
 ## 启动方式
 
-现代编辑器和当前本地启动脚本使用 **Node.js 24.x** 与 pnpm。以下命令从 SakuraGame 仓库根目录执行。
+使用 **Node.js 24.x** 和 **pnpm 10.30.1**。默认安装只准备本地 MCP 和示例树，无需构建 CLI，也不会安装编辑器、Electron、官网或开发工具链。以下命令从 SakuraGame 仓库根目录执行。
+
+```bash
+cd ThirdParty/BehaviorTrees
+pnpm install --frozen-lockfile
+pnpm run mcp:test
+```
+
+自检通过 stdio 调用六个工具，使用本地 HTTP 服务模拟指南接口。接入客户端时使用下方的 [MCP 配置](#接入-mcp-客户端)。
+
+如果之前装过完整工作区，直接执行安装命令可能保留原有依赖。要恢复精简安装，先停止工具，将子模块根目录以及 `apps/editor`、`apps/editor-desktop`、`apps/site`、`packages/cli`、`packages/devtools`、`packages/examples` 下已有的 `node_modules` 移到工作区外，再按上面的命令安装和自检。无需清理 pnpm 共享存储或 `ThirdParty/.electron/`。需要完整工作区时，在子模块根目录运行 `pnpm run setup:dev`。
+
+以下可选入口的脚本路径相对于 SakuraGame 仓库根目录。
 
 | 入口 | 命令与访问方式 |
 | --- | --- |
-| 本地网页 | `bash ThirdParty/BehaviorTrees/start-service.sh`。默认监听 `127.0.0.1:7007`，打开 `http://127.0.0.1:7007/editor`。脚本可接收一个端口参数，会准备 CLI 包并运行 Vite。 |
-| Electron 桌面 | `bash ThirdParty/BehaviorTrees/start-client.sh`。首次按需安装依赖并构建内置页面。安装后也可在工具根目录用 `pnpm run client` 构建并启动。改动网页源码后可在项目根用 `pnpm --filter @behaviortrees/editor-desktop build` 刷新桌面构建。 |
-| CLI | 在 `ThirdParty/BehaviorTrees` 执行 `pnpm install --frozen-lockfile` 与 `pnpm --filter behaviortrees build`，然后运行 `node packages/cli/dist/cli.js --help`。 |
+| 本地网页 | `bash ThirdParty/BehaviorTrees/start-service.sh`。默认监听 `127.0.0.1:7007`，打开 `http://127.0.0.1:7007/editor`。脚本可接收一个端口参数，会执行 `pnpm run setup:web` 并运行 Vite。 |
+| Electron 桌面 | `bash ThirdParty/BehaviorTrees/start-client.sh`。首次通过 `pnpm run setup:desktop` 准备依赖并构建内置页面。安装后也可在工具根目录用 `pnpm run client` 构建并启动。改动网页源码后可在项目根用 `pnpm --filter @behaviortrees/editor-desktop build` 刷新桌面构建。 |
+| CLI | 在 `ThirdParty/BehaviorTrees` 执行 `pnpm run setup:cli` 与 `pnpm --filter behaviortrees build`，然后运行 `node packages/cli/dist/cli.js --help`。 |
 
-[网页启动脚本](https://github.com/raywang3543/BehaviorTrees/blob/99834639703f5b996f411aa43f99c530ba5a55cf/start-service.sh) · [桌面启动脚本](https://github.com/raywang3543/BehaviorTrees/blob/e0d0238fbc08b6f80db77e650994201737f8e7e4/start-client.sh)
+[网页启动脚本](https://github.com/raywang3543/BehaviorTrees/blob/e84a94d7810c3d790d099111817c77175674fca1/start-service.sh) · [桌面启动脚本](https://github.com/raywang3543/BehaviorTrees/blob/e84a94d7810c3d790d099111817c77175674fca1/start-client.sh)
 
 ## 使用方法
 
@@ -39,7 +51,7 @@ node packages/cli/dist/cli.js convert packages/examples/trees/enemy-patrol.json 
 
 ### 接入 MCP 客户端
 
-在项目目录准备好 pnpm 依赖后，MCP 客户端可通过 stdio 执行 `node mcp/server.mjs`。本地启动器会从源码在内存中打包 MCP，网页编辑器可单独启动。下面是支持 `mcpServers` 格式的客户端配置示例，路径须换成实际的绝对路径。
+在子模块根目录完成默认安装后，MCP 客户端可通过 stdio 执行 `node mcp/server.mjs`。本地启动器会从源码在内存中打包 MCP，网页编辑器可单独启动。下面是支持 `mcpServers` 格式的客户端配置示例，路径须换成实际的绝对路径。
 
 ```json
 {
@@ -52,7 +64,7 @@ node packages/cli/dist/cli.js convert packages/examples/trees/enemy-patrol.json 
 }
 ```
 
-上游也提供 `npx -y behaviortrees mcp` 的 stdio 入口，以及地址为 `https://www.behaviortrees.com/mcp` 的 Streamable HTTP 入口。希望与本地 checkout 一致时，用上面的本地配置。[本地 MCP 启动器](https://github.com/raywang3543/BehaviorTrees/blob/99834639703f5b996f411aa43f99c530ba5a55cf/mcp/server.mjs) · [上游接入方式](https://github.com/raywang3543/BehaviorTrees/blob/99834639703f5b996f411aa43f99c530ba5a55cf/packages/cli/README.md)
+上游也提供 `npx -y behaviortrees mcp` 的 stdio 入口，以及地址为 `https://www.behaviortrees.com/mcp` 的 Streamable HTTP 入口。希望与本地 checkout 一致时，用上面的本地配置。[本地 MCP 启动器](https://github.com/raywang3543/BehaviorTrees/blob/e84a94d7810c3d790d099111817c77175674fca1/mcp/server.mjs) · [上游接入方式](https://github.com/raywang3543/BehaviorTrees/blob/99834639703f5b996f411aa43f99c530ba5a55cf/packages/cli/README.md)
 
 ### 工具及参数
 

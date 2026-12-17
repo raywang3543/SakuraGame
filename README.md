@@ -50,7 +50,9 @@ pnpm store path
 pnpm start
 ```
 
-从 npm 迁移时，先移走该工具旧的 `node_modules`，再按锁文件安装。更新子模块后，如果锁文件有变化，重新执行安装命令。BehaviorTrees 的经典编辑器 `apps/editor-classic` 仍按原有 npm 流程单独构建。
+从 npm 迁移时，先移走该工具旧的 `node_modules`，再按锁文件安装。更新子模块后，如果锁文件有变化，重新执行安装命令。
+
+[BehaviorTrees](Books/thirdParty/behaviortrees.md) 默认只安装本地 MCP 所需依赖。在 `ThirdParty/BehaviorTrees` 运行 `pnpm run mcp:test` 可检查六个工具。网页和桌面启动脚本会按需安装依赖。需要 CLI 时运行 `pnpm run setup:cli`，需要完整开发环境时运行 `pnpm run setup:dev`。经典编辑器 `apps/editor-classic` 仍按原有 npm 流程单独构建。
 
 ### 共享 Electron 运行时
 
@@ -58,7 +60,7 @@ pnpm start
 
 六个子模块通过父目录的 `ThirdParty/.shared-electron` 标记共用 `ThirdParty/.electron/<版本>/<平台>-<架构>/`。单独克隆的工具会使用自己仓库的 `.electron/`。这些目录均由 Git 忽略。手动打包的独立应用仍自带运行时。
 
-从旧版本升级后，在各工具中执行 `pnpm install --frozen-lockfile`。如果之前已启动过桌面端，pnpm 可能保留旧的解压目录。关闭桌面客户端后，可移走该工具旧的 `node_modules` 再安装，验证成功后清理备份。六个项目均已安装时，在 SakuraGame 根目录运行 `node Tools/test-electron-runtime.mjs`，可检查共享路径、实际版本和旧运行时残留。
+从旧版本升级后，在各工具中执行 `pnpm install --frozen-lockfile`。如果之前已启动过桌面端，pnpm 可能保留旧的解压目录。关闭桌面客户端后，可移走该工具旧的 `node_modules` 再安装，验证成功后清理备份。检查全部六个客户端前，先安装其他五个工具的依赖，并在 `ThirdParty/BehaviorTrees` 执行 `pnpm run setup:desktop`。然后在 SakuraGame 根目录运行 `node Tools/test-electron-runtime.mjs`，可检查共享路径、实际版本和旧运行时残留。
 
 升级 Electron 时，同步更新六个仓库的版本、`patches/electron.patch` 和锁文件。每个仓库自带补丁，以便独立安装。
 
