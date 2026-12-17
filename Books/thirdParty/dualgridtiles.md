@@ -1,6 +1,6 @@
 # DualGridTiles 双网格地图编辑器
 
-`ThirdParty/DualGridTiles` 用 4 × 4 PNG 图集绘制自动衔接的地形，支持逐像素修改瓦片、分层放置场景装饰，并能导出 SakuraGame 的 engine2d 可直接加载的地图资源包。浏览器版、Electron 桌面版和 MCP 服务都在本机处理工程与图片。当前版本为 1.0.0，通过 Git 子模块接入 SakuraGame。[项目说明](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/README.md) · [包定义](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/package.json)
+`ThirdParty/DualGridTiles` 用 4 × 4 PNG 图集绘制自动衔接的地形，支持逐像素修改瓦片、分层放置场景装饰，并能导出 SakuraGame 的 engine2d 可直接加载的地图资源包。浏览器版、Electron 桌面版和 MCP 服务都在本机处理工程与图片。当前版本为 1.0.0，通过 Git 子模块接入 SakuraGame。[项目说明](https://github.com/raywang3543/DualGridTiles/blob/99e164eb30489160ce033ad84ef280b9978cb212/README.md) · [包定义](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/package.json)
 
 ## 项目功能与作用
 

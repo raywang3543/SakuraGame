@@ -206,7 +206,7 @@ uv run --no-project --with-requirements "$S/requirements.txt" python "$S/scripts
 
 ## DualGrid 双网格地图
 
-[模块入口](../../Templates/project/packages/engine2d/lib/dual_grid.dart) · [地图编辑器](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/README.md) · [沙漠资源包](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/examples/desert.zip) · [双地形群岛资源包](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/examples/islands.zip)
+[模块入口](../../Templates/project/packages/engine2d/lib/dual_grid.dart) · [地图编辑器](https://github.com/raywang3543/DualGridTiles/blob/99e164eb30489160ce033ad84ef280b9978cb212/README.md) · [沙漠资源包](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/examples/desert.zip) · [双地形群岛资源包](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/examples/islands.zip)
 
 在 [DualGridTiles](../thirdParty/dualgridtiles.md) 中选择「导出 → 游戏资源包 ZIP」。SakuraGame 工程按 [GameAsset 目录约定](GameAsset.md#2d-材质与地图资源)登记 ZIP。导入 `package:game_asset/game_asset.dart` 与 `package:kinetic_engine_2d/dual_grid.dart`，在游戏的 `onLoad()` 中加载地图。
 
