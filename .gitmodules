@@ -14,3 +14,11 @@
 	path = ThirdParty/VegetationStudio
 	url = https://github.com/raywang3543/VegetationStudio.git
 	branch = main
+[submodule "ThirdParty/Material2D"]
+	path = ThirdParty/Material2D
+	url = https://github.com/raywang3543/Material2D.git
+	branch = main
+[submodule "ThirdParty/DualGridTiles"]
+	path = ThirdParty/DualGridTiles
+	url = https://github.com/raywang3543/DualGridTiles.git
+	branch = main

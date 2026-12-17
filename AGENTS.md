@@ -26,7 +26,7 @@
 | `Tools/Agent/` | 存放 AI 生成的临时和中间过程文件。正式产物放到对应模块或技能指定的目录。 |
 | `Books/` | 存放游戏品质准则、第三方工具说明（`Books/thirdParty/`）和项目插件说明（`Books/packages/`）。 |
 | `Skills/` | 存放项目技能及其配套脚本和参考资料。 |
-| `ThirdParty/` | 存放通过 Git 子模块接入的四个第三方工具。 |
+| `ThirdParty/` | 存放通过 Git 子模块接入的六个第三方工具。 |
 | `GameService/` | 游戏库网页和已发布 Web 游戏的服务目录。 |
 | `GameClient/` | 客户端工程目录。客户端通过 WebView 打开 `GameService/` 提供的游戏库网页。 |
 | `Templates/` | 存放创建游戏所需的模板工程和配套资源。`Templates/product/` 存放已发布游戏的工程归档，供重做流程使用。 |

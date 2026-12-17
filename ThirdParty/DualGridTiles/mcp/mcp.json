@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "dualgridtiles": {
-      "command": "node",
-      "args": ["/path/to/SakuraGame/ThirdParty/DualGridTiles/mcp/server.mjs"]
-    }
-  }
-}

@@ -13,7 +13,7 @@ SakuraGame 是一个用 AI Agent 协作制作游戏的项目。你可以从一�
 
 ## 克隆完整项目
 
-主仓库和四个工具仓库均已公开，可以直接用 HTTPS 克隆。
+主仓库和六个工具仓库均已公开，可以直接用 HTTPS 克隆。
 
 ### 首次克隆
 
@@ -23,9 +23,9 @@ cd SakuraGame
 git submodule status --recursive
 ```
 
-这会把 BehaviorTrees、MidiConverter、PlinkFX 和 VegetationStudio 检出到 `ThirdParty/`，使用主仓库锁定的提交。最后一条命令会列出四个子模块及当前检出的提交。
+这会把 BehaviorTrees、MidiConverter、PlinkFX、VegetationStudio、Material2D 和 DualGridTiles 检出到 `ThirdParty/`，使用主仓库锁定的提交。最后一条命令会列出六个子模块及当前检出的提交。
 
-[Material2D](ThirdParty/Material2D/README.md) 随主仓库提供，可从普通图片生成 2D 材质贴图并实时预览光照。
+[Material2D](Books/thirdParty/material2d.md) 可从普通图片生成材质贴图并实时预览光照。[DualGridTiles](Books/thirdParty/dualgridtiles.md) 可编辑双网格地形并导出 engine2d 地图资源包。
 
 ### 已克隆主仓库
 
@@ -37,7 +37,7 @@ git submodule update --init --recursive
 
 以后拉取主仓库的新版本后，再运行同一条命令来同步子模块版本。各工具的依赖、启动命令和 MCP 配置见 [配套工具文档](Books/thirdParty/)。
 
-从已初始化 `Tools/` 子模块的版本升级后，旧检出可能留在 `Tools/`。如果从拆仓前的版本升级，先运行 `git pull --no-recurse-submodules`。在首次初始化子模块前，将仍含本地配置或构建产物的旧工具目录移到仓库外备份，再运行 `git submodule update --init --recursive`。
+从已初始化 `Tools/` 子模块的版本升级后，旧检出可能留在 `Tools/`。如果旧版把 Material2D 或 DualGridTiles 作为普通目录管理，请先保存本地修改，再运行 `git pull --no-recurse-submodules`。若拉取后对应目录仍有依赖、配置或构建产物，将残留目录移到仓库外备份，再运行 `git submodule update --init --recursive`。
 
 ## 部署游戏库
 

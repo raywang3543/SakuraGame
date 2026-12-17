@@ -1,12 +1,12 @@
 # Material2D 2D 材质贴图工具
 
-`ThirdParty/Material2D` 从一张普通图片生成高度图、法线贴图和镜面反射贴图，也能直接导出 SakuraGame 的 engine2d 光照层使用的合并贴图。网页编辑器、Electron 桌面版、CLI 和 MCP 服务共用同一套生成算法。当前版本为 1.0.0，源码随主仓库提供。[项目说明](../../ThirdParty/Material2D/README.md) · [包定义](../../ThirdParty/Material2D/package.json)
+`ThirdParty/Material2D` 从一张普通图片生成高度图、法线贴图和镜面反射贴图，也能直接导出 SakuraGame 的 engine2d 光照层使用的合并贴图。网页编辑器、Electron 桌面版、CLI 和 MCP 服务共用同一套生成算法。当前版本为 1.0.0，通过 Git 子模块接入 SakuraGame。[项目说明](https://github.com/raywang3543/Material2D/blob/9a7b57d4b8d0ad72f5a4df1e545558e4e394f724/README.md) · [包定义](https://github.com/raywang3543/Material2D/blob/9a7b57d4b8d0ad72f5a4df1e545558e4e394f724/package.json)
 
 ## 项目功能与作用
 
-- **生成材质贴图。** 工具根据原图亮度估算高度，用相邻像素的高度差计算法线，再按亮度阈值生成镜面反射强度遮罩。支持调整平滑半径、凹凸强度、细节保留和反射强度。原图中画好的阴影和高光也会影响计算，建议优先使用光照均匀的底图。[生成算法与预设](../../ThirdParty/Material2D/src/maps.js)
-- **实时检查光照。** 拖动光源或让它自动环绕，观察凹凸方向和高光范围。编辑器通过 Web Worker 生成贴图，移动光源时只更新光照。预览优先使用 WebGL 2，也支持 Canvas 2D。大图预览会缩小，导出时按原尺寸重新生成。[贴图计算与导出](../../ThirdParty/Material2D/src/worker.js) · [光照计算](../../ThirdParty/Material2D/src/light.js)
-- **复用材质参数。** 可单独保存一张 PNG，也可将四张贴图和参数 JSON 一起导出为 ZIP。将 JSON 拖回编辑器或交给 CLI，可以把同一套设置用于其他图片。光源位置、灯高和颜色只影响预览。[编辑器操作](../../ThirdParty/Material2D/src/main.js) · [CLI 实现](../../ThirdParty/Material2D/cli.js)
+- **生成材质贴图。** 工具根据原图亮度估算高度，用相邻像素的高度差计算法线，再按亮度阈值生成镜面反射强度遮罩。支持调整平滑半径、凹凸强度、细节保留和反射强度。原图中画好的阴影和高光也会影响计算，建议优先使用光照均匀的底图。[生成算法与预设](https://github.com/raywang3543/Material2D/blob/9a7b57d4b8d0ad72f5a4df1e545558e4e394f724/src/maps.js)
+- **实时检查光照。** 拖动光源或让它自动环绕，观察凹凸方向和高光范围。编辑器通过 Web Worker 生成贴图，移动光源时只更新光照。预览优先使用 WebGL 2，也支持 Canvas 2D。大图预览会缩小，导出时按原尺寸重新生成。[贴图计算与导出](https://github.com/raywang3543/Material2D/blob/9a7b57d4b8d0ad72f5a4df1e545558e4e394f724/src/worker.js) · [光照计算](https://github.com/raywang3543/Material2D/blob/9a7b57d4b8d0ad72f5a4df1e545558e4e394f724/src/light.js)
+- **复用材质参数。** 可单独保存一张 PNG，也可将四张贴图和参数 JSON 一起导出为 ZIP。将 JSON 拖回编辑器或交给 CLI，可以把同一套设置用于其他图片。光源位置、灯高和颜色只影响预览。[编辑器操作](https://github.com/raywang3543/Material2D/blob/9a7b57d4b8d0ad72f5a4df1e545558e4e394f724/src/main.js) · [CLI 实现](https://github.com/raywang3543/Material2D/blob/9a7b57d4b8d0ad72f5a4df1e545558e4e394f724/cli.js)
 
 ## 启动方式
 
@@ -24,11 +24,11 @@ npm ci
 | 桌面开发与打包 | 开发时先运行 `npm run dev`，固定监听 `127.0.0.1:7009`，再在另一个终端运行 `npm run client:dev`。用 `npm run client:pack` 在 `release/` 下生成当前平台的独立编辑器。CLI 和 MCP 仍从源码目录运行。 |
 | CLI 与 MCP | `node cli.js --help` 查看命令行参数。`node mcp/server.mjs` 启动 stdio 服务，等待客户端通过标准输入发送请求。 |
 
-[网页启动脚本](../../ThirdParty/Material2D/start-service.sh) · [Windows 网页启动脚本](../../ThirdParty/Material2D/start-service.bat) · [macOS 和 Linux 桌面启动脚本](../../ThirdParty/Material2D/start-client.sh) · [Windows 桌面启动脚本](../../ThirdParty/Material2D/start-client.bat) · [桌面入口](../../ThirdParty/Material2D/electron/main.cjs) · [打包脚本](../../ThirdParty/Material2D/electron/package.mjs)
+[网页启动脚本](https://github.com/raywang3543/Material2D/blob/9a7b57d4b8d0ad72f5a4df1e545558e4e394f724/start-service.sh) · [Windows 网页启动脚本](https://github.com/raywang3543/Material2D/blob/9a7b57d4b8d0ad72f5a4df1e545558e4e394f724/start-service.bat) · [macOS 和 Linux 桌面启动脚本](https://github.com/raywang3543/Material2D/blob/9a7b57d4b8d0ad72f5a4df1e545558e4e394f724/start-client.sh) · [Windows 桌面启动脚本](https://github.com/raywang3543/Material2D/blob/9a7b57d4b8d0ad72f5a4df1e545558e4e394f724/start-client.bat) · [桌面入口](https://github.com/raywang3543/Material2D/blob/9a7b57d4b8d0ad72f5a4df1e545558e4e394f724/electron/main.cjs) · [打包脚本](https://github.com/raywang3543/Material2D/blob/9a7b57d4b8d0ad72f5a4df1e545558e4e394f724/electron/package.mjs)
 
 ## 使用方法
 
-1. 打开编辑器，使用内置的「萤火遗庭」[示例底图](../../ThirdParty/Material2D/public/court.webp)，或点击 **打开图片**、拖入或粘贴自己的图片。图片每边最多 8192 像素，总像素不超过 16,777,216。
+1. 打开编辑器，使用内置的「萤火遗庭」[示例底图](https://github.com/raywang3543/Material2D/blob/9a7b57d4b8d0ad72f5a4df1e545558e4e394f724/public/court.webp)，或点击 **打开图片**、拖入或粘贴自己的图片。图片每边最多 8192 像素，总像素不超过 16,777,216。
 2. 在 **材质参数** 中选择通用材质、粗糙石材、抛光金属或细纹织物。切换底部缩略图检查高度和法线。若亮处应当凹陷，开启 **反转高度**。为可平铺素材生成贴图时，可开启 **平铺边界**，让边缘从图片另一侧取样。
 3. 切回 **光照预览**，拖动光源或点击 **自动环绕**。在 **光照设置** 中调整灯高、半径和高光锐度，用 **对比** 检查原图与受光效果。若反光区域太大，回到材质参数提高亮度阈值。
 4. 点击 **导出贴图 → engine2d 合并贴图** 下载单张 PNG。需要保留参数时，选择 **全部贴图与参数** 下载 ZIP。所有 PNG 均为原尺寸 8 位 RGBA，保留源图透明度。
@@ -78,7 +78,7 @@ node cli.js public/court.webp --config ./out/court_material.json --out ./out-cop
 }
 ```
 
-[客户端配置模板](../../ThirdParty/Material2D/mcp/mcp.json) · [stdio 服务入口](../../ThirdParty/Material2D/mcp/server.mjs)
+[客户端配置模板](https://github.com/raywang3543/Material2D/blob/9a7b57d4b8d0ad72f5a4df1e545558e4e394f724/mcp/mcp.json) · [stdio 服务入口](https://github.com/raywang3543/Material2D/blob/9a7b57d4b8d0ad72f5a4df1e545558e4e394f724/mcp/server.mjs)
 
 ### 工具及参数
 
@@ -97,7 +97,7 @@ node cli.js public/court.webp --config ./out/court_material.json --out ./out-cop
 - `maps` 是贴图类型数组，省略时生成 `height`、`normal`、`specular`、`engine2d` 四张贴图。无论选择哪几张，都会附带参数 JSON。
 - `light.x` 和 `light.y` 以左上角为原点，取值为 0–1。`light.height` 和 `light.radius` 按图片长边的百分比计算。
 
-[MCP 工具注册](../../ThirdParty/Material2D/mcp/index.js) · [图片处理与导出](../../ThirdParty/Material2D/mcp/core.js) · [材质链接解析](../../ThirdParty/Material2D/src/share.js)
+[MCP 工具注册](https://github.com/raywang3543/Material2D/blob/9a7b57d4b8d0ad72f5a4df1e545558e4e394f724/mcp/index.js) · [图片处理与导出](https://github.com/raywang3543/Material2D/blob/9a7b57d4b8d0ad72f5a4df1e545558e4e394f724/mcp/core.js) · [材质链接解析](https://github.com/raywang3543/Material2D/blob/9a7b57d4b8d0ad72f5a4df1e545558e4e394f724/src/share.js)
 
 ### 调用示例
 

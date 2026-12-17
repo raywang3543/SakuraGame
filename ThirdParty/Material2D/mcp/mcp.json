@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "material2d": {
-      "command": "node",
-      "args": ["/path/to/SakuraGame/ThirdParty/Material2D/mcp/server.mjs"]
-    }
-  }
-}

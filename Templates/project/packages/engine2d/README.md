@@ -10,7 +10,7 @@
 
 ## DualGrid 双网格地图
 
-导入 `package:kinetic_engine_2d/dual_grid.dart`。在游戏应用中注册 [示例 ZIP](../../../../ThirdParty/DualGridTiles/examples/desert.zip)，用 `final asset = await DualGridAsset.load('assets/maps/desert.zip');` 加载，再调用 `world.add(DualGridComponent(asset: asset));`。同一接口也接受解压后的 `map.json` 和内嵌图片的 v2 工程。组件之间可以共享贴图，地形修改和显隐各自独立。移除所有引用后调用一次 `asset.dispose()`。
+导入 `package:kinetic_engine_2d/dual_grid.dart`。在游戏应用中注册 [示例 ZIP](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/examples/desert.zip)，用 `final asset = await DualGridAsset.load('assets/maps/desert.zip');` 加载，再调用 `world.add(DualGridComponent(asset: asset));`。同一接口也接受解压后的 `map.json` 和内嵌图片的 v2 工程。组件之间可以共享贴图，地形修改和显隐各自独立。移除所有引用后调用一次 `asset.dispose()`。
 
 参见 [接入示例和运行时 API](../../../../Books/packages/engine2d.md#dualgrid-双网格地图) 和 [回归测试](test/dual_grid_test.dart)。
 
