@@ -148,12 +148,16 @@ const World = (() => {
   }
   function drawItem(g, item, image) {
     const { x, y, w, h } = bounds(item, image);
+    // Match engine2d at exact nearest-neighbor ties between two source pixels.
+    const bias = 0.001;
+    const dx = w === image.width ? 0 : bias;
+    const dy = h === image.height ? 0 : bias;
     if (!item.flip) {
-      g.drawImage(image, x, y, w, h);
+      g.drawImage(image, x + dx, y + dy, w, h);
       return;
     }
     g.save();
-    g.translate(x + w, y);
+    g.translate(x + w - dx, y + dy);
     g.scale(-1, 1);
     g.drawImage(image, 0, 0, w, h);
     g.restore();

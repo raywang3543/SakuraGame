@@ -13,18 +13,28 @@ export async function inspect(input) {
   const meta = await image.metadata();
   const { width, height } = meta.autoOrient ?? meta;
   checkSize(width, height);
-  return { image: image.autoOrient().toColourspace('srgb').ensureAlpha(),
-    width, height, format: meta.format, alpha: meta.hasAlpha };
+  return {
+    image: image.autoOrient().toColourspace('srgb').ensureAlpha(),
+    width,
+    height,
+    format: meta.format,
+    alpha: meta.hasAlpha,
+  };
 }
 
 export async function decode(image, maxEdge) {
   if (maxEdge) image.resize(maxEdge, maxEdge, { fit: 'inside', withoutEnlargement: true });
-  const { data, info: { width, height } } = await image.raw().toBuffer({ resolveWithObject: true });
+  const {
+    data,
+    info: { width, height },
+  } = await image.raw().toBuffer({ resolveWithObject: true });
   return { data, width, height };
 }
 
 export function png({ width, height }, pixels) {
-  return sharp(pixels, { raw: { width, height, channels: 4 } }).png().toBuffer();
+  return sharp(pixels, { raw: { width, height, channels: 4 } })
+    .png()
+    .toBuffer();
 }
 
 // Yield each file separately to bound peak memory on full-resolution exports.

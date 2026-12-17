@@ -34,6 +34,7 @@
           <i data-icon="download"></i>导出<i data-icon="down"></i>
         </button>
         <div id="downloads" hidden>
+          <button data-output="package"><i data-icon="package"></i>游戏资源包 ZIP<small></small></button>
           <button data-output="map"><i data-icon="image"></i>地图 PNG<small></small></button>
           <button data-output="objects"><i data-icon="tree"></i>装饰数据 JSON<small></small></button>
           <button data-output="atlas"><i data-icon="grid"></i>当前图集 PNG<small></small></button>
@@ -270,6 +271,10 @@
             切到「瓦片绘制」修改同编号的所有瓦片。导入 PNG 时，按编号 0–15 逐行排成 4 × 4，每格为 8–128
             像素的正方形，无间距。
           </p>
+          <p>
+            「导出 → 游戏资源包 ZIP」包含 map.json 和独立 PNG，可直接交给 engine2d 加载。继续编辑请另存工程
+            JSON。
+          </p>
           <dl>
             <dt>B / E / F / R</dt>
             <dd>画笔、橡皮擦、油漆桶、矩形</dd>
@@ -297,6 +302,7 @@
     <script src="src/grid.js"></script>
     <script src="src/art.js"></script>
     <script src="src/world.js"></script>
+    <script src="src/game-package.js"></script>
     <script src="src/icons.js"></script>
     <script src="src/editor.js"></script>
   </body>

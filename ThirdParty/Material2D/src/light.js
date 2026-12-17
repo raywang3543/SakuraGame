@@ -95,37 +95,40 @@ function gpu(gl) {
 
 // Shared with the MCP light preview. Inputs are RGBA and engine2d packed XY + gloss.
 export function shade(output, diff, map, p, rgb = lightRGB(p.color)) {
-      const { data, width: w, height: h } = output;
-      const unit = Math.max(w, h) / 100,
-        z = p.height * unit;
-      const ambient = [0.85 * p.ambient, 0.93 * p.ambient, p.ambient];
-      for (let y = 0, j = 0; y < h; y++) {
-        const dy = p.y * h - y - 0.5;
-        for (let x = 0; x < w; x++, j += 4) {
-          const dx = p.x * w - x - 0.5;
-          const d2 = dx * dx + dy * dy;
-          const t = Math.max(0, Math.min(1, (1 - Math.sqrt(d2) / (p.radius * unit)) / 0.9));
-          const f = p.power * t * t * (3 - 2 * t);
-          const nx = map[j] / 127.5 - 1,
-            ny = map[j + 1] / 127.5 - 1;
-          const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
-          const l = Math.sqrt(d2 + z * z);
-          const dot = (nx * dx + ny * dy + nz * z) / l;
-          const lambert = Math.max(0, dot);
-          const halfDot = Math.max(0, Math.min(1, (dot + nz) / Math.sqrt(2 + (2 * z) / l)));
-          const spec = map[j + 2] * p.gloss * lambert * halfDot ** p.shininess;
-          for (let c = 0; c < 3; c++) {
-            data[j + c] =
-              diff[j + c] * (ambient[c] + f * rgb[c] * (0.16 + 0.64 * lambert)) +
-              f * spec * (0.65 + 0.35 * rgb[c]);
-          }
-          data[j + 3] = diff[j + 3];
-        }
+  const { data, width: w, height: h } = output;
+  const unit = Math.max(w, h) / 100,
+    z = p.height * unit;
+  const ambient = [0.85 * p.ambient, 0.93 * p.ambient, p.ambient];
+  for (let y = 0, j = 0; y < h; y++) {
+    const dy = p.y * h - y - 0.5;
+    for (let x = 0; x < w; x++, j += 4) {
+      const dx = p.x * w - x - 0.5;
+      const d2 = dx * dx + dy * dy;
+      const t = Math.max(0, Math.min(1, (1 - Math.sqrt(d2) / (p.radius * unit)) / 0.9));
+      const f = p.power * t * t * (3 - 2 * t);
+      const nx = map[j] / 127.5 - 1,
+        ny = map[j + 1] / 127.5 - 1;
+      const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+      const l = Math.sqrt(d2 + z * z);
+      const dot = (nx * dx + ny * dy + nz * z) / l;
+      const lambert = Math.max(0, dot);
+      const halfDot = Math.max(0, Math.min(1, (dot + nz) / Math.sqrt(2 + (2 * z) / l)));
+      const spec = map[j + 2] * p.gloss * lambert * halfDot ** p.shininess;
+      for (let c = 0; c < 3; c++) {
+        data[j + c] =
+          diff[j + c] * (ambient[c] + f * rgb[c] * (0.16 + 0.64 * lambert)) +
+          f * spec * (0.65 + 0.35 * rgb[c]);
       }
+      data[j + 3] = diff[j + 3];
+    }
+  }
 }
 
 function lightRGB(color) {
-  return color.slice(1).match(/../g).map(s => parseInt(s, 16) / 255);
+  return color
+    .slice(1)
+    .match(/../g)
+    .map((s) => parseInt(s, 16) / 255);
 }
 
 // Keep light dragging usable in browsers with hardware acceleration disabled.

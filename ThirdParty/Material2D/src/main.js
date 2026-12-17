@@ -28,6 +28,7 @@ import {
   Repeat2,
   FileInput,
 } from 'lucide';
+import { readFragment } from './share.js';
 import { defaults, presets, controls, parameters } from './maps.js';
 import { lightControls, initialLight } from './light.js';
 import { setSource, setMaps, light, select, refresh, orbit, useSmallPreview } from './view.js';
@@ -270,8 +271,10 @@ function open(file) {
 function failure(message) {
   busy = queued = false;
   opening = null;
+  openingSettings = null;
   state(ready ? '已就绪' : '请打开图片');
   tell(message);
+  processLink();
 }
 worker.onerror = (e) => failure(e.message || '处理失败，请重新打开图片');
 worker.onmessage = ({ data }) => {
@@ -288,6 +291,10 @@ worker.onmessage = ({ data }) => {
         ? ''
         : '预览 ' + data.preview.width + ' × ' + data.preview.height;
     setSource(data);
+    if (openingSettings) {
+      applySharedSettings(openingSettings);
+      openingSettings = null;
+    }
     update();
   } else if (data.type === 'maps') {
     busy = false;
@@ -300,6 +307,7 @@ worker.onmessage = ({ data }) => {
     }
     ready = true;
     state('已就绪');
+    processLink();
   } else if (data.type === 'file') {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(
@@ -311,6 +319,7 @@ worker.onmessage = ({ data }) => {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 30000);
     state('已就绪');
+    processLink();
     tell('已生成 ' + data.name);
   }
 };
@@ -356,12 +365,54 @@ $('menu').onclick = (e) => {
   worker.postMessage({ type: 'export', name, params, which });
 };
 
-fetch('./court.webp')
-  .then((response) => {
+let nextLink, openingSettings;
+function applySharedSettings(shared) {
+  Object.assign(params, shared.params);
+  Object.assign(light, shared.light);
+  activePreset = 'general';
+  preset.value = 'custom';
+  orbit(false);
+  select('lit');
+  sync();
+}
+
+function processLink() {
+  if (!nextLink || opening || busy || document.body.classList.contains('busy')) return;
+  const shared = nextLink;
+  nextLink = null;
+  if (shared.file) {
+    openingSettings = shared;
+    open(shared.file);
+  } else if (shared.example || !filename) {
+    openExample(shared);
+  } else {
+    applySharedSettings(shared);
+    update();
+  }
+}
+
+async function openExample(shared) {
+  state('正在读取示例图片', true);
+  try {
+    const response = await fetch('./court.webp');
     if (!response.ok) throw Error('未找到示例图片');
-    return response.blob();
-  })
-  .then((blob) => {
-    if (!filename && !opening) open(new File([blob], 'court.webp', { type: 'image/webp' }));
-  })
-  .catch((e) => tell(e.message));
+    const file = new File([await response.blob()], 'court.webp', { type: 'image/webp' });
+    openingSettings = shared;
+    state('正在读取图片');
+    open(file);
+  } catch (error) {
+    failure(error.message);
+  }
+}
+
+function receiveLink() {
+  try {
+    nextLink = readFragment(location.hash);
+    processLink();
+  } catch (err) {
+    tell('无法载入材质链接，' + err.message);
+  }
+}
+window.addEventListener('hashchange', receiveLink);
+receiveLink();
+if (!document.body.classList.contains('busy')) openExample();

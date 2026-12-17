@@ -28,11 +28,14 @@ export function readFragment(hash) {
   }
   const state = { params: parameters(params), light: { ...initialLight, ...light } };
   const image = fields.get('image');
+  if (image === 'court') return { ...state, example: image };
   if (image) {
     const [ext, encoded, extra] = image.split('.');
     if (extra !== undefined || !['jpeg', 'png', 'webp', 'avif'].includes(ext) || !encoded)
       throw Error('图片格式无效');
-    const bytes = Uint8Array.from(atob(encoded.replaceAll('-', '+').replaceAll('_', '/')), c => c.charCodeAt(0));
+    const bytes = Uint8Array.from(atob(encoded.replaceAll('-', '+').replaceAll('_', '/')), (c) =>
+      c.charCodeAt(0),
+    );
     if (bytes.length > maxLinkBytes) throw Error('图片过大');
     state.file = new File([bytes], 'shared.' + ext, { type: 'image/' + ext });
   }

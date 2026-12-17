@@ -1255,6 +1255,7 @@
     $('export').setAttribute('aria-expanded', String(open));
     const s = project.size;
     const sizes = [
+      ['engine2d'],
       [width() * s, height() * s],
       [totalItems() + ' 个'],
       [s * 4, s * 4],
@@ -1270,7 +1271,14 @@
   for (const b of all('[data-output]'))
     b.onclick = () => {
       const kind = b.dataset.output;
-      if (kind === 'objects') {
+      if (kind === 'package') {
+        try {
+          download(GamePackage.build(World.serialize(project)), '.zip');
+          toast('已生成游戏资源包，可用 engine2d 直接加载 ZIP');
+        } catch (error) {
+          toast('资源包导出失败 · ' + error.message);
+        }
+      } else if (kind === 'objects') {
         download(
           new Blob([JSON.stringify(World.serialize(project, true))], { type: 'application/json' }),
           '-decor.json',

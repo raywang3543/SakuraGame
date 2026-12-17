@@ -194,6 +194,77 @@ uv run --no-project --with-requirements "$S/requirements.txt" python "$S/scripts
 
 `texture`、可选的 `normal` 和 `shadow` 都是同目录 PNG 文件名。`order` 为 `bottom-to-top`。第 z 个切片从 0 开始，行号为 `z ~/ columns`，列号为 `z % columns`。每格包括 `frameWidth × frameHeight` 个像素和四边各 `padding` 个透明像素。省略 `padding` 时为 0。`rows` 等于 `layers / columns` 向上取整，尾部空格不绘制。`pivot` 是裁剪后帧内的像素坐标，可落在帧外。`layerSpacing` 是未缩放的相邻切片高度差。法线图与彩色图集同尺寸，阴影图与单帧同尺寸且无留边。见[示例清单](../../Templates/style/catalog/briefs/apidemo/lib/spriteStack/assets/stack.json)。
 
+## DualGrid 双网格地图
+
+[模块入口](../../Templates/project/packages/engine2d/lib/dual_grid.dart) · [地图编辑器](../../ThirdParty/DualGridTiles/README.md) · [沙漠资源包](../../ThirdParty/DualGridTiles/examples/desert.zip) · [双地形群岛资源包](../../ThirdParty/DualGridTiles/examples/islands.zip)
+
+在 DualGridTiles 中选择「导出 → 游戏资源包 ZIP」。将资源包复制到已接入 engine2d 的 Flutter 应用，示例使用 `assets/maps/desert.zip`。在应用的 `pubspec.yaml` 注册它，保留其他资源声明。
+
+```yaml
+flutter:
+  assets:
+    - assets/maps/desert.zip
+```
+
+下面的最小应用让相机居中并显示整张地图。
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:kinetic_engine_2d/engine_2d.dart';
+import 'package:kinetic_engine_2d/dual_grid.dart';
+
+void main() => runApp(const Directionality(
+  textDirection: TextDirection.ltr,
+  child: EngineHost(createGame: DesertGame.new),
+));
+
+class DesertGame extends EngineGame {
+  DualGridAsset? _asset;
+
+  @override
+  Future<void> onLoad() async {
+    await super.onLoad();
+    final asset = await DualGridAsset.load('assets/maps/desert.zip');
+    _asset = asset;
+    final map = DualGridComponent(asset: asset, priority: -100);
+    world.add(map);
+    camera.viewfinder
+      ..position = map.size / 2
+      ..visibleGameSize = map.size.clone();
+  }
+
+  @override
+  void onDispose() {
+    super.onDispose();
+    _asset?.dispose();
+  }
+}
+```
+
+### 加载方式和生命周期
+
+- **ZIP**。直接传入 ZIP 的资源键。通过 `archive` 在内存中读取根目录的 `map.json` 和 PNG，无需写入文件系统。
+- **解压目录**。若希望单独替换图片，可以传入 `assets/maps/desert/map.json`。将清单和子目录 `assets/maps/desert/tilesets/`、`assets/maps/desert/decorations/` 分别加入 Flutter 的资源声明。没有装饰素材时省略后者。路径以清单所在目录为基准。
+- **工程 JSON**。直接传入编辑器「保存」生成的 `DualGridTiles` v2 工程，图集和装饰从内嵌 PNG 读取。旧版 v1 工程需先用编辑器打开后另存。仅含装饰的 JSON 无法独立生成地图。
+- **资源所有权**。`DualGridAsset.load` 默认使用 `rootBundle`，可传入 `bundle` 指定 `AssetBundle`。多个组件可以共享同一份资源。组件卸载时释放本地绘制缓存，最后一个使用者移除后由调用方释放资源。
+
+### 地形与装饰
+
+`asset.width`、`asset.height` 以瓦片为单位，`asset.tileSize` 是每块的像素边长。组件默认以左上角为原点，地图右侧和下侧的边界数据点可编辑。笔刷和装饰层各自从底到顶编号，索引从 0 开始。以下代码使用沙漠示例中的图层名称。
+
+```dart
+map.setTerrain(5, 8, 1, brush: 0);
+final corner = map.getTerrain(5, 8);
+final tileId = map.getTileId(5, 8);
+map.setLayerVisible('沙漠景物', false);
+map.setLayerVisibleAt(0, true);
+map.showDecorations = true;
+```
+
+- **网格**。`getTerrain` 和 `setTerrain` 访问 0 或 1 的角点，范围是 `0..width`、`0..height`。`getTileId` 访问格子，坐标严格小于宽高。角点按左上、右上、左下、右下的权重 1、2、4、8 合成 0–15 的编号。修改角点会影响相邻最多四格。运行时修改只作用于当前组件。
+- **合成**。`setBrushVisible(index, visible)` 控制地形。最下方可见地形绘制 0 号瓦片，上层跳过 0 号并保留其他瓦片的透明度。装饰绘制在全部地形上方，按图片中心定位，保留缩放和水平翻转，裁切到地图边界。按名称设置显隐会影响所有同名装饰层，按索引可单独控制。总开关为 `showDecorations`。
+- **性能**。按层缓存绘制指令。原生端批量绘制地形，Web 端缓存逐格裁剪的图集绘制。连续改点时在下一次绘制前合并同一笔刷的更新。游戏可以通过角点、瓦片编号和 `asset.layers` 中的对象位置定义碰撞、寻路等玩法规则。
+
 ## 目录结构图
 
 ```text
@@ -207,10 +278,12 @@ Templates/project/packages/engine2d/
 │   └── sprite_stack.frag
 ├── test/
 ├── lib/
+│   ├── dual_grid.dart
 │   ├── engine_2d.dart
 │   ├── lighting.dart
 │   ├── sprite_stack.dart
 │   └── src/
+│       ├── dual_grid/
 │       ├── lighting/
 │       ├── sprite_stack/
 │       ├── atlas_sampling_canvas.dart

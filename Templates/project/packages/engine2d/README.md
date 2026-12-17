@@ -1,12 +1,18 @@
 # kinetic_engine_2d
 
-通过 `package:kinetic_engine_2d/engine_2d.dart` 使用 Flame 宿主、组件、精灵、动画、碰撞和场景路由。此包的运行时依赖为 Flutter 和 Flame。
+通过 `package:kinetic_engine_2d/engine_2d.dart` 使用 Flame 宿主、组件、精灵、动画、碰撞和场景路由。双网格地图模块使用 `archive` 读取 ZIP。
 
 `EngineHost` 挂载 `EngineGame`，并通知游戏宿主焦点和前后台状态。应用可将 `World` 工厂按名称传给 `EngineGame`，指定初始场景，再通过 `switchScene()` 替换当前场景。
 
 `EngineGame` 绘制图集中的精灵、动画帧和批量图集时，默认使用**双线性采样**（`FilterQuality.low`）。需要最近邻采样时，从 `dart:ui` 导入 `FilterQuality`，并使用 `EngineGame(atlasFilterQuality: FilterQuality.none)`。
 
 需要统一输入或资源管理的应用可使用模板中的 [Flame 输入适配](../../apps/game/lib/game_input.dart)和 [Flame 资源适配](../../apps/game/lib/game_assets.dart)，并从相应的包导入输入和资源类型。
+
+## DualGrid 双网格地图
+
+导入 `package:kinetic_engine_2d/dual_grid.dart`。在游戏应用中注册 [示例 ZIP](../../../../ThirdParty/DualGridTiles/examples/desert.zip)，用 `final asset = await DualGridAsset.load('assets/maps/desert.zip');` 加载，再调用 `world.add(DualGridComponent(asset: asset));`。同一接口也接受解压后的 `map.json` 和内嵌图片的 v2 工程。组件之间可以共享贴图，地形修改和显隐各自独立。移除所有引用后调用一次 `asset.dispose()`。
+
+参见 [接入示例和运行时 API](../../../../Books/packages/engine2d.md#dualgrid-双网格地图) 和 [回归测试](test/dual_grid_test.dart)。
 
 ## 2D 光照
 
