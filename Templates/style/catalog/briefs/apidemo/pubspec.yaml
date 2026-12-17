@@ -7,11 +7,14 @@ environment:
   sdk: ^3.13.4
 
 dependencies:
+  flame: 1.38.2
   flutter:
     sdk: flutter
   flutter_scene: 0.24.3
   flutter_soloud: ^5.5.2
   hooks: ^2.0.2
+  kinetic_engine_2d:
+    path: ../../../../project/packages/engine2d
   vector_math: ^2.4.3
 
 dev_dependencies:
@@ -33,3 +36,4 @@ flutter:
     - lib/paperCity/assets/
     - lib/infiniteReef/assets/
     - lib/paperCourier/assets/
+    - lib/lighting2D/assets/

@@ -2,9 +2,11 @@ import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
 
+import 'coralCay/main.dart' show CoralCay;
 import 'fourSeasons/main.dart' show FourSeasons;
 import 'giantTreehouse/main.dart' show TreehouseView;
 import 'infiniteReef/main.dart' show InfiniteReef;
+import 'lighting2D/main.dart' show LightingDemo;
 import 'moonlightSalvo/main.dart' show NightDemo;
 import 'paperCity/main.dart' show PaperCityDemo;
 import 'paperCourier/main.dart' show PaperCourier;
@@ -32,6 +34,8 @@ const scenes = <String, (String, Widget)>{
   'qingchengRain': ('雨后青城山', QingchengRain()),
   'infiniteReef': ('无尽珊瑚海', InfiniteReef()),
   'paperCourier': ('纸片信使', PaperCourier()),
+  'coralCay': ('珊瑚灯塔岛', CoralCay()),
+  'lighting2D': ('萤火遗庭 · 2D 光照', LightingDemo()),
 };
 
 class Brief {

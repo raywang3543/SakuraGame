@@ -25,6 +25,22 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.13.1"
+  behavior_tree:
+    dependency: transitive
+    description:
+      name: behavior_tree
+      sha256: a536ad98553540bf558ede28c604a0cb38360cf6077e3272dc1cb1502b51175f
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.5+1"
+  bloc:
+    dependency: transitive
+    description:
+      name: bloc
+      sha256: c3e0f19010c7a337d789b17993863563e6847f17871bcd0b96232cded59d675c
+      url: "https://pub.dev"
+    source: hosted
+    version: "9.2.2"
   boolean_selector:
     dependency: transitive
     description:
@@ -41,6 +57,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.4.1"
+  cli_util:
+    dependency: transitive
+    description:
+      name: cli_util
+      sha256: d074d976edc0137e8730a064b22c8e5ea25c7ef7dde32bd94ab736934fb815f5
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.6.2"
   clock:
     dependency: transitive
     description:
@@ -65,6 +89,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.19.1"
+  cross_file:
+    dependency: transitive
+    description:
+      name: cross_file
+      sha256: f141ea4f277af142a0356955707f6556f37b03947d39d55585981a06ca437bd6
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.3.5+5"
   crypto:
     dependency: transitive
     description:
@@ -73,6 +105,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.8"
+  cupertino_ui:
+    dependency: transitive
+    description:
+      name: cupertino_ui
+      sha256: "97e193a476a8aae209594f9378dfffe4912ab9a4fe9616a8caacdcb788a8133f"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.1.8"
   data_assets:
     dependency: transitive
     description:
@@ -89,6 +129,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.3.3"
+  fast_noise:
+    dependency: transitive
+    description:
+      name: fast_noise
+      sha256: "2aa7bbde5599d2b6769750ee23536ec8a0096606fc9d10d29a3855e80715e1c6"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.0.0"
   ffi:
     dependency: transitive
     description:
@@ -105,6 +153,190 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "7.0.1"
+  fixnum:
+    dependency: transitive
+    description:
+      name: fixnum
+      sha256: b6dc7065e46c974bc7c5f143080a6764ec7a4be6da1285ececdc37be96de53be
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.1.1"
+  flame:
+    dependency: "direct main"
+    description:
+      name: flame
+      sha256: b4d7e59b81f35a426f8b39dcec10175180b9c2984b2b2e619021660d8951307c
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.38.2"
+  flame_behavior_tree:
+    dependency: transitive
+    description:
+      name: flame_behavior_tree
+      sha256: "1aa4d40e29581444533e0f34355d8e80b9166536080dde4863e5e47a42a858bc"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.5+5"
+  flame_behaviors:
+    dependency: transitive
+    description:
+      name: flame_behaviors
+      sha256: "470c0b19a7afea45b8b1be62ab63bbef68600f97f9671005a42eca4859041784"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.4.0"
+  flame_bloc:
+    dependency: transitive
+    description:
+      name: flame_bloc
+      sha256: "727dc98d418b5fbddf1c996feb497727d6c8b3870a6e1d76f4be7c9a502a26c2"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.12.24"
+  flame_console:
+    dependency: transitive
+    description:
+      name: flame_console
+      sha256: "5922411aa55b038f864941fa70f1e7b79093ba5c143c2b2abcc3a07c049734c4"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.4"
+  flame_fire_atlas:
+    dependency: transitive
+    description:
+      name: flame_fire_atlas
+      sha256: "04be7a569b0587656b5de8a92f7859d41ce46b967396f2aefa2ec29368929f07"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.8.18"
+  flame_forge2d:
+    dependency: transitive
+    description:
+      name: flame_forge2d
+      sha256: aaddb5d1a36855e5791361bc8916fc89be45ae19e4605c84f15929443d0a938d
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.20.0"
+  flame_isolate:
+    dependency: transitive
+    description:
+      name: flame_isolate
+      sha256: "0f1d2f5fb9d53aace235dcb5340e0627210b959ef430da594a25366a95827fa8"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.6.3+23"
+  flame_jenny:
+    dependency: transitive
+    description:
+      name: flame_jenny
+      sha256: "2c1ad452c6cdaa85d725d85078f51dfb27e6527e9ff3fc996a8d8bbb0ebd1f74"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0"
+  flame_kenney_xml:
+    dependency: transitive
+    description:
+      name: flame_kenney_xml
+      sha256: "6abb0222ccd5328d53f38fe931d5dbc127b510d989c3f7194fbf602633247504"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.3+2"
+  flame_lottie:
+    dependency: transitive
+    description:
+      name: flame_lottie
+      sha256: "1d8177dabfb1671280d50e445564aabcfa877eb90b9161d1209ac4e1309fa2b7"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.4.3+23"
+  flame_markdown:
+    dependency: transitive
+    description:
+      name: flame_markdown
+      sha256: "708ab18ab1b52bc4dccf5b00f81ac7c79353752efc5ff3a57578d018df7351d6"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.5+16"
+  flame_noise:
+    dependency: transitive
+    description:
+      name: flame_noise
+      sha256: "507b91d4b5d37b2a28562e11e7e99c06ff994fc2ac2b4acabb7993c338ba1b6d"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.3.3+23"
+  flame_riverpod:
+    dependency: transitive
+    description:
+      name: flame_riverpod
+      sha256: bf5ad7c55c6ffd9fc4fa8b77c6ebdaa77192f2772a45bca586a944f2b790198e
+      url: "https://pub.dev"
+    source: hosted
+    version: "5.5.5"
+  flame_spine:
+    dependency: transitive
+    description:
+      name: flame_spine
+      sha256: "77d35606c7322707adca88a31402bfed201e06bd36ace01fba0916e03cb5bf4c"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.3.1+6"
+  flame_splash_screen:
+    dependency: transitive
+    description:
+      name: flame_splash_screen
+      sha256: "7f3d353d19c4e74ee5774cffb96363047b964c283c801f9c211f17232a524973"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.3.1+3"
+  flame_sprite_fusion:
+    dependency: transitive
+    description:
+      name: flame_sprite_fusion
+      sha256: "4479210ff586869df33ad879b7ce2659b5bc7d6223e816f55aea03d46747d52e"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.4+2"
+  flame_steering_behaviors:
+    dependency: transitive
+    description:
+      name: flame_steering_behaviors
+      sha256: "21149bbf6d28f7130d70ff69472eeb3e61296aa5062e8fd3a2b44afa7284c37a"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.2+6"
+  flame_svg:
+    dependency: transitive
+    description:
+      name: flame_svg
+      sha256: "5316ad787372e9d85cb294cbcd3f43753a49f29e761fabfcce061ec062d1f9d8"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.0.0"
+  flame_texturepacker:
+    dependency: transitive
+    description:
+      name: flame_texturepacker
+      sha256: "55557c615c9845230b3b0318eb72be0002bf228125abce7faef18eee07c781c9"
+      url: "https://pub.dev"
+    source: hosted
+    version: "5.1.2"
+  flame_tiled:
+    dependency: transitive
+    description:
+      name: flame_tiled
+      sha256: "0642f79fd20c45c1dbafca6eeae5a9b39f78eb2fa736d57a7498ea6e7fe4ff9a"
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.1.2"
+  flame_typled:
+    dependency: transitive
+    description:
+      name: flame_typled
+      sha256: d348518d5b42e4c89bef434d0d162589f12cac7892eb75d718f51529a5b0ca64
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.2"
   flat_buffers:
     dependency: transitive
     description:
@@ -118,6 +350,14 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
+  flutter_bloc:
+    dependency: transitive
+    description:
+      name: flutter_bloc
+      sha256: "340acf8bb63ac20b452b7f90c228d6136d112d1d0ede934055d24b90fc2a8511"
+      url: "https://pub.dev"
+    source: hosted
+    version: "9.1.2"
   flutter_gpu:
     dependency: transitive
     description: flutter
@@ -139,6 +379,19 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.0.0"
+  flutter_localizations:
+    dependency: transitive
+    description: flutter
+    source: sdk
+    version: "0.0.0"
+  flutter_riverpod:
+    dependency: transitive
+    description:
+      name: flutter_riverpod
+      sha256: "2ae1a93a868ae5f2d5358f521a4bfae0da7a3bfe77a60515ab5c28953b50557f"
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.5.0"
   flutter_scene:
     dependency: "direct main"
     description:
@@ -155,11 +408,27 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "5.5.2"
+  flutter_svg:
+    dependency: transitive
+    description:
+      name: flutter_svg
+      sha256: "5b0dd02de78d110e4acaca042e3be80c9b2ec04c1f41a83ca39a717497c7e2d2"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.5.1"
   flutter_test:
     dependency: "direct dev"
     description: flutter
     source: sdk
     version: "0.0.0"
+  forge2d:
+    dependency: transitive
+    description:
+      name: forge2d
+      sha256: "373e51fe0d781304604045626be8c0849630189315f930b3c788bfaf6acc24a3"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.15.3"
   glob:
     dependency: transitive
     description:
@@ -200,6 +469,38 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.13.1"
+  inject_js:
+    dependency: transitive
+    description:
+      name: inject_js
+      sha256: "849eacfd4b7e9182a7e743843a820d74bf1abcb692bdbe09e34ef0f753ad7227"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.1.0"
+  integral_isolates:
+    dependency: transitive
+    description:
+      name: integral_isolates
+      sha256: "62b1b45ea6350edc92d555aa1a98cbda09836b42e51e19e39d49bc39a686e601"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.5.1"
+  intl:
+    dependency: transitive
+    description:
+      name: intl
+      sha256: "1ca20c894b1717686a2319b8548763d812bc0aabdac580420a44c5178c57a867"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.20.3"
+  jenny:
+    dependency: transitive
+    description:
+      name: jenny
+      sha256: "12133bfae0b48104bef95082a2e45945d022c6e4b6ce7ce437de6bb46fb0b8ef"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.5.1"
   jni:
     dependency: transitive
     description:
@@ -224,6 +525,21 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.0"
+  js:
+    dependency: transitive
+    description:
+      name: js
+      sha256: f2c445dce49627136094980615a031419f7f3eb393237e4ecd97ac15dea343f3
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.6.7"
+  kinetic_engine_2d:
+    dependency: "direct main"
+    description:
+      path: "../../../../project/packages/engine2d"
+      relative: true
+    source: path
+    version: "0.1.0"
   leak_tracker:
     dependency: transitive
     description:
@@ -256,6 +572,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.1.0"
+  listen:
+    dependency: transitive
+    description:
+      name: listen
+      sha256: "47501a08016a43fcad79252439d723f50f14f88fa7bfd8a177e0a417e5c9e1f2"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.1"
   logging:
     dependency: transitive
     description:
@@ -264,6 +588,22 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.3.0"
+  lottie:
+    dependency: transitive
+    description:
+      name: lottie
+      sha256: "3ce005da56c2ce38b97d2fe8ca812627d12aae3d13bb611f735c4a506cdf46b9"
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.8.2"
+  markdown:
+    dependency: transitive
+    description:
+      name: markdown
+      sha256: ee85086ad7698b42522c6ad42fe195f1b9898e4d974a1af4576c1a3a176cada9
+      url: "https://pub.dev"
+    source: hosted
+    version: "7.3.1"
   matcher:
     dependency: transitive
     description:
@@ -280,6 +620,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.13.0"
+  material_ui:
+    dependency: transitive
+    description:
+      name: material_ui
+      sha256: a18af9f26adffed477925df0217e9a34e0ec932c5a67cc5588a7fa1e21e1cad7
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.13.0"
   meta:
     dependency: transitive
     description:
@@ -296,6 +644,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.19.6"
+  nested:
+    dependency: transitive
+    description:
+      name: nested
+      sha256: "03bac4c528c64c95c722ec99280375a6f2fc708eec17c7b3f07253b626cd2a20"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0"
   objective_c:
     dependency: transitive
     description:
@@ -304,6 +660,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "9.6.4"
+  ordered_set:
+    dependency: transitive
+    description:
+      name: ordered_set
+      sha256: ca415a0e28b8e8f5e284af4b7d1b189d2d09af6d2082532ddaec54473f67d226
+      url: "https://pub.dev"
+    source: hosted
+    version: "8.0.1"
   package_config:
     dependency: transitive
     description:
@@ -320,6 +684,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.9.1"
+  path_parsing:
+    dependency: transitive
+    description:
+      name: path_parsing
+      sha256: "883402936929eac138ee0a45da5b0f2c80f89913e6dc3bf77eb65b84b409c6ca"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.1.0"
   path_provider:
     dependency: transitive
     description:
@@ -368,6 +740,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.3.0"
+  petitparser:
+    dependency: transitive
+    description:
+      name: petitparser
+      sha256: "2f1564aadb14215e478563b5406cb80729d022158c01dc50c96013c2f7eb4790"
+      url: "https://pub.dev"
+    source: hosted
+    version: "7.1.0"
   platform:
     dependency: transitive
     description:
@@ -400,6 +780,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "5.0.6"
+  provider:
+    dependency: transitive
+    description:
+      name: provider
+      sha256: "4e82183fa20e5ca25703ead7e05de9e4cceed1fbd1eadc1ac3cb6f565a09f272"
+      url: "https://pub.dev"
+    source: hosted
+    version: "6.1.5+1"
   pub_semver:
     dependency: transitive
     description:
@@ -416,6 +804,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.1"
+  riverpod:
+    dependency: transitive
+    description:
+      name: riverpod
+      sha256: "24cbce92e87088cae0dd06caac3876c0b3abfd084901e7a93a3254d6daf4937d"
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.5.0"
   scene:
     dependency: transitive
     description:
@@ -437,6 +833,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.10.2"
+  spine_flutter:
+    dependency: transitive
+    description:
+      name: spine_flutter
+      sha256: "9b7931df356185a566b855a3e3f9864dd0ace0cf807c4184677e005fdcd4c5b5"
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.3.6"
   stack_trace:
     dependency: transitive
     description:
@@ -445,6 +849,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.12.2"
+  state_notifier:
+    dependency: transitive
+    description:
+      name: state_notifier
+      sha256: b8677376aa54f2d7c58280d5a007f9e8774f1968d1fb1c096adcb4792fba29bb
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0"
   stream_channel:
     dependency: transitive
     description:
@@ -469,6 +881,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.2.2"
+  terminui:
+    dependency: transitive
+    description:
+      name: terminui
+      sha256: "070b8a0d8368f618d4e5ef73dfd5ed3132d0304f266e758976a2017b37ce65f5"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.3.0"
   test_api:
     dependency: transitive
     description:
@@ -477,6 +897,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.7.12"
+  tiled:
+    dependency: transitive
+    description:
+      name: tiled
+      sha256: f321ce0f27d103527b0d66878c60d9b000ce16c4ef4ae3ce77ce6f5ba4cf5db0
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.11.1"
   typed_data:
     dependency: transitive
     description:
@@ -485,6 +913,54 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.4.0"
+  typled:
+    dependency: transitive
+    description:
+      name: typled
+      sha256: "170a67ab637c56cb392eee8f9c484091d3da13cea565e30498e2d5f3a1d57089"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.0.5"
+  universal_ffi:
+    dependency: transitive
+    description:
+      name: universal_ffi
+      sha256: dd2b662d619e10e24532db6e9b80c5bef9da6a09daf1d9b69bba727b2f6c95c6
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.5.1"
+  uuid:
+    dependency: transitive
+    description:
+      name: uuid
+      sha256: "83dbef912bd344d484f1fabbde8e38e83c81b1a78d77f15d22017325e12ba013"
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.7.0"
+  vector_graphics:
+    dependency: transitive
+    description:
+      name: vector_graphics
+      sha256: "51a00c9930636deb1c03e2ea7d47145fcc86e04a8824184f60596f4c94fd125a"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.3.2"
+  vector_graphics_codec:
+    dependency: transitive
+    description:
+      name: vector_graphics_codec
+      sha256: "023f3afd1b08d040406e7ccc324f5173c04762a59e374f29d04cef00a4940742"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.2.0"
+  vector_graphics_compiler:
+    dependency: transitive
+    description:
+      name: vector_graphics_compiler
+      sha256: "921b9ed5fc647a7194dddf5451e97a551fd79077c78cc71577561009f620c061"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.3.8"
   vector_math:
     dependency: "direct main"
     description:
@@ -501,6 +977,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "15.4.0"
+  wasm_ffi:
+    dependency: transitive
+    description:
+      name: wasm_ffi
+      sha256: "5a402d5817e3c77e8039f95487a5d8f77d05897c29ce12495b0c5cdd745d5623"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.4.0"
   web:
     dependency: transitive
     description:
@@ -517,6 +1001,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.0"
+  xml:
+    dependency: transitive
+    description:
+      name: xml
+      sha256: "971043b3a0d3da28727e40ed3e0b5d18b742fa5a68665cca88e74b7876d5e025"
+      url: "https://pub.dev"
+    source: hosted
+    version: "6.6.1"
   yaml:
     dependency: transitive
     description:

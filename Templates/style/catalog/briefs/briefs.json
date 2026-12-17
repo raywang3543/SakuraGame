@@ -63,5 +63,15 @@
     "description": "纸片信使。橘猫邮差站在太空邮局的纸板甲板上，收拢四肢、转到侧面时露出纸芯，脚下投影跟着转动。Flutter Scene 用双面印刷的薄片网格、分件动画、三阶光照和双层纸纹表现角色与建筑。点「折叠」或按空格切换，按住 E 临时折叠。拖动环绕，滚轮或双指缩放，可切换踏步和纸感，按 R 复位。",
     "codePath": "apidemo/lib/paperCourier/main.dart",
     "screenshotPath": "paperCourier.webp"
+  },
+  "coralCay": {
+    "description": "珊瑚灯塔岛。Flame 用双网格（Dual-Grid）按四角地形拼接浅海、沙滩和草坡，用精灵堆叠（Sprite Stacking）逐层绘制灯塔、小屋、棕榈和帆船。潮水拍岸，海鸥绕岛飞行。拖动可 360° 环绕与俯仰，滚轮或双指缩放，空格切换自动环绕。按 G 俯视双网格，白框标出海岸过渡瓦片。按 S 拆层观察切片，双击或按 R 复位。",
+    "codePath": "apidemo/lib/coralCay/main.dart",
+    "screenshotPath": "coralCay.webp"
+  },
+  "lighting2D": {
+    "description": "萤火遗庭。拖动光蝶穿过林间日晷，观察六座石柱背后的阴影随光源移动。可切换自动巡游、旋转扇形光、动态投影与昼夜，打开「轮廓」查看光照范围、遮挡边界和可见多边形。Flame 与 engine2d 使用 Canvas 渐变、环境遮罩和射线求交，叠加烛火闪烁、溪水冷光与萤光轨迹。",
+    "codePath": "apidemo/lib/lighting2D/main.dart",
+    "screenshotPath": "lighting2D.webp"
   }
 }

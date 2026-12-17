@@ -47,15 +47,77 @@ EngineHost create2dHost() => EngineHost(
 
 场景工厂应返回新 `World`。在加载完成后的菜单事件或游戏逻辑中调用 `game.switchScene('level')`。[游戏源码](../../Templates/project/packages/engine2d/lib/src/engine_game.dart) · [宿主源码](../../Templates/project/packages/engine2d/lib/src/engine_host.dart)
 
+## 2D 光照
+
+[模块入口](../../Templates/project/packages/engine2d/lib/lighting.dart) · [萤火遗庭演示](../../Templates/style/catalog/briefs/apidemo/lib/lighting2D/court.dart) · [渲染回归测试](../../Templates/project/packages/engine2d/test/engine_lighting_test.dart)
+
+光照模块改编自 Bonfire 4.2.2，使用 Flutter Canvas 和 Flame 1.38.2。复制插件时保留 [MIT 许可和原作者声明](../../Templates/project/packages/engine2d/LICENSE)。无需安装 Bonfire。
+
+### 在 World 中使用
+
+```dart
+import 'dart:ui';
+import 'package:kinetic_engine_2d/engine_2d.dart';
+import 'package:kinetic_engine_2d/lighting.dart';
+
+class Courtyard extends World {
+  final lights = LightingComponent(color: LightingPreset.night.ambient);
+
+  @override
+  Future<void> onLoad() async {
+    await super.onLoad();
+    // 在光照层之前绘制地面和精灵。
+    lights.addOccluder(
+      LightingOccluder.rect(const Rect.fromLTWH(48, -36, 16, 72)),
+    );
+    lights.addLight(LightSource(
+      position: Vector2.zero(),
+      config: LightingConfig(
+        radius: 220,
+        color: const Color(0x46ffb040),
+        castShadows: true,
+      ),
+    ));
+    await add(lights);
+  }
+}
+```
+
+每个场景使用自己的光照层，直接挂到 `World`。默认优先级为 1000000，受光对象应先绘制。优先级更高的发光细节和 `camera.viewport` 中的 HUD 不受环境暗色影响。灯和遮挡轮廓均使用世界坐标，移动、旋转、缩放相机时无需手动转换。切场景时随旧世界卸载。
+
+| 用途 | 接口与注意事项 |
+| --- | --- |
+| 光源 | `addLight` 返回可移动的 `LightSource`。修改 `position`、`angle` 或 `enabled` 即可。用 `removeLight` 移除。每盏灯独立持有 `LightingConfig`，避免重复推进闪烁和脉冲时间。 |
+| 形状和衰减 | `LightingType.circle`、`arc`、`rect`、`polygon`。角度单位为弧度，`arc` 的 `endRadAngle` 是扫过的角度。默认使用 `LightFalloff.smooth`，另有线性渐变和模糊。 |
+| 混合 | `cutout` 按强度擦除环境暗色，再叠加色调。用透明色保留底图原色。环境透明时可用 `additive` 直接给底图增亮，再统一应用环境色。 |
+| 昼夜 | `lights.applyPreset(LightingPreset.dusk)` 从当前颜色平滑过渡。支持 day、dusk、night、dungeon，也可用 `animateToColor` 指定目标色。 |
+| 随身灯和移动遮挡 | 在 `PositionComponent` 混入 `WithLighting` 后调用 `lighting.setup(config)`，用 `lighting.animateTo` 渐变参数。混入 `WithLightingOcclusion` 后实现 `lightingOccluders`，返回随物体更新的世界轮廓。覆写挂载、更新和卸载方法时调用父类实现。支持嵌套组件和 `HasVisibility`。 |
+| 地图 | `addOccluder` 接收矩形或多边形的静态快照。改变轮廓时先 `removeOccluder` 再登记。可以用 `mergeOccluderTileGrid` 合并阻光瓦片。Tiled 的对象读取和坐标换算由调用方负责。 |
+| 检查 | `lights.debug = true` 绘制绿色光源边界、红色遮挡轮廓和黄色可见多边形。`shadowComputations` 记录最近一次绘制实际重算的多边形数。 |
+
+### 投影与性能
+
+只有 `castShadows: true` 的光源计算硬阴影。灯在遮挡物内部时会被完全挡住。光斑边缘的渐变不改变阴影硬度。按需要设置 `lights.quality`，低、中、高分别使用 24、64、160 条基础射线，另对唯一角点方向及其两侧补射。
+
+- 混入组件在挂载和移除时更新所属世界的注册表。渲染前按光照半径和模糊范围剔除屏外光源。
+- [静态遮挡索引](../../Templates/project/packages/engine2d/lib/src/lighting/shadow_cache.dart) 按 256 世界单位划分网格。超大墙体和查询范围有回退路径。相机移动、灯光转向和改变颜色可以复用静态可见多边形。光心、投影半径、质量或静态几何变化时重新计算。移动遮挡物只让覆盖它的灯跳过缓存。
+- [射线计算](../../Templates/project/packages/engine2d/lib/src/lighting/lighting_occluder.dart) 按 64 个角度区间筛选候选边。复杂地图优先合并相邻墙体，装饰光保持默认关闭投影。
+- [基准入口](../../Templates/project/packages/engine2d/benchmark/shadows.dart) 可在带 Web 宿主的工作区作为 Flutter Web release 入口执行。每档预热 5 组、采样 15 组、每组 30 次，输出每盏灯求可见多边形的中位耗时。该数据不含场景更新、图层合成或 GPU 绘制。
+
 ## 目录结构图
 
 ```text
 Templates/project/packages/engine2d/
+├── LICENSE
 ├── README.md
 ├── analysis_options.yaml
+├── benchmark/
+├── test/
 ├── lib/
 │   ├── engine_2d.dart
+│   ├── lighting.dart
 │   └── src/
+│       ├── lighting/
 │       ├── atlas_sampling_canvas.dart
 │       ├── engine_game.dart
 │       └── engine_host.dart
