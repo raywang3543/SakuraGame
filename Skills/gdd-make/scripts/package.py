@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bundle a curated plan-make delivery directory and verify the archive before publishing."""
+"""Bundle a curated gdd-make delivery directory and verify the archive before publishing."""
 
 import argparse
 import hashlib
@@ -10,7 +10,7 @@ import unicodedata
 import zipfile
 
 
-PLANS = Path(__file__).resolve().parents[3] / "Plans"
+GDD_ROOT = Path(__file__).resolve().parents[3] / "GDDs"
 MANIFEST = "SHA256SUMS.txt"
 
 
@@ -61,8 +61,8 @@ def package(source, target, replace):
         raise ValueError("请选择具名、非隐藏的交付目录")
     if target is None:
         project = root.parent
-        if project.parent != PLANS.resolve():
-            raise ValueError("默认打包请使用 Plans/<项目名>/交付资料，或显式指定目标 ZIP 路径")
+        if project.parent != GDD_ROOT.resolve():
+            raise ValueError("默认打包请使用 GDDs/<项目名>/交付资料，或显式指定目标 ZIP 路径")
         target = project / f"{project.name}_开发资料.zip"
     if target.is_symlink() or target.suffix.lower() != ".zip":
         raise ValueError("输出应为普通 ZIP 文件路径")
@@ -100,7 +100,7 @@ def package(source, target, replace):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="已整理好的独立交付目录")
-    parser.add_argument("target", nargs="?", type=Path, help="默认输出到 Plans/<项目名>/<项目名>_开发资料.zip")
+    parser.add_argument("target", nargs="?", type=Path, help="默认输出到 GDDs/<项目名>/<项目名>_开发资料.zip")
     parser.add_argument("--replace", action="store_true", help="校验后更新已有交付包")
     args = parser.parse_args()
     try:
