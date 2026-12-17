@@ -1,6 +1,6 @@
 # Behavior Trees 行为树编辑器
 
-`ThirdParty/BehaviorTrees` 是行为树的可视化编辑器、命令行工具和 MCP 服务。用它可以为 NPC、敌人和机器人设计决策逻辑，将同一份逻辑交给应用的行为树运行时。当前本地 MCP 包版本为 0.2.0。[项目说明](https://github.com/raywang3543/BehaviorTrees/blob/99834639703f5b996f411aa43f99c530ba5a55cf/README.md) · [CLI 和 MCP 包定义](https://github.com/raywang3543/BehaviorTrees/blob/99834639703f5b996f411aa43f99c530ba5a55cf/packages/cli/package.json)
+`ThirdParty/BehaviorTrees` 是行为树的可视化编辑器、命令行工具和 MCP 服务。用它可以为 NPC、敌人和机器人设计决策逻辑，将同一份逻辑交给应用的行为树运行时。当前本地 MCP 包版本为 0.2.0。[项目说明](https://github.com/raywang3543/BehaviorTrees/blob/99834639703f5b996f411aa43f99c530ba5a55cf/README.md) · [CLI 和 MCP 包定义](https://github.com/raywang3543/BehaviorTrees/blob/68e1c3b4f98cc0fa9754d310ee4848241cdf79fc/packages/cli/package.json)
 
 ## 项目功能与作用
 

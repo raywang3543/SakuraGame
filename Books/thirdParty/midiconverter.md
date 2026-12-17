@@ -1,6 +1,6 @@
 # 乐谱转换工具
 
-`ThirdParty/MidiConverter` 是一个纯本地工具：上传 MusicXML（`.xml`、`.musicxml`、`.mxl`）或 ABC 记谱（`.abc`）乐谱，在浏览器内解析、校验、编辑并导出标准 MIDI 文件，同时提供钢琴卷帘和即时试听。同一份页面既可以作为网页服务访问，也可以用 Electron 桌面客户端打开，还能通过 MCP 服务交给 AI 客户端调用。包版本为 1.0.0（`private`，ESM），技术栈是 Vite 8 + TypeScript 5.9 + musicxml-io + Tone.js，桌面外壳用 Electron 45。解析、编辑、试听、导出全部在本地完成，没有后端或联网服务；MCP 服务是本机 stdio 进程，同样不上传任何数据。[页面入口](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/index.html) · [包定义](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/package.json) · [页面逻辑](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/src/main.ts) · [编辑操作](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/src/editor-ops.ts) · [桌面外壳](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/electron/main.cjs) · [MCP 工具](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/mcp/index.ts)
+`ThirdParty/MidiConverter` 是一个纯本地工具：上传 MusicXML（`.xml`、`.musicxml`、`.mxl`）或 ABC 记谱（`.abc`）乐谱，在浏览器内解析、校验、编辑并导出标准 MIDI 文件，同时提供钢琴卷帘和即时试听。同一份页面既可以作为网页服务访问，也可以用 Electron 桌面客户端打开，还能通过 MCP 服务交给 AI 客户端调用。包版本为 1.0.0（`private`，ESM），技术栈是 Vite 8 + TypeScript 5.9 + musicxml-io + Tone.js，桌面外壳用 Electron 45。解析、编辑、试听、导出全部在本地完成，没有后端或联网服务；MCP 服务是本机 stdio 进程，同样不上传任何数据。[页面入口](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/index.html) · [包定义](https://github.com/raywang3543/MidiConverter/blob/6e2d12d8faaf46d019e9eb87997f0167271c247d/package.json) · [页面逻辑](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/src/main.ts) · [编辑操作](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/src/editor-ops.ts) · [桌面外壳](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/electron/main.cjs) · [MCP 工具](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/mcp/index.ts)
 
 ## 项目功能与作用
 
@@ -185,10 +185,10 @@ npm run mcp         # 由 MCP 客户端拉起；手动运行会等待 stdin 上�
 | `@tonejs/midi` | 2.0.28 | 读回导出的 MIDI 字节，提供音轨、音符时间与时值，用于试听和卷帘。 |
 | `tone` | 15.1.22 | Web Audio 合成器与 Transport 调度。 |
 | `typescript` | 5.9.3 | 严格模式类型检查（`strict`、`noUnusedLocals`、`noUnusedParameters`）。 |
-| `vite` | 8.4.2 | 开发服务器与生产构建。 |
+| `vite` | 8.4.4 | 开发服务器与生产构建。 |
 | `electron` | 45.6.1 | 桌面客户端外壳（devDependency）。 |
-| `@modelcontextprotocol/server` | ^2.5.0 | MCP 服务端 SDK：`McpServer`、`serveStdio`、内存传输。 |
-| `@modelcontextprotocol/node` | ^2.1.2 | MCP SDK 的 Node 运行时适配。 |
-| `zod` | ^4.6.7 | MCP 工具输入 schema 校验。 |
-| `@modelcontextprotocol/client` | ^2.5.0 | MCP 客户端（devDependency，仅 `mcp:test` 使用）。 |
-| `esbuild` | ^0.28.2 | 启动时在内存中打包 MCP 入口（devDependency）。 |
+| `@modelcontextprotocol/server` | 2.5.0 | MCP 服务端 SDK：`McpServer`、`serveStdio`、内存传输。 |
+| `@modelcontextprotocol/node` | 2.1.2 | MCP SDK 的 Node 运行时适配。 |
+| `zod` | 4.6.7 | MCP 工具输入 schema 校验。 |
+| `@modelcontextprotocol/client` | 2.5.0 | MCP 客户端（devDependency，仅 `mcp:test` 使用）。 |
+| `esbuild` | 0.28.2 | 启动时在内存中打包 MCP 入口（devDependency）。 |

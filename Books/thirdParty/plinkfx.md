@@ -19,7 +19,7 @@
 | 网页开发 | 在 `ThirdParty/PlinkFX` 内执行 `npm ci`、`npm run gallery:dev`，开发服务器固定监听 `127.0.0.1:7004`。 |
 | CLI 与 MCP | 在项目目录执行 `npm ci`、`npm run build`，生成 `dist/cli.js`。运行 `node dist/cli.js --help` 查看命令。 |
 
-[网页启动脚本](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/start-service.sh) · [桌面启动脚本](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/start-client.sh) · [构建命令](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/package.json)
+[网页启动脚本](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/start-service.sh) · [桌面启动脚本](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/start-client.sh) · [构建命令](https://github.com/raywang3543/PlinkFX/blob/1e1695c88c3cd19623fc1739dfc453c2dd1a6175/package.json)
 
 ## 使用方法
 

@@ -1,6 +1,6 @@
 # Vegetation Studio 程序化植被与场景工作台
 
-`ThirdParty/VegetationStudio` 是基于 Three.js 的 3D 资产工作台。它提供可编辑的参数化植被、石头、粘土风格植物、程序贴图与场景组装，适合制作游戏环境资产。网页可独立使用，Electron 桌面版另外提供本地 MCP 控制桥和文件导出。[项目说明](https://github.com/raywang3543/VegetationStudio/blob/deb3dd63db8162a18c5cc9f36a476a9b9750144b/README.md) · [包定义](https://github.com/raywang3543/VegetationStudio/blob/deb3dd63db8162a18c5cc9f36a476a9b9750144b/package.json)
+`ThirdParty/VegetationStudio` 是基于 Three.js 的 3D 资产工作台。它提供可编辑的参数化植被、石头、粘土风格植物、程序贴图与场景组装，适合制作游戏环境资产。网页可独立使用，Electron 桌面版另外提供本地 MCP 控制桥和文件导出。[项目说明](https://github.com/raywang3543/VegetationStudio/blob/deb3dd63db8162a18c5cc9f36a476a9b9750144b/README.md) · [包定义](https://github.com/raywang3543/VegetationStudio/blob/e251ed8edd42e5adaec09659746a7eabe31456ec/package.json)
 
 ## 项目功能与作用
 
