@@ -2,6 +2,70 @@
 
 离线双网格地图与像素瓦片编辑器。直接用现代浏览器打开 [index.html](index.html)，无需安装依赖。复制工具时保留同级的 `src/` 目录。工程文件和图片在本机处理。
 
+## 本地网页服务
+
+在 `ThirdParty/DualGridTiles/` 目录运行 `./start-service.sh`（macOS、Linux）、`start-service.bat`（Windows）或 `npm start`，打开 [http://127.0.0.1:7011/](http://127.0.0.1:7011/)。网页服务使用 Node.js 24 或更高版本的内置模块，无需安装依赖或构建。直接打开 `index.html` 仍可离线编辑。
+
+重复启动会显示已有服务地址，其他服务占用端口时会报错。可指定端口，例如 `./start-service.sh 17011` 或 `start-service.bat 17011`。按 Ctrl+C 停止。
+
+## 桌面客户端
+
+桌面端和 MCP 需要 Node.js 24 或更高版本及 npm。以下命令在 `ThirdParty/DualGridTiles/` 下运行。浏览器版仍可直接打开 `index.html`。
+
+| 平台 | 启动方式 |
+| --- | --- |
+| macOS、Linux | `./start-client.sh` |
+| Windows | 双击 `start-client.bat` |
+| 已安装依赖 | `npm run client` |
+
+启动脚本首次运行会执行 `npm ci --include=dev` 安装依赖。Electron 直接从项目目录加载页面，无需构建或启动网页服务。桌面端点「保存」会打开系统对话框，取消时保留未保存标记。再次启动会激活已有窗口。
+
+## MCP 服务
+
+在本目录执行一次 `npm ci`，或使用已安装依赖的桌面客户端目录。只使用 MCP 时可执行 `npm ci --omit=dev`。将 [mcp/mcp.json](mcp/mcp.json) 的 `dualgridtiles` 条目加入客户端配置，把脚本路径改成本机绝对路径。如果客户端找不到 `node`，可将 `command` 换成 Node.js 的绝对路径。
+
+```json
+{
+  "mcpServers": {
+    "dualgridtiles": {
+      "command": "node",
+      "args": ["/path/to/SakuraGame/ThirdParty/DualGridTiles/mcp/server.mjs"]
+    }
+  }
+}
+```
+
+服务由 MCP 客户端通过 stdio 启动，无需预先打开编辑器。手动调试可用 `npm run --silent mcp`。每次调用独立，工程来源在 `example`、本地 JSON 文件 `path` 和 JSON 文本 `project` 中任选一项。调用结果不会自动同步到已打开的窗口。优先使用绝对路径。
+
+| 工具 | 用途 |
+| --- | --- |
+| `get_example` | 列表示例，指定 `id` 为 `desert` 或 `islands` 取得完整工程 |
+| `validate_project` | 校验工程结构、PNG 内容和尺寸、角点及装饰素材引用 |
+| `project_info` | 查看尺寸、笔刷和装饰层。指定 `grid` 查询某笔刷的角点和瓦片编号，指定 `layer`、`offset`、`limit` 分页列出对象 |
+| `create_project` | 传入 `name`、`width`、`height` 和 `atlasPath`，从 4 × 4 PNG 创建工程。可选 `includeBuiltins` 控制是否添加内置装饰素材 |
+| `list_operations` | 查看可用编辑操作、必填字段和坐标规则 |
+| `apply_operations` | 批量修改角点、地形笔刷、装饰素材、对象和图层。锁定层要先解锁 |
+| `preview_map` | 返回合成 PNG 预览。最长边默认 1024 像素，可用 `maxSide` 调整 |
+| `export_map` | `format` 可选 `package`、`project`、`map`、`decor`、`atlas`、`tiles`、`data`，与下方保存和导出功能对应 |
+| `create_editor_link` | 默认生成桌面链接，`target` 为 `browser` 时生成当前机器的本地网页链接 |
+
+用 `apply_operations` 在沙漠地图上画一块台地并另存工程，参数示例如下。
+
+```json
+{
+  "example": "desert",
+  "operations": [
+    { "type": "rectangle", "brush": 0, "x": 5, "y": 3, "x2": 9, "y2": 6, "value": 1 },
+    { "type": "rename", "name": "峡谷试验场" }
+  ],
+  "outputPath": "/path/to/canyon.json"
+}
+```
+
+接着用 `preview_map` 读取新文件的 `path` 查看效果，再用 `export_map` 传入同一个 `path`、`format: "package"` 和新的 `outputPath` 导出 ZIP。创建、编辑和导出只写入显式指定的新文件，已有路径会报错。省略输出路径时直接返回最多 1 MiB 的内容，工程使用 `project` 字段，二进制用 `base64`，CSV 和装饰 JSON 用 `text`。
+
+**继续手动编辑**。复制 `create_editor_link` 返回的桌面链接，在「文件 → 打开剪贴板中的地图链接」载入，也可以将完整链接作为启动脚本的参数。浏览器链接复制到本机地址栏打开。链接包含压缩后的完整工程，分享链接会同时分享图片和地图数据。超过 150 万个编码字符的地图请使用工程 JSON。
+
 ## 快速开始
 
 每次打开或新建都是空工程。选择以下一种方式开始。
@@ -84,6 +148,6 @@ ctx.drawImage(atlas, (id % 4) * S, Math.floor(id / 4) * S, S, S, x * S, y * S, S
 
 ## 开发检查
 
-在本目录使用 Node.js 24 运行 `node --test`。测试覆盖双网格编辑、工程校验、图层顺序、透明像素选取、散布和装饰数据导出。手动检查时可打开分层示例，修改两层地形、锁定一个装饰层、移动小屋，再对比保存前与重新打开后导出的地图 PNG。
+安装开发依赖后运行 `npm test`，单独验证 MCP 可用 `npm run mcp:test`。在有图形界面的环境中运行 `npm run client:test` 检查桌面启动、地图链接、保存和 ZIP 导出。测试覆盖双网格编辑、工程校验、图层顺序、透明像素选取、散布和装饰数据导出。手动检查时可打开分层示例，修改两层地形、锁定一个装饰层、移动小屋，再对比保存前与重新打开后导出的地图 PNG。
 
 双网格权重、地形距离场和部分像素图案沿用并改编自用户提供的 Pixel Lab 示例。

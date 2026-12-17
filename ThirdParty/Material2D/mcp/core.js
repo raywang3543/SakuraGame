@@ -5,6 +5,7 @@ import { bake, controls, defaults, mapNames, presets } from '../src/maps.js';
 import { shade, initialLight, lightControls } from '../src/light.js';
 import { decode, generate, inspect, outputName, png, settings } from '../src/node-maps.js';
 import { sharedFragment, maxLinkBytes } from '../src/share.js';
+import { host, previewPort } from '../web.mjs';
 
 const sample = fileURLToPath(new URL('../public/court.webp', import.meta.url));
 export const maxBytes = 32 * 1024 ** 2;
@@ -114,7 +115,7 @@ export async function convert(input, outputDir) {
 }
 
 export async function editorLink(input) {
-  const url = new URL(input.baseUrl ?? 'http://127.0.0.1:5176/');
+  const url = new URL(input.baseUrl ?? `http://${host}:${previewPort}/`);
   if (
     url.username ||
     url.password ||

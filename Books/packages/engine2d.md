@@ -97,14 +97,23 @@ class Courtyard extends World {
 
 ### 法线贴图、镜面高光与灯高
 
-可用 [Material2D · 2D 材质工坊](../../ThirdParty/Material2D/README.md) 从普通图片生成高度图、法线和镜面遮罩。在网页中拖动光源检查凹凸，选择「导出贴图」中的「engine2d 合并贴图」，得到下例使用的 `rgSpecular` 纹理。
+用 [Material2D](../thirdParty/material2d.md) 预览受光效果，导出「engine2d 合并贴图」，得到下例使用的 `rgSpecular` 纹理。预览灯光不会写入贴图。
+
+按 [GameAsset 目录约定](GameAsset.md#2d-材质与地图资源)登记图片。沿用上面 `Courtyard` 的导入并增加 `import 'package:game_asset/game_asset.dart';`。在场景中持有 `final images = GameImageCache();`。下面两段代码在 `onLoad()` 中依次执行，最后调用 `await add(lights);`。若场景已绘制底图，沿用其世界矩形即可。
+
+```dart
+final base = await images.load(AssetRef(AssetCategory.sprite, 'materials/courtyard.png'));
+final map = await images.load(AssetRef(AssetCategory.sprite, 'materials/courtyard_engine2d.png'));
+final bounds = Rect.fromLTWH(0, 0, base.width.toDouble(), base.height.toDouble());
+await add(SpriteComponent(sprite: Sprite(base), size: Vector2(bounds.width, bounds.height)));
+```
 
 将 [NormalSurface](../../Templates/project/packages/engine2d/lib/src/lighting/normal_surface.dart) 直接添加到光照层。下面的 `map` 是已解码的 `dart:ui.Image`，`bounds` 与底图绘制的世界矩形对齐。贴图由调用方管理，移除材质后再释放。程序由 Flutter 按包内 [Shader 声明](../../Templates/project/packages/engine2d/pubspec.yaml) 打包，可在加载图片时并行调用 `NormalSurface.loadProgram()`，把结果传入 `program` 预热。
 
 ```dart
 lights.add(NormalSurface(
   image: map,
-  bounds: const Rect.fromLTWH(0, 0, 1672, 941),
+  bounds: bounds,
   encoding: NormalEncoding.rgSpecular,
   normalStrength: .8,
   specularStrength: 2.1,
@@ -120,8 +129,9 @@ final lamp = lights.addLight(LightSource(
   ),
 ));
 lamp.config = lamp.config.copyWith(height: 300);
-lights.normalLightingEnabled = false; // 保留原有灯光、投影和已加载材质。
 ```
+
+单独检查法线和高光的作用时，可暂设 `lights.normalLightingEnabled = false`，保留灯光和投影，检查后恢复为 `true`。待底图和材质组件全部移除后调用 `images.dispose()`，由缓存统一释放两张图片。
 
 - 默认 `NormalEncoding.rgb` 用 RGB 存储 XYZ，值从 [0, 1] 映射至 [-1, 1]。X 向右、Y 向下、Z 朝向屏幕外，使用 Y 向上的贴图时设置 `flipY: true`。`rgSpecular` 将 X、Y 存在 RG，重建正 Z，蓝色通道控制镜面强度。两种格式都用透明度控制覆盖范围，推荐无损纹理。
 - [片元着色器](../../Templates/project/packages/engine2d/shaders/normal_light.frag) 计算相对平面的 Lambert 明暗变化，叠加正交视角下的 Blinn–Phong 镜面高光。`normalStrength` 调整法线倾斜程度，`specularStrength: 0` 关闭高光，`shininess` 越大高光越集中。平坦的哑光材质保留基础光效。
@@ -198,7 +208,18 @@ uv run --no-project --with-requirements "$S/requirements.txt" python "$S/scripts
 
 [模块入口](../../Templates/project/packages/engine2d/lib/dual_grid.dart) · [地图编辑器](../../ThirdParty/DualGridTiles/README.md) · [沙漠资源包](../../ThirdParty/DualGridTiles/examples/desert.zip) · [双地形群岛资源包](../../ThirdParty/DualGridTiles/examples/islands.zip)
 
-在 DualGridTiles 中选择「导出 → 游戏资源包 ZIP」。将资源包复制到已接入 engine2d 的 Flutter 应用，示例使用 `assets/maps/desert.zip`。在应用的 `pubspec.yaml` 注册它，保留其他资源声明。
+在 [DualGridTiles](../thirdParty/dualgridtiles.md) 中选择「导出 → 游戏资源包 ZIP」。SakuraGame 工程按 [GameAsset 目录约定](GameAsset.md#2d-材质与地图资源)登记 ZIP。导入 `package:game_asset/game_asset.dart` 与 `package:kinetic_engine_2d/dual_grid.dart`，在游戏的 `onLoad()` 中加载地图。
+
+```dart
+final ref = AssetRef(AssetCategory.atlas, 'maps/forest.zip');
+final asset = await DualGridAsset.load(ref.bundleKey);
+final map = DualGridComponent(asset: asset, priority: -100);
+await world.add(map);
+```
+
+由场景保存 `asset` 引用，最后一个使用它的组件卸载后调用一次 `asset.dispose()`。地图上的碰撞、通行和触发规则由游戏定义。
+
+下面的独立 Flutter 应用示例将 `assets/maps/desert.zip` 直接登记在应用的 `pubspec.yaml`。已通过 GameAsset 打包的地图无需重复登记。
 
 ```yaml
 flutter:

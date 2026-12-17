@@ -16,6 +16,24 @@ GameAsset 为 Flutter 游戏提供统一的资源路径、包资源读取、图�
 
 `AssetRef` 接受类别下的相对路径，可以包含子目录。例如 `AssetRef(AssetCategory.model3d, 'levels/start.glb')` 对应包内路径 `assets/3d/models/levels/start.glb`，完整 Flutter 资源键为 `packages/game_asset/assets/3d/models/levels/start.glb`。空路径段、`.`、`..`、绝对路径、URI、反斜杠、控制字符和 `.gitkeep` 会触发 `ArgumentError`。[路径源码](../../Templates/project/packages/GameAsset/lib/src/asset_paths.dart)
 
+### 2D 材质与地图资源
+
+SakuraGame 工程按下表组织成品。从 `project/arts/` 复制到 `project/packages/GameAsset/assets/` 时保留相对路径。底图已有资源键时直接复用。
+
+| 工具 | 成品相对路径示例 | 加载方式 |
+| --- | --- | --- |
+| [Material2D](../thirdParty/material2d.md) | `2d/sprites/materials/courtyard.png`、`2d/sprites/materials/courtyard_engine2d.png` | 使用 `AssetCategory.sprite`，用 `GameImageCache` 加载两张图片。按 [engine2d 光照示例](engine2d.md#法线贴图镜面高光与灯高)绘制底图，将合并贴图传给 `NormalSurface`。 |
+| [DualGridTiles](../thirdParty/dualgridtiles.md) | `2d/atlases/maps/forest.zip` | 复用 `AssetCategory.atlas` 构造路径，将完整的 `bundleKey` 传给 [DualGridAsset.load](engine2d.md#dualgrid-双网格地图)。ZIP 由地图加载器解包，不能交给图片缓存解码。 |
+
+将实际使用的子目录或文件合并到 GameAsset 的 `pubspec.yaml`，保留其他声明。示例中的地图资源键为 `packages/game_asset/assets/2d/atlases/maps/forest.zip`。包内的地图清单和 PNG 随 ZIP 一起发布，无需单独登记。
+
+```yaml
+flutter:
+  assets:
+    - assets/2d/sprites/materials/
+    - assets/2d/atlases/maps/forest.zip
+```
+
 ### 加载、缓存与资源所有权
 
 - **通用读取。** 从 `AssetBundle` 读取二进制或 UTF-8 文本，或创建支持 Flutter 分辨率变体的 `AssetImage`。普通读取错误包含资源键和原始异常，便于上层定位和重试。

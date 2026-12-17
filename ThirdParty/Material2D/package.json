@@ -7,12 +7,12 @@
     "node": ">=24"
   },
   "scripts": {
-    "start": "vite --host 127.0.0.1 --port 5176",
+    "start": "node service.mjs",
     "build": "vite build",
     "bake": "node cli.js",
     "test": "node --test test/*.test.js mcp/test.mjs",
-    "dev": "npm start -- --strictPort",
-    "preview": "vite preview --host 127.0.0.1 --port 5176 --strictPort",
+    "dev": "vite",
+    "preview": "vite preview",
     "client": "node electron/launch.mjs",
     "client:dev": "node electron/launch.mjs --dev",
     "client:pack": "npm run build && node electron/package.mjs",

@@ -4,15 +4,14 @@
 
 ## 启动
 
-使用 Node.js 24 和 npm。在仓库根目录运行以下命令。
+使用 Node.js 24 或更高版本和 npm。从 SakuraGame 仓库根目录启动网页服务。
 
 ```sh
 cd ThirdParty/Material2D
-npm ci
-npm start
+./start-service.sh
 ```
 
-打开 [本地编辑器](http://127.0.0.1:5176/)。如果端口已占用，使用终端实际显示的地址。之后在工具目录运行 `npm start` 即可。按 Ctrl+C 停止。使用 `npm run build` 可生成 `dist/`，通过 HTTP 静态服务加载。网页在浏览器本地解码、计算并导出，图片不会发送到服务器。
+Windows 使用 `start-service.bat`。也可运行 `npm start`。脚本按需安装依赖和构建网页，默认地址为 [http://127.0.0.1:7010/](http://127.0.0.1:7010/)。重复启动会显示已有服务地址，其他服务占用端口时会报错。可指定端口，例如 `./start-service.sh 17010` 或 `start-service.bat 17010`。按 Ctrl+C 停止。使用 `npm run build` 可生成 `dist/`，通过 HTTP 静态服务加载。网页在浏览器本地解码、计算并导出，图片不会发送到服务器。
 
 ## Electron 桌面客户端
 
@@ -20,7 +19,7 @@ npm start
 
 - 普通启动会在缺少构建产物或源码更新时自动构建。桌面窗口直接从 `material2d://app/` 加载本地资源，无需打开网页服务。
 - 使用「文件」菜单打开图片、导出全部贴图，或打开从 MCP 复制的材质链接。打开图片用 ⌘/Ctrl+O，导出全部用 ⌘/Ctrl+Shift+S。
-- 开发时先运行 `npm run dev`，再在另一个终端运行 `npm run client:dev`，连接 5176 端口的 Vite 服务。
+- 开发时先运行 `npm run dev`，再在另一个终端运行 `npm run client:dev`，连接 7009 端口的 Vite 服务。
 - `npm run client:pack` 在 `release/` 中生成当前平台与架构的应用，重建时替换同一目标目录。应用可独立运行，只含桌面编辑器。macOS 使用本机临时签名，未做 Apple 公证。
 
 ## MCP 接入
@@ -62,7 +61,7 @@ npm start
 }
 ```
 
-要继续编辑，向 `create_editor_link` 传入相同参数。默认链接指向 `http://127.0.0.1:5176/`，需先启动网页服务。桌面端增加 `"baseUrl": "material2d://app/"`，复制返回的完整 URL，在「文件 → 打开剪贴板中的材质链接」中载入。省略图片来源会沿用当前图片，指定 `court` 会切回内置示例。通过路径或 base64 提供的图片最多 1 MiB，原始图片会嵌入链接，分享前请确认内容适合公开。
+要继续编辑，向 `create_editor_link` 传入相同参数。默认链接指向 `http://127.0.0.1:7010/`，需先启动网页服务。使用其他端口时，将 `baseUrl` 设为实际地址。桌面端增加 `"baseUrl": "material2d://app/"`，复制返回的完整 URL，在「文件 → 打开剪贴板中的材质链接」中载入。省略图片来源会沿用当前图片，指定 `court` 会切回内置示例。通过路径或 base64 提供的图片最多 1 MiB，原始图片会嵌入链接，分享前请确认内容适合公开。
 
 要导出，向 `export_maps` 传入以下参数，替换输入和输出路径。省略 `maps` 将生成 `height`、`normal`、`specular`、`engine2d` 四张贴图。光照只影响预览，无需传给导出工具。
 

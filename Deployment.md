@@ -152,7 +152,8 @@ set "GAME_SERVICE_URL="
 | `ThirdParty\BehaviorTrees` | `build-deploy.bat` | 合并经典编辑器和内容站到 `deploy`。使用 Node.js 24 和 pnpm，另用 `CLASSIC_NODE_DIR` 指定含 `node.exe` 和 npm 的 Node.js 16–22 目录供 gulp 使用 |
 | `ThirdParty\BehaviorTrees\apps\editor\scripts\btcpp-check` | `run.bat` | 使用 curl、Vitest 和 Docker Linux 容器检查 BT.CPP 导出，先在子模块根目录安装 pnpm 依赖 |
 | `ThirdParty\MidiConverter` | `start-service.bat [端口]`、`start-client.bat` | 网页默认 7002，桌面支持 Electron 参数 |
-| `ThirdParty\Material2D` | `start-client.bat` | 启动离线材质编辑器。使用 Node.js 24 和 npm，随主仓库提供。[桌面端与 MCP 配置](Books/thirdParty/material2d.md) |
+| `ThirdParty\Material2D` | `start-service.bat [端口]`、`start-client.bat` | 网页默认 7010，开发服务固定为 7009。[材质工具说明](Books/thirdParty/material2d.md) |
+| `ThirdParty\DualGridTiles` | `start-service.bat [端口]`、`start-client.bat` | 网页默认 7011，静态服务只需 Node.js 24。[双网格地图编辑器说明](Books/thirdParty/dualgridtiles.md) |
 | `ThirdParty\PlinkFX` | `start-service.bat [端口]`、`start-client.bat [链接]` | 网页默认 7003，桌面支持带引号的音效链接 |
 | `ThirdParty\VegetationStudio` | `start-service.bat web`、`start-service.bat mcp [参数]`、`start-client.bat` | 网页默认 7006，也可启动 MCP 或桌面端 |
 

@@ -1,8 +1,10 @@
 'use strict';
 // Terrain field and pixel sprites adapted from the supplied Pixel Lab demo.
 const Art = (() => {
+  const grid = typeof module === 'undefined' ? Grid : require('./grid.js');
   const S = 20;
   function buf(w, h = w) {
+    if (typeof module !== 'undefined') return require('@napi-rs/canvas').createCanvas(w, h);
     let a = document.createElement('canvas');
     a.width = w;
     a.height = h;
@@ -325,7 +327,7 @@ const Art = (() => {
     }
     function depth(x, y) {
       if (x < 0 || x >= W || y < 0 || y >= H) return -Infinity;
-      return field(Grid.mask(data, Math.floor(x / S), Math.floor(y / S)), x % S, y % S);
+      return field(grid.mask(data, Math.floor(x / S), Math.floor(y / S)), x % S, y % S);
     }
     const flowers = ['white', 'gold', 'red'];
     for (let j = 0; j * 9 < H; j++)
@@ -390,3 +392,4 @@ const Art = (() => {
 
   return { buf, ctx, library, populate, sheet, split };
 })();
+if (typeof module !== 'undefined') module.exports = Art;

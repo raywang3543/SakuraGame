@@ -1240,12 +1240,19 @@
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 30000);
   }
-  $('save').onclick = () => {
-    const p = World.serialize(project);
-    const file = new Blob([JSON.stringify(p)], { type: 'application/json' });
+  $('save').onclick = async () => {
+    const target = project;
+    const json = JSON.stringify(World.serialize(target));
+    const file = new Blob([json], { type: 'application/json' });
     if (file.size > 96 * 1024 * 1024) return toast('工程超过 96 MiB，请精简素材后再保存');
-    download(file, '.json');
-    saved = project;
+    if (window.desktop) {
+      try {
+        if (!(await window.desktop.saveProject(json)) || project !== target) return;
+      } catch (error) {
+        return toast('保存失败 · ' + error.message);
+      }
+    } else download(file, '.json');
+    saved = target;
     update();
     toast('已生成工程 JSON');
   };
@@ -1599,6 +1606,37 @@
   });
   window.addEventListener('blur', release);
 
+  // MCP links carry a compressed project in the fragment. Reuse the normal
+  // validation and unsaved-changes prompt, even on a second desktop launch.
+  let linkSequence = 0;
+  async function openLink() {
+    if (!location.hash.startsWith('#map=')) return;
+    const token = ++linkSequence;
+    const encoded = location.hash.slice(5);
+    const target = project;
+    try {
+      history.replaceState(null, '', location.href.split('#')[0]);
+      if (encoded.length > 1500000 || !/^[A-Za-z0-9_-]+$/.test(encoded)) throw Error();
+      const bytes = Uint8Array.from(atob(encoded.replace(/-/g, '+').replace(/_/g, '/')), (c) =>
+        c.charCodeAt(0),
+      );
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      const chunks = [];
+      let size = 0;
+      for await (const chunk of stream) {
+        size += chunk.length;
+        if (size > 96 * 1024 * 1024) throw Error();
+        chunks.push(chunk);
+      }
+      if (token !== linkSequence || project !== target || dialog.open || stroke) return;
+      await openFiles([new Blob(chunks)], 'jsonFile');
+    } catch {
+      toast('地图链接无效、过大或当前浏览器不支持解压');
+    }
+  }
+
   chooseColor($('color').value);
   load(project, true);
+  window.addEventListener('hashchange', openLink);
+  openLink();
 })();

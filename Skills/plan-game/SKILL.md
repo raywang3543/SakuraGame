@@ -43,6 +43,8 @@ description: 在 SakuraGame 的 Web 游戏工程中通过问卷新建或全面�
 
 | 创建的产物 | 工具使用规则 |
 | --- | --- |
+| 2D 材质与光照 | 逐场景评估受光需求。需要凹凸或镜面高光时，按[材质与光照需求](references/art-references.md#2d-材质与光照需求)优先用 Material2D 生成合并贴图，另行规划游戏内光源。 |
+| 2D 瓦片地图 | 需要新建或编辑瓦片地图时，按[瓦片地图需求](references/art-references.md#2d-瓦片地图需求)规划地形、图集和装饰，由实现阶段使用 DualGridTiles 制作并导出游戏资源包 ZIP。 |
 | 3D 场景环境 | 新建时按[场景环境需求](references/art-references.md#3d-场景环境需求)优先用 Vegetation Studio 生成适用的模型和光照。检测到 [Flutter Scene Editor](../../Books/thirdParty/flutter-scene-editor.md) 时，可规划在其中继续搭建、编辑并导出场景资源。 |
 | AI 行为树文件 | 使用 [Behavior Trees MCP](../../Books/thirdParty/behaviortrees.md)。 |
 

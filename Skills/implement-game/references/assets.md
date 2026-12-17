@@ -21,6 +21,18 @@
 
 按 `art-plan.md` 的统一美术方向、资产表与参考编号制作。优先执行用户指定的制作方式和格式，直接复用的资产保留原件。2D 新制图像遵循[策划选定的方式](../../plan-game/references/art-references.md#2d-游戏)。生图工具不可用或未获得可用图片时，普通图像和堆叠俯视原图默认转用 `svg-make`，记录原因和源文件路径，保持已确认的画风、尺寸、状态与运行时文件名。用户锁定制作方式时遵守该约束。
 
+### 2D 瓦片地图
+
+1. **制作地图。** 按 [DualGridTiles 指南](../../../Books/thirdParty/dualgridtiles.md)准备瓦片尺寸一致的 4×4 PNG 图集。在 `Tools/Agent/` 下用 `create_project` 新建工程或载入已有工程，用 `apply_operations` 编辑地形、笔刷和装饰。也可在编辑器中制作并保存工程 JSON。角点包含右边界和下边界，检查格子时用瓦片坐标。
+2. **校验和导出。** 对最新保存的工程调用 `validate_project` 和 `preview_map`，检查图层顺序、接缝、地标与通路。校验通过后用 `export_map` 指定 `format: "package"` 和输出路径，或在编辑器中导出「游戏资源包 ZIP」。核对 `map.json` 引用的图集和装饰 PNG 均在包内。工程 JSON 和合成预览留在制作目录。
+3. **加载和交互。** 将 ZIP 保存到 `project/arts/2d/atlases/maps/`，按 [GameAsset 约定](../../../Books/packages/GameAsset.md#2d-材质与地图资源)复制到 `project/packages/GameAsset/assets/2d/atlases/maps/` 并登记。按 [DualGrid 示例](../../../Books/packages/engine2d.md#dualgrid-双网格地图)用 `DualGridAsset.load(ref.bundleKey)` 加载，将 `DualGridComponent` 加入世界。结合地图原点、缩放和瓦片尺寸换算坐标，按计划实现碰撞、寻路和触发。运行时改地形时同步更新相关规则。最后一个使用者卸载后释放地图资源。
+
+### 2D 材质与光照
+
+1. **准备底图。** 按 [Material2D 指南](../../../Books/thirdParty/material2d.md)选定受光区域对应的最终图像。若给固定瓦片地图制作整图材质，可用 DualGridTiles 的 `export_map` 指定 `format: "map"` 导出原尺寸合成图作输入。地图布局变化后重新生成受影响的贴图。运行时可变的区域按计划分块更新或排除。
+2. **预览和导出。** 用 `preview_material` 改变光源位置，检查凹凸方向、细节和反射范围。用相同底图、预设和材质参数调用 `export_maps`，指定 `maps: ["engine2d"]` 和新的 `outputDir`。也可在编辑器导出「engine2d 合并贴图」。确认 `_engine2d.png` 与底图尺寸一致、透明区域对齐，保留无损 PNG。参数文件 `_material.json` 与预览留在 `Tools/Agent/`。
+3. **接入光照。** 将运行时需要的底图和合并贴图保存到 `project/arts/2d/sprites/materials/`，已有底图沿用原资源键。按 [GameAsset 约定](../../../Books/packages/GameAsset.md#2d-材质与地图资源)同步、登记并加载。按 [engine2d 示例](../../../Books/packages/engine2d.md#法线贴图镜面高光与灯高)将 `NormalSurface` 直接添加到 `LightingComponent`，指定 `NormalEncoding.rgSpecular`，使 `bounds` 对齐底图的世界矩形。游戏单独配置环境色、光源、灯高及遮挡，预览灯光不会随贴图导出。检查受光范围内的精灵与 HUD 绘制顺序，组件卸载后再释放图片。
+
 ### 2D 像素游戏的精灵堆叠
 
 1. **复核选材。** 按[策划判断规则](../../plan-game/references/art-references.md#2d-像素游戏的精灵堆叠)逐项核对镜头、动作和结构。旧计划未指定制作方式时也自动判断。适合的新制或重烘焙资产默认调用 [sprite-stack-make](../../sprite-stack-make/SKILL.md)。同步补齐 `art-plan.md`、`asset-scope.art` 和开发验收项，涉及已确认的设计变更时交回策划。普通资产沿用原流程。

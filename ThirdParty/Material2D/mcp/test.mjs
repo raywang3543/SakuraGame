@@ -109,7 +109,7 @@ test('lighting and map previews return PNGs and respond to lamp position', async
 });
 
 test('web and desktop editor links round-trip embedded pixels, config and light', async () => {
-  for (const baseUrl of ['http://127.0.0.1:5176/', 'material2d://app/']) {
+  for (const baseUrl of ['http://127.0.0.1:7010/', 'material2d://app/']) {
     const { url } = json(
       await call('create_editor_link', { path, preset: 'metal', light: { height: 39 }, baseUrl }),
     );
@@ -121,6 +121,7 @@ test('web and desktop editor links round-trip embedded pixels, config and light'
   }
   const config = json(await call('create_editor_link', { params: { gain: 0 } }));
   assert.equal(config.embedded, false);
+  assert.equal(new URL(config.url).origin, 'http://127.0.0.1:7010');
   assert.equal(readFragment(new URL(config.url).hash).params.gain, 0);
   const sample = json(await call('create_editor_link', { example: 'court' }));
   assert.equal(sample.embedded, false);
