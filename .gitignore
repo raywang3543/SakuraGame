@@ -7,3 +7,5 @@ Templates/product/
 /Releases/
 __pycache__/
 *.py[cod]
+
+/ThirdParty/.electron/

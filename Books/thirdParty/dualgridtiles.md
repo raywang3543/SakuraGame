@@ -1,6 +1,6 @@
 # DualGridTiles 双网格地图编辑器
 
-`ThirdParty/DualGridTiles` 用 4 × 4 PNG 图集绘制自动衔接的地形，支持逐像素修改瓦片、分层放置场景装饰，并能导出 SakuraGame 的 engine2d 可直接加载的地图资源包。浏览器版、Electron 桌面版和 MCP 服务都在本机处理工程与图片。当前版本为 1.0.0，通过 Git 子模块接入 SakuraGame。[项目说明](https://github.com/raywang3543/DualGridTiles/blob/6b03fe3983c7e5b795ebfa7db0f6ba7595bd48cf/README.md) · [包定义](https://github.com/raywang3543/DualGridTiles/blob/6b03fe3983c7e5b795ebfa7db0f6ba7595bd48cf/package.json)
+`ThirdParty/DualGridTiles` 用 4 × 4 PNG 图集绘制自动衔接的地形，支持逐像素修改瓦片、分层放置场景装饰，并能导出 SakuraGame 的 engine2d 可直接加载的地图资源包。浏览器版、Electron 桌面版和 MCP 服务都在本机处理工程与图片。当前版本为 1.0.0，通过 Git 子模块接入 SakuraGame。[项目说明](https://github.com/raywang3543/DualGridTiles/blob/0c14be86855f06cb439127f269f6bb68ced4868c/README.md) · [包定义](https://github.com/raywang3543/DualGridTiles/blob/0c14be86855f06cb439127f269f6bb68ced4868c/package.json)
 
 ## 项目功能与作用
 
@@ -25,7 +25,7 @@ pnpm install --frozen-lockfile
 | MCP 服务 | `node mcp/server.mjs` 启动本地 stdio 服务，等待客户端发送请求。只使用 MCP 时可用 `pnpm install --frozen-lockfile --prod` 安装运行依赖。 |
 | 自动化检查 | 完整安装依赖后，`pnpm test` 检查编辑器和 MCP，`pnpm run mcp:test` 单独检查 MCP。在图形桌面运行 `pnpm run client:test` 检查 Electron。 |
 
-[网页启动脚本](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/start-service.sh) · [Windows 网页启动脚本](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/start-service.bat) · [macOS 和 Linux 桌面启动脚本](https://github.com/raywang3543/DualGridTiles/blob/6b03fe3983c7e5b795ebfa7db0f6ba7595bd48cf/start-client.sh) · [Windows 桌面启动脚本](https://github.com/raywang3543/DualGridTiles/blob/6b03fe3983c7e5b795ebfa7db0f6ba7595bd48cf/start-client.bat) · [桌面入口](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/electron/main.cjs)
+[网页启动脚本](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/start-service.sh) · [Windows 网页启动脚本](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/start-service.bat) · [macOS 和 Linux 桌面启动脚本](https://github.com/raywang3543/DualGridTiles/blob/0c14be86855f06cb439127f269f6bb68ced4868c/start-client.sh) · [Windows 桌面启动脚本](https://github.com/raywang3543/DualGridTiles/blob/0c14be86855f06cb439127f269f6bb68ced4868c/start-client.bat) · [桌面入口](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/electron/main.cjs)
 
 ## 使用方法
 

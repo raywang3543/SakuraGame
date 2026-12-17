@@ -144,7 +144,7 @@ set "GAME_SERVICE_URL="
 
 ### Windows 工具入口
 
-先初始化子模块，并按上文准备 Node.js 24 和 pnpm 10.30.1。下列路径相对于仓库根目录。更多参数见[配套工具文档](Books/thirdParty/)。
+先初始化子模块，并按上文准备 Node.js 24 和 pnpm 10.30.1。桌面端使用[共享 Electron 运行时](README.md#共享-electron-运行时)，首次启动需要网络或已缓存的压缩包。下列路径相对于仓库根目录。更多参数见[配套工具文档](Books/thirdParty/)。
 
 | 项目目录 | 批处理入口 | 用途 |
 | --- | --- | --- |

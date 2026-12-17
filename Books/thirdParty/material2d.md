@@ -1,6 +1,6 @@
 # Material2D 2D 材质贴图工具
 
-`ThirdParty/Material2D` 从一张普通图片生成高度图、法线贴图和镜面反射贴图，也能直接导出 SakuraGame 的 engine2d 光照层使用的合并贴图。网页编辑器、Electron 桌面版、CLI 和 MCP 服务共用同一套生成算法。当前版本为 1.0.0，通过 Git 子模块接入 SakuraGame。[项目说明](https://github.com/raywang3543/Material2D/blob/03604dc268d6642b3512f87033f54e889e5c0398/README.md) · [包定义](https://github.com/raywang3543/Material2D/blob/03604dc268d6642b3512f87033f54e889e5c0398/package.json)
+`ThirdParty/Material2D` 从一张普通图片生成高度图、法线贴图和镜面反射贴图，也能直接导出 SakuraGame 的 engine2d 光照层使用的合并贴图。网页编辑器、Electron 桌面版、CLI 和 MCP 服务共用同一套生成算法。当前版本为 1.0.0，通过 Git 子模块接入 SakuraGame。[项目说明](https://github.com/raywang3543/Material2D/blob/795267518c2f3133c347059116282ed98ac7d884/README.md) · [包定义](https://github.com/raywang3543/Material2D/blob/795267518c2f3133c347059116282ed98ac7d884/package.json)
 
 ## 项目功能与作用
 
@@ -24,7 +24,7 @@ pnpm install --frozen-lockfile
 | 桌面开发与打包 | 开发时先运行 `pnpm run dev`，固定监听 `127.0.0.1:7009`，再在另一个终端运行 `pnpm run client:dev`。用 `pnpm run client:pack` 在 `release/` 下生成当前平台的独立编辑器。CLI 和 MCP 仍从源码目录运行。 |
 | CLI 与 MCP | `node cli.js --help` 查看命令行参数。`node mcp/server.mjs` 启动 stdio 服务，等待客户端通过标准输入发送请求。 |
 
-[网页启动脚本](https://github.com/raywang3543/Material2D/blob/9a7b57d4b8d0ad72f5a4df1e545558e4e394f724/start-service.sh) · [Windows 网页启动脚本](https://github.com/raywang3543/Material2D/blob/9a7b57d4b8d0ad72f5a4df1e545558e4e394f724/start-service.bat) · [macOS 和 Linux 桌面启动脚本](https://github.com/raywang3543/Material2D/blob/03604dc268d6642b3512f87033f54e889e5c0398/start-client.sh) · [Windows 桌面启动脚本](https://github.com/raywang3543/Material2D/blob/03604dc268d6642b3512f87033f54e889e5c0398/start-client.bat) · [桌面入口](https://github.com/raywang3543/Material2D/blob/9a7b57d4b8d0ad72f5a4df1e545558e4e394f724/electron/main.cjs) · [打包脚本](https://github.com/raywang3543/Material2D/blob/9a7b57d4b8d0ad72f5a4df1e545558e4e394f724/electron/package.mjs)
+[网页启动脚本](https://github.com/raywang3543/Material2D/blob/9a7b57d4b8d0ad72f5a4df1e545558e4e394f724/start-service.sh) · [Windows 网页启动脚本](https://github.com/raywang3543/Material2D/blob/9a7b57d4b8d0ad72f5a4df1e545558e4e394f724/start-service.bat) · [macOS 和 Linux 桌面启动脚本](https://github.com/raywang3543/Material2D/blob/795267518c2f3133c347059116282ed98ac7d884/start-client.sh) · [Windows 桌面启动脚本](https://github.com/raywang3543/Material2D/blob/795267518c2f3133c347059116282ed98ac7d884/start-client.bat) · [桌面入口](https://github.com/raywang3543/Material2D/blob/9a7b57d4b8d0ad72f5a4df1e545558e4e394f724/electron/main.cjs) · [打包脚本](https://github.com/raywang3543/Material2D/blob/9a7b57d4b8d0ad72f5a4df1e545558e4e394f724/electron/package.mjs)
 
 ## 使用方法
 

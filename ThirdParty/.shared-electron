@@ -1,0 +1,2 @@
+SakuraGame desktop tools share .electron/ in this directory.
+A standalone clone without this parent marker uses its own .electron/ instead.

@@ -15,11 +15,11 @@
 | 入口 | 命令与访问方式 |
 | --- | --- |
 | 本地网页 | `bash ThirdParty/PlinkFX/start-service.sh`。默认监听 `127.0.0.1:7003`，打开 `http://127.0.0.1:7003/`。脚本可接收其他端口，MCP 返回的网页链接仍以 7003 为默认入口。 |
-| Electron 桌面 | `bash ThirdParty/PlinkFX/start-client.sh`。macOS 优先打开已有的本机架构应用包，否则构建。脚本可接收一个带引号的 `plinkfx-workbench://editor/#sound=...` 链接。 |
+| Electron 桌面 | `bash ThirdParty/PlinkFX/start-client.sh`。也可在工具根目录执行 `pnpm run client`。启动时构建网页并使用共享 Electron。需要独立的 macOS 应用时再运行 `pnpm run desktop:package`。脚本可接收一个带引号的 `plinkfx-workbench://editor/#sound=...` 链接。 |
 | 网页开发 | 在 `ThirdParty/PlinkFX` 内执行 `pnpm install --frozen-lockfile`、`pnpm run gallery:dev`，开发服务器固定监听 `127.0.0.1:7004`。 |
 | CLI 与 MCP | 在项目目录执行 `pnpm install --frozen-lockfile`、`pnpm run build`，生成 `dist/cli.js`。运行 `node dist/cli.js --help` 查看命令。 |
 
-[网页启动脚本](https://github.com/raywang3543/PlinkFX/blob/cf8218f14643bfe703ddebc6a17b7a0ff58aa5e7/start-service.sh) · [桌面启动脚本](https://github.com/raywang3543/PlinkFX/blob/cf8218f14643bfe703ddebc6a17b7a0ff58aa5e7/start-client.sh) · [构建命令](https://github.com/raywang3543/PlinkFX/blob/cf8218f14643bfe703ddebc6a17b7a0ff58aa5e7/package.json)
+[网页启动脚本](https://github.com/raywang3543/PlinkFX/blob/cf8218f14643bfe703ddebc6a17b7a0ff58aa5e7/start-service.sh) · [桌面启动脚本](https://github.com/raywang3543/PlinkFX/blob/fe84f993398938015d126024be693a5eab613680/start-client.sh) · [构建命令](https://github.com/raywang3543/PlinkFX/blob/fe84f993398938015d126024be693a5eab613680/package.json)
 
 ## 使用方法
 
