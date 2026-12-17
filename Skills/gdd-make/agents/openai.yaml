@@ -1,4 +1,4 @@
 interface:
   display_name: "商业游戏开发计划书"
-  short_description: "从游戏创意和参考资料出发，完成商业游戏开发计划书、图纸、数据与研发交付包"
+  short_description: "制作商业游戏开发计划书、图纸和研发资料，默认交付文件夹，按需打包"
   default_prompt: "使用 $gdd-make，根据我的游戏创意和参考资料制作完整的商业游戏开发计划书及配套研发资料。"
