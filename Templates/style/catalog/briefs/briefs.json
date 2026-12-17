@@ -73,5 +73,10 @@
     "description": "萤火遗庭。拖动光蝶穿过林间日晷，观察铜环上的镜面高光、石板的凹凸和六座石柱背后的动态投影。停在同一位置切换「法线光照」，点「灯高」比较三档虚拟光源高度。可切换自动巡游、旋转扇形光与昼夜，打开「轮廓」查看遮挡边界和可见多边形。Flame 与 engine2d 结合片元着色器、环境遮罩和射线求交，叠加烛火、溪水冷光与萤光轨迹。",
     "codePath": "apidemo/lib/lighting2D/main.dart",
     "screenshotPath": "lighting2D.webp"
+  },
+  "spriteStack": {
+    "description": "沙丘拉力。Flame 与 engine2d 将俯视像素车和高度图生成的 24 张水平切片从下到上堆叠，演示 360° 精灵堆叠（Sprite Stacking）。拖动调整朝向和俯角，滚轮或双指缩放。点 Normals 切换法线光照，点 Layers 将切片拆成每组 6 层的四组，点 Reset 复位。",
+    "codePath": "apidemo/lib/spriteStack/main.dart",
+    "screenshotPath": "spriteStack.webp"
   }
 }

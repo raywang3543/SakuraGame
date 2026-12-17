@@ -30,7 +30,11 @@ python3 -B Skills/brief-search/scripts/preview.py --demo paperCourier
 python3 -B Skills/brief-search/scripts/preview.py --all
 ```
 
-每次查看都运行脚本获取当前链接。列表和单项演示共用同一个本机服务。脚本核对版本和服务状态，能复用时直接返回地址，否则在 `Tools/Agent/brief-search/` 的临时副本中构建 Web 版并使用本机空闲端口。根路径加载演示库，`?demo=效果键` 加载对应的独立入口。原工程里的 `#/demo/...` 是页面内导航记录，不能据此拼接直达链接。
+每次查看都运行脚本获取当前链接。列表和单项演示共用同一个本机服务。脚本核对工程、资源、本地 engine2d 依赖和服务状态，复用已有服务时直接返回地址，跳过构建和清理。
+
+需要构建时，脚本直接在原 `apidemo/` 中编译 `lib/main.dart`，用 `--output` 将 Web 产物写到 `Tools/Agent/brief-search/preview-*/web/`。构建成功并核对清单和预览图后，立即调用 [clean_apidemo.py](../brief-make/scripts/clean_apidemo.py) 清理原工程的构建缓存、平台临时文件和生成材质，再从独立的 Web 产物目录启动服务。构建或资源核对失败时保留原工程缓存供排查。清理失败时报告错误并停止启动服务。
+
+`pubspec.yaml` 直接声明上级目录的 `../briefs.json` 和各张 `../<效果键>.webp`。无需复制工程、创建资源副本或软链接。若提示预览图未打包，核对清单文件名和资源声明。根路径加载演示库，`?demo=效果键` 调用 [场景注册表](../../Templates/style/catalog/briefs/apidemo/lib/catalog.dart) 中对应的 `launch`。页面内的 `#/demo/...` 只用于导航记录。
 
 使用脚本实际输出的地址，确认页面能独立打开并显示目标场景或列表，再用 Markdown 链接回复。若入口缺失或加载失败，说明具体原因，避免发送无效地址或用源码、截图代替演示。
 

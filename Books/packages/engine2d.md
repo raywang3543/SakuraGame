@@ -97,6 +97,8 @@ class Courtyard extends World {
 
 ### 法线贴图、镜面高光与灯高
 
+可用 [Material2D · 2D 材质工坊](../../ThirdParty/Material2D/README.md) 从普通图片生成高度图、法线和镜面遮罩。在网页中拖动光源检查凹凸，选择「导出贴图」中的「engine2d 合并贴图」，得到下例使用的 `rgSpecular` 纹理。
+
 将 [NormalSurface](../../Templates/project/packages/engine2d/lib/src/lighting/normal_surface.dart) 直接添加到光照层。下面的 `map` 是已解码的 `dart:ui.Image`，`bounds` 与底图绘制的世界矩形对齐。贴图由调用方管理，移除材质后再释放。程序由 Flutter 按包内 [Shader 声明](../../Templates/project/packages/engine2d/pubspec.yaml) 打包，可在加载图片时并行调用 `NormalSurface.loadProgram()`，把结果传入 `program` 预热。
 
 ```dart
@@ -136,6 +138,62 @@ lights.normalLightingEnabled = false; // 保留原有灯光、投影和已加载
 - [射线计算](../../Templates/project/packages/engine2d/lib/src/lighting/lighting_occluder.dart) 按 64 个角度区间筛选候选边。复杂地图优先合并相邻墙体，装饰光保持默认关闭投影。
 - [基准入口](../../Templates/project/packages/engine2d/benchmark/shadows.dart) 可在带 Web 宿主的工作区作为 Flutter Web release 入口执行。每档预热 5 组、采样 15 组、每组 30 次，输出每盏灯求可见多边形的中位耗时。该数据不含场景更新、图层合成或 GPU 绘制。
 
+## 精灵堆叠
+
+[模块入口](../../Templates/project/packages/engine2d/lib/sprite_stack.dart) · [转换技能](../../Skills/sprite-stack-make/SKILL.md) · [Web 示例](../../Templates/style/catalog/briefs/apidemo/lib/spriteStack/main.dart) · [回归测试](../../Templates/project/packages/engine2d/test/sprite_stack_test.dart)
+
+把 `stack.json`、`stack.png` 和清单引用的可选 `normal.png`、`shadow.png` 放入同一目录，在应用的 `pubspec.yaml` 声明这些资源。像素画建议使用最近邻采样。下面的加载方式适合由游戏持有、多个场景实例共享的资源。
+
+```dart
+import 'dart:ui' show FilterQuality;
+import 'package:kinetic_engine_2d/engine_2d.dart';
+import 'package:kinetic_engine_2d/sprite_stack.dart';
+
+class RallyGame extends EngineGame {
+  RallyGame() : super(atlasFilterQuality: FilterQuality.none);
+  SpriteStackAsset? _rover;
+
+  @override
+  Future<void> onLoad() async {
+    await super.onLoad();
+    final rover = await SpriteStackAsset.load('assets/rover/stack.json');
+    _rover = rover;
+    world.add(SpriteStackComponent(
+      asset: rover, position: Vector2.zero(), scale: Vector2.all(3),
+      yaw: .6, pitch: .55, light: const SpriteStackLight(),
+    ));
+  }
+
+  @override
+  void onDispose() {
+    super.onDispose();
+    _rover?.dispose();
+  }
+}
+```
+
+- **视角与锚点**。组件的 `position` 对应地面的旋转中心。用 `yaw` 水平转动，正值顺时针，用 `pitch` 改变俯角，单位为弧度。俯角限制在 0.1 到 π/2，π/2 为正俯视。Flame 的 `angle` 旋转投影后的整张图。检查切片时可在构造时设置 `groupSize: 6`，运行时增大 `groupGap` 分离各组，归零复原。
+- **光照和投影**。传入 `SpriteStackLight` 并加载法线后，独立的平行光着色器按每个切片的 RGB 法线计算漫反射。方位角 `azimuth` 从地面 +X 向 +Y 增大，仰角为 `elevation`，强度由 `ambient` 和 `power` 控制。光源不自动跟随场景的 `LightingComponent`。阴影为贴在脚底的黑色轮廓，强度由 `shadowOpacity` 控制。只需基础贴图时，加载时可传 `loadNormals: false, loadShadow: false`。
+- **深度和性能**。默认每次更新按 `(position.y * 16).round() + depthBias` 设置同一父节点中的绘制优先级。设置 `sortByY: false` 后可自行设置 `priority`。排序粒度为整个物体，交叉穿插的部件应拆开。无动态光照时原生平台使用批量图集绘制，Web 使用逐帧区域采样来保留清晰的像素边缘。低俯角自动补绘，每层最多绘制 12 次。层距很大时可增加切片数并缩小层距。
+- **资源生命周期**。`SpriteStackAsset.load` 默认使用 `rootBundle`，可注入 `AssetBundle` 或预加载的 `normalProgram`。共享资产由调用方释放，各组件只释放自己的着色器实例。
+
+进入 `Templates/style/catalog/briefs/apidemo/`，执行 `flutter pub get` 和 `flutter run -d web-server -t lib/spriteStack/main.dart`，在浏览器打开终端输出的地址。像素车的[原图、高度图和配置](../../Templates/style/catalog/briefs/apidemo/lib/spriteStack/input/)保留在源码旁。可从仓库根目录重新生成资源。
+
+```sh
+S=Skills/sprite-stack-make
+D=Templates/style/catalog/briefs/apidemo/lib/spriteStack
+uv run --no-project --with-requirements "$S/requirements.txt" python "$S/scripts/sprite_stack.py" \
+  --source "$D/input/source.png" --heightmap "$D/input/heightmap.png" \
+  --bottom "$D/input/bottom.png" --config "$D/input/config.json" \
+  --output Tools/Agent/sprite-stack/rover
+```
+
+确认预览后，只将 `stack.json`、`stack.png`、`normal.png` 和 `shadow.png` 同步到 `lib/spriteStack/assets/`。
+
+### stack.json v1
+
+`texture`、可选的 `normal` 和 `shadow` 都是同目录 PNG 文件名。`order` 为 `bottom-to-top`。第 z 个切片从 0 开始，行号为 `z ~/ columns`，列号为 `z % columns`。每格包括 `frameWidth × frameHeight` 个像素和四边各 `padding` 个透明像素。省略 `padding` 时为 0。`rows` 等于 `layers / columns` 向上取整，尾部空格不绘制。`pivot` 是裁剪后帧内的像素坐标，可落在帧外。`layerSpacing` 是未缩放的相邻切片高度差。法线图与彩色图集同尺寸，阴影图与单帧同尺寸且无留边。见[示例清单](../../Templates/style/catalog/briefs/apidemo/lib/spriteStack/assets/stack.json)。
+
 ## 目录结构图
 
 ```text
@@ -144,13 +202,17 @@ Templates/project/packages/engine2d/
 ├── README.md
 ├── analysis_options.yaml
 ├── benchmark/
-├── shaders/normal_light.frag
+├── shaders/
+│   ├── normal_light.frag
+│   └── sprite_stack.frag
 ├── test/
 ├── lib/
 │   ├── engine_2d.dart
 │   ├── lighting.dart
+│   ├── sprite_stack.dart
 │   └── src/
 │       ├── lighting/
+│       ├── sprite_stack/
 │       ├── atlas_sampling_canvas.dart
 │       ├── engine_game.dart
 │       └── engine_host.dart

@@ -17,3 +17,9 @@
 光照模块改编自 Bonfire 4.2.2，版权及许可见 [LICENSE](LICENSE)。在含本包的 Dart workspace 中进入包目录运行 `flutter test` 和 `flutter test --platform chrome`。几何基准入口见 [benchmark/shadows.dart](benchmark/shadows.dart)。
 
 Chrome 单测服务器不提供编译后的片元着色器。两项 Shader 像素回归在原生测试中执行，Web 端通过 apidemo 的 `lib/lighting2D/main.dart` 发布构建检查法线开关、灯高与投影裁剪。
+
+## 精灵堆叠
+
+导入 `package:kinetic_engine_2d/sprite_stack.dart`。用 `SpriteStackAsset.load('assets/rover/stack.json')` 加载清单和同目录图集，创建 `SpriteStackComponent(asset: asset, light: const SpriteStackLight())` 并添加到世界。用 `yaw` 改变朝向、`pitch` 改变俯角，单位为弧度。按脚点 Y 排序，手动排序时设 `sortByY: false`。共享资源由调用方在所有实例移除后调用一次 `asset.dispose()`。使用动态光照时保留 [着色器](shaders/sprite_stack.frag) 及其 pubspec 声明。
+
+模板仓库提供 [PNG 转换技能](../../../../Skills/sprite-stack-make/SKILL.md)、[Web 示例](../../../style/catalog/briefs/apidemo/lib/spriteStack/main.dart)和[资源格式及接入说明](../../../../Books/packages/engine2d.md#精灵堆叠)。

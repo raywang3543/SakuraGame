@@ -6,7 +6,14 @@ import 'package:flutter/services.dart';
 import 'catalog.dart';
 import 'scene_page.dart';
 
-void main() => runApp(const ApiDemoApp());
+void main() {
+  final demo = scenes[Uri.base.queryParameters['demo']];
+  if (demo != null) {
+    demo.launch();
+    return;
+  }
+  runApp(const ApiDemoApp());
+}
 
 const _appName = '效果演示';
 const _accent = Color(0xffc84437);

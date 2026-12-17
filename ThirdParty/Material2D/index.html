@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Material2D · 2D 材质工坊</title>
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="./mark.svg" alt="" />Material2D</div>
+      <span class="subtitle">2D 材质工坊</span>
+      <div class="actions">
+        <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/bmp" hidden />
+        <button class="button" id="open"><i data-lucide="folder-open"></i>打开图片</button>
+        <button class="button primary" id="export" aria-expanded="false" aria-controls="menu" disabled>
+          <i data-lucide="download"></i>导出贴图<i data-lucide="chevron-down"></i>
+        </button>
+        <div id="menu" class="menu" hidden>
+          <button data-export="all"><i data-lucide="archive"></i>全部贴图与参数 <small>ZIP</small></button>
+          <hr />
+          <button data-export="height">高度图 <small>PNG</small></button>
+          <button data-export="normal">法线贴图 <small>PNG</small></button>
+          <button data-export="specular">镜面反射贴图 <small>PNG</small></button>
+          <button data-export="engine2d" title="R 和 G 存储法线 XY，B 存储镜面强度">
+            engine2d 合并贴图 <small>PNG</small>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="workspace">
+        <section id="editor">
+          <div class="toolbar">
+            <div class="document">
+              <i data-lucide="file-image"></i><strong id="filename">载入图片</strong
+              ><span id="dimensions"></span>
+            </div>
+            <button id="compare" aria-pressed="false" title="拖动分界线对比原图">
+              <i data-lucide="columns-2"></i>对比
+            </button>
+            <span class="divider"></span>
+            <button id="minus" title="缩小" aria-label="缩小"><i data-lucide="minus"></i></button>
+            <button id="zoom" title="查看实际像素">100%</button>
+            <button id="plus" title="放大" aria-label="放大"><i data-lucide="plus"></i></button>
+            <button id="fit" title="适应窗口" aria-label="适应窗口"><i data-lucide="scan"></i></button>
+            <button id="fullscreen" title="全屏" aria-label="全屏"><i data-lucide="maximize"></i></button>
+          </div>
+          <div id="stage">
+            <div id="view" tabindex="-1">
+              <div id="surface">
+                <canvas id="lit"></canvas>
+                <canvas id="map" hidden></canvas>
+                <canvas id="base" hidden></canvas>
+                <div id="light" aria-hidden="true"><i data-lucide="sun"></i></div>
+                <div id="split" hidden>
+                  <span><i data-lucide="chevrons-left-right"></i></span>
+                </div>
+              </div>
+            </div>
+            <div id="lightbar">
+              <button id="orbit" aria-pressed="false"><i data-lucide="play"></i><span>自动环绕</span></button>
+              <span class="divider"></span>
+              <button id="marker" title="显示光源位置" aria-label="显示光源位置" aria-pressed="true">
+                <i data-lucide="crosshair"></i>
+              </button>
+              <button id="move" title="平移画布 (空格拖动)" aria-label="平移画布" aria-pressed="false">
+                <i data-lucide="hand"></i>
+              </button>
+            </div>
+            <div class="drop" hidden><i data-lucide="image-up"></i>松开以打开图片</div>
+          </div>
+        </section>
+        <nav class="strip" aria-label="查看贴图"></nav>
+      </div>
+      <aside>
+        <div class="tabs">
+          <button id="materialTab" aria-pressed="true">
+            <i data-lucide="sliders-horizontal"></i>材质参数
+          </button>
+          <button id="lightingTab" aria-pressed="false"><i data-lucide="sun"></i>光照设置</button>
+        </div>
+        <div class="scroll">
+          <div id="material">
+            <div class="preset">
+              <span class="select"
+                ><i data-lucide="box"></i
+                ><select aria-label="材质预设" id="preset"></select
+                ><i data-lucide="chevron-down"></i
+              ></span>
+              <input type="file" id="config" accept=".json,application/json" hidden />
+              <button id="loadConfig" title="载入材质参数 JSON" aria-label="载入材质参数 JSON">
+                <i data-lucide="file-input"></i>
+              </button>
+              <button id="reset" title="重置材质参数" aria-label="重置材质参数">
+                <i data-lucide="rotate-ccw"></i>
+              </button>
+            </div>
+            <div id="groups"></div>
+          </div>
+          <div id="lighting" hidden>
+            <div id="lights"></div>
+            <button class="button" id="resetLight"><i data-lucide="rotate-ccw"></i>重置光照</button>
+            <p>拖动画面中的光源，或开启自动环绕。光照设置只影响预览。</p>
+          </div>
+        </div>
+      </aside>
+    </main>
+    <footer>
+      <span class="state"><b></b><span id="status" role="status">正在载入</span></span>
+      <span class="tip"
+        ><i data-lucide="mouse"></i><span id="hint">拖动光源 · 滚轮缩放 · 空格平移</span></span
+      >
+      <span id="resolution"></span><span id="backend"></span>
+    </footer>
+    <div id="toast" role="alert" hidden></div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

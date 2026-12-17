@@ -19,12 +19,21 @@
 
 ## 美术资产
 
-按 `art-plan.md` 的统一美术方向、资产表与参考编号制作。优先执行用户指定的制作方式和格式，直接复用的资产保留原件。2D 新制图像遵循[策划选定的方式](../../plan-game/references/art-references.md#2d-游戏)。实现时生图工具不可用或未获得可用图片，也按以下流程转用 `svg-make`，记录原因和源文件路径，保持已确认的画风、尺寸、状态与运行时文件名。用户锁定制作方式时遵守该约束。
+按 `art-plan.md` 的统一美术方向、资产表与参考编号制作。优先执行用户指定的制作方式和格式，直接复用的资产保留原件。2D 新制图像遵循[策划选定的方式](../../plan-game/references/art-references.md#2d-游戏)。生图工具不可用或未获得可用图片时，普通图像和堆叠俯视原图默认转用 `svg-make`，记录原因和源文件路径，保持已确认的画风、尺寸、状态与运行时文件名。用户锁定制作方式时遵守该约束。
+
+### 2D 像素游戏的精灵堆叠
+
+1. **复核选材。** 按[策划判断规则](../../plan-game/references/art-references.md#2d-像素游戏的精灵堆叠)逐项核对镜头、动作和结构。旧计划未指定制作方式时也自动判断。适合的新制或重烘焙资产默认调用 [sprite-stack-make](../../sprite-stack-make/SKILL.md)。同步补齐 `art-plan.md`、`asset-scope.art` 和开发验收项，涉及已确认的设计变更时交回策划。普通资产沿用原流程。
+2. **准备输入。** 阅读转换技能，将输入与导出分目录存放。按实际结构制作透明背景的俯视 `source.png` 和等尺寸、同方向、逐像素对齐的灰度 `heightmap.png`。缺少高度图时按结构补绘并说明推断部分，禁止直接以亮度代替高度。悬空处按需提供 `bottom.png`，多段结构按计划分件。用 `svg-make` 生成的俯视 PNG 仅作输入，留在临时目录。
+3. **导出和复核。** 每个资产或部件用独立名称，指定 `--output Tools/Agent/sprite-stack/<资产名>` 和 `--preview`，按规格设置层数、层距、枢轴及可选的 `--bottom`、`--normal`、`--shadow`。检查切片尺寸、正侧背面、旋转中心和层间连续性。复用已有合规堆叠成品时可跳过制作，直接核对清单。
+4. **同步成品。** 核对 `stack.json` 引用与计划一致后，逐个运行[同步脚本](../scripts/sync_sprite_stack.py)。以 `rover` 为例，从仓库根执行 `python3 Skills/implement-game/scripts/sync_sprite_stack.py Tools/Agent/sprite-stack/rover`。脚本以导出目录名为资产名，先同步到 `project/arts/2d/atlases/<资产名>/`，再同步到 `project/packages/GameAsset/assets/2d/atlases/<资产名>/`。只同步 `stack.json`、`stack.png` 和清单引用的 `normal.png`、`shadow.png`，更新时移除旧清单已停用的可选图。原图、高度图、底部图、配置和 `preview.webp` 均不随包交付。
+5. **登记和加载。** 在 `project/packages/GameAsset/pubspec.yaml` 的 `flutter.assets` 逐项登记实际子目录，如 `assets/2d/atlases/rover/`。按 [GameAsset](../../../Books/packages/GameAsset.md) 和 [engine2d](../../../Books/packages/engine2d.md#精灵堆叠) 用 `SpriteStackAsset.load(AssetRef(AssetCategory.atlas, 'rover/stack.json').bundleKey)` 加载，交给 `SpriteStackComponent`。使用最近邻采样，以 `yaw` 和 `pitch` 控制朝向与俯角。需要动态光照时配合 `SpriteStackLight`。共享资产在最后一个使用者移除后释放。
+6. **实机验证。** 比对两份成品及 Web 构建包中的文件。从游戏入口验证真实资源键、不同朝向和俯角下的接地、遮挡、层间缝隙、像素边缘与适用的法线光照和投影，检查高密度场景性能、重开和控制台错误。离线预览不含实时法线着色，须以实机结果验收。
 
 ### 用 svg-make 制作 2D 图像
 
 1. 阅读并调用 [svg-make](../../svg-make/SKILL.md)，按技能初始化环境。依据文字规格、本地参考和可用裁图创作，只有要求忠实转换时才按原图转换流程执行。将可编辑源稿保存在 `Tools/Agent/svg-make/<资产名>/`，多部件作品同目录保存 `scene.json`。按部件分组，统一各帧的画布、比例和锚点。
-2. 用技能的 `validate_svg.py` 校验源稿，有绑定场景时附加 `--scene scene.json`。用 `render_svg.py` 按目标宽度和画布比例导出 PNG，例如在 `Tools/Agent/svg-make/runner/` 中将 `runner.svg` 导出为 `runner.png`，确认成品后复制到 `project/arts/2d/sprites/`。按技能复核预览，检查输出尺寸、实际显示大小和深浅底色下的透明边缘。需要图集时按计划排列各帧并核对帧序、间距及配套数据。修改时先改 SVG，再重新校验、导出和更新插件副本。
+2. 用技能的 `validate_svg.py` 校验源稿，有绑定场景时附加 `--scene scene.json`。用 `render_svg.py` 按目标宽度和画布比例导出 PNG，例如在 `Tools/Agent/svg-make/runner/` 中将 `runner.svg` 导出为 `runner.png`。堆叠原图转入[精灵堆叠流程](#2d-像素游戏的精灵堆叠)，普通精灵成品复制到 `project/arts/2d/sprites/`。按技能复核预览，检查输出尺寸、实际显示大小和深浅底色下的透明边缘。需要图集时按计划排列各帧并核对帧序、间距及配套数据。修改时先改 SVG，再重新校验、导出和更新插件副本。
 3. 由 Dart 根据玩法状态驱动部件变换、切帧和循环，继续用代码实现粒子、拖尾、镜头和交互反馈，按需使用 Shader。用连续帧检查起势、响应、收尾及锚点。缺少生图工具时不要改用 Dart 重画角色、道具或背景。若导出失败，按[工具说明](../../svg-make/references/tooling.md)排查并记录未解决的阻塞。
 
 ### 运行时接入

@@ -2,40 +2,90 @@ import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
 
-import 'coralCay/main.dart' show CoralCay;
-import 'fourSeasons/main.dart' show FourSeasons;
-import 'giantTreehouse/main.dart' show TreehouseView;
-import 'infiniteReef/main.dart' show InfiniteReef;
-import 'lighting2D/main.dart' show LightingDemo;
-import 'moonlightSalvo/main.dart' show NightDemo;
-import 'paperCity/main.dart' show PaperCityDemo;
-import 'paperCourier/main.dart' show PaperCourier;
-import 'qingchengRain/main.dart' show QingchengRain;
-import 'sakuraCrossing/main.dart' show StreetDemo;
-import 'tidelightIsle/main.dart' show TidelightIsle;
-import 'tugSpirit/main.dart' show SpiritDemo;
-import 'vikingLongship/main.dart' show Northbound;
-import 'voxelWoodland/main.dart' show WoodlandView;
-import 'water/main.dart' show WaterDemo;
+import 'coralCay/main.dart' as coral_cay;
+import 'fourSeasons/main.dart' as four_seasons;
+import 'giantTreehouse/main.dart' as giant_treehouse;
+import 'infiniteReef/main.dart' as infinite_reef;
+import 'lighting2D/main.dart' as lighting2_d;
+import 'moonlightSalvo/main.dart' as moonlight_salvo;
+import 'paperCity/main.dart' as paper_city;
+import 'paperCourier/main.dart' as paper_courier;
+import 'qingchengRain/main.dart' as qingcheng_rain;
+import 'sakuraCrossing/main.dart' as sakura_crossing;
+import 'spriteStack/main.dart' as sprite_stack;
+import 'tidelightIsle/main.dart' as tidelight_isle;
+import 'tugSpirit/main.dart' as tug_spirit;
+import 'vikingLongship/main.dart' as viking_longship;
+import 'voxelWoodland/main.dart' as voxel_woodland;
+import 'water/main.dart' as water;
 
 // A packaged Dart app cannot import a source file by its path at runtime.
 // Widget configurations are const. Scene state only mounts on navigation.
-const scenes = <String, (String, Widget)>{
-  'water': ('星落湖面', WaterDemo()),
-  'sakuraCrossing': ('樱花商店街', StreetDemo()),
-  'tugSpirit': ('琥珀精灵', SpiritDemo()),
-  'moonlightSalvo': ('月下焰火', NightDemo()),
-  'voxelWoodland': ('体素森林', WoodlandView()),
-  'vikingLongship': ('维京长船', Northbound()),
-  'giantTreehouse': ('巨树树屋', TreehouseView()),
-  'tidelightIsle': ('驮光屿', TidelightIsle()),
-  'fourSeasons': ('四季小树', FourSeasons()),
-  'paperCity': ('纸上都市', PaperCityDemo()),
-  'qingchengRain': ('雨后青城山', QingchengRain()),
-  'infiniteReef': ('无尽珊瑚海', InfiniteReef()),
-  'paperCourier': ('纸片信使', PaperCourier()),
-  'coralCay': ('珊瑚灯塔岛', CoralCay()),
-  'lighting2D': ('萤火遗庭 · 2D 光照', LightingDemo()),
+const scenes = <String, (String, Widget, {VoidCallback launch})>{
+  'water': ('星落湖面', water.WaterDemo(), launch: water.main),
+  'sakuraCrossing': (
+    '樱花商店街',
+    sakura_crossing.StreetDemo(),
+    launch: sakura_crossing.main,
+  ),
+  'tugSpirit': ('琥珀精灵', tug_spirit.SpiritDemo(), launch: tug_spirit.main),
+  'moonlightSalvo': (
+    '月下焰火',
+    moonlight_salvo.NightDemo(),
+    launch: moonlight_salvo.main,
+  ),
+  'voxelWoodland': (
+    '体素森林',
+    voxel_woodland.WoodlandView(),
+    launch: voxel_woodland.main,
+  ),
+  'vikingLongship': (
+    '维京长船',
+    viking_longship.Northbound(),
+    launch: viking_longship.main,
+  ),
+  'giantTreehouse': (
+    '巨树树屋',
+    giant_treehouse.TreehouseView(),
+    launch: giant_treehouse.main,
+  ),
+  'tidelightIsle': (
+    '驮光屿',
+    tidelight_isle.TidelightIsle(),
+    launch: tidelight_isle.main,
+  ),
+  'fourSeasons': (
+    '四季小树',
+    four_seasons.FourSeasons(),
+    launch: four_seasons.main,
+  ),
+  'paperCity': ('纸上都市', paper_city.PaperCityDemo(), launch: paper_city.main),
+  'qingchengRain': (
+    '雨后青城山',
+    qingcheng_rain.QingchengRain(),
+    launch: qingcheng_rain.main,
+  ),
+  'infiniteReef': (
+    '无尽珊瑚海',
+    infinite_reef.InfiniteReef(),
+    launch: infinite_reef.main,
+  ),
+  'paperCourier': (
+    '纸片信使',
+    paper_courier.PaperCourier(),
+    launch: paper_courier.main,
+  ),
+  'coralCay': ('珊瑚灯塔岛', coral_cay.CoralCay(), launch: coral_cay.main),
+  'lighting2D': (
+    '萤火遗庭 · 2D 光照',
+    lighting2_d.LightingDemo(),
+    launch: lighting2_d.main,
+  ),
+  'spriteStack': (
+    '沙丘拉力 · 精灵堆叠',
+    sprite_stack.SpriteStackDemo(),
+    launch: sprite_stack.main,
+  ),
 };
 
 class Brief {
@@ -45,7 +95,7 @@ class Brief {
   final Widget? scene;
 
   static Future<List<Brief>> load(AssetBundle bundle) async {
-    final source = await bundle.loadString('assets/briefs/briefs.json');
+    final source = await bundle.loadString('../briefs.json');
     final catalog = jsonDecode(source) as Map<String, dynamic>;
     return catalog.entries
         .map((entry) {
@@ -58,7 +108,7 @@ class Brief {
             id,
             match?.$1 ?? id,
             data['description'] as String,
-            'assets/briefs/${data['screenshotPath']}',
+            '../${data['screenshotPath']}',
             match?.$2,
           );
         })

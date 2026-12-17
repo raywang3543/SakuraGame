@@ -7,6 +7,7 @@ environment:
   sdk: ^3.13.4
 
 dependencies:
+  archive: 4.7.1
   flame: 1.38.2
   flutter:
     sdk: flutter
@@ -27,7 +28,23 @@ flutter:
   assets:
     - flutter_scene_generated/
     - assets/app_icon.png
-    - assets/briefs/
+    - ../briefs.json
+    - ../water.webp
+    - ../sakuraCrossing.webp
+    - ../tugSpirit.webp
+    - ../moonlightSalvo.webp
+    - ../voxelWoodland.webp
+    - ../vikingLongship.webp
+    - ../giantTreehouse.webp
+    - ../tidelightIsle.webp
+    - ../fourSeasons.webp
+    - ../paperCity.webp
+    - ../qingchengRain.webp
+    - ../infiniteReef.webp
+    - ../paperCourier.webp
+    - ../coralCay.webp
+    - ../lighting2D.webp
+    - ../spriteStack.webp
     - assets/voxelWoodland/
     - lib/vikingLongship/textures/
     - lib/giantTreehouse/assets/
@@ -37,3 +54,4 @@ flutter:
     - lib/infiniteReef/assets/
     - lib/paperCourier/assets/
     - lib/lighting2D/assets/
+    - lib/spriteStack/assets/

@@ -32,7 +32,6 @@ def cleanup_paths(app):
                 or (package and (name in PACKAGE_CACHE or name.endswith('.iml')))
                 or path.relative_to(app).as_posix() in PLATFORM_CACHE
                 or (parent == 'android' and name.endswith('.iml'))
-                or (parent == 'assets/briefs' and (name == 'briefs.json' or name.endswith('.webp')))
                 or (parent == 'flutter_scene_generated' and name != '.gitignore')
             ):
                 if name in dirs:

@@ -1,0 +1,11 @@
+{
+  "layers": 24,
+  "columns": 4,
+  "layerSpacing": 1,
+  "trim": true,
+  "shading": true,
+  "ao": true,
+  "normal": true,
+  "shadow": true,
+  "preview": true
+}

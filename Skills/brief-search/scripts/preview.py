@@ -1,4 +1,4 @@
-"""在临时副本构建 API Demo，为列表和各独立入口提供本机链接。"""
+"""直接编译 API Demo，隔离 Web 产物，为列表和各独立入口提供本机链接。"""
 
 import argparse
 import hashlib
@@ -21,60 +21,36 @@ ROOT = Path(__file__).resolve().parents[3]
 BRIEFS = ROOT / 'Templates/style/catalog/briefs'
 APP = BRIEFS / 'apidemo'
 SERVER = Path(__file__).with_name('preview_server.py').resolve()
-APP_DIRS = ('lib', 'web', 'hook', 'assets')
-MANIFESTS = ('pubspec.yaml', 'pubspec.lock')
+CLEAN_APIDEMO = ROOT / 'Skills/brief-make/scripts/clean_apidemo.py'
+ENGINE = ROOT / 'Templates/project/packages/engine2d'
 
 
 def revision():
     digest = hashlib.sha256()
     files = [SERVER, Path(__file__).resolve(), BRIEFS / 'briefs.json', *BRIEFS.glob('*.webp')]
-    files.extend(APP / name for name in MANIFESTS)
-    for name in APP_DIRS:
-        files.extend(p for p in (APP / name).rglob('*') if p.is_file())
+    files.extend([APP / 'pubspec.yaml', APP / 'pubspec.lock', ENGINE / 'pubspec.yaml'])
+    for directory in (APP / 'lib', APP / 'web', APP / 'hook', APP / 'assets',
+                      ENGINE / 'lib', ENGINE / 'shaders'):
+        files.extend(p for p in directory.rglob('*') if p.is_file() and p.name != '.DS_Store')
     for path in sorted(files):
         digest.update(os.fsencode(path.relative_to(ROOT)))
         digest.update(hashlib.sha256(path.read_bytes()).digest())
     return digest.hexdigest()
 
 
-def launcher(keys):
-    # The gallery's /demo/... routes are pushed at runtime. Dispatch a fresh
-    # browser load to the same standalone main() used by each Flutter demo.
-    imports = ["import 'main.dart' as gallery;"]
-    routes = []
-    for i, key in enumerate(keys):
-        imports.append(f"import '{key}/main.dart' as demo{i};")
-        routes.append(f"    case '{key}': demo{i}.main(); return;")
-    return '\n'.join([
-        *imports,
-        'void main() {',
-        "  switch (Uri.base.queryParameters['demo']) {",
-        *routes,
-        '    default: gallery.main();',
-        '  }',
-        '}',
-    ])
+def build(output):
+    subprocess.run([
+        'flutter', 'build', 'web', '--release', '--no-web-resources-cdn',
+        '--output', str(output), '-t', 'lib/main.dart',
+    ], cwd=APP, check=True)
 
-
-def build(keys, output):
-    # Keep the build hook's generated assets and Flutter caches out of apidemo.
-    with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
-        briefs = Path(tmp)
-        app = briefs / 'apidemo'
-        app.mkdir()
-        for name in ['briefs.json', *[p.name for p in BRIEFS.glob('*.webp')]]:
-            shutil.copy2(BRIEFS / name, briefs)
-        for name in MANIFESTS:
-            shutil.copy2(APP / name, app)
-        for name in APP_DIRS:
-            shutil.copytree(APP / name, app / name)
-        (app / 'flutter_scene_generated').mkdir()
-        entry = 'lib/brief_search.dart'
-        (app / entry).write_text(launcher(keys), encoding='utf-8')
-        subprocess.run([
-            'flutter', 'build', 'web', '--release', '--no-web-resources-cdn',
-            '--output', str(output), '-t', entry,
-        ], cwd=app, check=True)
+    # Flutter Web resolves assets/../<name> at the root of the Web build.
+    manifest = output / 'briefs.json'
+    catalog = json.loads(manifest.read_text(encoding='utf-8'))
+    for entry in catalog.values():
+        name = entry['screenshotPath']
+        if not re.fullmatch(r'[a-zA-Z0-9_-]+\.webp', name) or not (output / name).is_file():
+            raise ValueError(f'预览图未正确打包，请检查 briefs.json 和 pubspec.yaml：{name}')
 
 
 def probe(run, version):
@@ -95,7 +71,7 @@ def probe(run, version):
         return None
 
 
-def preview(keys):
+def preview():
     BASE.mkdir(parents=True, exist_ok=True)
     # Serialize discovery and build so simultaneous requests share one server.
     with (BASE / 'startup.lock').open('a+b') as lock:
@@ -115,7 +91,10 @@ def preview(keys):
         run = Path(tempfile.mkdtemp(prefix='preview-', dir=BASE))
         process = None
         try:
-            build(keys, run / 'web')
+            build(run / 'web')
+            # The validated Web output is independent of the Flutter project.
+            # Keep the startup lock through cleanup so another build cannot race it.
+            subprocess.run([sys.executable, '-B', str(CLEAN_APIDEMO)], cwd=ROOT, check=True)
             process = subprocess.Popen(
                 [sys.executable, '-B', str(SERVER), version], cwd=run,
                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
@@ -154,7 +133,7 @@ def main():
         if key not in keys:
             parser.error(f'未找到可运行的演示入口 {key}')
 
-    url, pid, web = preview(keys)
+    url, pid, web = preview()
     print(f'本机服务 PID {pid}，目录 {web}')
     if args.all:
         print(url)

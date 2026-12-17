@@ -25,6 +25,8 @@ git submodule status --recursive
 
 这会把 BehaviorTrees、MidiConverter、PlinkFX 和 VegetationStudio 检出到 `ThirdParty/`，使用主仓库锁定的提交。最后一条命令会列出四个子模块及当前检出的提交。
 
+[Material2D](ThirdParty/Material2D/README.md) 随主仓库提供，可从普通图片生成 2D 材质贴图并实时预览光照。
+
 ### 已克隆主仓库
 
 如果已经用普通 `git clone` 下载主仓库，在仓库根目录运行：

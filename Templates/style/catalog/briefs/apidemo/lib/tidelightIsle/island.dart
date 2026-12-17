@@ -1,7 +1,7 @@
 import 'dart:convert';
-import 'dart:io' show gzip;
 import 'dart:typed_data';
 
+import 'package:archive/archive.dart' show GZipDecoder;
 import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_scene/scene.dart';
@@ -15,7 +15,7 @@ Vector3 point(List values, [int offset = 0]) => Vector3(
   values[offset + 2].toDouble(),
 );
 
-Uint8List _inflate(Uint8List bytes) => Uint8List.fromList(gzip.decode(bytes));
+Uint8List _inflate(Uint8List bytes) => const GZipDecoder().decodeBytes(bytes);
 
 class Island {
   Island._(this.layout);
