@@ -10,22 +10,22 @@
 
 ## 启动方式
 
-从源码构建工作台使用 **Node.js 22.12+** 和 npm。以下命令从 SakuraGame 仓库根目录执行。
+从源码构建工作台使用 **Node.js 22.12+** 和 pnpm 10.30.1。以下命令从 SakuraGame 仓库根目录执行。
 
 | 入口 | 命令与访问方式 |
 | --- | --- |
 | 本地网页 | `bash ThirdParty/PlinkFX/start-service.sh`。默认监听 `127.0.0.1:7003`，打开 `http://127.0.0.1:7003/`。脚本可接收其他端口，MCP 返回的网页链接仍以 7003 为默认入口。 |
 | Electron 桌面 | `bash ThirdParty/PlinkFX/start-client.sh`。macOS 优先打开已有的本机架构应用包，否则构建。脚本可接收一个带引号的 `plinkfx-workbench://editor/#sound=...` 链接。 |
-| 网页开发 | 在 `ThirdParty/PlinkFX` 内执行 `npm ci`、`npm run gallery:dev`，开发服务器固定监听 `127.0.0.1:7004`。 |
-| CLI 与 MCP | 在项目目录执行 `npm ci`、`npm run build`，生成 `dist/cli.js`。运行 `node dist/cli.js --help` 查看命令。 |
+| 网页开发 | 在 `ThirdParty/PlinkFX` 内执行 `pnpm install --frozen-lockfile`、`pnpm run gallery:dev`，开发服务器固定监听 `127.0.0.1:7004`。 |
+| CLI 与 MCP | 在项目目录执行 `pnpm install --frozen-lockfile`、`pnpm run build`，生成 `dist/cli.js`。运行 `node dist/cli.js --help` 查看命令。 |
 
-[网页启动脚本](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/start-service.sh) · [桌面启动脚本](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/start-client.sh) · [构建命令](https://github.com/raywang3543/PlinkFX/blob/1e1695c88c3cd19623fc1739dfc453c2dd1a6175/package.json)
+[网页启动脚本](https://github.com/raywang3543/PlinkFX/blob/cf8218f14643bfe703ddebc6a17b7a0ff58aa5e7/start-service.sh) · [桌面启动脚本](https://github.com/raywang3543/PlinkFX/blob/cf8218f14643bfe703ddebc6a17b7a0ff58aa5e7/start-client.sh) · [构建命令](https://github.com/raywang3543/PlinkFX/blob/cf8218f14643bfe703ddebc6a17b7a0ff58aa5e7/package.json)
 
 ## 使用方法
 
 1. 在中文工作台搜索或按类别选择音效，点击试听。选择固定或随机变体，再调音高和时长等参数，查看波形并试听调整结果。
 2. 点击 **导出 WAV** 或 **导出 OGG**。工作台以 48 kHz 合成当前音效。要接入 SakuraGame 的 GameAudio，可将导出的 WAV 放进工作工程的 `GameAsset/assets/shared/audio/`，登记为 Flutter 资产后用 `SoundCue` 播放。 [GameAudio 的接入接口](../../Templates/project/packages/GameAudio/README.md)
-3. 需要脚本化时，使用本地 CLI 查询目录、读取配方并渲染。下例假设已运行 `npm run build`。
+3. 需要脚本化时，使用本地 CLI 查询目录、读取配方并渲染。下例假设已运行 `pnpm run build`。
 
 ```bash
 cd ThirdParty/PlinkFX

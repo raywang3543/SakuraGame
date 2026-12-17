@@ -1,6 +1,6 @@
 # 乐谱转换工具
 
-`ThirdParty/MidiConverter` 是一个纯本地工具：上传 MusicXML（`.xml`、`.musicxml`、`.mxl`）或 ABC 记谱（`.abc`）乐谱，在浏览器内解析、校验、编辑并导出标准 MIDI 文件，同时提供钢琴卷帘和即时试听。同一份页面既可以作为网页服务访问，也可以用 Electron 桌面客户端打开，还能通过 MCP 服务交给 AI 客户端调用。包版本为 1.0.0（`private`，ESM），技术栈是 Vite 8 + TypeScript 5.9 + musicxml-io + Tone.js，桌面外壳用 Electron 45。解析、编辑、试听、导出全部在本地完成，没有后端或联网服务；MCP 服务是本机 stdio 进程，同样不上传任何数据。[页面入口](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/index.html) · [包定义](https://github.com/raywang3543/MidiConverter/blob/6e2d12d8faaf46d019e9eb87997f0167271c247d/package.json) · [页面逻辑](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/src/main.ts) · [编辑操作](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/src/editor-ops.ts) · [桌面外壳](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/electron/main.cjs) · [MCP 工具](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/mcp/index.ts)
+`ThirdParty/MidiConverter` 是一个纯本地工具：上传 MusicXML（`.xml`、`.musicxml`、`.mxl`）或 ABC 记谱（`.abc`）乐谱，在浏览器内解析、校验、编辑并导出标准 MIDI 文件，同时提供钢琴卷帘和即时试听。同一份页面既可以作为网页服务访问，也可以用 Electron 桌面客户端打开，还能通过 MCP 服务交给 AI 客户端调用。包版本为 1.0.0（`private`，ESM），技术栈是 Vite 8 + TypeScript 5.9 + musicxml-io + Tone.js，桌面外壳用 Electron 45。解析、编辑、试听、导出全部在本地完成，没有后端或联网服务；MCP 服务是本机 stdio 进程，同样不上传任何数据。[页面入口](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/index.html) · [包定义](https://github.com/raywang3543/MidiConverter/blob/19ab6eda29346e2ebef08dfb7335444af2ab4c9c/package.json) · [页面逻辑](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/src/main.ts) · [编辑操作](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/src/editor-ops.ts) · [桌面外壳](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/electron/main.cjs) · [MCP 工具](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/mcp/index.ts)
 
 ## 项目功能与作用
 
@@ -28,23 +28,23 @@
 
 ## 启动方式
 
-网页与桌面端需要 **Node.js 20.19+ 或 22.12+**（Vite 8 的要求；musicxml-io 自身要求 20.12+）和 npm；**MCP 服务因为使用 `module.registerHooks`（Node.js 22.15.0 / 23.5.0 加入），额外要求 Node.js 22.15+**，本机验证环境为 22.23.4。以下命令在 `ThirdParty/MidiConverter` 目录内执行。
+网页与桌面端需要 **Node.js 20.19+ 或 22.12+**（Vite 8 的要求；musicxml-io 自身要求 20.12+）和 pnpm 10.30.1；**MCP 服务因为使用 `module.registerHooks`（Node.js 22.15.0 / 23.5.0 加入），额外要求 Node.js 22.15+**，本机验证环境为 Node.js 24.22.1。以下命令在 `ThirdParty/MidiConverter` 目录内执行。
 
 ```bash
 cd ThirdParty/MidiConverter
-npm ci
+pnpm install --frozen-lockfile
 ```
 
 | 入口 | 命令 | 说明 |
 | --- | --- | --- |
-| 桌面客户端 | `bash start-client.sh`（或 `npm run client`） | Electron 窗口，通过自定义协议 `midi-converter://app/` 直接读取 `dist/`：**不占用端口，也不需要先启动网页服务**。脚本会检查依赖、源码比 `dist/` 新时自动重新构建，再拉起 Electron；额外参数原样传给 Electron。 |
+| 桌面客户端 | `bash start-client.sh`（或 `pnpm run client`） | Electron 窗口，通过自定义协议 `midi-converter://app/` 直接读取 `dist/`：**不占用端口，也不需要先启动网页服务**。脚本会检查依赖、源码比 `dist/` 新时自动重新构建，再拉起 Electron；额外参数原样传给 Electron。 |
 | 网页服务 | `bash start-service.sh [端口]` | 默认端口 7002。脚本先探测该端口是否已运行本服务（已运行则提示并退出），再按需安装依赖、构建，最后 `vite preview --host 127.0.0.1 --port <端口> --strictPort`。 |
-| 网页开发 | `npm run dev` | Vite 开发服务器，固定监听 `127.0.0.1:7001`。 |
-| 构建 | `npm run build` | 先 `tsc --noEmit` 做严格类型检查，再 `vite build` 输出到 `dist/`。 |
-| 网页预览 | `npm run preview` | 预览 `dist/`，固定监听 `127.0.0.1:7002`；与 `start-service.sh` 等价，只是没有探测与自动构建。 |
-| 客户端联调 | `npm run client:dev` | 需要先启动 `npm run dev`，客户端改为加载 `http://127.0.0.1:7001`，改源码即时生效。 |
-| MCP 服务 | `npm run mcp` | 启动 stdio 模式的 MCP 服务（`node mcp/server.mjs`）。由 MCP 客户端通过标准输入输出拉起，手动直接运行只会等待 stdin 上的 JSON-RPC；详见[「MCP 支持与调用方法」](#mcp-支持与调用方法)。 |
-| MCP 自检 | `npm run mcp:test` | 运行 `mcp/test.mjs` 的 7 项端到端测试，包含真实子进程的 stdio 客户端连接。 |
+| 网页开发 | `pnpm run dev` | Vite 开发服务器，固定监听 `127.0.0.1:7001`。 |
+| 构建 | `pnpm run build` | 先 `tsc --noEmit` 做严格类型检查，再 `vite build` 输出到 `dist/`。 |
+| 网页预览 | `pnpm run preview` | 预览 `dist/`，固定监听 `127.0.0.1:7002`；与 `start-service.sh` 等价，只是没有探测与自动构建。 |
+| 客户端联调 | `pnpm run client:dev` | 需要先启动 `pnpm run dev`，客户端改为加载 `http://127.0.0.1:7001`，改源码即时生效。 |
+| MCP 服务 | `pnpm run mcp` | 启动 stdio 模式的 MCP 服务（`node mcp/server.mjs`）。由 MCP 客户端通过标准输入输出拉起，手动直接运行只会等待 stdin 上的 JSON-RPC；详见[「MCP 支持与调用方法」](#mcp-支持与调用方法)。 |
+| MCP 自检 | `pnpm run mcp:test` | 运行 `mcp/test.mjs` 的 7 项端到端测试，包含真实子进程的 stdio 客户端连接。 |
 
 两点注意：
 
@@ -74,13 +74,13 @@ MCP 服务按 `ThirdParty/BehaviorTrees` 的分层方式实现：**纯逻辑核�
 | [mcp/test.mjs](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/mcp/test.mjs) | 7 项端到端测试（`node:test`），含真实子进程的 `StdioClientTransport` 连接。 |
 | [mcp/mcp.json](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/mcp/mcp.json) | 客户端配置示例。 |
 
-服务是**无状态**的：每次调用都在参数里带乐谱，返回新乐谱或数据，不保存会话、不写回用户原文件。运行前不需要启动网页服务，也不需要 `npm run build`。
+服务是**无状态**的：每次调用都在参数里带乐谱，返回新乐谱或数据，不保存会话、不写回用户原文件。运行前不需要启动网页服务，也不需要 `pnpm run build`。
 
 ```bash
 cd ThirdParty/MidiConverter
-npm ci              # 首次需要，安装 MCP SDK 等依赖
-npm run mcp:test    # 7 项端到端自检（当前全部通过）
-npm run mcp         # 由 MCP 客户端拉起；手动运行会等待 stdin 上的 JSON-RPC
+pnpm install --frozen-lockfile              # 首次需要，安装 MCP SDK 等依赖
+pnpm run mcp:test    # 7 项端到端自检（当前全部通过）
+pnpm run mcp         # 由 MCP 客户端拉起；手动运行会等待 stdin 上的 JSON-RPC
 ```
 
 ### 客户端配置

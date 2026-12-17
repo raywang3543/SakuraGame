@@ -1,6 +1,6 @@
 # Vegetation Studio 程序化植被与场景工作台
 
-`ThirdParty/VegetationStudio` 是基于 Three.js 的 3D 资产工作台。它提供可编辑的参数化植被、石头、粘土风格植物、程序贴图与场景组装，适合制作游戏环境资产。网页可独立使用，Electron 桌面版另外提供本地 MCP 控制桥和文件导出。[项目说明](https://github.com/raywang3543/VegetationStudio/blob/deb3dd63db8162a18c5cc9f36a476a9b9750144b/README.md) · [包定义](https://github.com/raywang3543/VegetationStudio/blob/e251ed8edd42e5adaec09659746a7eabe31456ec/package.json)
+`ThirdParty/VegetationStudio` 是基于 Three.js 的 3D 资产工作台。它提供可编辑的参数化植被、石头、粘土风格植物、程序贴图与场景组装，适合制作游戏环境资产。网页可独立使用，Electron 桌面版另外提供本地 MCP 控制桥和文件导出。[项目说明](https://github.com/raywang3543/VegetationStudio/blob/b744691f9bf6e263f1128af5f4e3c9c10f440d6d/README.md) · [包定义](https://github.com/raywang3543/VegetationStudio/blob/b744691f9bf6e263f1128af5f4e3c9c10f440d6d/package.json)
 
 ## 项目功能与作用
 
@@ -14,38 +14,38 @@
 | Sketch Studio | `/sketch.html` | 用 3D 笔画绘制枝干骨架，再添加叶片和风动效果。 |
 | Legacy | `/legacy.html` | 使用旧版树木原型。 |
 
-贴图编辑器可用节点图生成叶片、树皮、花朵等素材，输出颜色、法线、高度和粗糙度通道，也可将贴图存进素材库后复用。导出格式随工作台而异，项目提供 GLB、带贴图的拆分 glTF 或 FBX、LOD 打包和透明背景截图等入口。[贴图与导出说明](https://github.com/raywang3543/VegetationStudio/blob/deb3dd63db8162a18c5cc9f36a476a9b9750144b/README.md) · [Clay 工作台入口](https://github.com/raywang3543/VegetationStudio/blob/deb3dd63db8162a18c5cc9f36a476a9b9750144b/clay.html) · [Sketch 工作台入口](https://github.com/raywang3543/VegetationStudio/blob/deb3dd63db8162a18c5cc9f36a476a9b9750144b/sketch.html)
+贴图编辑器可用节点图生成叶片、树皮、花朵等素材，输出颜色、法线、高度和粗糙度通道，也可将贴图存进素材库后复用。导出格式随工作台而异，项目提供 GLB、带贴图的拆分 glTF 或 FBX、LOD 打包和透明背景截图等入口。[贴图与导出说明](https://github.com/raywang3543/VegetationStudio/blob/b744691f9bf6e263f1128af5f4e3c9c10f440d6d/README.md) · [Clay 工作台入口](https://github.com/raywang3543/VegetationStudio/blob/deb3dd63db8162a18c5cc9f36a476a9b9750144b/clay.html) · [Sketch 工作台入口](https://github.com/raywang3543/VegetationStudio/blob/deb3dd63db8162a18c5cc9f36a476a9b9750144b/sketch.html)
 
 ## 启动方式
 
-源码环境使用 **Node.js 20.19+ 或 22.12+**、npm 和支持 WebGL 2 的浏览器。从仓库根目录进入项目并安装锁定依赖。
+源码环境使用 **Node.js 20.19+ 或 22.12+**、pnpm 10.30.1 和支持 WebGL 2 的浏览器。从仓库根目录进入项目并安装锁定依赖。
 
 ```bash
 cd "ThirdParty/VegetationStudio"
-npm ci
+pnpm install --frozen-lockfile
 ```
 
 | 入口 | 从项目目录运行 |
 | --- | --- |
-| 网页开发 | `npm run dev`。固定监听 `127.0.0.1:7005`。 |
+| 网页开发 | `pnpm run dev`。固定监听 `127.0.0.1:7005`。 |
 | 网页预览 | `bash start-service.sh web`。首次构建后在 `http://127.0.0.1:7006/` 提供 Vite 预览。 |
-| Electron 桌面 | `bash start-client.sh` 使用已有网页构建并在缺少时构建。也可使用 `npm run electron` 先构建再启动，或用 `npm run electron:dev` 联动 Vite 热更新。 |
-| Windows | `start.cmd scene` 等命令可直接打开开发网页。运行 `npm run dist:win` 可构建 Windows x64 目录版和便携版。 |
+| Electron 桌面 | `bash start-client.sh` 使用已有网页构建并在缺少时构建。也可使用 `pnpm run electron` 先构建再启动，或用 `pnpm run electron:dev` 联动 Vite 热更新。 |
+| Windows | `start.cmd scene` 等命令可直接打开开发网页。运行 `pnpm run dist:win` 可构建 Windows x64 目录版和便携版。 |
 
-`start-service.sh web` 使用 7006，开发端口使用 7005，与其他第三方项目（7001–7004、7007–7008）互不冲突，可以同时启动。[网页启动脚本](https://github.com/raywang3543/VegetationStudio/blob/deb3dd63db8162a18c5cc9f36a476a9b9750144b/start-service.sh) · [桌面启动脚本](https://github.com/raywang3543/VegetationStudio/blob/deb3dd63db8162a18c5cc9f36a476a9b9750144b/start-client.sh) · [Windows 启动脚本](https://github.com/raywang3543/VegetationStudio/blob/deb3dd63db8162a18c5cc9f36a476a9b9750144b/start.cmd)
+`start-service.sh web` 使用 7006，开发端口使用 7005，与其他第三方项目（7001–7004、7007–7008）互不冲突，可以同时启动。[网页启动脚本](https://github.com/raywang3543/VegetationStudio/blob/b744691f9bf6e263f1128af5f4e3c9c10f440d6d/start-service.sh) · [桌面启动脚本](https://github.com/raywang3543/VegetationStudio/blob/b744691f9bf6e263f1128af5f4e3c9c10f440d6d/start-client.sh) · [Windows 启动脚本](https://github.com/raywang3543/VegetationStudio/blob/b744691f9bf6e263f1128af5f4e3c9c10f440d6d/start.cmd)
 
 ## 使用方法
 
 1. **单个资产。** 用 Tree Studio 打开对应类别的内置预设，在枝干骨架或大型树冠视图检查结构，调节枝干、树叶和颜色，再切回成品视图，从多个角度检查轮廓。需要新贴图时打开节点编辑器，将结果保存并应用到相应槽位。
 2. **可复用素材。** 保存预设或导出 JSON 以便后续编辑。把资产优化到所需的 LOD 后导出 GLB，再导入目标引擎。需要保持贴图和模型可独立编辑时，可选择工作台提供的拆分导出。
 3. **组装环境。** 打开 Scene Studio，放入库中资产并设置位置、旋转、比例。可以导入参照图、绘制地面与草层。导出场景时可勾选 Three.js 光照 JSON。桌面版把它放在 GLB 旁，网页则可下载包含两者的 ZIP。
-4. **转到 Blender。** 项目附带 `blender/vegetation_studio_bridge.py`，工作台可以把活跃资产交给可用的本机 Blender 桥接。用于渲染可选择 `lookdev`，需要原始导入时可选 `raw`。[场景导出及光照说明](https://github.com/raywang3543/VegetationStudio/blob/deb3dd63db8162a18c5cc9f36a476a9b9750144b/README.md#在-threejs-中加载场景和光照) · [Blender 桥接脚本](https://github.com/raywang3543/VegetationStudio/blob/deb3dd63db8162a18c5cc9f36a476a9b9750144b/blender/vegetation_studio_bridge.py)
+4. **转到 Blender。** 项目附带 `blender/vegetation_studio_bridge.py`，工作台可以把活跃资产交给可用的本机 Blender 桥接。用于渲染可选择 `lookdev`，需要原始导入时可选 `raw`。[场景导出及光照说明](https://github.com/raywang3543/VegetationStudio/blob/b744691f9bf6e263f1128af5f4e3c9c10f440d6d/README.md#在-threejs-中加载场景和光照) · [Blender 桥接脚本](https://github.com/raywang3543/VegetationStudio/blob/deb3dd63db8162a18c5cc9f36a476a9b9750144b/blender/vegetation_studio_bridge.py)
 
 ## MCP 支持与调用方法
 
 ### 接入 MCP 客户端
 
-MCP 操作的是 Electron 里的当前工作台。先用桌面入口启动工作台，再从菜单 **桌面与 MCP → 复制 MCP 配置 (mcp_config.json)** 获取本机配置。命令行也可在项目目录运行 `npm run mcp`，或执行相同的 `node mcp/server.mjs`。源码桌面默认把连接信息写到项目根的 `.vegetation_studio_mcp.json`，自定义数据目录或打包版应以菜单复制出的实际路径为准。
+MCP 操作的是 Electron 里的当前工作台。先用桌面入口启动工作台，再从菜单 **桌面与 MCP → 复制 MCP 配置 (mcp_config.json)** 获取本机配置。命令行也可在项目目录运行 `pnpm run mcp`，或执行相同的 `node mcp/server.mjs`。源码桌面默认把连接信息写到项目根的 `.vegetation_studio_mcp.json`，自定义数据目录或打包版应以菜单复制出的实际路径为准。
 
 下面是支持 `mcpServers` 格式的客户端配置示例。将占位路径替换成实际的绝对路径。
 

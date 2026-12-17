@@ -39,6 +39,19 @@ git submodule update --init --recursive
 
 从已初始化 `Tools/` 子模块的版本升级后，旧检出可能留在 `Tools/`。如果旧版把 Material2D 或 DualGridTiles 作为普通目录管理，请先保存本地修改，再运行 `git pull --no-recurse-submodules`。若拉取后对应目录仍有依赖、配置或构建产物，将残留目录移到仓库外备份，再运行 `git submodule update --init --recursive`。
 
+### 安装工具依赖
+
+建议使用 Node.js 24 和 pnpm 10.30.1。六个工具可以单独克隆、安装和运行。每个仓库保留自己的 `pnpm-lock.yaml` 和 `node_modules`，同一用户在同一磁盘上默认复用 pnpm 存储。只需安装要用的工具，例如 Material2D。
+
+```sh
+cd ThirdParty/Material2D
+pnpm install --frozen-lockfile
+pnpm store path
+pnpm start
+```
+
+从 npm 迁移时，先移走该工具旧的 `node_modules`，再按锁文件安装。更新子模块后，如果锁文件有变化，重新执行安装命令。BehaviorTrees 的经典编辑器 `apps/editor-classic` 仍按原有 npm 流程单独构建。
+
 ## 部署游戏库
 
 在新机器上启动游戏库、迁移已发布的游戏或连接客户端，请按 [SakuraGame 部署说明](Deployment.md) 操作。

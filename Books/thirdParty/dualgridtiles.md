@@ -1,6 +1,6 @@
 # DualGridTiles 双网格地图编辑器
 
-`ThirdParty/DualGridTiles` 用 4 × 4 PNG 图集绘制自动衔接的地形，支持逐像素修改瓦片、分层放置场景装饰，并能导出 SakuraGame 的 engine2d 可直接加载的地图资源包。浏览器版、Electron 桌面版和 MCP 服务都在本机处理工程与图片。当前版本为 1.0.0，通过 Git 子模块接入 SakuraGame。[项目说明](https://github.com/raywang3543/DualGridTiles/blob/99e164eb30489160ce033ad84ef280b9978cb212/README.md) · [包定义](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/package.json)
+`ThirdParty/DualGridTiles` 用 4 × 4 PNG 图集绘制自动衔接的地形，支持逐像素修改瓦片、分层放置场景装饰，并能导出 SakuraGame 的 engine2d 可直接加载的地图资源包。浏览器版、Electron 桌面版和 MCP 服务都在本机处理工程与图片。当前版本为 1.0.0，通过 Git 子模块接入 SakuraGame。[项目说明](https://github.com/raywang3543/DualGridTiles/blob/6b03fe3983c7e5b795ebfa7db0f6ba7595bd48cf/README.md) · [包定义](https://github.com/raywang3543/DualGridTiles/blob/6b03fe3983c7e5b795ebfa7db0f6ba7595bd48cf/package.json)
 
 ## 项目功能与作用
 
@@ -11,21 +11,21 @@
 
 ## 启动方式
 
-浏览器版直接打开 [index.html](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/index.html)，保留同级的 `src/` 目录即可。本地网页服务只需 Node.js 24 或更高版本。桌面版与 MCP 服务需要 **Node.js 24 或更高版本**和 npm。首次安装依赖时从 SakuraGame 仓库根目录执行以下命令。表中的命令均在 `ThirdParty/DualGridTiles` 内执行。
+浏览器版直接打开 [index.html](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/index.html)，保留同级的 `src/` 目录即可。本地网页服务只需 Node.js 24 或更高版本。桌面版与 MCP 服务需要 **Node.js 24 或更高版本**和 pnpm 10.30.1。首次安装依赖时从 SakuraGame 仓库根目录执行以下命令。表中的命令均在 `ThirdParty/DualGridTiles` 内执行。
 
 ```bash
 cd ThirdParty/DualGridTiles
-npm ci
+pnpm install --frozen-lockfile
 ```
 
 | 入口 | 命令与访问方式 |
 | --- | --- |
-| 本地网页 | 运行 `bash start-service.sh`、Windows 的 `start-service.bat` 或 `npm start`，打开 [http://127.0.0.1:7011/](http://127.0.0.1:7011/)。无需安装依赖。脚本可接收一个端口参数，端口被其他服务占用时会报错。 |
-| Electron 桌面 | 运行 `npm run client`。也可在 macOS、Linux 上运行 `bash start-client.sh`，在 Windows 上双击 `start-client.bat`。脚本在缺少 Electron 时自动安装依赖。客户端直接加载本地页面，不占用端口。再次启动会激活已有窗口。 |
-| MCP 服务 | `node mcp/server.mjs` 启动本地 stdio 服务，等待客户端发送请求。只使用 MCP 时可用 `npm ci --omit=dev` 安装运行依赖。 |
-| 自动化检查 | 完整安装依赖后，`npm test` 检查编辑器和 MCP，`npm run mcp:test` 单独检查 MCP。在图形桌面运行 `npm run client:test` 检查 Electron。 |
+| 本地网页 | 运行 `bash start-service.sh`、Windows 的 `start-service.bat` 或 `pnpm start`，打开 [http://127.0.0.1:7011/](http://127.0.0.1:7011/)。无需安装依赖。脚本可接收一个端口参数，端口被其他服务占用时会报错。 |
+| Electron 桌面 | 运行 `pnpm run client`。也可在 macOS、Linux 上运行 `bash start-client.sh`，在 Windows 上双击 `start-client.bat`。脚本在缺少 Electron 时自动安装依赖。客户端直接加载本地页面，不占用端口。再次启动会激活已有窗口。 |
+| MCP 服务 | `node mcp/server.mjs` 启动本地 stdio 服务，等待客户端发送请求。只使用 MCP 时可用 `pnpm install --frozen-lockfile --prod` 安装运行依赖。 |
+| 自动化检查 | 完整安装依赖后，`pnpm test` 检查编辑器和 MCP，`pnpm run mcp:test` 单独检查 MCP。在图形桌面运行 `pnpm run client:test` 检查 Electron。 |
 
-[网页启动脚本](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/start-service.sh) · [Windows 网页启动脚本](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/start-service.bat) · [macOS 和 Linux 桌面启动脚本](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/start-client.sh) · [Windows 桌面启动脚本](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/start-client.bat) · [桌面入口](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/electron/main.cjs)
+[网页启动脚本](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/start-service.sh) · [Windows 网页启动脚本](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/start-service.bat) · [macOS 和 Linux 桌面启动脚本](https://github.com/raywang3543/DualGridTiles/blob/6b03fe3983c7e5b795ebfa7db0f6ba7595bd48cf/start-client.sh) · [Windows 桌面启动脚本](https://github.com/raywang3543/DualGridTiles/blob/6b03fe3983c7e5b795ebfa7db0f6ba7595bd48cf/start-client.bat) · [桌面入口](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/electron/main.cjs)
 
 ## 使用方法
 

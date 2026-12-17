@@ -16,7 +16,8 @@
 
 - 建议使用 **Flutter SDK stable 3.47.5**（自带 Dart 3.13.4）。游戏模板和 `GameClient` 均要求 Dart `>=3.13.4 <4.0.0`，`GameClient` 的依赖锁文件还要求 Flutter `>=3.47.0`。选择 Flutter 版本时需同时满足 Dart 约束。依据 `Templates/project/game/pubspec.yaml` 和 `GameClient/project/pubspec.lock`。
 - 建议使用 **Python 3.12.x**，本机为 3.12.16。新建、重做和发布脚本通过 `python3` 执行。`audio-make` 要求 Python 3.12 或更高版本，使用该技能时还需安装其 Python 依赖。依据 `Skills/audio-make/requirements.txt`。
-- 建议使用 **Node.js 24.x** 并配套 npm，本机为 Node.js 24.22.1 和 npm 11.19.1。`GameService` 未声明单独的最低 Node.js 版本。若本地启动 BehaviorTrees 网页编辑器，其启动脚本要求 Node.js 24.x，并需安装 `pnpm`，该工具的 `package.json` 声明 `pnpm@10.30.1`。依据 `GameService/package.json`、`ThirdParty/BehaviorTrees/start-service.sh` 和 `ThirdParty/BehaviorTrees/package.json`。
+- 建议使用 **Node.js 24.x**。本机验证版本为 Node.js 24.22.1、npm 11.19.1 和 pnpm 10.30.1。`GameService` 继续使用 npm。
+- `ThirdParty/` 的六个工具各自声明 `pnpm@10.30.1`。没有 pnpm 时可用 `npm install --global pnpm@10.30.1` 安装。在所需工具的根目录运行 `pnpm install --frozen-lockfile`，可用 `pnpm store path` 核对共享存储。BehaviorTrees 的经典编辑器使用独立的 npm 和 gulp 3 工具链，详见下方的 Windows 工具入口。
 
 只部署已构建的 Web 游戏时，服务器准备 Node.js 和 `GameService` 的 npm 依赖即可。开发和试玩时准备浏览器。
 
@@ -143,7 +144,7 @@ set "GAME_SERVICE_URL="
 
 ### Windows 工具入口
 
-先初始化六个子模块，安装各自所需的 Node.js 和包管理器。下列路径相对于仓库根目录。更多参数见[配套工具文档](Books/thirdParty/)。
+先初始化子模块，并按上文准备 Node.js 24 和 pnpm 10.30.1。下列路径相对于仓库根目录。更多参数见[配套工具文档](Books/thirdParty/)。
 
 | 项目目录 | 批处理入口 | 用途 |
 | --- | --- | --- |
