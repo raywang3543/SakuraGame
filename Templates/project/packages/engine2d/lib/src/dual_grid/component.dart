@@ -6,6 +6,7 @@ import 'package:flame/components.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 import 'asset.dart';
+import 'depth.dart';
 
 /// Map-local coordinates are editor pixels. Each instance owns its mutable
 /// corner grids and visibility settings but borrows the textures from [asset].
@@ -189,8 +190,16 @@ final class DualGridComponent extends PositionComponent {
     return recorder.endRecording();
   }
 
+  late final depth = DualGridDepth(asset, (i) => showDecorations && _layers[i]);
+
   @override
   void render(ui.Canvas canvas) {
+    renderGround(canvas);
+    depth.render(canvas, ui.Offset.zero & size.toSize(), const []);
+  }
+
+  /// Safe to cache while only actors or non-ground layers change.
+  void renderGround(ui.Canvas canvas) {
     canvas.save();
     canvas.clipRect(size.toRect(), doAntiAlias: false);
     var base = true;
@@ -201,7 +210,9 @@ final class DualGridComponent extends PositionComponent {
     }
     if (showDecorations) {
       for (var i = 0; i < _layers.length; i++) {
-        if (_layers[i]) canvas.drawPicture(_decorations[i] ??= _recordLayer(i));
+        if (_layers[i] && asset.layers[i].plane == DualGridPlane.ground) {
+          canvas.drawPicture(_decorations[i] ??= _recordLayer(i));
+        }
       }
     }
     canvas.restore();

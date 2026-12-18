@@ -109,6 +109,175 @@ void main() {
         }),
       );
 
+  test(
+    'height interpolation clamps at edges, legacy maps remain flat',
+    () async {
+      final old = await load(_manifest());
+      expect(old.hasElevation, isFalse);
+      expect(old.elevationAt(Offset.zero), 0);
+      expect(old.layers.first.plane, DualGridPlane.ground);
+      old.dispose();
+      final data = await load(
+        _manifest()
+          ..['elevation'] = [
+            [-4, 0, 4],
+            [0, 4, 8],
+            [4, 8, 12],
+          ],
+      );
+      expect(data.elevationAt(const Offset(4, 4)), 0);
+      expect(data.elevationAt(const Offset(8, 4)), 2);
+      expect(data.elevationAt(const Offset(50, 50)), 12);
+      expect(data.elevationAt(const Offset(-1, 0)), -4);
+      data.dispose();
+    },
+  );
+
+  test('invalid height, plane, foot, fade and mask are rejected', () async {
+    for (final key in ['height', 'plane', 'foot', 'fade', 'occlusion']) {
+      final data = _manifest();
+      final dynamic layer = data['layers'][0];
+      if (key == 'height') {
+        data['elevation'] = [
+          [1, 2],
+        ];
+      } else if (key == 'plane') {
+        layer[key] = 'invalid';
+      } else {
+        layer['items'][0][key] = key == 'occlusion' ? [0, .4, .5, .3] : 1.5;
+      }
+      await expectLater(load(data), throwsFormatException);
+    }
+  });
+
+  test(
+    'depth merges stable ties, flipped masks, layers and visibility',
+    () async {
+      final data = _manifest();
+      final dynamic layer = data['layers'][0];
+      layer['plane'] = 'depth';
+      final dynamic tree = layer['items'][0];
+      tree['foot'] = .75;
+      tree['fade'] = .35;
+      tree['occlusion'] = [0, 0, .5, 1];
+      final asset = await load(data);
+      final grid = DualGridComponent(asset: asset);
+      const view = Rect.fromLTWH(0, 0, 13, 13);
+      final prop = grid.depth.query(view).single;
+      expect(prop.foot, const Offset(8, 9));
+      expect(prop.mask, const Rect.fromLTRB(8, 6, 10, 10));
+      final log = <String>[];
+      DualGridActor actor(String name, double x, double y) => DualGridActor(
+        foot: Offset(x, y),
+        bounds: const Rect.fromLTWH(-.5, -1, 1, 1),
+        draw: (_) => log.add(name),
+        reveal: (_) => log.add('outline $name'),
+      );
+      final recorder = PictureRecorder();
+      final canvas = Canvas(recorder);
+      final actors = [
+        actor('front', 9, 10),
+        actor('tie', 9, 9),
+        actor('behind', 9, 8),
+        actor('outside', 7, 8),
+        actor('culled', 25, 10),
+      ];
+      grid.depth.render(
+        canvas,
+        view,
+        actors,
+        paintProp: (_, p, alpha) {
+          expect(alpha, closeTo(.35, .001));
+          log.add('tree');
+        },
+      );
+      expect(log, [
+        'behind',
+        'outside',
+        'tree',
+        'outline behind',
+        'tie',
+        'front',
+      ]);
+      log.clear();
+      grid.depth.render(
+        canvas,
+        view,
+        [actors.first],
+        paintProp: (_, p, alpha) {
+          expect(alpha, 1);
+          log.add('tree');
+        },
+      );
+      expect(log, ['tree', 'front']);
+      grid.setLayerVisibleAt(0, false);
+      expect(grid.depth.query(view), isEmpty);
+      expect(canvas.getSaveCount(), 1);
+      recorder.endRecording().dispose();
+      asset.dispose();
+    },
+  );
+
+  test('foreground stays last and actors render even without decor', () async {
+    final data = _manifest();
+    data['layers'][0]['plane'] = 'foreground';
+    final asset = await load(data);
+    final grid = DualGridComponent(asset: asset);
+    final log = <String>[];
+    final recorder = PictureRecorder();
+    final canvas = Canvas(recorder);
+    void render() =>
+        grid.depth.render(canvas, const Rect.fromLTWH(0, 0, 13, 13), [
+          DualGridActor(
+            foot: const Offset(9, 12),
+            bounds: const Rect.fromLTWH(-1, -2, 2, 2),
+            draw: (_) => log.add('unit'),
+          ),
+        ], paintProp: (_, p, alpha) => log.add('prop'));
+    render();
+    grid.showDecorations = false;
+    render();
+    expect(log, ['unit', 'prop', 'unit']);
+    recorder.endRecording().dispose();
+    asset.dispose();
+  });
+
+  test('alpha mask clips the outline at transparent branches', () async {
+    final data = _manifest();
+    data['layers'][0]['plane'] = 'depth';
+    final atlas = await _png(2, const Color(0x00000000));
+    final asset = await DualGridAsset.load(
+      'level/map.json',
+      bundle: _Bundle({
+        'level/map.json': utf8.encode(jsonEncode(data)),
+        for (final e in files.entries) 'level/${e.key}': e.value,
+        'level/decorations/a.png': atlas,
+      }),
+    );
+    final map = DualGridComponent(asset: asset);
+    const view = Rect.fromLTWH(0, 0, 14, 14);
+    const body = Rect.fromLTWH(-2, -2, 4, 3);
+    final rec = PictureRecorder();
+    final c = Canvas(rec);
+    map.depth.render(c, view, [
+      DualGridActor(
+        foot: const Offset(8, 9),
+        bounds: body,
+        draw: (g) => g.drawRect(body, Paint()..color = const Color(0xff00ff00)),
+        reveal: (g) =>
+            g.drawRect(body, Paint()..color = const Color(0xffff0000)),
+      ),
+    ]);
+    final pic = rec.endRecording();
+    final image = await pic.toImage(14, 14);
+    final pixels = (await image.toByteData())!;
+    expect(pixels.getUint32((8 * 14 + 6) * 4), 0x00ff00ff);
+    expect(pixels.getUint32((8 * 14 + 9) * 4), 0xff0000ff);
+    image.dispose();
+    pic.dispose();
+    asset.dispose();
+  });
+
   const blue = 0x0000ffff,
       green = 0x00ff00ff,
       red = 0xff0000ff,

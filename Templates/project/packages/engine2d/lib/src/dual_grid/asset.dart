@@ -15,16 +15,34 @@ final class DualGridBrush {
 }
 
 final class DualGridDecoration {
-  DualGridDecoration._(this.assetId, this.x, this.y, this.scale, this.flip);
+  DualGridDecoration._(
+    this.assetId,
+    this.x,
+    this.y,
+    this.scale,
+    this.flip,
+    this.foot,
+    this.fade,
+    this.occlusion,
+  );
   final String assetId;
 
   /// Center in map pixels, measured from the top left.
   final double x, y, scale;
   final bool flip;
+
+  /// Ground contact from the top of the image, and opacity when covering an actor.
+  final double foot, fade;
+
+  /// Normalized bounds before horizontal reflection.
+  final ui.Rect occlusion;
 }
 
+enum DualGridPlane { ground, depth, foreground }
+
 final class DualGridLayer {
-  DualGridLayer._(this.name, this.visible, this.items);
+  DualGridLayer._(this.name, this.visible, this.items, this.plane);
+  final DualGridPlane plane;
   final String name;
   final bool visible;
   final List<DualGridDecoration> items;
@@ -41,6 +59,7 @@ final class DualGridAsset {
     this.brushes,
     this.images,
     this.layers,
+    this._heights,
   );
   final String name;
   final int width, height, tileSize;
@@ -48,6 +67,23 @@ final class DualGridAsset {
   final List<DualGridBrush> brushes;
   final Map<String, ui.Image> images;
   final List<DualGridLayer> layers;
+
+  final Int16List? _heights;
+  bool get hasElevation => _heights != null;
+
+  /// Bilinear height in editor pixels. Outside samples clamp to the map edge.
+  double elevationAt(ui.Offset point) {
+    final data = _heights;
+    if (data == null) return 0;
+    final x = (point.dx / tileSize).clamp(0.0, width.toDouble());
+    final y = (point.dy / tileSize).clamp(0.0, height.toDouble());
+    final ix = x.floor().clamp(0, width - 1),
+        iy = y.floor().clamp(0, height - 1);
+    final a = iy * (width + 1) + ix, b = a + width + 1;
+    final u = x - ix, v = y - iy;
+    return (data[a] * (1 - u) + data[a + 1] * u) * (1 - v) +
+        (data[b] * (1 - u) + data[b + 1] * u) * v;
+  }
 
   /// Loads an editor ZIP, an extracted map.json, or a self-contained v2 project.
   /// Relative paths resolve only inside the selected bundle directory or ZIP.
@@ -69,7 +105,14 @@ final class DualGridAsset {
               file.size > (name == 'map.json' ? 96 : 5) * 1024 * 1024) {
             throw FormatException('Missing or invalid ZIP entry: $name');
           }
-          return file.content;
+          // A stored ZIP member can be a view into the whole archive.
+          // HTTP Web decoders may turn its entire backing buffer into a Blob.
+          final bytes = file.content;
+          if (bytes.offsetInBytes != 0 ||
+              bytes.lengthInBytes != bytes.buffer.lengthInBytes) {
+            return Uint8List.fromList(bytes);
+          }
+          return bytes;
         }
 
         return await _decode(
@@ -103,6 +146,18 @@ final class DualGridAsset {
     final size = _integer(map, 'size', 8, 128);
     if (width * size > 4096 || height * size > 4096) {
       throw const FormatException('Map exceeds 4096 pixels');
+    }
+    Int16List? heights;
+    if (map.containsKey('elevation')) {
+      heights = Int16List((width + 1) * (height + 1));
+      var i = 0;
+      for (final row in _list(map['elevation'], height + 1, min: height + 1)) {
+        for (final value in _list(row, width + 1, min: width + 1)) {
+          if (value is! int || value.abs() > 128)
+            throw const FormatException('Invalid elevation');
+          heights[i++] = value;
+        }
+      }
     }
     final decoded = <ui.Image>[];
     var pixels = 0;
@@ -203,6 +258,9 @@ final class DualGridAsset {
               _number(obj, 'y', 0, height * size),
               _number(obj, 'scale', .05, 16),
               _flag(obj, 'flip'),
+              obj.containsKey('foot') ? _number(obj, 'foot', 0, 1) : 1,
+              obj.containsKey('fade') ? _number(obj, 'fade', 0, 1) : .45,
+              _occlusion(obj),
             ),
           );
         }
@@ -212,6 +270,13 @@ final class DualGridAsset {
             _text(l, 'name'),
             _flag(l, 'visible'),
             List.unmodifiable(items),
+            l.containsKey('plane')
+                ? DualGridPlane.values.firstWhere(
+                    (plane) => plane.name == l['plane'],
+                    orElse: () =>
+                        throw const FormatException('Unknown decoration plane'),
+                  )
+                : DualGridPlane.ground,
           ),
         );
       }
@@ -224,6 +289,7 @@ final class DualGridAsset {
         List.unmodifiable(brushes),
         Map.unmodifiable(images),
         List.unmodifiable(layers),
+        heights,
       );
     } catch (_) {
       for (final texture in decoded) {
@@ -277,4 +343,20 @@ double _number(_Object obj, String key, num min, num max) {
   final v = obj[key];
   if (v is num && v >= min && v <= max) return v.toDouble();
   throw FormatException('Invalid $key');
+}
+
+ui.Rect _occlusion(_Object obj) {
+  if (!obj.containsKey('occlusion')) return const ui.Rect.fromLTRB(0, 0, 1, 1);
+  final r = _list(obj['occlusion'], 4, min: 4);
+  if (!r.every((v) => v is num && v >= 0 && v <= 1) ||
+      r[0] >= r[2] ||
+      r[1] >= r[3]) {
+    throw const FormatException('Invalid occlusion bounds');
+  }
+  return ui.Rect.fromLTRB(
+    r[0].toDouble(),
+    r[1].toDouble(),
+    r[2].toDouble(),
+    r[3].toDouble(),
+  );
 }

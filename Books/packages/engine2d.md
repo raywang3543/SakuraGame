@@ -286,6 +286,30 @@ map.showDecorations = true;
 - **合成**。`setBrushVisible(index, visible)` 控制地形。最下方可见地形绘制 0 号瓦片，上层跳过 0 号并保留其他瓦片的透明度。装饰绘制在全部地形上方，按图片中心定位，保留缩放和水平翻转，裁切到地图边界。按名称设置显隐会影响所有同名装饰层，按索引可单独控制。总开关为 `showDecorations`。
 - **性能**。按层缓存绘制指令。原生端批量绘制地形，Web 端缓存逐格裁剪的图集绘制。连续改点时在下一次绘制前合并同一笔刷的更新。游戏可以通过角点、瓦片编号和 `asset.layers` 中的对象位置定义碰撞、寻路等玩法规则。
 
+### 角色与景物共同排序
+
+默认 `map.render` 会画完整地图。需要角色走到树木前后时，在地图本地坐标系中分两次画。可把 `renderGround` 的结果缓存到地表图。每帧根据可见范围调用 `map.depth.render`，最后画军旗、状态条和指令。避免在场景树中再次绘制同一地图。地图或地表层发生修改时，调用方也要更新自己的地表缓存。
+
+```dart
+void drawScene(ui.Canvas canvas, DualGridComponent map, ui.Rect view,
+    ui.Offset feet, void Function(ui.Canvas) drawSoldier,
+    void Function(ui.Canvas) drawOutline) {
+  map.renderGround(canvas);
+  map.depth.render(canvas, view, [
+    DualGridActor(
+      foot: feet,
+      bounds: const ui.Rect.fromLTWH(-12, -36, 24, 38),
+      draw: drawSoldier,
+      reveal: drawOutline,
+    ),
+  ]);
+}
+```
+
+- 示例里的 `ui` 指 `dart:ui`。地图像素坐标下，`foot` 是未投影的落脚位置，`bounds` 相对脚点，`view` 是投影后的可见矩形。绘制回调的原点已经移动到脚点并减去双线性采样的 `asset.elevationAt(foot)`。地表变形与输入反算由游戏按自己的相机投影处理。高度不改变碰撞或视野。
+- 地表先画，动态层与角色按脚点 Y 从小到大绘制，同高度的景物先于角色，角色保持提交顺序。前景最后画。`depth.query(view)` 按空间分区、可见性和投影边界筛选景物。`paintProp` 回调可以按需要调整景物绘法，调用 `prop.paint(canvas, opacity: opacity)` 保留翻转和透明度。
+- 只提交玩家可见的角色。为友方设置 `reveal`，引擎根据遮挡区域与角色边界的交叠程度淡化景物，并用景物原图的透明通道裁切提示。没有 `reveal` 的角色正常参与排序，不触发提示。字段取值见[地图编辑说明](../thirdParty/dualgridtiles.md#高度和动态遮挡)。
+
 ## 目录结构图
 
 ```text
