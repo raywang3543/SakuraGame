@@ -23,15 +23,18 @@ SakuraGame 工程按下表组织成品。从 `project/arts/` 复制到 `project/
 | 工具 | 成品相对路径示例 | 加载方式 |
 | --- | --- | --- |
 | [Material2D](../thirdParty/material2d.md) | `2d/sprites/materials/courtyard.png`、`2d/sprites/materials/courtyard_engine2d.png` | 使用 `AssetCategory.sprite`，用 `GameImageCache` 加载两张图片。按 [engine2d 光照示例](engine2d.md#法线贴图镜面高光与灯高)绘制底图，将合并贴图传给 `NormalSurface`。 |
-| [DualGridTiles](../thirdParty/dualgridtiles.md) | `2d/atlases/maps/forest.zip` | 复用 `AssetCategory.atlas` 构造路径，将完整的 `bundleKey` 传给 [DualGridAsset.load](engine2d.md#dualgrid-双网格地图)。ZIP 由地图加载器解包，不能交给图片缓存解码。 |
+| [DualGridTiles](../thirdParty/dualgridtiles.md) | `2d/atlases/maps/forest/map.json` | 复用 `AssetCategory.atlas` 构造路径，将完整的 `bundleKey` 传给 [DualGridAsset.load](engine2d.md#dualgrid-双网格地图)。地图加载器按清单中的相对路径读取独立 PNG 或无损 WebP。 |
 
-将实际使用的子目录或文件合并到 GameAsset 的 `pubspec.yaml`，保留其他声明。示例中的地图资源键为 `packages/game_asset/assets/2d/atlases/maps/forest.zip`。包内的地图清单和 PNG 随 ZIP 一起发布，无需单独登记。
+将实际使用的子目录或文件合并到 GameAsset 的 `pubspec.yaml`，保留其他声明。示例中的地图资源键为 `packages/game_asset/assets/2d/atlases/maps/forest/map.json`。目录模式需登记各个图片子目录。没有装饰素材时可省略 `decorations/`。如果选择导出 ZIP，只需登记该 ZIP 并传入它的资源键。
 
 ```yaml
 flutter:
   assets:
     - assets/2d/sprites/materials/
-    - assets/2d/atlases/maps/forest.zip
+    - assets/2d/atlases/maps/forest/map.json
+    - assets/2d/atlases/maps/forest/tilesets/
+    - assets/2d/atlases/maps/forest/decorations/
+    - assets/2d/atlases/maps/forest/lighting/
 ```
 
 ### 加载、缓存与资源所有权

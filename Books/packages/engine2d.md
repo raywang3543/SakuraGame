@@ -210,10 +210,10 @@ uv run --no-project --with-requirements "$S/requirements.txt" python "$S/scripts
 
 导出含烘焙光照的地图包后，`asset.lighting` 提供环境光遮蔽 `ao`、静态投影 `shadow` 和裁边后的逻辑矩形 `bounds`。两张图均以透明度表示遮蔽强度。渲染时将 `bounds` 按地表的平移和缩放换算到世界坐标，分别采样两张图，再叠加动态光源。`DualGridComponent` 不会自动合成遮罩。无烘焙数据的地图和可编辑工程返回 `null`。两张图随 `asset.dispose()` 一起释放。
 
-在 [DualGridTiles](../thirdParty/dualgridtiles.md) 中选择「导出 → 游戏资源包 ZIP」。SakuraGame 工程按 [GameAsset 目录约定](GameAsset.md#2d-材质与地图资源)登记 ZIP。导入 `package:game_asset/game_asset.dart` 与 `package:kinetic_engine_2d/dual_grid.dart`，在游戏的 `onLoad()` 中加载地图。
+在 [DualGridTiles](../thirdParty/dualgridtiles.md) 中选择「导出 → 游戏资源文件夹」。SakuraGame 工程按 [GameAsset 目录约定](GameAsset.md#2d-材质与地图资源)登记清单和贴图子目录。导入 `package:game_asset/game_asset.dart` 与 `package:kinetic_engine_2d/dual_grid.dart`，在游戏的 `onLoad()` 中加载地图。
 
 ```dart
-final ref = AssetRef(AssetCategory.atlas, 'maps/forest.zip');
+final ref = AssetRef(AssetCategory.atlas, 'maps/forest/map.json');
 final asset = await DualGridAsset.load(ref.bundleKey);
 final map = DualGridComponent(asset: asset, priority: -100);
 await world.add(map);
@@ -266,8 +266,8 @@ class DesertGame extends EngineGame {
 
 ### 加载方式和生命周期
 
-- **ZIP**。直接传入 ZIP 的资源键。通过 `archive` 在内存中读取根目录的 `map.json` 和 PNG，无需写入文件系统。
-- **解压目录**。若希望单独替换图片，可以传入 `assets/maps/desert/map.json`。将清单和子目录 `assets/maps/desert/tilesets/`、`assets/maps/desert/decorations/` 分别加入 Flutter 的资源声明。没有装饰素材时省略后者。路径以清单所在目录为基准。
+- **ZIP**。直接传入 ZIP 的资源键。通过 `archive` 在内存中读取根目录的 `map.json` 及 PNG、WebP 图片，无需写入文件系统。
+- **地图文件夹**。游戏可以直接传入 `assets/maps/desert/map.json`。将清单和子目录 `assets/maps/desert/tilesets/`、`assets/maps/desert/lighting/`、`assets/maps/desert/decorations/` 分别加入 Flutter 的资源声明。没有装饰素材时省略后者。引擎每批并行读取至多六张图片，并按清单顺序绘制。路径以清单所在目录为基准。地形、装饰和两张光照遮罩都可以使用 PNG 或静态 WebP。按清单中的完整文件名读取，包括名为 `assets[].png` 的装饰路径。读取时先校验文件格式与图像尺寸，再交给 Flutter 解码。
 - **工程 JSON**。直接传入编辑器「保存」生成的 `DualGridTiles` v2 工程，图集和装饰从内嵌 PNG 读取。旧版 v1 工程需先用编辑器打开后另存。仅含装饰的 JSON 无法独立生成地图。
 - **资源所有权**。`DualGridAsset.load` 默认使用 `rootBundle`，可传入 `bundle` 指定 `AssetBundle`。多个组件可以共享同一份资源。组件卸载时释放本地绘制缓存，最后一个使用者移除后由调用方释放资源。
 

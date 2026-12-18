@@ -103,7 +103,7 @@ final class DualGridAsset {
         (data[b] * (1 - u) + data[b + 1] * u) * v;
   }
 
-  /// Loads an editor ZIP, an extracted map.json, or a self-contained v2 project.
+  /// Loads an editor ZIP, a directory map.json, or a self-contained v2 project.
   /// Relative paths resolve only inside the selected bundle directory or ZIP.
   static Future<DualGridAsset> load(String key, {AssetBundle? bundle}) async {
     final source = bundle ?? rootBundle;
@@ -195,13 +195,13 @@ final class DualGridAsset {
       if (value is! String) {
         throw const FormatException('Invalid image reference');
       }
-      final Uint8List png;
+      final Uint8List encoded;
       if (embedded) {
         const prefix = 'data:image/png;base64,';
         if (!value.startsWith(prefix)) {
           throw const FormatException('Expected embedded PNG');
         }
-        png = base64Decode(value.substring(prefix.length));
+        encoded = base64Decode(value.substring(prefix.length));
       } else {
         final folder = maskSize != null
             ? 'lighting/'
@@ -209,28 +209,24 @@ final class DualGridAsset {
             ? 'tilesets/'
             : 'decorations/';
         if (!value.startsWith(folder) ||
-            !RegExp(r'^[a-zA-Z0-9_-]+\.png$')
+            !RegExp(r'^[a-zA-Z0-9_-]+\.(?:png|webp)$')
                 .hasMatch(value.substring(folder.length))) {
-          throw FormatException('Invalid relative PNG path: $value');
+          throw FormatException('Invalid relative image path: $value');
         }
-        png = await read(value);
+        encoded = await read(value);
       }
-      final header = ByteData.sublistView(png);
-      if (png.length >
-              (maskSize != null
-                      ? 72
-                      : atlas
-                      ? 20
-                      : 5) *
-                  1024 *
-                  1024 ||
-          png.length < 24 ||
-          header.getUint32(0) != 0x89504e47 ||
-          header.getUint32(4) != 0x0d0a1a0a ||
-          header.getUint32(12) != 0x49484452) {
-        throw const FormatException('Expected a PNG with IHDR');
+      final maxMiB = maskSize != null
+          ? 72
+          : atlas
+          ? 20
+          : 5;
+      if (encoded.length > maxMiB * 1024 * 1024) {
+        throw const FormatException('DualGrid image exceeds its size limit');
       }
-      final w = header.getUint32(16), h = header.getUint32(20);
+      final (w, h) = _imageSize(
+        encoded,
+        webp: !embedded && value.endsWith('.webp'),
+      );
       if (maskSize != null
           ? (w, h) != maskSize
           : tilePixels != null
@@ -240,11 +236,15 @@ final class DualGridAsset {
                 w > 512 ||
                 h > 512 ||
                 (pixels += w * h) > 8388608) {
-        throw FormatException('Invalid DualGrid PNG dimensions: $w × $h');
+        throw FormatException('Invalid DualGrid image dimensions: $w × $h');
       }
-      final codec = await ui.instantiateImageCodec(png);
+      final codec = await ui.instantiateImageCodec(encoded);
       try {
         final result = (await codec.getNextFrame()).image;
+        if (result.width != w || result.height != h) {
+          result.dispose();
+          throw const FormatException('Unexpected decoded image dimensions');
+        }
         decoded.add(result);
         return result;
       } finally {
@@ -252,9 +252,26 @@ final class DualGridAsset {
       }
     }
 
+    // Bound concurrent requests for a loose folder of images. Future.wait
+    // preserves painter order and drains each batch before disposal on error.
+    Future<List<T>> batch<T>(
+      List<dynamic> items,
+      Future<T> Function(Object?) decode,
+    ) async {
+      final results = <T>[];
+      const parallel = 6;
+      for (var i = 0; i < items.length; i += parallel) {
+        results.addAll(
+          await Future.wait(items.skip(i).take(parallel).map(decode)),
+        );
+      }
+      return results;
+    }
+
     try {
-      final brushes = <DualGridBrush>[];
-      for (final raw in _list(map['brushes'], 32, min: 1)) {
+      final brushes = await batch(_list(map['brushes'], 32, min: 1), (
+        raw,
+      ) async {
         final b = _object(raw);
         final points = Uint8List((width + 1) * (height + 1));
         var i = 0;
@@ -266,34 +283,33 @@ final class DualGridAsset {
             points[i++] = v;
           }
         }
-        brushes.add(
-          DualGridBrush._(
-            _text(b, 'name'),
-            _flag(b, 'visible'),
-            points.asUnmodifiableView(),
-            await image(
-              b['atlas'],
-              tilePixels: b.containsKey('tilePixels')
-                  ? _integer(b, 'tilePixels', 8, 512)
-                  : size,
-            ),
-            switch (b['filter'] ?? 'nearest') {
-              'nearest' => ui.FilterQuality.none,
-              'linear' => ui.FilterQuality.low,
-              _ => throw const FormatException('Invalid tile filter'),
-            },
+        return DualGridBrush._(
+          _text(b, 'name'),
+          _flag(b, 'visible'),
+          points.asUnmodifiableView(),
+          await image(
+            b['atlas'],
+            tilePixels: b.containsKey('tilePixels')
+                ? _integer(b, 'tilePixels', 8, 512)
+                : size,
           ),
+          switch (b['filter'] ?? 'nearest') {
+            'nearest' => ui.FilterQuality.none,
+            'linear' => ui.FilterQuality.low,
+            _ => throw const FormatException('Invalid tile filter'),
+          },
         );
-      }
-      final images = <String, ui.Image>{};
-      for (final raw in _list(map['assets'], 128)) {
+      });
+      final ids = <String>{};
+      final entries = await batch(_list(map['assets'], 128), (raw) async {
         final a = _object(raw);
         final id = _text(a, 'id');
-        if (images.containsKey(id)) {
+        if (!ids.add(id)) {
           throw FormatException('Duplicate asset: $id');
         }
-        images[id] = await image(a['png']);
-      }
+        return MapEntry(id, await image(a['png']));
+      });
+      final images = Map<String, ui.Image>.fromEntries(entries);
       final layers = <DualGridLayer>[];
       var remaining = 100000;
       for (final raw in _list(map['layers'], 64)) {
@@ -353,11 +369,11 @@ final class DualGridAsset {
             'Invalid DualGrid lighting bounds or masks',
           );
         }
-        lighting = DualGridLighting._(
-          await image(info['ao'], maskSize: pixels),
-          await image(info['shadow'], maskSize: pixels),
-          bounds,
-        );
+        final masks = await Future.wait([
+          image(info['ao'], maskSize: pixels),
+          image(info['shadow'], maskSize: pixels),
+        ]);
+        lighting = DualGridLighting._(masks.first, masks.last, bounds);
       }
       return DualGridAsset._(
         _text(map, 'name'),
@@ -389,6 +405,56 @@ final class DualGridAsset {
       image.dispose();
     }
   }
+}
+
+// Check dimensions before allocating textures, including on Flutter Web
+// where ImageDescriptor.width and height are unavailable for encoded data.
+(int, int) _imageSize(Uint8List bytes, {required bool webp}) {
+  final data = ByteData.sublistView(bytes);
+  if (!webp) {
+    if (bytes.length < 24 ||
+        data.getUint32(0) != 0x89504e47 ||
+        data.getUint32(4) != 0x0d0a1a0a ||
+        data.getUint32(12) != 0x49484452) {
+      throw const FormatException('Expected a PNG with IHDR');
+    }
+    return (data.getUint32(16), data.getUint32(20));
+  }
+  if (bytes.length < 20 ||
+      data.getUint32(0) != 0x52494646 || // RIFF
+      data.getUint32(4, Endian.little) != bytes.length - 8 ||
+      data.getUint32(8) != 0x57454250) {
+    // WEBP
+    throw const FormatException('Expected a WebP container');
+  }
+  final length = data.getUint32(16, Endian.little);
+  if (length > bytes.length - 20) {
+    throw const FormatException('Truncated WebP chunk');
+  }
+  switch (data.getUint32(12)) {
+    case 0x5650384c: // VP8L, two packed 14-bit dimensions minus one.
+      if (length >= 5 && bytes[20] == 0x2f && (bytes[24] & 0xe0) == 0) {
+        final bits = data.getUint32(21, Endian.little);
+        return ((bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1);
+      }
+    case 0x56503858: // VP8X, static images only.
+      if (length == 10 && (bytes[20] & 2) == 0) {
+        int size(int i) =>
+            1 + data.getUint16(i, Endian.little) + (bytes[i + 2] << 16);
+        return (size(24), size(27));
+      }
+    case 0x56503820: // VP8 keyframe.
+      if (length >= 10 &&
+          bytes[23] == 0x9d &&
+          bytes[24] == 1 &&
+          bytes[25] == 0x2a) {
+        return (
+          data.getUint16(26, Endian.little) & 0x3fff,
+          data.getUint16(28, Endian.little) & 0x3fff,
+        );
+      }
+  }
+  throw const FormatException('Invalid or unsupported WebP image');
 }
 
 typedef _Object = Map<String, dynamic>;

@@ -6,6 +6,24 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetic_engine_2d/dual_grid.dart';
 
+class _TrackedBundle extends _Bundle {
+  _TrackedBundle(super.files);
+  int active = 0, peak = 0;
+  @override
+  Future<ByteData> load(String key) async {
+    active++;
+    if (active > peak) peak = active;
+    try {
+      await Future<void>.delayed(
+        Duration(milliseconds: key.endsWith('0.png') ? 12 : 1),
+      );
+      return await super.load(key);
+    } finally {
+      active--;
+    }
+  }
+}
+
 class _Bundle extends CachingAssetBundle {
   _Bundle(this.files);
   final Map<String, Uint8List> files;
@@ -109,6 +127,83 @@ void main() {
         }),
       );
 
+  test('PNG and lossless WebP share a map in folders and ZIPs', () async {
+    final data = _manifest();
+    data['brushes'][0]['atlas'] = 'tilesets/base.webp';
+    data['assets'][0]['png'] = 'decorations/a.webp';
+    data['lighting'] = {
+      'width': 12,
+      'height': 12,
+      'inset': 3,
+      'ao': 'lighting/ao.webp',
+      'shadow': 'lighting/shadow.png',
+    };
+    // Static VP8L with alpha at 32, 2 and 12 pixels respectively.
+    final mixed = {
+      'map.json': utf8.encode(jsonEncode(data)),
+      'tilesets/base.webp': base64Decode(
+        'UklGRh4AAABXRUJQVlA4TBEAAAAvH8AHEAdQxFpVtaqBiOh/AAA=',
+      ),
+      'tilesets/road.png': files['tilesets/road.png']!,
+      'decorations/a.webp': base64Decode(
+        'UklGRh4AAABXRUJQVlA4TBEAAAAvAUAAEAdQxFpVtaqBiOh/AAA=',
+      ),
+      'lighting/ao.webp': base64Decode(
+        'UklGRh4AAABXRUJQVlA4TBEAAAAvC8ACEAdQxFpVtaqBiOh/AAA=',
+      ),
+      'lighting/shadow.png': await _png(12, const Color(0x55000000)),
+    };
+    final archive = Archive();
+    for (final e in mixed.entries) {
+      archive.addFile(ArchiveFile.bytes(e.key, e.value));
+    }
+    for (final key in ['map.json', 'compressed.zip']) {
+      final asset = await DualGridAsset.load(
+        key,
+        bundle: _Bundle({
+          ...mixed,
+          'compressed.zip': ZipEncoder().encodeBytes(archive),
+        }),
+      );
+      addTearDown(asset.dispose);
+      expect(asset.brushes.first.atlas.width, 32);
+      expect(asset.images['a']!.height, 2);
+      expect(asset.lighting!.ao.width, 12);
+      final bytes = (await asset.lighting!.ao.toByteData())!;
+      expect(bytes.getUint8(3), 170);
+    }
+  });
+
+  test(
+    'WebP checks path, container type, lengths and size before decoding',
+    () async {
+      final data = _manifest();
+      data['brushes'][0]['atlas'] = 'tilesets/base.webp';
+      final tiny = base64Decode(
+        'UklGRh4AAABXRUJQVlA4TBEAAAAvAUAAEAdQxFpVtaqBiOh/AAA=',
+      );
+      Future<DualGridAsset> open(Uint8List bytes) => DualGridAsset.load(
+        'map.json',
+        bundle: _Bundle({
+          ...files,
+          'map.json': utf8.encode(jsonEncode(data)),
+          'tilesets/base.webp': bytes,
+        }),
+      );
+      for (final bad in [
+        files['tilesets/base.png']!,
+        tiny,
+        tiny.sublist(0, 18),
+        Uint8List.fromList(tiny)..[16] = 255,
+        Uint8List.fromList(tiny)..[20] = 0,
+      ]) {
+        await expectLater(open(bad), throwsFormatException);
+      }
+      data['brushes'][0]['atlas'] = 'tilesets/../base.webp';
+      await expectLater(open(tiny), throwsFormatException);
+    },
+  );
+
   test(
     'lighting masks share a cropped logical rectangle and asset lifetime',
     () async {
@@ -151,6 +246,25 @@ void main() {
       }
     },
   );
+
+  test('directory loads are bounded and preserve manifest ordering', () async {
+    final data = _manifest();
+    final names = ['a', for (int i = 0; i < 14; i++) 'tree$i'];
+    data['assets'] = [
+      for (final id in names) {'id': id, 'png': 'decorations/$id.png'},
+    ];
+    final bundle = _TrackedBundle({
+      ...files,
+      'map.json': utf8.encode(jsonEncode(data)),
+      for (final id in names)
+        'decorations/$id.png': files['decorations/a.png']!,
+    });
+    final asset = await DualGridAsset.load('map.json', bundle: bundle);
+    addTearDown(asset.dispose);
+    expect(asset.images.keys, orderedEquals(names));
+    expect(bundle.peak, inInclusiveRange(2, 6));
+    expect(bundle.active, 0);
+  });
 
   test('source texels, filter and logical grid are independent', () async {
     final data = _manifest()..['size'] = 48;
