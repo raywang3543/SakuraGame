@@ -109,6 +109,49 @@ void main() {
         }),
       );
 
+  test(
+    'lighting masks share a cropped logical rectangle and asset lifetime',
+    () async {
+      final data = _manifest();
+      final info = <String, dynamic>{
+        'width': 12,
+        'height': 12,
+        'inset': 3,
+        'ao': 'lighting/ao.png',
+        'shadow': 'lighting/shadow.png',
+      };
+      data['lighting'] = info;
+      final mask = await _png(12, const Color(0x55000000));
+      Future<DualGridAsset> open() => DualGridAsset.load(
+        'map.json',
+        bundle: _Bundle({
+          ...files,
+          'map.json': utf8.encode(jsonEncode(data)),
+          'lighting/ao.png': mask,
+          'lighting/shadow.png': mask,
+        }),
+      );
+      final asset = await open();
+      final light = asset.lighting!;
+      expect(light.bounds, const Rect.fromLTWH(3, 3, 10, 10));
+      expect(light.ao.width, 12);
+      expect(light.shadow.height, 12);
+      asset.dispose();
+      expect(light.ao.debugDisposed, isTrue);
+      expect(light.shadow.debugDisposed, isTrue);
+      for (final (key, value) in <(String, Object)>[
+        ('inset', 8),
+        ('width', 11),
+        ('shadow', 'lighting/ao.png'),
+        ('ao', 'lighting/../other.png'),
+        ('ao', 'decorations/a.png'),
+      ]) {
+        data['lighting'] = {...info, key: value};
+        await expectLater(open(), throwsFormatException);
+      }
+    },
+  );
+
   test('source texels, filter and logical grid are independent', () async {
     final data = _manifest()..['size'] = 48;
     data['brushes'][0].addAll({'tilePixels': 192, 'filter': 'linear'});

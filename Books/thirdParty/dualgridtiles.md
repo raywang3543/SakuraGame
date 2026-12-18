@@ -38,12 +38,29 @@ pnpm install --frozen-lockfile
 | 保存或导出项 | MCP `format` | 内容与用途 |
 | --- | --- | --- |
 | 保存工程 JSON | `project` | `DualGridTiles` v2，包含全部笔刷、网格、内嵌 PNG、图层及对象。可读入 v1 工程并另存为 v2。 |
-| 游戏资源包 ZIP | `package` | 根目录的 `map.json` 使用 `DualGridMap` v1，引用 `tilesets/` 中的图集和 `decorations/` 中的装饰 PNG。保留原分辨率、过滤方式与隐藏层，省略编辑锁和笔刷直径。 |
+| 游戏资源包 ZIP | `package` | 根目录的 `map.json` 使用 `DualGridMap` v1，引用 `tilesets/` 中的图集和 `decorations/` 中的装饰 PNG。保留原分辨率、过滤方式与隐藏层，省略编辑锁和笔刷直径。自动生成 `lighting/` 下的两张遮罩。 |
+| 环境光遮蔽、静态投影 PNG | `ao`、`shadow` | 分别导出 AO 或静态投影，与游戏资源包使用相同的参数。 |
 | 地图 PNG | `map` | 按逻辑像素尺寸合成可见地形和装饰，排除辅助网格、选框与视图缩放。 |
 | 装饰数据 JSON | `decor` | `DualGridDecorations` v1，含装饰素材、图层、显隐和对象变换，不含地形。 |
 | 当前图集 PNG | `atlas` | 当前地形笔刷的 16 块瓦片，保留透明通道。 |
 | 当前瓦片编号 CSV | `tiles` | 当前笔刷各格的 0–15 编号，W 列、H 行，无表头。 |
 | 当前数据网格 CSV | `data` | 当前笔刷各角点的 0 或 1，W+1 列、H+1 行，无表头。 |
+
+### 光照烘焙
+
+在地图编辑的「光照烘焙」中设置投影方向、影长倍率、两种强度、输出尺寸和裁边。预览会分别显示两张遮罩。选择「导出 → 游戏资源包 ZIP」时，编辑器会用当前工程重新烘焙两张黑色透明 PNG。透明度越高，遮蔽越强。预览、保存工程和单独导出 PNG 均非打包的前置步骤。
+
+- `lighting/ao.png` 记录环境光遮蔽（AO）。烘焙器采样角点高度，并由景物的透明轮廓估算脚点附近的遮蔽，适合压暗地形凹处和景物根部。
+- `lighting/shadow.png` 记录沿指定方向的地形和景物投影。方向从向右的 0° 顺时针计算，90° 表示向下。改变方向不会改变 AO。
+- 只有开启装饰显示时，可见的 `depth` 和 `foreground` 层才会参与景物烘焙。`ground` 层用于纸纹、水纹等贴地笔触。旧工程中未指定类型的装饰层默认贴地。平坦地图上如果只有贴地装饰，两张遮罩均为透明。
+- 工程 JSON 仅保存 `lighting` 参数。导出的 `map.json` 还会在 `lighting.ao` 和 `lighting.shadow` 中记录相对路径。`width`、`height` 分别为 1 至 4096 像素，默认匹配地图逻辑尺寸。`inset` 从四边各裁去相同数量的逻辑像素，默认为 0。游戏应将遮罩对齐到裁边后的地表范围，在动态光源之前合成。运行时移动景物不会自动改变已烘焙的遮罩。
+- MCP 的 `create_project` 可传入 `lighting`。用 `apply_operations` 的 `lighting` 操作更新参数，再通过 `export_map` 的 `package` 格式打包。`angle` 范围为 0 至 360，`length` 为 0 至 4，`aoStrength` 和 `shadowStrength` 为 0 至 1，界面以百分比显示强度。以下操作适用于地图四周各多半个 48 单位逻辑格的芦汀泽。
+
+```json
+{"type":"lighting","width":2070,"height":2050,"inset":24,"angle":33,"length":0.83,"aoStrength":0.25,"shadowStrength":0.26}
+```
+
+### 在游戏中加载
 
 接入 SakuraGame 时，将 [desert.zip](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/examples/desert.zip) 复制到 Flutter 应用的 `assets/maps/`，在应用的 `pubspec.yaml` 中将 `assets/maps/desert.zip` 加入 `flutter.assets`。导入 `package:kinetic_engine_2d/dual_grid.dart` 后，在游戏的 `onLoad()` 中加载地图。也可以使用 [islands.zip](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/examples/islands.zip) 测试多层地形。[资源加载器](../../Templates/project/packages/engine2d/lib/src/dual_grid/asset.dart) · [地图组件](../../Templates/project/packages/engine2d/lib/src/dual_grid/component.dart)
 

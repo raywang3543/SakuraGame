@@ -52,6 +52,16 @@ final class DualGridLayer {
   final List<DualGridDecoration> items;
 }
 
+/// Two black alpha masks in the same projected map coordinates. [bounds]
+/// is measured in logical editor units after applying the configured inset.
+/// Both images are owned by the parent [DualGridAsset].
+final class DualGridLighting {
+  DualGridLighting._(this.ao, this.shadow, this.bounds);
+
+  final ui.Image ao, shadow;
+  final ui.Rect bounds;
+}
+
 /// Owns decoded textures. Call [dispose] after removing all maps using this asset.
 final class DualGridAsset {
   DualGridAsset._(
@@ -64,6 +74,7 @@ final class DualGridAsset {
     this.images,
     this.layers,
     this._heights,
+    this.lighting,
   );
   final String name;
   final int width, height, tileSize;
@@ -71,6 +82,9 @@ final class DualGridAsset {
   final List<DualGridBrush> brushes;
   final Map<String, ui.Image> images;
   final List<DualGridLayer> layers;
+
+  /// Baked on package export. Editable projects contain settings only.
+  final DualGridLighting? lighting;
 
   final Int16List? _heights;
   bool get hasElevation => _heights != null;
@@ -103,17 +117,17 @@ final class DualGridAsset {
       try {
         Uint8List entry(String name) {
           final file = archive.find(name);
+          final limit = name == 'map.json'
+              ? 96
+              : name.startsWith('lighting/')
+              ? 72
+              : name.startsWith('tilesets/')
+              ? 20
+              : 5;
           if (file == null ||
               !file.isFile ||
               file.isSymbolicLink ||
-              file.size >
-                  (name == 'map.json'
-                          ? 96
-                          : name.startsWith('tilesets/')
-                          ? 20
-                          : 5) *
-                      1024 *
-                      1024) {
+              file.size > limit * 1024 * 1024) {
             throw FormatException('Missing or invalid ZIP entry: $name');
           }
           // A stored ZIP member can be a view into the whole archive.
@@ -172,7 +186,11 @@ final class DualGridAsset {
     }
     final decoded = <ui.Image>[];
     var pixels = 0, atlasPixels = 0;
-    Future<ui.Image> image(Object? value, {int? tilePixels}) async {
+    Future<ui.Image> image(
+      Object? value, {
+      int? tilePixels,
+      (int, int)? maskSize,
+    }) async {
       final atlas = tilePixels != null;
       if (value is! String) {
         throw const FormatException('Invalid image reference');
@@ -185,7 +203,11 @@ final class DualGridAsset {
         }
         png = base64Decode(value.substring(prefix.length));
       } else {
-        final folder = atlas ? 'tilesets/' : 'decorations/';
+        final folder = maskSize != null
+            ? 'lighting/'
+            : atlas
+            ? 'tilesets/'
+            : 'decorations/';
         if (!value.startsWith(folder) ||
             !RegExp(r'^[a-zA-Z0-9_-]+\.png$')
                 .hasMatch(value.substring(folder.length))) {
@@ -194,7 +216,14 @@ final class DualGridAsset {
         png = await read(value);
       }
       final header = ByteData.sublistView(png);
-      if (png.length > (atlas ? 20 : 5) * 1024 * 1024 ||
+      if (png.length >
+              (maskSize != null
+                      ? 72
+                      : atlas
+                      ? 20
+                      : 5) *
+                  1024 *
+                  1024 ||
           png.length < 24 ||
           header.getUint32(0) != 0x89504e47 ||
           header.getUint32(4) != 0x0d0a1a0a ||
@@ -202,7 +231,9 @@ final class DualGridAsset {
         throw const FormatException('Expected a PNG with IHDR');
       }
       final w = header.getUint32(16), h = header.getUint32(20);
-      if (tilePixels != null
+      if (maskSize != null
+          ? (w, h) != maskSize
+          : tilePixels != null
           ? w != tilePixels * 4 || h != w || (atlasPixels += w * h) > 33554432
           : w < 1 ||
                 h < 1 ||
@@ -303,6 +334,31 @@ final class DualGridAsset {
           ),
         );
       }
+      DualGridLighting? lighting;
+      if (!embedded && map.containsKey('lighting')) {
+        final info = _object(map['lighting']);
+        final pixels = (
+          _integer(info, 'width', 1, 4096),
+          _integer(info, 'height', 1, 4096),
+        );
+        final inset = _number(info, 'inset', 0, 2048);
+        final bounds = ui.Rect.fromLTWH(
+          0,
+          0,
+          (width * size).toDouble(),
+          (height * size).toDouble(),
+        ).deflate(inset);
+        if (bounds.isEmpty || info['ao'] == info['shadow']) {
+          throw const FormatException(
+            'Invalid DualGrid lighting bounds or masks',
+          );
+        }
+        lighting = DualGridLighting._(
+          await image(info['ao'], maskSize: pixels),
+          await image(info['shadow'], maskSize: pixels),
+          bounds,
+        );
+      }
       return DualGridAsset._(
         _text(map, 'name'),
         width,
@@ -313,6 +369,7 @@ final class DualGridAsset {
         Map.unmodifiable(images),
         List.unmodifiable(layers),
         heights,
+        lighting,
       );
     } catch (_) {
       for (final texture in decoded) {
@@ -323,6 +380,8 @@ final class DualGridAsset {
   }
 
   void dispose() {
+    lighting?.ao.dispose();
+    lighting?.shadow.dispose();
     for (final brush in brushes) {
       brush.atlas.dispose();
     }
