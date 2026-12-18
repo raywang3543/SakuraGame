@@ -7,11 +7,15 @@ import 'package:flutter/services.dart' show AssetBundle, rootBundle;
 
 /// A row-major (width + 1) × (height + 1) corner grid and its 4 × 4 atlas.
 final class DualGridBrush {
-  DualGridBrush._(this.name, this.visible, this.data, this.atlas);
+  DualGridBrush._(this.name, this.visible, this.data, this.atlas, this.filter);
   final String name;
   final bool visible;
   final Uint8List data;
   final ui.Image atlas;
+
+  /// Source texels per tile. Map geometry uses [DualGridAsset.tileSize].
+  int get tilePixels => atlas.width ~/ 4;
+  final ui.FilterQuality filter;
 }
 
 final class DualGridDecoration {
@@ -102,7 +106,14 @@ final class DualGridAsset {
           if (file == null ||
               !file.isFile ||
               file.isSymbolicLink ||
-              file.size > (name == 'map.json' ? 96 : 5) * 1024 * 1024) {
+              file.size >
+                  (name == 'map.json'
+                          ? 96
+                          : name.startsWith('tilesets/')
+                          ? 20
+                          : 5) *
+                      1024 *
+                      1024) {
             throw FormatException('Missing or invalid ZIP entry: $name');
           }
           // A stored ZIP member can be a view into the whole archive.
@@ -160,8 +171,9 @@ final class DualGridAsset {
       }
     }
     final decoded = <ui.Image>[];
-    var pixels = 0;
-    Future<ui.Image> image(Object? value, {bool atlas = false}) async {
+    var pixels = 0, atlasPixels = 0;
+    Future<ui.Image> image(Object? value, {int? tilePixels}) async {
+      final atlas = tilePixels != null;
       if (value is! String) {
         throw const FormatException('Invalid image reference');
       }
@@ -182,15 +194,16 @@ final class DualGridAsset {
         png = await read(value);
       }
       final header = ByteData.sublistView(png);
-      if (png.length < 24 ||
+      if (png.length > (atlas ? 20 : 5) * 1024 * 1024 ||
+          png.length < 24 ||
           header.getUint32(0) != 0x89504e47 ||
           header.getUint32(4) != 0x0d0a1a0a ||
           header.getUint32(12) != 0x49484452) {
         throw const FormatException('Expected a PNG with IHDR');
       }
       final w = header.getUint32(16), h = header.getUint32(20);
-      if (atlas
-          ? w != size * 4 || h != size * 4
+      if (tilePixels != null
+          ? w != tilePixels * 4 || h != w || (atlasPixels += w * h) > 33554432
           : w < 1 ||
                 h < 1 ||
                 w > 512 ||
@@ -227,7 +240,17 @@ final class DualGridAsset {
             _text(b, 'name'),
             _flag(b, 'visible'),
             points.asUnmodifiableView(),
-            await image(b['atlas'], atlas: true),
+            await image(
+              b['atlas'],
+              tilePixels: b.containsKey('tilePixels')
+                  ? _integer(b, 'tilePixels', 8, 512)
+                  : size,
+            ),
+            switch (b['filter'] ?? 'nearest') {
+              'nearest' => ui.FilterQuality.none,
+              'linear' => ui.FilterQuality.low,
+              _ => throw const FormatException('Invalid tile filter'),
+            },
           ),
         );
       }

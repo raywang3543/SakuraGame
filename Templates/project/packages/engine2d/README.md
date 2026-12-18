@@ -10,6 +10,8 @@
 
 ## DualGrid 双网格地图
 
+`asset.tileSize` 控制逻辑坐标。每支笔刷独立使用 `tilePixels` 和 `filter`，分别记录瓦片像素边长与最近邻或线性过滤方式。可用同一个 48 单位的逻辑格显示 12 像素的像素画或 192 像素的手绘图。缓存 `renderGround` 的结果时，按 `groundRevision` 判断是否需要重绘。
+
 导入 `package:kinetic_engine_2d/dual_grid.dart`。在游戏应用中注册 [示例 ZIP](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/examples/desert.zip)，用 `final asset = await DualGridAsset.load('assets/maps/desert.zip');` 加载，再调用 `world.add(DualGridComponent(asset: asset));`。同一接口也接受解压后的 `map.json` 和内嵌图片的 v2 工程。组件之间可以共享贴图，地形修改和显隐各自独立。移除所有引用后调用一次 `asset.dispose()`。
 
 参见 [接入示例和运行时 API](../../../../Books/packages/engine2d.md#dualgrid-双网格地图) 和 [回归测试](test/dual_grid_test.dart)。

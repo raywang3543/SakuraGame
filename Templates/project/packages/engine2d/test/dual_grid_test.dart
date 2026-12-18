@@ -109,6 +109,40 @@ void main() {
         }),
       );
 
+  test('source texels, filter and logical grid are independent', () async {
+    final data = _manifest()..['size'] = 48;
+    data['brushes'][0].addAll({'tilePixels': 192, 'filter': 'linear'});
+    data['brushes'][1].addAll({'tilePixels': 12, 'filter': 'nearest'});
+    final asset = await DualGridAsset.load(
+      'map.json',
+      bundle: _Bundle({
+        ...files,
+        'map.json': utf8.encode(jsonEncode(data)),
+        'tilesets/base.png': await _png(768, const Color(0xffff0000)),
+        'tilesets/road.png': await _png(48, const Color(0xff00ff00)),
+      }),
+    );
+    addTearDown(asset.dispose);
+    final map = DualGridComponent(asset: asset)..showDecorations = false;
+    addTearDown(map.onRemove);
+    expect((map.width, map.height), (96, 96));
+    expect(asset.brushes.first.tilePixels, 192);
+    expect(asset.brushes.first.filter, FilterQuality.low);
+    expect(asset.brushes.last.tilePixels, 12);
+    expect(asset.brushes.last.filter, FilterQuality.none);
+    final revision = map.groundRevision;
+    expect((await _pixels(map))(4, 4), 0x0000ffff);
+    map.setTerrain(1, 0, 1);
+    expect(map.getTileId(0, 0), 2);
+    expect(map.groundRevision, revision + 1);
+    expect((await _pixels(map))(4, 4), 0xff0000ff);
+    map.setTerrain(1, 0, 1, brush: 1);
+    expect((await _pixels(map))(4, 4), 0x00ff00ff);
+    map.setBrushVisible(1, false);
+    expect((await _pixels(map))(4, 4), 0xff0000ff);
+    expect(map.groundRevision, revision + 3);
+  });
+
   test(
     'height interpolation clamps at edges, legacy maps remain flat',
     () async {
@@ -388,6 +422,9 @@ void main() {
         (p) => p['brushes'][0]['data'].removeLast(),
         (p) => p['brushes'][0]['atlas'] = 'tilesets/../base.png',
         (p) => p['size'] = 16,
+        (p) => p['brushes'][0]['tilePixels'] = 192,
+        (p) => p['brushes'][0]['tilePixels'] = 513,
+        (p) => p['brushes'][0]['filter'] = 'typo',
         (p) => p['layers'][0]['items'][0]['assetId'] = 'missing',
         (p) => p['layers'][0]['items'][0]['scale'] = 0,
       ]) {

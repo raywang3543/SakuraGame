@@ -30,16 +30,16 @@ pnpm install --frozen-lockfile
 ## 使用方法
 
 1. 启动后默认为空工程。点击 **打开** 选择 [赤砂峡谷工程](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/examples/desert.json) 体验单层地形和两层装饰，或打开 [松风群岛工程](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/examples/islands.json) 查看小径如何叠加到草地上。
-2. 从头制作时，点击 **新建** 设置名称和地图宽高，再点 **选择 PNG 图集**，例如导入 [沙漠图集](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/examples/desert.png)。图集按编号 0–15 从左到右、从上到下排列成 4 × 4，每格为边长 8–128 像素的正方形，无边距或间距。同一工程的图集需使用相同的瓦片尺寸。地图宽高各为 1–128 格，成图每边最多 4096 像素。
-3. 在 **地图编辑** 中选中地形笔刷，按 G 绘制 1，按 W 擦回 0。按 I 选取瓦片，在观察器中切换四角，查看相邻格的变化。要增加一层地形，点 **地形笔刷 → 新增**。要保留当前布局并更换图片，点 **瓦片图集 → 替换**。在 **瓦片绘制** 中可逐像素修改所选瓦片。
-4. 切到 **场景装饰**，选中素材后单击放置，或按 S 批量散布。按 V 选取并拖动对象，用方向键微调。导入装饰时每张 PNG 对应一种素材，每边最多 512 像素。单张导入 PNG 上限为 5 MiB。
+2. 从头制作时，点击 **新建** 设置名称、宽高和逻辑格边长，再点 **选择 PNG 图集**，例如导入 [沙漠图集](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/examples/desert.png)。图集按编号 0–15 从左到右、从上到下排列成 4 × 4，每块为边长 8–512 像素的正方形，无边距或间距。每支笔刷单独识别贴图像素。逻辑格边长为 8–128，地图宽高各为 1–128 格，逻辑地图每边最多 4096。逻辑格留空时取首张图集的瓦片边长，超过逻辑上限时自动缩小。
+3. 在 **地图编辑** 中选中地形笔刷，按 G 绘制 1，按 W 擦回 0。按 I 选取瓦片，在观察器中切换四角，查看相邻格的变化。要增加一层地形，点 **地形笔刷 → 新增**。要保留当前布局并更换图片，点 **瓦片图集 → 替换**。在 **瓦片绘制** 中可逐像素修改所选瓦片。纹理过滤可选最近邻或线性。逻辑格为 48 时，96 × 96 图集对应 0.5 倍，768 × 768 图集对应 4 倍，可以在同一地图混用。放大画布直接显示可见瓦片的纹理。
+4. 切到 **场景装饰**，选中素材后单击放置，或按 S 批量散布。按 V 选取并拖动对象，用方向键微调。导入装饰时每张 PNG 对应一种素材，每边最多 512 像素。装饰 PNG 单张上限为 5 MiB。地形图集单张上限为 20 MiB，图集合计最多 33,554,432 像素。
 5. 点击 **保存** 保留可编辑的工程 JSON。浏览器会下载文件，桌面端会打开系统保存对话框。需要在游戏中使用时，再选 **导出 → 游戏资源包 ZIP**。导出资源包后，未保存的工程仍会显示星号。
 
 | 保存或导出项 | MCP `format` | 内容与用途 |
 | --- | --- | --- |
 | 保存工程 JSON | `project` | `DualGridTiles` v2，包含全部笔刷、网格、内嵌 PNG、图层及对象。可读入 v1 工程并另存为 v2。 |
-| 游戏资源包 ZIP | `package` | 根目录的 `map.json` 使用 `DualGridMap` v1，引用 `tilesets/` 中的图集和 `decorations/` 中的装饰 PNG。保留隐藏层，省略编辑锁和笔刷参数。 |
-| 地图 PNG | `map` | 按原始像素尺寸合成可见地形和装饰，排除辅助网格、选框与视图缩放。 |
+| 游戏资源包 ZIP | `package` | 根目录的 `map.json` 使用 `DualGridMap` v1，引用 `tilesets/` 中的图集和 `decorations/` 中的装饰 PNG。保留原分辨率、过滤方式与隐藏层，省略编辑锁和笔刷直径。 |
+| 地图 PNG | `map` | 按逻辑像素尺寸合成可见地形和装饰，排除辅助网格、选框与视图缩放。 |
 | 装饰数据 JSON | `decor` | `DualGridDecorations` v1，含装饰素材、图层、显隐和对象变换，不含地形。 |
 | 当前图集 PNG | `atlas` | 当前地形笔刷的 16 块瓦片，保留透明通道。 |
 | 当前瓦片编号 CSV | `tiles` | 当前笔刷各格的 0–15 编号，W 列、H 行，无表头。 |
@@ -101,13 +101,14 @@ camera.viewfinder
 | `get_example` | 可选 `id`。 | 省略时列出示例，指定 `desert` 或 `islands` 时返回完整工程文本和概览。 |
 | `validate_project` | 必填工程来源。 | 检查工程结构、角点、图集尺寸、装饰图片及对象引用。通过后返回 `valid: true` 和工程概览。 |
 | `project_info` | 必填工程来源。可选 `grid`、`layer`、`offset`、`limit`。 | 返回地图尺寸、笔刷、素材和图层。指定 `grid` 查询某支笔刷的角点和瓦片编号，指定 `layer` 分页查询装饰对象，每页默认 100 个，最多 500 个。 |
-| `create_project` | 必填 `name`、`width`、`height`、`atlasPath`。可选 `brushName`、`includeBuiltins`、`operations`、`outputPath`。 | 从本地 PNG 图集创建工程，默认加入内置装饰素材。可在创建时执行绘制操作。 |
+| `create_project` | 必填 `name`、`width`、`height`、`atlasPath`。可选 `size`、`filter`、`brushName`、`includeBuiltins`、`operations`、`outputPath`。 | 从本地 PNG 图集创建工程，默认加入内置装饰素材。可在创建时执行绘制操作。 |
 | `list_operations` | `{}` | 列出编辑操作、字段、必填项、坐标规则和输出格式。 |
 | `apply_operations` | 必填工程来源和 `operations`。可选 `outputPath`。 | 按顺序执行 1–4096 个操作，可编辑地形、笔刷、装饰素材、图层和对象。返回新工程或文件路径。 |
 | `preview_map` | 必填工程来源。可选 `maxSide`。 | 返回可见地形和装饰的 PNG 预览及尺寸。最长边上限默认 1024 像素，可设为 32–2048。 |
 | `export_map` | 必填工程来源和 `format`。可选 `brush`、`outputPath`。 | 按上方保存和导出表生成文件。`atlas`、`tiles` 和 `data` 使用指定的笔刷，默认索引为 0。 |
 | `create_editor_link` | 必填工程来源。可选 `target`。 | 生成含完整工程的本机编辑链接。默认 `desktop`，选 `browser` 可生成本机网页链接。 |
 
+- `size` 规定每格逻辑边长，`brushes[].tilePixels` 记录每块贴图的实际像素边长。`create_project`、`addBrush`、`replaceAtlas` 和 `brush` 支持 `filter`，取 `nearest` 或 `linear`。替换图集不会改变坐标或数据网格。
 - 笔刷和装饰层各自从底到顶编号，索引从 0 开始。`point`、`line`、`rectangle`、`fill` 使用角点坐标，允许取到右边界 W 和下边界 H。`tile` 使用格子坐标，最大为 (W−1, H−1)。
 - 装饰对象的 `x`、`y` 表示图片中心，以地图左上角为原点，使用未缩放的地图像素。`scale` 表示相对原图的倍数，`flip` 表示水平翻转。修改锁定层的对象前需先解锁该层。
 - **每次调用独立执行。** 指定 `outputPath` 时只创建新文件，已有同名文件会报错。省略时，创建、编辑和导出工具直接返回最多 1 MiB 的文件内容。工程文本放在 `project`，CSV 与装饰 JSON 放在 `text`，PNG 和 ZIP 放在 `base64`。

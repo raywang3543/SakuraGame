@@ -271,7 +271,7 @@ class DesertGame extends EngineGame {
 
 ### 地形与装饰
 
-`asset.width`、`asset.height` 以瓦片为单位，`asset.tileSize` 是每块的像素边长。组件默认以左上角为原点，地图右侧和下侧的边界数据点可编辑。笔刷和装饰层各自从底到顶编号，索引从 0 开始。以下代码使用沙漠示例中的图层名称。
+`asset.width`、`asset.height` 以瓦片为单位，`asset.tileSize` 是逻辑格边长。`asset.brushes[i].tilePixels` 是该笔刷每块贴图的像素边长。两者可以不同，逻辑格 48 可同时使用每块 24 像素和 192 像素的图集。`filter` 取 `nearest` 或 `linear`，分别对应 `FilterQuality.none` 与 `FilterQuality.low`。组件默认以左上角为原点，地图右侧和下侧的边界数据点可编辑。笔刷和装饰层各自从底到顶编号，索引从 0 开始。以下代码使用沙漠示例中的图层名称。
 
 ```dart
 map.setTerrain(5, 8, 1, brush: 0);
@@ -284,11 +284,11 @@ map.showDecorations = true;
 
 - **网格**。`getTerrain` 和 `setTerrain` 访问 0 或 1 的角点，范围是 `0..width`、`0..height`。`getTileId` 访问格子，坐标严格小于宽高。角点按左上、右上、左下、右下的权重 1、2、4、8 合成 0–15 的编号。修改角点会影响相邻最多四格。运行时修改只作用于当前组件。
 - **合成**。`setBrushVisible(index, visible)` 控制地形。最下方可见地形绘制 0 号瓦片，上层跳过 0 号并保留其他瓦片的透明度。装饰绘制在全部地形上方，按图片中心定位，保留缩放和水平翻转，裁切到地图边界。按名称设置显隐会影响所有同名装饰层，按索引可单独控制。总开关为 `showDecorations`。
-- **性能**。按层缓存绘制指令。原生端批量绘制地形，Web 端缓存逐格裁剪的图集绘制。连续改点时在下一次绘制前合并同一笔刷的更新。游戏可以通过角点、瓦片编号和 `asset.layers` 中的对象位置定义碰撞、寻路等玩法规则。
+- **性能**。按层缓存绘制指令。原生端可对最近邻笔刷批量绘制。Web 和线性过滤的笔刷使用单格源矩形取样，避免相邻贴图串色。`groundFilter` 控制贴地装饰的过滤方式，平滑过滤保留小数锚点及尺寸。连续改点时在下一次绘制前合并同一笔刷的更新。游戏可以通过角点、瓦片编号和 `asset.layers` 中的对象位置定义碰撞、寻路等玩法规则。
 
 ### 角色与景物共同排序
 
-默认 `map.render` 会画完整地图。需要角色走到树木前后时，在地图本地坐标系中分两次画。可把 `renderGround` 的结果缓存到地表图。每帧根据可见范围调用 `map.depth.render`，最后画军旗、状态条和指令。避免在场景树中再次绘制同一地图。地图或地表层发生修改时，调用方也要更新自己的地表缓存。
+默认 `map.render` 会画完整地图。需要角色走到树木前后时，在地图本地坐标系中分两次画。可把 `renderGround` 的结果缓存到地表图。每帧根据可见范围调用 `map.depth.render`，最后画军旗、状态条和指令。避免在场景树中再次绘制同一地图。缓存时记录 `map.groundRevision`。修改角点、笔刷或贴地装饰显隐后，版本变化时更新地表缓存。
 
 ```dart
 void drawScene(ui.Canvas canvas, DualGridComponent map, ui.Rect view,

@@ -13,6 +13,7 @@ import 'depth.dart';
 final class DualGridComponent extends PositionComponent {
   DualGridComponent({
     required this.asset,
+    this.groundFilter = ui.FilterQuality.none,
     super.position,
     super.scale,
     super.anchor,
@@ -22,7 +23,7 @@ final class DualGridComponent extends PositionComponent {
        _layers = [for (final l in asset.layers) l.visible],
        _terrain = List.filled(asset.brushes.length, null),
        _decorations = List.filled(asset.layers.length, null),
-       showDecorations = asset.decor,
+       _showDecorations = asset.decor,
        super(
          size: Vector2(
            (asset.width * asset.tileSize).toDouble(),
@@ -31,11 +32,26 @@ final class DualGridComponent extends PositionComponent {
        );
 
   final DualGridAsset asset;
-  bool showDecorations;
+
+  /// Filtering of ground decorations, independent of the terrain brushes.
+  /// Smooth artwork retains fractional dimensions and anchor coordinates.
+  final ui.FilterQuality groundFilter;
+  int _groundRevision = 0;
+  int get groundRevision => _groundRevision;
+  bool get showDecorations => _showDecorations;
+  set showDecorations(bool visible) {
+    if (_showDecorations == visible) return;
+    _showDecorations = visible;
+    _groundRevision++;
+  }
+
+  bool _showDecorations;
   final List<Uint8List> _points;
   final List<bool> _brushes, _layers;
   final List<ui.Picture?> _terrain, _decorations;
-  final _paint = ui.Paint()..isAntiAlias = false;
+  late final _paint = ui.Paint()
+    ..isAntiAlias = false
+    ..filterQuality = groundFilter;
 
   int _corner(int x, int y) {
     RangeError.checkValueInInterval(x, 0, asset.width, 'x');
@@ -55,6 +71,7 @@ final class DualGridComponent extends PositionComponent {
     if (p[i] == value) return;
     p[i] = value;
     _invalidate(brush);
+    _groundRevision++;
   }
 
   int getTileId(int x, int y, {int brush = 0}) {
@@ -79,6 +96,7 @@ final class DualGridComponent extends PositionComponent {
     if (_brushes[index] == visible) return;
     final oldBase = _brushes.indexOf(true);
     _brushes[index] = visible;
+    _groundRevision++;
     // Only the lowest visible brush draws its zero tiles.
     final newBase = _brushes.indexOf(true);
     if (oldBase != newBase) {
@@ -87,7 +105,11 @@ final class DualGridComponent extends PositionComponent {
     }
   }
 
-  void setLayerVisibleAt(int index, bool visible) => _layers[index] = visible;
+  void setLayerVisibleAt(int index, bool visible) {
+    if (_layers[index] == visible) return;
+    _layers[index] = visible;
+    if (asset.layers[index].plane == DualGridPlane.ground) _groundRevision++;
+  }
 
   /// Sets all decoration layers with the given name. Use [setLayerVisibleAt]
   /// to distinguish layers that have the same name.
@@ -95,7 +117,7 @@ final class DualGridComponent extends PositionComponent {
     var found = false;
     for (var i = 0; i < _layers.length; i++) {
       if (asset.layers[i].name == name) {
-        _layers[i] = visible;
+        setLayerVisibleAt(i, visible);
         found = true;
       }
     }
@@ -109,38 +131,46 @@ final class DualGridComponent extends PositionComponent {
     _terrain[index] = null;
   }
 
-  // Record one nearest-neighbor picture per visible terrain. Repeated
+  // Record one picture per visible terrain brush. Repeated
   // edits before a frame cause just one rebuild of that brush's picture.
   ui.Picture _recordTerrain(int brush, bool base) {
     final s = asset.tileSize;
     final data = _points[brush];
     final recorder = ui.PictureRecorder();
     final canvas = ui.Canvas(recorder);
-    final atlas = asset.brushes[brush].atlas;
-    // CanvasKit can drop small raw atlas batches. Record image regions on Web.
-    final transforms = Float32List(kIsWeb ? 0 : asset.width * asset.height * 4);
+    final layer = asset.brushes[brush];
+    final atlas = layer.atlas, t = layer.tilePixels;
+    final paint = ui.Paint()
+      ..isAntiAlias = false
+      ..filterQuality = layer.filter;
+    // Use strict source rectangles for bilinear filtering, so the adjacent
+    // atlas cell cannot bleed into the tile. CanvasKit also needs this path.
+    final separate = kIsWeb || layer.filter != ui.FilterQuality.none;
+    final transforms = Float32List(
+      separate ? 0 : asset.width * asset.height * 4,
+    );
     final rects = Float32List(transforms.length);
     var i = 0;
     for (var y = 0; y < asset.height; y++) {
       for (var x = 0; x < asset.width; x++) {
         final id = _mask(data, x, y);
         if (!base && id == 0) continue;
-        final left = (id % 4 * s).toDouble(), top = (id ~/ 4 * s).toDouble();
-        if (kIsWeb) {
+        final left = (id % 4 * t).toDouble(), top = (id ~/ 4 * t).toDouble();
+        if (separate) {
           final side = s.toDouble();
           canvas.drawImageRect(
             atlas,
-            ui.Rect.fromLTWH(left, top, side, side),
+            ui.Rect.fromLTWH(left, top, t.toDouble(), t.toDouble()),
             ui.Rect.fromLTWH(x * side, y * side, side, side),
-            _paint,
+            paint,
           );
           continue;
         }
         rects[i] = left;
         rects[i + 1] = top;
-        rects[i + 2] = left + s;
-        rects[i + 3] = top + s;
-        transforms[i] = 1;
+        rects[i + 2] = left + t;
+        rects[i + 3] = top + t;
+        transforms[i] = s / t;
         transforms[i + 2] = (x * s).toDouble();
         transforms[i + 3] = (y * s).toDouble();
         i += 4;
@@ -154,7 +184,7 @@ final class DualGridComponent extends PositionComponent {
         null,
         null,
         null,
-        _paint,
+        paint,
       );
     }
     return recorder.endRecording();
@@ -165,6 +195,18 @@ final class DualGridComponent extends PositionComponent {
     final canvas = ui.Canvas(recorder);
     for (final item in asset.layers[index].items) {
       final img = asset.images[item.assetId]!;
+      if (groundFilter != ui.FilterQuality.none) {
+        canvas.save();
+        canvas.translate(item.x, item.y);
+        canvas.scale(item.flip ? -item.scale : item.scale, item.scale);
+        canvas.drawImage(
+          img,
+          ui.Offset(-img.width / 2, -img.height / 2),
+          _paint,
+        );
+        canvas.restore();
+        continue;
+      }
       final w = math.max(1, (img.width * item.scale).round()).toDouble();
       final h = math.max(1, (img.height * item.scale).round()).toDouble();
       // JS Math.round rounds negative halves towards positive infinity.
