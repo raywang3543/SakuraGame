@@ -9,7 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flutter_webrtc: ^1.7.0
+  flutter_webrtc: ^1.8.0
   game_net: ^0.1.0
 dev_dependencies:
   flutter_lints: ^6.0.0

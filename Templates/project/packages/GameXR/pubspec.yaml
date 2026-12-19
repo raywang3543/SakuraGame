@@ -13,7 +13,7 @@ dependencies:
     path: ../engine3d
   flutter_scene: 0.25.1
   flutter_rotation_sensor: ^0.4.1
-  vector_math: ^2.4.3
+  vector_math: ^2.4.4
   web: ^1.1.2
 dev_dependencies:
   flutter_test:

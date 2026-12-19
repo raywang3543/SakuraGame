@@ -9,13 +9,13 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  material_ui: ^1.13.0
+  material_ui: ^1.14.0
   flutter_scene: 0.25.1
   flutter_scene_fmod: 0.2.0
   flutter_scene_rapier: 0.5.3
   flutter_scene_soloud: 0.3.0
   scene: 0.5.0
-  vector_math: ^2.4.3
+  vector_math: ^2.4.4
 dev_dependencies:
   flutter_test:
     sdk: flutter
