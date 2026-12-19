@@ -43,7 +43,7 @@ append → sections → meter → transpose → tempo → instrument → vary �
 音区与谱号：`block` / `waltz` / `bass` 用低音区（E2–D3）并配低音谱号；
 `arpeggio` / `alberti` 留在中音区（G3–G4）并配高音谱号，避免谱面出现大量加线。
 
-**这是启发式规则，不是人工校对。** 交付时必须说明，并建议用户听一遍。
+交付时说明和弦由启发式规则选取。制作伴奏时在[单曲试听](game-music/08-quality-review.md)中核对强拍、换和弦处与句尾的听感。
 
 ## 旋律变奏
 

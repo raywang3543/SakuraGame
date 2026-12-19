@@ -1,6 +1,6 @@
 ---
 name: audio-make
-description: 新制游戏或界面音效时，默认先搜索 PlinkFX 参考音效，再独立写短谱并导出 WAV。创作音乐或旋律时，默认先选取并研究参考曲谱，再独立写谱。支持游戏 BGM、整套 OST、探索与 Boss 战配乐、循环与动态分层设计及评审。也可从 music21 或 thesession.org 检索曲谱、配伴奏、移调改编，或将 ABC、MusicXML、MIDI 转为音频和五线谱。
+description: 新制游戏或界面音效时，默认先搜索 PlinkFX 参考音效，再独立写短谱并导出 WAV。创作音乐或旋律时，默认先选取并研究参考曲谱，再独立写谱。音乐制作须逐曲实际试听、评分并报告，未达标不自动返工。支持游戏 BGM、整套 OST、探索与 Boss 战配乐、循环与动态分层设计及评审。也可从 music21 或 thesession.org 检索曲谱、配伴奏、移调改编，或将 ABC、MusicXML、MIDI 转为音频和五线谱。
 ---
 
 # 乐谱管线（audio-make）
@@ -10,11 +10,15 @@ description: 新制游戏或界面音效时，默认先搜索 PlinkFX 参考音�
 
 ## 任务选择与游戏音乐知识
 
+**音乐制作必须试听并评分。** 原创、配伴奏、改编、重新编曲和音乐优化都按 [08 音乐制作试听与评分](references/game-music/08-quality-review.md) 逐曲自评一次。交付当前版本和结论，不因分数自动返工。无法完成试听时如实标明缺口，不得估分。仅检索、纯格式转换、机械参数处理和事件音效不套用单曲评分。
+
+**本技能独立使用。** 制作标准和操作说明均在技能目录内。根据用户或调用方传入的需求、素材和参数开展工作，不主动查找或改写其他项目文件。
+
 **原创作曲默认先研究参考曲谱。** 普通作曲、写新旋律、游戏 BGM 和整套 OST 都执行下方[原创流程](#从描述创作原创乐谱)，无需用户另提搜索要求。游戏配乐另读对应的游戏指南。用户明确不要参考时直接独立写谱，要求离线时只用本地资料。
 
 **新制事件音效默认先搜索 PlinkFX。** 点击、拾取、跳跃、碰撞等按[创作事件音效](#创作事件音效)逐项执行，无需用户另提搜索要求。音效不走参考曲谱检索。直接复用或转换已有音频时跳过创作步骤。
 
-只检索、给已有旋律配伴奏、保留主题改编、转换和指定参数处理沿用各自的直接路径。只要方案、分析、评审或候选时按需回答，不主动生成或改写作品。仅实际出谱与渲染时要求六类交付。
+只检索、给已有旋律配伴奏、保留主题改编、转换和指定参数处理沿用各自的直接路径。只要方案、分析、评审或候选时按需回答，不主动生成或改写作品。仅评审音乐时按 08 在回复中给出结论。仅实际出谱与渲染时要求六类交付。
 
 按需阅读下表，专项任务可组合。所有路径相对本技能目录。
 
@@ -25,11 +29,11 @@ description: 新制游戏或界面音效时，默认先搜索 PlinkFX 参考音�
 | 遭遇、Boss、追逐、战斗阶段 | 加读 [04 战斗](references/game-music/04-battle-music.md)，检查主动交战的前五秒 |
 | 循环、同步分层、状态切换 | 加读 [06 循环与动态音乐](references/game-music/06-adaptive-music.md)，区分谱内实现和引擎建议 |
 | 所有原创作曲、研究参考曲、保留原主题改编 | 读 [07 乐谱研究](references/game-music/07-score-study.md)，区分独立写谱和保留原作材料 |
-| 评价、诊断、交付游戏配乐 | 读 [08 音乐性复核](references/game-music/08-quality-review.md)，按问题补读相关指南 |
+| 制作、评审或交付音乐 | 读 [08 音乐制作试听与评分](references/game-music/08-quality-review.md)，按问题补读相关指南 |
 
-游戏创作时，Agent 阅读策划和相关资源，用研究结果完善内部设计卡。自然语言即可启动，不强制提供配置或逐步确认。`--manifest` 只负责音色库与峰值目标。整套 OST 可共享研究结果，先统一原创主题，再逐曲创作、渲染和复核。
+游戏创作时，Agent 结合收到的场景描述和研究结果完善内部设计卡。自然语言即可启动，不强制提供配置或逐步确认。`--manifest` 只负责音色库与峰值目标。整套 OST 可共享研究结果，先统一原创主题，再逐曲创作、渲染和复核。
 
-已有完整配器的源谱默认直接用 `pipeline.py --input`，避免重复叠加 `--harmonize`、`--vary`、前尾奏或改写指定保留声部。最后一次管线成功后，Agent 按 08 在现有 `Report.md` 补写游戏音乐设计与复核，保留技术结果和六类交付。多声部乐谱可用于分层设计，当前管线输出整曲混音，未自动导出独立 WAV 分轨或实现游戏引擎切换。
+已有完整配器的源谱默认直接用 `pipeline.py --input`，避免重复叠加 `--harmonize`、`--vary`、前尾奏或改写指定保留声部。音乐制作的试听和评分由 Agent 在渲染后执行，按 08 补写现有 `Report.md`，保留技术结果和六类交付。多声部乐谱可用于分层设计，当前管线输出整曲混音，未自动导出独立 WAV 分轨或实现游戏引擎切换。
 
 ## 管线
 
@@ -101,41 +105,33 @@ python3 scripts/env_check.py --full   # 自检：解释器、依赖、WAV 引擎
 
 ## 创作事件音效
 
-1. **搜索对应音效。** 先读 [PlinkFX 使用说明](../../Books/thirdParty/plinkfx.md)。根据触发动作、材质和预期反馈，在 PlinkFX 本地目录中按分类和英文关键词搜索。可用 MCP 的 `list_sounds`（`category`、`query`）或下方 CLI。没有同名效果时，换近义词、扩大分类，按起音、主体或尾音分别找相近参考。
+1. **搜索对应音效。** 根据触发动作、材质和预期反馈，通过可用的 PlinkFX MCP 工具 `list_sounds`（`category`、`query`）或已安装的 CLI 按分类和英文关键词搜索。没有同名效果时，换近义词、扩大分类，按起音、主体或尾音分别找相近参考。
 2. **提取参考特征。** 选择最贴近事件的候选，用 `show_sound(name="coin-soft")` 和 `measure_sound(sound="coin-soft")` 或对应 CLI 查看配方和测量值。将示例名换成所选音效名，结合触发频率决定借鉴哪些特征。例如连续拾取金币时可借鉴快速上行的双音，缩短尾音以减少叠响。只看名称或描述不算完成参考研究。
 3. **独立创作。** 按目标设计新的音色、音高走向、节奏、力度和衰减，编写短谱。在技能目录运行 `python3 scripts/pipeline.py --input <源谱路径> --name <音效名>`，音效名不含扩展名。需要自然衰减时用 `--tail-seconds` 指定额外尾音秒数。PlinkFX 仅供参考，不直接交付预设或其渲染文件。
 4. **复核成品。** 检查 WAV 的实际时长、起音和尾音，按事件触发节奏试听。可用 PlinkFX 的 `measure <成品.wav> --like <参考名>` 对比时长与响度，用 `check <成品.wav> --cat <分类>` 排查爆音和截尾。发现问题时调整短谱或渲染参数，重新渲染并复测。最后在已有 `Report.md` 补记 PlinkFX 音效名、借鉴的特征、原创调整与复核结果。未试听时注明。
 
-例如在仓库根目录为轻柔的金币拾取声查找参考。CLI 的 `list` 接受分类，按输出中的名称和描述筛选，再查看选中的音效。
-
-```bash
-node ThirdParty/PlinkFX/dist/cli.js list pickup | grep -i coin
-node ThirdParty/PlinkFX/dist/cli.js show coin-soft
-node ThirdParty/PlinkFX/dist/cli.js measure coin-soft --json
-```
-
-CLI 未构建且 MCP 不可用时，可直接搜索 `ThirdParty/PlinkFX/library/catalog.gen.json` 的 `sounds`，按 `cat`、`name`、`desc` 筛选，查看测量值 `m` 和包络 `env`。CLI 和 MCP 使用 `name`（如 `coin-soft`），与内部 `id`（如 `coinSoft`）可能不同。仍无合适参考或目录不可用时，记录尝试和限制，依据需求独立创作，不虚构参考。用户明确不要参考或限定来源时遵从其要求。
+例如为轻柔的金币拾取声查找参考，可调用 `list_sounds(category="pickup", query="coin")`，再按候选名称查看配方和测量值。CLI 可依次使用 `list pickup`、`show coin-soft`、`measure coin-soft --json`。工具不可用或仍无合适参考时，记录尝试和限制，依据需求独立创作，不虚构参考。用户明确不要参考或限定来源时遵从其要求。
 
 ## 从描述创作原创乐谱
 
 1. **定目标、找谱。** 从用途、情绪、时长和演奏限制确定研究问题。按 [07 乐谱研究](references/game-music/07-score-study.md) 优先读用户指定材料，缺少时主动用 `fetch_score.py` 搜索、筛选并实际取谱。只看标题不算研究。
-2. **提炼写法、选主题。** 用 `study_score.py` 或可读谱面提取具体小节证据，比较多首作品的节奏、和声、声部与结构。把适用的方法写入设计卡，独立试写不同主题，比较后再展开低音、段落与配器。
+2. **提炼写法、选主题。** 用 `study_score.py` 或可读谱面提取具体小节证据，比较多首作品的节奏、和声、声部与结构。把适用的方法写入设计卡，独立试写不同主题，按 07 试听比较后再展开低音、段落与配器。
 3. **独立写谱、渲染。** 用 `music21` 从空谱逐声部写出新 MusicXML，单旋律可写新 ABC。将新谱交给 `pipeline.py --input`，仅在新谱需要补伴奏等处理时加相应参数。禁止用检索谱直接变奏、移调、拼接或换乐器后当作原创。
-4. **对照复核。** 按 07 对照最终谱与参考，过近则重写并复测。核对音频，循环曲检查 WAV 时长与接缝。最后在现有 `Report.md` 记录参考来源、小节证据、借鉴方法、原创差异、候选取舍、复核范围及实际音色库。未能取谱或未试听要说明，游戏曲目合并到 08 的复核章节。
+4. **对照、试听与评分。** 按 07 对照最终谱与参考，按 08 实际试听、逐项打分并写入 `Report.md`。未能取谱时注明限制。与参考过近时标明相似片段和风险，不得把可逐句套回参考的曲目当作独立原创交付。
 
 在技能目录执行，例如将已写好的多声部源谱交给管线处理。
 
 ```bash
-python3 scripts/pipeline.py --input ../../Tools/Agent/original.musicxml --name original
+python3 scripts/pipeline.py --input original.musicxml --name original
 ```
 
 ## 直接处理已有乐谱的三种用法
 
 ```bash
-# 1) 本地乐谱（.abc / .musicxml / .mxl / .mid）→ 仓库根目录下的 Tools/Agent/audio-make/my-tune/
+# 1) 本地乐谱（.abc / .musicxml / .mxl / .mid）
 python3 scripts/pipeline.py --input tune.abc --name my-tune
 
-# 2) 关键词检索（默认先 thesession.org，再 music21 曲库）→ 仓库根目录下的 Tools/Agent/audio-make/<曲名>/
+# 2) 关键词检索（默认先 thesession.org，再 music21 曲库）
 python3 scripts/pipeline.py --query "drowsy maggie" --source session
 python3 scripts/pipeline.py --query "bach" --source corpus --limit 5 --pick 0
 
@@ -187,13 +183,13 @@ python3 scripts/pipeline.py --input a.abc --append b.abc --suite-title "Set"
 
 用 `--soundfont "assets/soundfonts/advanced/<文件名>.sf2"` 指定；文件名含空格要加引号，也可只传裸文件名（如 `--soundfont TimGM6mb.sf2`，按进阶版→基础版顺序查找）。也可用 `MSP_SOUNDFONT` 环境变量批量切换。**注意：把文件放进 `advanced/` 不会自动切换**——默认始终用 `basic/` 下的 `GeneralUser-GS.sf2`，必须显式传参或走下面的 manifest 推断。切换范围仅限 `.sf2` / `.sf3`；Kontakt、SFZ 等专有格式不支持。
 
-### 从项目 manifest 自动推断（推荐）
+### 用可选的 manifest 推断音色库
 
-制作游戏 BGM 时，用 `--manifest` 指向项目的 `project/plans/manifest.json`，技能会按它自动决定音色库和归一化目标，无需每次手敲参数：
+调用方提供配置时，可用 `--manifest` 传入，由管线推断音色库和归一化目标。未提供时无需查找配置文件。
 
 ```bash
 python3 scripts/pipeline.py --input level1.mid --name level1 \
-  --manifest ../../project/plans/manifest.json
+  --manifest manifest.json
 ```
 
 manifest 里可写显式字段（最高优先级，供人工或上游 Agent 定稿）：
@@ -225,7 +221,7 @@ python3 scripts/pipeline.py --input level1.mid --name level1 \
 - 归一化在 WAV 写出前完成，MP3 由该 WAV 编码，编码后峰值可能变化。峰值对齐不能保证听感响度一致，当前管线不执行 LUFS 匹配。
 - `--gain` 是合成器增益（影响整体音量与动态），`--normalize-to` 是输出峰值对齐（只缩放最终波形），两者可同时使用；对齐峰值用后者，不要靠手动调 gain。
 - 若曲子含 `--fade-out-ms`，淡出在归一化之后作用于 MP3，不影响已写出的 WAV 峰值。
-- BGM 循环用 `--tail-seconds 0`（技能默认已关），只关闭额外尾音。按 06 核对 WAV 帧数、回接和听感，未经验证不宣称无缝。
+- BGM 循环用 `--tail-seconds 0`（技能默认已关），只关闭额外尾音。按 06 核对 WAV 帧数并试听回接，未经验证不宣称无缝。
 
 ## 二次创作参数（速查）
 
@@ -249,10 +245,8 @@ python3 scripts/pipeline.py --input level1.mid --name level1 \
 
 ## 产物（交付目录只保留 6 类文件）
 
-默认导出到仓库根目录下的 `Tools/Agent/audio-make/<name>/`。脚本根据技能所在位置确定仓库根目录，从任何工作目录启动都使用同一默认路径。
-接入 SakuraGame 时，制作脚本、谱面、MIDI、分轨、试听和报告统一放在 `Tools/Agent/`。按[资源目录约定](../implement-game/references/assets.md#资源目录约定)只把最终采用的音频复制到 `project/audios/`，再同步到 GameAsset。不要把整套管线输出直接写进工程。
+每首曲目输出到独立的 `<name>/` 子目录。可用 `--out-dir` 指定输出根目录，相对路径以运行命令时的工作目录为准。未指定时以脚本实际返回的路径为准。成品的选用与接入由调用方处理。
 
-使用 `--out-dir` 可以指定其他输出根目录，每首音乐仍会创建独立的 `<name>/` 子目录。相对路径以运行命令时的工作目录为准。
 管线结束前会做一次「规整」：
 把修复后的乐谱定名为 `<name>.musicxml`、报告定名为 `Report.md`，**清理全部中间产物**。
 单页谱面时目录里恰好是下面 6 个文件：
@@ -274,13 +268,8 @@ python3 scripts/pipeline.py --input level1.mid --name level1 \
 `.report.json` / `.repair.md` / `.compose.json`（各步报告）、`--png` 生成的 PNG 预览。
 需要排查问题时加 `--keep-intermediates` 保留它们（此时仍会额外生成 `<name>.musicxml` 与 `Report.md`）。
 
-**报告里的路径是相对报告文件的**：`Report.md` 里所有路径都相对**报告文件所在目录**书写
-（同一目录的产物就是纯文件名），并且只指向这 6 类交付文件，不会出现已清理中间文件的死链。
-所以把整个输出目录复制或移动到别处，产物路径依然有效。
-两点例外：输入谱与音色库如果在输出目录之外，会写成 `../…` 形式——只移动输出目录时这两条会失效，需要时用 `--out-dir` 重新生成。
+**报告中的路径相对报告文件所在目录。** 同目录产物只写文件名。移动交付目录后，原始输入谱和音色库的相对路径可能失效。
 终端摘要与 `--json` 仍打印绝对路径，便于直接打开。
-
-所有交付文件与报告直接写入曲目子目录。需要交付到其他位置时，用 `--out-dir` 指定目标根目录，无需先生成再复制。
 
 ## 交付前必须确认
 
@@ -293,10 +282,11 @@ python3 scripts/pipeline.py --input level1.mid --name level1 \
    这是正确行为，不要当成错误。
 5. **速度**：检索得到的谱会按曲式补一个惯用速度（`Q:`）；本地谱若没标速度，音频按 120 BPM 渲染，
    报告会提示，可用 `--tempo` 覆盖。
-6. **和声编配是启发式的**：`--harmonize` 用规则选和弦，不是人工校对。交付时必须说明这一点，建议用户听一遍。
+6. **和声编配**。使用 `--harmonize` 时说明和弦由启发式规则选取，试听中核对和声与旋律是否协调。
 7. **来源与权利**：thesession.org 与 music21 曲库的曲目版权各自独立，公开发布前提醒用户确认权利状况。
 8. **音频引擎**：`Report.md` 的「音频」章节（或 `--json` 的 `audio.engine`）记录实际使用的 WAV 引擎（tinysoundfont）、MP3 编码器（lameenc 或 pydub+ffmpeg）与音色库路径；若 MP3 回退到了 ffmpeg，要在回复里说明。
-9. **报告路径**：`Report.md` 里的路径相对报告文件所在目录，且只指向 6 类交付文件；交付前确认产物路径能在报告旁边解析到（`../…` 形式的输入谱/音色库除外）。若发现报告里是绝对路径，说明用的是旧版本脚本，重跑即可。
+9. **报告路径**。核对 `Report.md` 中六类产物的相对路径，确认能从报告所在目录打开文件。
+10. **音乐自评**。制作音乐时按 08 核对每首成品的试听范围、分数、依据和结论。缺失的证据须明示。技术检查通过不能代替音乐试听。
 
 ## 已知限制与排错
 
