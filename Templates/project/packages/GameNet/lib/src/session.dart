@@ -44,6 +44,8 @@ final class NetStats {
     required this.tick,
     required this.confirmedTick,
     required this.confirmedSequence,
+    this.activePredictionWindow = 0,
+    this.activeInputLead = 0,
     required this.digest,
     required this.peers,
     required this.pendingInputs,
@@ -64,6 +66,9 @@ final class NetStats {
       pendingInputs,
       replayedInputs;
   final int rollbackCount, droppedClockTicks;
+
+  /// Current guest scheduling limits in ticks. Both are zero on the host.
+  final int activePredictionWindow, activeInputLead;
   final int? lastRollbackTick, lastDesyncTick, lastCheckpointTick;
   final String digest;
   final List<PeerDiagnostics> peers;
@@ -168,6 +173,8 @@ final class NetSession<S> {
     tick: _host?.tick ?? _guest?.tick ?? 0,
     confirmedTick: confirmedTick,
     confirmedSequence: _guest?.confirmedSequence ?? _hostInput?.sequence ?? 0,
+    activePredictionWindow: _guest?.activePredictionWindow ?? 0,
+    activeInputLead: _guest?.activeInputLead ?? 0,
     digest: _host?.digest ?? _guest?.digest ?? '',
     peers: List.unmodifiable(
       _links.values.map(

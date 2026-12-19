@@ -24,14 +24,28 @@ GameNet 为 Flame 和 Flutter Scene 游戏提供房间、固定 tick、帧同步
 
 两种模式共用一份按目标帧排列的待确认输入记录。`inputLead` 是配置下限，范围为 `1..predictionWindow - 1`。来宾将握手和心跳的往返时间换算成帧数，向上取整后再留一帧发送余量。实际提前量至少为 `inputLead`，最多为 `predictionWindow`。
 
-1. 取「最新确认帧加当前提前量」和「队尾目标帧加 1」中的较大值作为新目标。目标等于 `confirmedTick + predictionWindow` 时仍可发送。等待窗口开放或缩短提前量时，尚未发送的按键边沿继续保留。
+1. 取「最新确认帧加当前提前量」和「队尾目标帧加 1」中的较大值作为新目标。目标等于 `confirmedTick + activePredictionWindow` 时仍可发送。等待窗口开放或缩短提前量时，尚未发送的按键边沿继续保留。
 2. 已确认或目标帧已过的输入移出队列。若房主已推进到目标帧，确认序号仍小于该输入序号，来宾将提前量增加一帧。同一批已发输入只触发一次增加。往返时间缩短且新输入得到确认后，每次采样最多缩短一帧。
 3. 房主丢弃过期输入。缺帧时延续最近的轴值和按住状态，按下、释放计数归零。从上次有效输入起经过 `predictionWindow` 帧仍无新输入生效时，房主改用中立输入。超过窗口的持续延迟仍可能造成输入丢失。
+
+### 帧同步的动态预测窗口
+
+每名帧同步来宾独立调整窗口，房间配置和消息格式保持不变。`TickSettings.predictionWindow` 是房主接收未来输入的硬上限，默认 12 帧。来宾的 `stats.activePredictionWindow` 限制新输入的目标帧、本地预测深度和单次回滚重演的步数。状态同步的实际窗口始终等于房间配置值。
+
+| 时机 | 来宾如何调整窗口 |
+| --- | --- |
+| 初次连接或重连 | 清除上次连接的延迟样本。窗口从 `min(inputLead + 2, predictionWindow)` 起步，默认 5 帧。握手完成时即使用首次往返时间更新。 |
+| 握手或心跳返回 | 把往返时间（RTT）换算为帧数。相邻两次 RTT 帧数之差的绝对值占新抖动估计的 25%，原估计占 75%。初始抖动为 0。 |
+| 计算目标宽度 | 在当前提前量上加 `max(2, ceil(RTT 帧数 / 2 + 2 × 抖动帧数))`，总宽度不超过房间上限。需求变大时立即扩窗。 |
+| 输入过期且未获确认 | 调高提前量时同步扩窗，至少尝试增加一帧，并为新提前量留两帧余量。同一批在途输入只触发一次调整，仍受房间上限限制。 |
+| 网络恢复 | 连续三次采样的目标宽度都小于当前值，且每次输入确认序号都有推进，才开始缩窗。此后每次采样最多缩一帧。若缩窗会排除已发目标帧或已有预测帧，则等待确认推进。 |
+
+例如，最新确认帧为 100、实际提前量为 3、实际窗口为 5 时，首个目标帧为 103，最远可发送到 105。用 `stats.tick - stats.confirmedTick` 可查看当前已经预测了多少帧。实际窗口表示允许的上限，来宾无需始终预测到窗口末端。
 
 ### 暂停、检查点与重连
 
 - 调用 `pauseInput()` 时，来宾丢弃待发送和待确认的输入，清除本地预测，恢复到最近的确认状态，并通知房主清空该槽位的输入。恢复后重新提交当前操作。
-- 帧同步在同一连接内恢复检查点时保留未来输入。例如房主已缓存第 3 到 6 帧，恢复第 2 帧的检查点后，新输入最早排在第 7 帧。
+- 帧同步在同一连接内恢复检查点时保留窗口估算和未来输入。例如房主已缓存第 3 到 6 帧，恢复第 2 帧的检查点后，新输入最早排在第 7 帧。
 - 断线后，房主将该槽位输入置为中立并按自己的 `reconnectGrace` 保留席位。来宾从检测到断线起计时，等待、信令重试、连接和握手共用一个截止时间。`handshakeTimeout` 限制单次连接和握手，重试不会延长总时限。到期后会话进入 `ended` 并忽略迟到响应。
 - 新连接通过身份、代次和槽位校验后，双方清空旧连接的未来输入。来宾按房主检查点重建预测，沿用原槽位和递增的输入序号。
 
@@ -68,6 +82,7 @@ GameNet 为 Flame 和 Flutter Scene 游戏提供房间、固定 tick、帧同步
 | `NetStatus` | `idle`、`creating`、`joining`、`connecting`、`active`、`reconnecting`、`ended`、`failed`、`closed` | 表示会话生命周期。 |
 | `NetConfirmation`、`PeerDiagnostics` | `(tick, sequence, digest, checkpoint)` 和 `(memberId, generation, open, localIce, remoteIce)` 两个命名记录 | 前者记录确认 tick、输入序号、状态摘要及是否为检查点。后者记录对端连接代次、开放状态与候选类型。 |
 | `NetStats` | `tick`、`confirmedTick`、`confirmedSequence`、`digest`、`peers`、`pendingInputs`、`replayedInputs`、`rollbackCount`、`lastRollbackTick`、`lastDesyncTick`、`lastCheckpointTick`、`snapshotAge`、`droppedClockTicks`、`lastInput`、`lastEventId` | 诊断模拟进度、状态对账、重演、失步恢复、快照时效与连接。可用这些同名参数构造统计快照。 |
+| `NetStats` | `activePredictionWindow`、`activeInputLead` | 来宾当前的窗口宽度和输入提前量，单位为帧。房主或来宾尚未取得初始状态时均为 0。构造统计快照时这两个参数可省略。 |
 
 ### 输入、模拟与呈现
 

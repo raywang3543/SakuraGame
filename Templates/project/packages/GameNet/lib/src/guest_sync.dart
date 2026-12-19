@@ -33,6 +33,9 @@ final class GuestSync<S> {
   int get tick => _frame?.predictedTick ?? _state!.predictedTick;
   int get confirmedTick => _frame?.confirmedTick ?? _state!.confirmedTick;
   int get confirmedSequence => _ack;
+  int get activeInputLead => _lead;
+  int get activePredictionWindow =>
+      _frame?.window.size ?? spec.ticks.predictionWindow;
   String get digest => _frame?.digest ?? _state!.digest;
   NetInputFrame? get lastInput => _lastInput;
   int? get lastCheckpoint => _checkpoint;
@@ -67,9 +70,9 @@ final class GuestSync<S> {
   void observeRoundTrip(int? microseconds) {
     if (microseconds == null) return;
     final settings = spec.ticks;
-    final estimate =
-        (microseconds * settings.rate / Duration.microsecondsPerSecond).ceil() +
-        1;
+    final rttTicks =
+        microseconds * settings.rate / Duration.microsecondsPerSecond;
+    final estimate = rttTicks.ceil() + 1;
     final desired = estimate.clamp(
       settings.inputLead,
       settings.predictionWindow,
@@ -79,6 +82,14 @@ final class GuestSync<S> {
       _lead = desired;
       _adjustedThrough = _lastInput?.sequence ?? 0;
     }
+    _frame?.window.observe(
+      rttTicks: rttTicks,
+      lead: _lead,
+      ack: _ack,
+      occupied:
+          math.max(tick, _pending.isEmpty ? 0 : _lastInput!.tick) -
+          confirmedTick,
+    );
   }
 
   NetInputFrame? schedule(InputAccumulator input) {
@@ -98,7 +109,7 @@ final class GuestSync<S> {
       _pending.isEmpty ? 0 : _lastInput!.tick + 1,
     );
     // Strictly increasing targets also bound the number of pending inputs.
-    if (target > confirmedTick + spec.ticks.predictionWindow) return null;
+    if (target > confirmedTick + activePredictionWindow) return null;
     final frame = NetInputFrame(
       target,
       (_lastInput?.sequence ?? 0) + 1,
@@ -121,6 +132,7 @@ final class GuestSync<S> {
       if (frame.sequence > ack && frame.sequence > _adjustedThrough) {
         _relaxLead = false;
         _lead = math.min(_lead + 1, spec.ticks.predictionWindow);
+        _frame?.window.missedInput(_lead);
         _adjustedThrough = _lastInput!.sequence;
       }
       return true;
@@ -170,6 +182,7 @@ final class GuestSync<S> {
     if (welcome) {
       // A new connection clears the host queue but retains sequence numbers.
       _pending.clear();
+      _frame?.window.reset();
       _neutralUntil = 0;
       _lead = spec.ticks.inputLead;
       _relaxLead = false;

@@ -5,12 +5,67 @@ import 'simulation.dart';
 
 typedef FrameResult = ({int? recoveryTick, List<String> committedEvents});
 
+/// Per-connection limit. The negotiated window remains the host's hard cap.
+final class FrameWindow {
+  FrameWindow(this._settings) {
+    reset();
+  }
+
+  final TickSettings _settings;
+  late int _size;
+  double? _lastRtt;
+  double _jitter = 0;
+  int _lastAck = 0, _lowerSamples = 0;
+
+  int get size => _size;
+
+  void reset() {
+    _size = math.min(_settings.inputLead + 2, _settings.predictionWindow);
+    _lastRtt = null;
+    _jitter = 0;
+    _lastAck = _lowerSamples = 0;
+  }
+
+  void observe({
+    required double rttTicks,
+    required int lead,
+    required int ack,
+    required int occupied,
+  }) {
+    final previous = _lastRtt;
+    _lastRtt = rttTicks;
+    if (previous != null) {
+      _jitter += ((rttTicks - previous).abs() - _jitter) / 4;
+    }
+    // Allow for a delayed confirmation and bursts between heartbeats.
+    final slack = math.max(2, (rttTicks / 2 + 2 * _jitter).ceil());
+    final desired = math.min(lead + slack, _settings.predictionWindow);
+    final progressing = ack > _lastAck;
+    _lastAck = ack;
+    if (desired >= _size || !progressing) {
+      _lowerSamples = 0;
+      _size = math.max(_size, desired);
+      return;
+    }
+
+    // A single good sample must not retract a target already sent or
+    // invalidate speculative history. Wait for sustained spare capacity.
+    if (++_lowerSamples >= 3 && occupied < _size) _size--;
+  }
+
+  void missedInput(int lead) {
+    _lowerSamples = 0;
+    _size = math.min(_settings.predictionWindow, math.max(_size + 1, lead + 2));
+  }
+}
+
 final class FrameSync<S> {
-  FrameSync(this.simulation, this.codec, this.spec, this.slot, this.localAt);
+  FrameSync(this.simulation, this.codec, RoomSpec spec, this.slot, this.localAt)
+    : window = FrameWindow(spec.ticks);
 
   final NetSimulation<S> simulation;
   final SnapshotCodec<S> codec;
-  final RoomSpec spec;
+  final FrameWindow window;
   final int slot;
   final NetInput? Function(int tick) localAt;
   final _history = <int, _Frame<S>>{};
@@ -39,7 +94,8 @@ final class FrameSync<S> {
 
   void predict(int target) {
     if (recovering) return;
-    target = math.min(target, confirmedTick + spec.ticks.predictionWindow);
+    // Also bounds the number of steps re-simulated on a rollback.
+    target = math.min(target, confirmedTick + window.size);
     while (predictedTick < target) {
       final previous = _history[predictedTick] ?? _confirmed;
       final tick = ++predictedTick;
