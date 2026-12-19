@@ -2,7 +2,7 @@
 
 # 2D Sprite Animation (Video-to-Spritesheet Pipeline)
 
-Use for animated 2D characters, objects, and effects. Embed the game's `design/style.md` direction in every prompt; discover live image/video/background-removal capabilities first (`openmotion_capability_discover` / `openmotion_media_use`).
+Use for animated 2D characters, objects, and effects. Embed the game's `design/style.md` direction in every prompt; discover live image/video/background-removal capabilities first.
 
 **Why video → frames:** Generating independent frames per pose causes silhouette drift ("boiling"). Animating ONE approved key-pose image with a first-frame video model preserves character identity across frames.
 
@@ -32,7 +32,7 @@ Use for animated 2D characters, objects, and effects. Embed the game's `design/s
      - *Camera lock:* `camera locked, no camera movement, no zoom, subject stays fully in frame, plain static background`.
      - *Prop/action inertia:* `the character performs ONLY this action, nothing else happens` (if holding a weapon/tool during locomotion, explicitly keep it inert).
      - *Facing lock:* `the subject keeps facing the SAME direction for the entire video — never turns around` (except when the action itself is a turn).
-   - Inspect with `action:"read"` passing explicit `timestamps` (start/mid/end) before proceeding.
+   - Inspect at explicit timestamps (start/mid/end) before proceeding.
 3. **In-Browser Frame Extraction & Selection:**
    - Never decode 5 s of full-res 720p frames into memory (~420 MiB) or block boot indefinitely: keep the static sprite as an immediate fallback, attach load/seek timeouts, scan downscaled grayscale frames (e.g. `96×96`) to find a real motion cycle with minimal start/end seam error, then decode only the selected `frame_count` timestamps at sprite size.
    - **Frame counts:** idle/breathing `8–16`; pixel walk/run `8–12`; HD walk/run `16–24`; attack/hit/jump `10–20`; fluid FX `24–48` (default `25`). Keep pixel art strictly `8–16` frames at `8–12 fps` and downscale with **nearest-neighbor** only to prevent shimmer.

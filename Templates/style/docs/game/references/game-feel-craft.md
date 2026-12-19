@@ -1,8 +1,8 @@
-> Written for OpenMotion; see [source and execution notes](../../../../../Skills/plan-game/references/art-references.md#参考库索引与来源).
+> See [source and execution notes](../../../../../Skills/plan-game/references/art-references.md#参考库索引与来源).
 
 # Feel, Visual Readability, Input Hygiene, and Audio Craft
 
-Load on demand when polishing 2D/3D combat feel, lighting readability, layered UI, or input stability. Every pattern below executes cleanly inside OpenMotion's zero-CDN local bundle and deterministic `logic.js` VM.
+Load on demand when polishing 2D/3D combat feel, lighting readability, layered UI, or input stability. Every pattern below executes cleanly inside the zero-CDN local bundle and deterministic `logic.js` VM.
 
 ## 1. Proportional Feedback & Per-Actor Hit-Stop
 

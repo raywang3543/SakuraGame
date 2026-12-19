@@ -1,11 +1,7 @@
 import 'dart:js_interop';
 import 'dart:ui' as ui;
 
-// Flutter Scene 0.24.3 exposes its shared WebGL context and resolve texture
-// only here. Keep this version-specific bridge isolated from native builds.
-// ignore: implementation_imports
-import 'package:flutter_scene/src/gpu/web/webgl/_webgl.dart'
-    show webGlContext, WebGlTexture;
+import 'package:flutter_scene/gpu.dart' show textureToPlatformImage;
 import 'package:kinetic_engine_3d/engine_3d.dart';
 import 'package:web/web.dart' as web;
 
@@ -25,10 +21,13 @@ typedef Eye = ({Camera camera, web.XRViewport viewport});
 
 /// Render both eyes in one scene update and present directly on the GPU.
 final class XRPresenter {
-  static Future<XRLayer> createLayer(JSObject session) async {
-    final gl = webGlContext.gl;
+  static Future<XRPresenter> create(JSObject session) async {
+    final canvas = web.HTMLCanvasElement();
+    final gl =
+        canvas.getContext('webgl2', {'xrCompatible': true}.jsify()) as _GL?;
+    if (gl == null) throw UnsupportedError('XRWebGLLayer requires WebGL 2');
     await gl.makeXRCompatible().toDart;
-    return XRLayer(
+    final layer = XRLayer(
       session,
       gl,
       {
@@ -39,14 +38,20 @@ final class XRPresenter {
           }.jsify()!
           as JSObject,
     );
+    return XRPresenter._(layer, gl);
   }
 
-  XRPresenter(this.layer);
   final XRLayer layer;
-  final _gl = webGlContext.gl;
-  final _read =
-      webGlContext.gl.createFramebuffer() ??
-      (throw StateError('Cannot allocate WebXR read framebuffer'));
+  final _GL _gl;
+  final web.WebGLFramebuffer _read;
+  final web.WebGLTexture _image;
+  XRPresenter._(this.layer, this._gl)
+    : _read =
+          _gl.createFramebuffer() ??
+          (throw StateError('Cannot allocate WebXR read framebuffer')),
+      _image =
+          _gl.createTexture() ??
+          (throw StateError('Cannot allocate WebXR presentation texture'));
   final _targets = <RenderTexture>[];
 
   void draw(Scene scene, List<Eye> eyes) {
@@ -79,17 +84,31 @@ final class XRPresenter {
       _gl.bindFramebuffer(_GL.READ_FRAMEBUFFER, _read);
       _gl.bindFramebuffer(_GL.DRAW_FRAMEBUFFER, layer.framebuffer);
       for (final (i, eye) in eyes.indexed) {
-        final texture = _targets[i].texture as WebGlTexture?;
+        final texture = _targets[i].texture;
         if (texture == null) continue;
         final v = eye.viewport;
+        final image = textureToPlatformImage(texture) as web.ImageBitmap?;
+        if (image == null) continue;
+        try {
+          _gl.bindTexture(_GL.TEXTURE_2D, _image);
+          _gl.texImage2D(
+            _GL.TEXTURE_2D,
+            0,
+            _GL.RGBA,
+            _GL.RGBA.toJS,
+            _GL.UNSIGNED_BYTE.toJS,
+            image,
+          );
+        } finally {
+          image.close();
+        }
         _gl.framebufferTexture2D(
           _GL.READ_FRAMEBUFFER,
           _GL.COLOR_ATTACHMENT0,
           _GL.TEXTURE_2D,
-          texture.glTexture,
+          _image,
           0,
         );
-        // Match Flutter Scene's bottom-up WebGL presentation.
         _gl.blitFramebuffer(
           0,
           0,
@@ -110,6 +129,7 @@ final class XRPresenter {
   }
 
   void dispose() {
+    _gl.deleteTexture(_image);
     _gl.deleteFramebuffer(_read);
     for (final target in _targets) {
       target.dispose();

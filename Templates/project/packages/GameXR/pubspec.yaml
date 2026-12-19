@@ -11,7 +11,7 @@ dependencies:
     sdk: flutter
   kinetic_engine_3d:
     path: ../engine3d
-  flutter_scene: 0.24.3
+  flutter_scene: 0.25.1
   flutter_rotation_sensor: ^0.4.1
   vector_math: ^2.4.3
   web: ^1.1.2

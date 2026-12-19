@@ -26,7 +26,9 @@ fragment {
     vec3 ink = texture(press, GetUV0()).rgb;
     vec3 base = GetVertexColor().rgb * pow(ink,vec3(2.2));
     float shade = 1.;
+#ifndef FLUTTER_SCENE_SKIP_SHADOWS
     if (frag_info.casts_shadow > .5) shade = SampleShadow(v_position,n);
+#endif
     vec3 sky = mix(vec3(.49,.47,.43),vec3(.65,.624,.575),.5+.5*n.y);
     vec3 key = vec3(.607,.581,.545) * max(0., dot(n,normalize(vec3(-1.,2.,1.))));
     vec3 fill = vec3(.112,.126,.139) * max(0., dot(n,normalize(vec3(5.,6.,-4.))));

@@ -1,6 +1,6 @@
 # engine3d Flutter Scene 三维宿主插件
 
-engine3d 将 Flutter Scene 的实时三维视图接入 Flutter 应用，管理场景从 GPU 初始化到卸载的生命周期。Dart 包名为 `kinetic_engine_3d`，使用 `flutter_scene` 0.24.3。游戏可通过宿主预加载模型和贴图，在逐帧回调中推进场景节点，并用 Flutter Widget 包装视图和叠加 HUD。[包内说明](../../Templates/project/packages/engine3d/README.md) · [宿主源码](../../Templates/project/packages/engine3d/lib/src/scene_host.dart)
+engine3d 将 Flutter Scene 的实时三维视图接入 Flutter 应用，管理场景从 GPU 初始化到卸载的生命周期。Dart 包名为 `kinetic_engine_3d`，使用 `flutter_scene` 0.25.1。游戏可通过宿主预加载模型和贴图，在逐帧回调中推进场景节点，并用 Flutter Widget 包装视图和叠加 HUD。[包内说明](../../Templates/project/packages/engine3d/README.md) · [宿主源码](../../Templates/project/packages/engine3d/lib/src/scene_host.dart)
 
 ## 详细功能
 

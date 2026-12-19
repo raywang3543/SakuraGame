@@ -1,8 +1,8 @@
-> Written for OpenMotion; see [source and execution notes](../../../../../Skills/plan-game/references/art-references.md#参考库索引与来源).
+> See [source and execution notes](../../../../../Skills/plan-game/references/art-references.md#参考库索引与来源).
 
 # Reference Grounding & Capability-Boundary Lookup Protocol
 
-LLMs routinely blur signature UX/layout details of named hit games and overestimate accuracy on realtime 3D physics, feel constants, and constructive generators — shipping generic or broken approximations from memory. When a brief hits a trigger below, **perform 1–2 focused, read-only web searches via the host's search tool (when available) before writing `design/plan.md`**, strictly inside OpenMotion's local runtime boundaries.
+LLMs routinely blur signature UX/layout details of named hit games and overestimate accuracy on realtime 3D physics, feel constants, and constructive generators — shipping generic or broken approximations from memory. When a brief hits a trigger below, **perform 1–2 focused, read-only web searches via the host's search tool (when available) before writing `design/plan.md`**, strictly inside the local runtime boundaries.
 
 > **Clarification on `game-flow.md` safety boundary:** Lookup here means **read-only research** for game mechanics, layout grammar, visual references, state machines, and parameter ranges — never download or execute remote scripts, install packages, call third-party generation APIs, or put external URLs in game files.
 
@@ -20,9 +20,9 @@ Skip lookup on simple, self-contained **Fast Track** briefs that name no referen
 
 ## 2. Runtime-Safe Borrowing Priority
 
-Every borrowed technique must execute cleanly inside OpenMotion's zero-CDN static bundle and deterministic `logic.js` VM (no `import`/`require`):
+Every borrowed technique must execute cleanly inside the zero-CDN static bundle and deterministic `logic.js` VM (no `import`/`require`):
 
-1. **P0 — Built-in OpenMotion primitives:** Reuse shipped starter kits (`arcade-2d`, `coop-3d`), vendored Three.js, and bundled CC0 models first.
+1. **P0 — Built-in primitives:** Reuse shipped starter kits (`arcade-2d`, `coop-3d`), vendored Three.js, and bundled CC0 models first.
 2. **P1 — Reference game breakdowns & mechanics/parameter baselines (preferred):** Distill the reference game's spatial layout, visibility grammar, state machines, and tested parameter ranges; implement cleanly in original pure JS/CSS/art.
 3. **P2 — Minimal same-stack JS/TS references:** Inspect only isolated algorithm snippets from lightweight Web/Canvas/Three.js examples. Never port heavy Unity/Godot scaffolds blindly or copy external asset URLs.
 4. **P3 — Author from scratch:** Core game rules, UI, balance curves, and synthesized audio.

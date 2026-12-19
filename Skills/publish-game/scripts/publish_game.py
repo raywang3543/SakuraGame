@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and publish a local Flutter game to GameService."""
+"""Build and publish a local Flutter game to GameHub."""
 
 import argparse
 from contextlib import ExitStack, contextmanager
@@ -69,7 +69,7 @@ def require_unused_path(path):
 def require_available_release(workspace, slug, game_id):
     product = workspace / 'Templates/product'
     require_new_game(read_product_index(product / 'index.json'), slug, game_id)
-    for root in (workspace / 'GameService/apps', product):
+    for root in (workspace / 'GameHub/apps', product):
         require_unused_path(root / slug)
 
 
@@ -120,7 +120,7 @@ def read_deployment_file(record, slug):
 
 
 def read_release_record(workspace, slug):
-    destination = workspace / 'GameService/apps' / slug
+    destination = workspace / 'GameHub/apps' / slug
     if destination.is_symlink() or not (destination / 'index.html').is_file():
         raise ValueError(f'没有可用的发布产物：{destination}')
     draft = workspace / 'project' / MARKER
@@ -159,7 +159,7 @@ def run(command, directory):
 def publish(workspace, slug):
     if shutil.which('flutter') is None:
         raise ValueError('未找到 flutter 命令，请把 Flutter SDK 加入 PATH。')
-    apps = workspace / 'GameService/apps'
+    apps = workspace / 'GameHub/apps'
     destination = apps / slug
     with publication_lock(workspace):
         app, legacy = find_project(workspace)
@@ -230,7 +230,7 @@ def main():
         print(f'发布失败：{error}', file=sys.stderr)
         return 1
     print(f'已发布：{destination}')
-    print(f'GameService 地址：http://localhost:9000/{args.slug}/')
+    print(f'GameHub 地址：http://localhost:9000/{args.slug}/')
     return 0
 
 

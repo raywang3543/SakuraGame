@@ -8,7 +8,9 @@ fragment {
   void Surface(inout MaterialInputs material) {
     vec3 n = GetWorldNormal();
     float shadow = 1.;
+#ifndef FLUTTER_SCENE_SKIP_SHADOWS
     if (frag_info.casts_shadow > .5) shadow = SampleShadow(v_position,n);
+#endif
     // Diffuse hemisphere and two directional lights in linear colour.
     vec3 sky = mix(vec3(.665,.687,.768),vec3(1.,.855,.776),.5+.5*n.y);
     vec3 sun = vec3(1.,.768,.509)*max(0.,dot(n,normalize(vec3(-15.,27.,18.))));

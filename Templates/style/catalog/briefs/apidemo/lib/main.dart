@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'catalog.dart';
@@ -215,24 +215,23 @@ class _GalleryState extends State<Gallery> {
                               itemCount: (visible.length / cols).ceil(),
                               separatorBuilder: (_, _) =>
                                   const SizedBox(height: gap),
-                              itemBuilder: (context, row) => IntrinsicHeight(
-                                child: Row(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    for (int i = 0; i < cols; i++) ...[
-                                      if (i != 0) const SizedBox(width: gap),
-                                      Expanded(
-                                        child: row * cols + i >= visible.length
-                                            ? const SizedBox()
-                                            : _Card(
-                                                visible[row * cols + i],
-                                                _open,
-                                              ),
-                                      ),
-                                    ],
+                              // Let cards grow when fallback fonts load and
+                              // change line breaks after the first layout.
+                              itemBuilder: (context, row) => Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  for (var i = 0; i < cols; i++) ...[
+                                    if (i != 0) const SizedBox(width: gap),
+                                    Expanded(
+                                      child: row * cols + i >= visible.length
+                                          ? const SizedBox()
+                                          : _Card(
+                                              visible[row * cols + i],
+                                              _open,
+                                            ),
+                                    ),
                                   ],
-                                ),
+                                ],
                               ),
                             ),
                     ),

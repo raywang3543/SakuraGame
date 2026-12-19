@@ -25,7 +25,7 @@ This is a **theme-neutral multiplayer engineering scaffold** (room sync, 20 Hz t
 
 ## Scope and budget
 - One arena/district, 1–4 co-op players; keyboard/mouse and touch controls. Start alone; invite teammates directly via `?room=` link.
-- [assumption] Plan generated image/video/audio (and 3D models once live) via OpenDesign/media tools whenever they elevate craft and are not restricted; fall back cleanly to bundled CC0 characters and procedural geometry when offline or zero-spend is requested.
+- [assumption] Plan generated image/video/audio (and 3D models once live) via media tools whenever they elevate craft and are not restricted; fall back cleanly to bundled CC0 characters and procedural geometry when offline or zero-spend is requested.
 - Render target: 60 FPS desktop, 30 FPS weakest declared mobile device; at most 100 draw calls, 100,000 rendered triangles, four animated players, 64 visible enemies and 32 shot trails. SwiftShader timing does not establish hardware acceptance.
 
 ## Metrics and thresholds
@@ -34,7 +34,7 @@ This is a **theme-neutral multiplayer engineering scaffold** (room sync, 20 Hz t
 - Headless browser checks: expected player count, active phase, scripted net movement greater than 0.5 world units, and no horizontal overflow at 390x844.
 
 ## Reference-win / idle-loss contract
-- Reference route must win: all configured players finish five waves with objective HP above zero within 2,500 ticks. Run the game-provided reference through openmotion_game_simulate.
+- Reference route must win: all configured players finish five waves with objective HP above zero within 2,500 ticks. Simulate the game-provided reference.
 - Idle must lose: zero input must produce a loss with no winners and objective HP zero within 2,000 ticks. Automatic touch aiming still requires fresh input; it must not make zero-input play win.
 - A weaker degraded route (reference inputs thinned or delayed) should struggle and often lose; if it wins as easily as the reference, the waves are too easy.
 

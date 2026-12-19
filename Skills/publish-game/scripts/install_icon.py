@@ -12,7 +12,7 @@ from publish_game import ICON_FILENAMES, game_icons, is_game_slug, publication_l
 
 
 def install_icon(workspace, slug, staged_icons):
-    web = workspace / 'GameService/apps' / slug
+    web = workspace / 'GameHub/apps' / slug
     with publication_lock(workspace):
         read_release_record(workspace, slug)
         destination = game_icons(web, require_unused=True)

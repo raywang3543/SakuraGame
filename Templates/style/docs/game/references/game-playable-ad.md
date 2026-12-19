@@ -1,4 +1,4 @@
-# Playable ads — the OpenMotion recipe
+# Playable ads
 
 Read this when the brief says **Format: playable ad** (Studio's playable-ad switch, or a prompt that asks for a playable / interactive ad). It replaces the title-screen and session rules of [genre recipes](game-genres.md) for this format; everything else in the [game flow](game-flow.md), the [design system](game-design-system.md), [style](game-stylization.md) and [audio](game-audio.md) still applies. Score the result with the playable-ad addendum of the [rubric](review-rubric.md).
 
@@ -7,18 +7,18 @@ A playable ad is a 30–60 second slice of a game that sells the full game by le
 ## 1. Mode rules (all mandatory)
 
 1. **Single player, portrait.** Studio creates a playable ad only as a portrait, single-player brief. Design for a 390×844 CSS-pixel phone held upright, scale that design space to whatever container the ad gets, and keep the full playfield visible in 9:16, 9:19.5, 3:4 and landscape containers (letterbox with scene colour, never black bars).
-2. **Clean local runtime (no third-party CDNs).** Focus authoring effort on rich multi-level progression and crisp readability — visuals can stay lightweight and clean. Keep the standard OpenMotion project layout (`index.html`, `logic.js`, `client.js`, `style.css`) and embed generated library assets (such as looping BGM or optional focal art) through standard literal `/motion-api/assets/<assetId>/versions/<versionId>/media` URLs, which `web_publish` and `exportZip` bundle automatically. Never load external CDNs, remote web fonts, third-party scripts, or unapproved remote URLs. (Only collapse into a single inlined HTML file with zero local asset requests if the user explicitly asks to package for an external ad network per section 9.) The service-owned `game.json` holds metadata only (title, controls, cover) and is edited through `openmotion_game_update_meta`.
+2. **Clean local runtime (no third-party CDNs).** Focus authoring effort on rich multi-level progression and crisp readability — visuals can stay lightweight and clean. Keep the standard project layout (`index.html`, `logic.js`, `client.js`, `style.css`) and embed generated library assets (such as looping BGM or optional focal art) through standard literal version-specific media URLs, which web publication and ZIP export bundle automatically. Never load external CDNs, remote web fonts, third-party scripts, or unapproved remote URLs. (Only collapse into a single inlined HTML file with zero local asset requests if the user explicitly asks to package for an external ad network per section 9.) The service-owned `game.json` holds metadata only (title, controls, cover) and is edited separately.
 3. **No storage, no dialogs, no navigation.** No `localStorage`, `sessionStorage`, cookies, `alert`, `confirm`, `prompt`, `location.href = …` or `location.reload()`. The arcade-2d kit's best-score storage is removed in an ad build. Replay is an in-memory reset.
 4. **Sound after the first touch.** Create or resume the `AudioContext` inside the first pointer or key handler. Nothing plays before it.
 5. **The CTA is a function, not a link.** Every store tap goes through one `openStore()` (section 3.4). Nothing opens the store automatically, on the first touch, on Replay or on a timer.
 6. **No title screen.** The scene, the player object and an animated hand are on screen at the first rendered frame. The first touch anywhere on the playfield starts play and counts as a correct first move.
 7. **Tunables in one block.** Every number, colour, string and URL a marketer may change lives in the single `config` object at the top of `logic.js` (section 4). Game code reads values from it, never from literals.
-8. **Deterministic rules.** Keep the kit's six exports, `pilot`, `referenceRoute` and `summarize`. `openmotion_game_simulate` must show the reference route winning the last level and idle losing (section 10).
+8. **Deterministic rules.** Keep the kit's six exports, `pilot`, `referenceRoute` and `summarize`. Simulation must show the reference route winning the last level and idle losing (section 10).
 9. **Language.** English in code, comments and file names. Ship strings for `en`, `zh-CN` and `es`; pick by `?lang=`, then `config.lang`, then `navigator.language`, then `en`.
 
 ## 2. Start from the arcade-2d kit
 
-A playable-ad brief receives `templates/game-kits/arcade-2d/` (it already supports `ORIENTATION = 'portrait'` and a 9×16 world). Keep its fixed-step loop over `logic.js`, input layer, juice helpers (`burst`, popups, shake, hit-stop, `audio.blip`), pause-on-blur, `?debug` stats and the `window.__omGame` test hook. Replace or change these parts:
+A playable-ad brief receives `templates/game-kits/arcade-2d/` (it already supports `ORIENTATION = 'portrait'` and a 9×16 world). Keep its fixed-step loop over `logic.js`, input layer, juice helpers (`burst`, popups, shake, hit-stop, `audio.blip`), pause-on-blur, `?debug` stats and the client test hook. Replace or change these parts:
 
 | Kit part | In a playable ad |
 |---|---|
@@ -32,7 +32,7 @@ A playable-ad brief receives `templates/game-kits/arcade-2d/` (it already suppor
 | `showEnd()` | The end card of section 3.3 with Play again and the CTA |
 | `?autostart` | Keep: headless capture uses it to see gameplay instead of the intro |
 
-**File plan:** Keep the standard modular files — `logic.js` (rules and tunables), `client.js` (presentation, input, ad hooks), `style.css`, and `index.html` referencing them — so `openmotion_game_validate`, `simulate`, `playtest`, `web_publish`, `exportZip`, and `/motion-api/assets/...` media URLs work cleanly on every edit.
+**File plan:** Keep the standard modular files — `logic.js` (rules and tunables), `client.js` (presentation, input, ad hooks), `style.css`, and `index.html` referencing them — so validation, simulation, playtesting, web publication, ZIP export, and library media URLs work cleanly on every edit.
 
 **Optional single-file packaging (only when explicitly requested for an external ad network):** If the user specifically asks for a single-file ad-network upload (e.g. AppLovin/Meta/MRAID), you may produce an inlined `index.html` bundle without external/local network fetches (using procedural visuals and WebAudio SFX + looping BGM so no base64 binaries need to be written by hand):
 
@@ -60,7 +60,7 @@ const L = (() => {
 
 - Use a classic `<script>`, not `type="module"`: some ad webviews and preview tools reject module scripts in a sandboxed `srcdoc`.
 - Write explicit end tags (`<path …></path>`, never `<path …/>`) in inline SVG; some network validators parse the file as strict HTML.
-- After any later change to `logic.js`, `client.js` or `style.css`, regenerate `index.html` in the same write batch. A stale inlined copy is the most likely playable-ad defect in OpenMotion.
+- After any later change to `logic.js`, `client.js` or `style.css`, regenerate `index.html` in the same write batch. A stale inlined copy is the most likely playable-ad defect.
 - Report the byte size of the final `index.html` in `design/verification.md`.
 
 ## 3. Ad structure
@@ -84,7 +84,7 @@ Use **3 to 8 levels**, each 6–20 s. Three levels is the default for genres wit
 - One instruction line next to the hand, 2–5 words, in the active language ("Pull the pin", "拖动转向", "Desliza para girar"). Never two hints at once, never a paragraph.
 - Hide the hand on the first input. Show it again after `config.hintDelay` seconds (default 3) without input, and after a failed move after 1 s.
 - The first touch never punishes: if the player taps somewhere else, treat it as the start and let the hand point again.
-- Logic has no intro phase. The client holds the tick loop until the first input (or `?autostart`) so the scene is frozen behind the hand; `openmotion_game_simulate` ticks from tick 1, which is why the opening must still lose without input (section 5).
+- Logic has no intro phase. The client holds the tick loop until the first input (or `?autostart`) so the scene is frozen behind the hand; simulation ticks from tick 1, which is why the opening must still lose without input (section 5).
 
 A compact hand drawn on the canvas (no image needed):
 
@@ -155,7 +155,7 @@ function openStore(source) {
 // PREVIEW ONLY — the per-network packaging step deletes this function and its call:
 // several networks reject a file that contains window.open.
 function previewOpen(url) {
-  try { if (window.parent !== window) window.parent.postMessage({ type: 'openmotion:cta', url }, '*'); } catch {}
+  // In an embedded preview, notify the parent of the CTA and its URL.
   if (url) window.open(url, '_blank', 'noopener');
 }
 ```
@@ -170,7 +170,7 @@ function previewOpen(url) {
 // Start rendering/audio only when the ad container says the ad is ready and visible.
 function whenAdVisible(start) {
   const m = window.mraid;
-  if (!m) return start();                                   // OpenMotion preview, plain browser
+  if (!m) return start();                                   // preview, plain browser
   const go = () => (m.isViewable() ? start() : m.addEventListener('viewableChange', function v(on) { if (on) { m.removeEventListener('viewableChange', v); start(); } }));
   m.getState() === 'loading' ? m.addEventListener('ready', go) : go();
   m.addEventListener('viewableChange', on => setPaused('container', !on));
@@ -179,7 +179,7 @@ document.addEventListener('visibilitychange', () => setPaused('page', document.h
 const adEvents = (window.__adEvents = []);
 function track(name, data = {}) { adEvents.push({ name, t: +(performance.now() / 1000).toFixed(2), ...data }); }
 // Let headless tests read the ad events: include them in the kit's test hook.
-window.__omGame.getState = () => ({ ...state, rules: L.config, ad: { events: adEvents.slice(-40), endCard: endShown } });
+const getState = () => ({ ...state, rules: L.config, ad: { events: adEvents.slice(-40), endCard: endShown } });
 ```
 
 - Keep one pause flag per cause (`page`, `container`, `blur`); run the loop and audio only when none is set.
@@ -257,7 +257,7 @@ export const config = {
 - **Feedback on every input within one frame**, at the place of the input: squash on the touched piece, a particle burst in the reward or hazard hue, a sound. Big events add hit-stop (30–80 ms), screen shake (3–12 px, decaying), a flash and a camera kick.
 - **Counts feel big.** Score and reward counters count up over 0.4–0.7 s with a 1.15× bump; multipliers and combos show as large popups; level clear shows a short confetti or coin shower that flies toward the counter.
 - **Nothing jumps.** Positions, scale and HUD values move through damping or tweens (spawn: back-out pop 0.25 s; removal: 0.2 s shrink). Only the player's own controlled object follows input directly.
-- **Audio: SFX + looping BGM (first-touch unlocked).** Synthesize responsive SFX with the kit's `audio.blip` pattern or a small synth (`tap`, `action`, `hit`, `pickup` climbing a pentatonic step per streak item and resetting after 0.5 s, `clear`, `win`, `fail`, `cta`), rate-limiting each id (≥ 50 ms) and capping simultaneous voices around 12 through one master compressor. Always include a looping background music bed started on the first pointer/key interaction — prefer a generated music track via OpenMotion media (`/motion-api/assets/...`) per [game-audio.md](game-audio.md) when a usable music model is connected, or fall back to a quiet synthesized 8–16 bar WebAudio loop on a dedicated `musicBus` when unavailable/declined — never ship click-beeps alone unless the brief asks for silence. Mute toggles both SFX and BGM (and pauses audio with `setPaused('container')` / `visibilitychange`), remembered only for the session.
+- **Audio: SFX + looping BGM (first-touch unlocked).** Synthesize responsive SFX with the kit's `audio.blip` pattern or a small synth (`tap`, `action`, `hit`, `pickup` climbing a pentatonic step per streak item and resetting after 0.5 s, `clear`, `win`, `fail`, `cta`), rate-limiting each id (≥ 50 ms) and capping simultaneous voices around 12 through one master compressor. Always include a looping background music bed started on the first pointer/key interaction — prefer a generated music track per [game-audio.md](game-audio.md) when a usable music model is connected, or fall back to a quiet synthesized 8–16 bar WebAudio loop on a dedicated `musicBus` when unavailable/declined — never ship click-beeps alone unless the brief asks for silence. Mute toggles both SFX and BGM (and pauses audio with `setPaused('container')` / `visibilitychange`), remembered only for the session.
 - **Performance budget.** 60 fps target at 390×844 under software rendering, measured with `getStats().fps` in playtest:
   - Canvas 2D by default; Three.js only when the brief needs 3D and the bundle size stays lean (under the network cap if external ad-network export was requested).
   - Pool particles and bodies, cap them (for example 300 particles, 400 bodies); simulate a big crowd as a number and draw a capped subset.
@@ -266,7 +266,7 @@ export const config = {
 
 ## 8. Genre presets
 
-Pick the closest preset (a free-form brief: say which and why). Each entry: **Loop**, **Input**, **Must-haves**, **Feels good when**, **Accept** (what `openmotion_game_simulate` and playtest must show besides the general checks). World units refer to the kit's 9-wide portrait world.
+Pick the closest preset (a free-form brief: say which and why). Each entry: **Loop**, **Input**, **Must-haves**, **Feels good when**, **Accept** (what simulation and playtest must show besides the general checks). World units refer to the kit's 9-wide portrait world.
 
 **Racing.** Loop: hold to drive, steer to dodge gaps and overtake rivals, finish first. Input: hold anywhere to accelerate, drag sideways to steer. Must-haves: 2–3 rivals that start ahead and rubber-band, a position readout (`3rd → 1st`), hazards telegraphed a full second ahead (tiles blink before they drop), a boost pad, a finish banner. Feels good when: overtakes happen on screen with a whoosh and a position pop. Accept: reference finishes 1st; idle finishes last or falls; releasing the hold visibly slows the car.
 
@@ -306,7 +306,7 @@ Pick the closest preset (a free-form brief: say which and why). Each entry: **Lo
 
 ## 9. Ad-network packaging (optional external export)
 
-**Section summary.** By default OpenMotion delivers a clean standard game project (playable in Studio, WeChat Mini Game export, `web_publish`, and `exportZip`) without requiring single-file inlining. Apply the network limits below only when the user explicitly asks to package for a third-party ad network; do not add SDK tags unless asked. The table records common published limits as observed in late 2026; confirm with the network's current spec before upload.
+**Section summary.** By default deliver a clean standard game project (playable in Studio, WeChat Mini Game export, web publication, and ZIP export) without requiring single-file inlining. Apply the network limits below only when the user explicitly asks to package for a third-party ad network; do not add SDK tags unless asked. The table records common published limits as observed in late 2026; confirm with the network's current spec before upload.
 
 | Network | Upload form | Size cap | CTA call | Notes |
 |---|---|---|---|---|
@@ -332,17 +332,17 @@ Rules for the universal file that keep later packaging possible:
 
 Run every item on the built playable-ad project (section 2). Record the inputs, the measured value and the pass/fail in `design/verification.md`; a check that could not run is listed as not run, with the reason.
 
-| # | Check | How in OpenMotion | Pass |
+| # | Check | How | Pass |
 |---|---|---|---|
-| 1 | Reference wins | `openmotion_game_simulate` `players:1`, `scripts:"reference"` | Terminal, winner present, `summarize` shows the last level cleared, level-1 clear tick and per-level `maxDanger` inside the bands of section 5 |
-| 2 | Idle loses | `openmotion_game_simulate` `players:1`, `scripts:"idle"` | Terminal loss, no winners, before `config.maxSeconds`; a budget timeout is not a pass |
-| 3 | Console 0 errors | `openmotion_game_playtest` `clients:1` with a click script | No page or console errors, no failed requests |
+| 1 | Reference wins | Simulate 1 player on the `reference` route | Terminal, winner present, `summarize` shows the last level cleared, level-1 clear tick and per-level `maxDanger` inside the bands of section 5 |
+| 2 | Idle loses | Simulate 1 idle player | Terminal loss, no winners, before `config.maxSeconds`; a budget timeout is not a pass |
+| 3 | Console 0 errors | Playtest 1 client with a click script | No page or console errors, no failed requests |
 | 4 | Interactive within 1 s | Playtest script: wait 600 ms, mouse click on the hand target (1280×720 coordinates), wait 400 ms; read `getState()` | Tick advanced and the first input registered (`phase: 'playing'`, a score or move change) within 1 s of load |
-| 5 | Tutorial visible | `openmotion_game_capture_cover` with `delayMs:700` and no actions; inspect the image | Hand and instruction on the first-move target, no title card |
+| 5 | Tutorial visible | Capture the cover after 700 ms and no actions; inspect the image | Hand and instruction on the first-move target, no title card |
 | 6 | Win end card reachable | Playtest with the pilot's inputs as a key/mouse script (≤ 100 actions, ≤ 60 s of waits). If the full path does not fit, set `config.startLevel` to the last level for one run, test, then restore it and record both runs | End card visible with title, CTA and Play again |
 | 7 | Fail end card reachable | Playtest with no input after the first tap until the loss | Fail card with encouraging title, tip, CTA and Play again |
 | 8 | CTA calls `openStore` | Playtest click on `#cta-end`; read `getState().ad.events` from the after-snapshot | One `cta_click` event; Play again produces `replay`, never `cta_click` |
-| 9 | No unapproved external requests | Playtest failed/external request list; text search of source files for `http://`, `https://` in `src`/`href`, `@import`, `localStorage` | Zero third-party requests (local `/motion-api/assets/...` library media is allowed in standard builds; if explicitly packaged for a single-file external ad network, zero `/motion-api/` or `fetch(` calls too); store URLs only inside `config.store` |
+| 9 | No unapproved external requests | Playtest failed/external request list; text search of source files for `http://`, `https://` in `src`/`href`, `@import`, `localStorage` | Zero third-party requests (local library media is allowed in standard builds; if explicitly packaged for a single-file external ad network, zero media service or `fetch(` calls too); store URLs only inside `config.store` |
 | 10 | 390×844, no horizontal overflow | Playtest `mobileHorizontalOverflow` assertion | Pass; screenshot shows HUD inside the top band and corners empty |
 | 11 | No overlapping numbers | Inspect playtest screenshots at the busiest moment and the end card | No HUD, popup, banner or hand overlaps another or the hand target |
 | 12 | Replay resets | Playtest: reach an end card, click Play again, play 2 s | Fresh level state, no duplicated objects, no errors |
@@ -352,8 +352,8 @@ Run every item on the built playable-ad project (section 2). Record the inputs, 
 | 16 | Audio & looping BGM | Verify in source + playtest state (`getState().audio` or mute/replay transitions) | Silent before first touch; looping BGM (generated or WebAudio) starts on first input; `#mute` silences both SFX and BGM; Replay does not stack duplicate BGM loops |
 
 - Puzzles without a moving player: pass `movementThreshold: 0` to playtest, because its default net-displacement assertion assumes a moving avatar, and expose `players[selfId].x/z` as the cursor or last-touched cell.
-- `openmotion_game_capture_cover` crops a 16:9 frame: a portrait ad appears letterboxed. Capture mid-level (an action script that makes the first move) so the cover shows play, not the hand.
-- Then run `openmotion_game_validate`, set status `ready`, update metadata (`title`, `description`, `controls`, `zh-CN`), and publish locally only with authorization, as in the [game flow](game-flow.md).
+- Cover capture crops a 16:9 frame: a portrait ad appears letterboxed. Capture mid-level (an action script that makes the first move) so the cover shows play, not the hand.
+- Then run validation, set status `ready`, update metadata (`title`, `description`, `controls`, `zh-CN`), and publish locally only with authorization, as in the [game flow](game-flow.md).
 
 ## 11. Final message additions
 

@@ -73,10 +73,13 @@ fragment {
       vec3 acc = vec3(0.0);
       if (frag_info.has_directional_light > 0.5) {
         vec3 l = -normalize(frag_info.directional_light_direction.xyz);
-        float shadow =
+        float shadow = 1.0;
+#ifndef FLUTTER_SCENE_SKIP_SHADOWS
+        shadow =
             (frag_info.casts_shadow > 0.5 && material_params.params.w > 0.5)
                 ? SampleShadow(v_position, n)
                 : 1.0;
+#endif
         acc += CelTerm(n, l, frag_info.directional_light_color.rgb) * shadow;
       }
       int punctual_count =

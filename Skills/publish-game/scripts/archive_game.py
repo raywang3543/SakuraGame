@@ -129,7 +129,7 @@ def archive(workspace, slug, game_id):
     with publication_lock(workspace):
         app, _ = find_project(workspace)
         project = workspace / 'project'
-        marker = workspace / 'GameService/apps' / slug / MARKER
+        marker = workspace / 'GameHub/apps' / slug / MARKER
         record, deployment = read_release_record(workspace, slug)
         if deployment.get('gameId') != game_id:
             raise ValueError(f'游戏 ID 与发布记录不匹配：{slug}')

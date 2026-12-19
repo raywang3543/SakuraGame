@@ -1,5 +1,5 @@
 // 示例入口仅供独立测试。实际游戏保留自己的入口和结算逻辑。
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'toy/charge.dart';
 import 'toy/leaderboard.dart';

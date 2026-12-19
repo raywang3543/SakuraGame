@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:kinetic_engine_2d/engine_2d.dart';
 import 'package:kinetic_engine_2d/sprite_stack.dart';
 

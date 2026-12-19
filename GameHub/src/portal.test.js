@@ -9,8 +9,8 @@ const { servePortal } = require('./portal');
 async function serverFixture(t, managed = false) {
   const temporary = await fs.mkdtemp(path.join(os.tmpdir(), 'fileserver-portal-'));
   const workspace = await fs.realpath(temporary);
-  const root = managed ? path.join(workspace, 'GameService/apps') : workspace;
-  const icons = path.join(workspace, 'GameService/icons');
+  const root = managed ? path.join(workspace, 'GameHub/apps') : workspace;
+  const icons = path.join(workspace, 'GameHub/icons');
   const product = path.join(workspace, 'Templates/product');
   if (managed) {
     await Promise.all([root, icons, product].map(directory => fs.mkdir(directory, { recursive: true })));

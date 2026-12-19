@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui';
 
 import 'package:kinetic_engine_3d/engine_3d.dart';
 import 'package:vector_math/vector_math.dart';
@@ -47,7 +46,7 @@ final class XRStereo {
             up,
             _EyeProjection(this, sign * ipd / 2),
           ),
-          viewport: Rect.fromLTWH(sign < 0 ? 0 : .5, 0, .5, 1),
+          viewport: Rect2D.fromLTWH(sign < 0 ? 0 : .5, 0, .5, 1),
         ),
     ];
   }

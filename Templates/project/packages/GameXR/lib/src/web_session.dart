@@ -154,14 +154,15 @@ final class XRWebSession {
             .requestHitTestSource(JSObject()..setProperty('space'.toJS, viewer))
             .toDart;
       }
-      final layer = await XRPresenter.createLayer(session);
+      final presenter = await XRPresenter.create(session);
       if (host._done.isCompleted) {
+        presenter.dispose();
         throw StateError('Session ended during setup');
       }
+      host._presenter = presenter;
       session.updateRenderState(
-        JSObject()..setProperty('baseLayer'.toJS, layer),
+        JSObject()..setProperty('baseLayer'.toJS, presenter.layer),
       );
-      host._presenter = XRPresenter(layer);
       session.addEventListener('selectstart', host._press);
       session.addEventListener('selectend', host._release);
       session.requestAnimationFrame(host._callback);

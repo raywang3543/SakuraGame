@@ -56,7 +56,9 @@ fragment {
     }
     vec3 sun=normalize(vec3(.53,1.,-.47));
     float shadow=1.;
+#ifndef FLUTTER_SCENE_SKIP_SHADOWS
     if(frag_info.casts_shadow>.5) shadow=SampleShadow(v_position,n);
+#endif
     vec2 projected=p.xz-p.y*sun.xz;
     float gaps=smoothstep(.38,.63,texture(mineral,projected*.16).r+.12*(fine.y-.5));
     vec3 bump=vec3(grain.g-.5,fine.b-.5,grain.b-.5);

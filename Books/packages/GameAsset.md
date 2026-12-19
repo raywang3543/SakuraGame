@@ -70,7 +70,7 @@ flutter:
 ## 接入示例
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:game_asset/game_asset.dart';
 
 Widget buildPanel(GameAssets assets) {
@@ -81,7 +81,7 @@ Widget buildPanel(GameAssets assets) {
 final gameTheme = GameTheme.build();
 ```
 
-上述图片应先加入 GameAsset 的 `flutter.assets`。可将 `gameTheme` 传给应用的 `MaterialApp.theme`。
+上述图片应先加入 GameAsset 的 `flutter.assets`。应用使用 Material 组件时，在应用的 `dependencies` 中声明 `material_ui: ^1.13.0`，从 `package:material_ui/material_ui.dart` 导入 `MaterialApp`，将 `gameTheme` 传给它的 `theme` 参数。
 
 ## 目录结构图
 

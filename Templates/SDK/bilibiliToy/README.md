@@ -4,7 +4,7 @@
 
 ## 接入游戏前景
 
-1. 在独立发布副本中参考 [example/main.dart](example/main.dart) 修改游戏。示例按放入 Flutter 应用的 `lib/main.dart` 编写，仅供演示。保留实际游戏入口，在使用前景组件的文件中按相对路径导入 [toy/safe_area.dart](lib/toy/safe_area.dart)。
+1. 在独立发布副本中参考 [example/main.dart](example/main.dart) 修改游戏。示例按放入 Flutter 应用的 `lib/main.dart` 编写，仅供演示。独立运行示例时需在应用的 `dependencies` 中声明 `material_ui: ^1.13.0`。接入游戏时保留实际游戏入口，在使用前景组件的文件中按相对路径导入 [toy/safe_area.dart](lib/toy/safe_area.dart)。
 2. 将全屏背景、3D 相机、全屏遮罩和世界特效放在外层。用 `ToySafeArea(builder: (context, insets) => ...)` 包住菜单、指南、弹窗、HUD、虚拟按钮与摇杆。组件已扣除四边空间，内部用 `LayoutBuilder` 的实际约束布局，避免重复添加边距。需要逻辑画布时对可用宽高等比缩放。
 3. Flutter 控件使用局部触点。直接读取 DOM 坐标时先减左上偏移，再除以界面缩放，绘制与命中共用同一变换。全屏相机投影、准星和世界标记按完整视口计算，再转为局部坐标。横竖屏切换和边距变化时重算。
 

@@ -22,16 +22,16 @@ rig.playClip(isMoving ? 'run' : 'idle', { fade: 0.16 }); // loop clip; use rig.p
 rig.update(dt, optionalAimOverlayOrNull);                // persistent Quaternion.slerp + reach-clamped IK
 ```
 
-**Five invariants (enforced automatically by `HumanoidRigController.js`, audited by `openmotion_game_validate` & `openmotion_game_playtest`):**
+**Five invariants (enforced automatically by `HumanoidRigController.js`, audited by validation & playtesting):**
 1. **Default to multi-clip Mixamo animations for animated humanoids:** When live `3d-asset` is available, generate animated humanoid actors with **`operation:"rig_retarget"`** using multi-clip presets (**`rigPreset:"mixamo-combat"`** = `idle/run/slash/hurt/fall`, or **`"mixamo-locomotion"`** = `idle/walk/run/jump`, or mutually exclusive Tripo v3 `preset:*` `parameters.animation` / `parameters.animations` up to 5 presets in one retarget step) from a **front-facing symmetric empty-handed A-pose** concept. **If reusing an existing workspace rigged GLB with `animations: 0`**, do **not** hand-animate full-body actions via arm IK alone — upgrade it in 1 step with **`operation:"retarget"`** + `parameters.original_model_task_id` (`version.result.rigTaskId`) + a multi-clip `rigPreset`, or transfer clips from another animated humanoid via **`rig.retargetClipsFrom(sourceGltf)`**. Never apply DIY bounding-box `SkinnedMesh` skinning to unrigged humanoids.
 2. **Zero 30 Hz square-wave leg flicker:** Never snap `root.position.set(actor.x, 0, actor.z)` or derive `walking = delta > 0.001` from adjacent render-frame displacement against a 20/30 Hz logic loop — non-tick frames drop `delta` to `0` on 60/120 Hz displays. Use `rig.syncTransform(...)` (exponential position/yaw damping + continuous `walk01`).
 3. **Zero 1-frame joint snaps:** Never reset rigged bones to rest pose without slerping persistent `curQ` quaternions or using `AnimationMixer.crossFadeTo()`.
 4. **Real bone sockets & reach-safe overlays:** Mount handheld weapons onto real `RightHand` / `LeftHand` bones via `rig.attachToBone(...)` and let the hand bone drive weapon swing orientation naturally (avoid overwriting weapon world quaternions every frame). Reserve manual IK (`rightHand`/`leftHand`) for light aim/reach overlays inside `rig.metrics.*.maxReach` — drive full-body swings, hit reactions, and defeat falls with real clips (`playOnce(..., { holdEnd: true })` for defeat) rather than stacking extreme spine/root pitch bends.
-5. **Report kinematics telemetry & run a motion burst in playtest:** Expose `kinematics: { hero: heroRig.getTelemetry(), boss: bossRig.getTelemetry() }` inside `window.__omGame.getStats()` (checked automatically by `openmotion_game_playtest`: `walkZeroFlips <= 1`, `maxBoneRadPerSec <= 22`, `maxYawRadPerSec <= 18`, `overExtendedIkCount / frames <= 0.35`) and capture a 3–4 frame `{ type: "burst", count: 4, intervalMs: 100, label: "strike" }` sequence during real movement/combat into the contact sheet.
+5. **Report kinematics telemetry & run a motion burst in playtest:** Expose `kinematics: { hero: heroRig.getTelemetry(), boss: bossRig.getTelemetry() }` inside the `getStats` result (checked automatically during playtesting: `walkZeroFlips <= 1`, `maxBoneRadPerSec <= 22`, `maxYawRadPerSec <= 18`, `overExtendedIkCount / frames <= 0.35`) and capture a 3–4 frame burst (e.g. 4 frames, 100 ms apart, labeled `strike`) sequence during real movement/combat into the contact sheet.
 
 ## 2. Screen-Dominance 3D Asset Budget
 
-Check live capability discovery (`openmotion_capability_discover` `modality:"3d"`) first, then allocate 3D budget strictly by **Screen-Dominance × Gameplay-Focus**:
+Check live capability discovery (3D modality) first, then allocate 3D budget strictly by **Screen-Dominance × Gameplay-Focus**:
 
 - **P0 — Focal Interactive Subjects (first priority):** Near-camera player hero/vehicle, primary boss/rival, and signature handheld weapon. Never spend 3D calls on corner/background ornaments while P0 actors remain primitive stacks. Tag targets in `design/assets.csv` with `priority` (`P0-focal` / `P1-instanced`) and `reuse_count`.
 - **P1 — Reusable Primary-Sightline Landmarks (1–2 instanced props):** High-reuse foreground props (`reuse_count >= 2`, e.g., braziers, pillars, gates, turrets) placed via clones or `InstancedMesh`.
@@ -46,13 +46,13 @@ Check live capability discovery (`openmotion_capability_discover` `modality:"3d"
 | **3** | **Procedural PBR Three.js + 2D textures/skybox** | Arenas, terrain, modular architecture, non-humanoid rigs ([procedural](game-procedural-animation.md)) | Note: `3d-world` (`worldlabs-atlas`) is a multi-step pipeline (`atlasTextToImage` → `atlasGenerate` → `splats2Mesh` `.glb`; no runtime `.spz` renderer) — do not rely on a single `3d-world` call alone |
 | **4** | **Bundled CC0 fallback** (`templates/game-kits/characters/Mage.glb`, `Knight.glb`) | Stylized fantasy humanoids when live `3d-asset` is unavailable | Keep `LICENSE-KayKit.txt`; retint materials and attach props via `HumanoidRigController.js` |
 
-**Timeout recovery & URLs:** On MCP timeout for `3d-asset`/`3d-world`, re-invoke `openmotion_capability_run` with the **identical `requestId` and arguments** to resume from the saved checkpoint without re-billing. Embed completed/imported GLBs by their literal `/motion-api/assets/<assetId>/versions/<versionId>/media` URL (never base64).
+**Timeout recovery & URLs:** On MCP timeout for `3d-asset`/`3d-world`, use the **identical `requestId` and arguments** to resume from the saved checkpoint without re-billing. Embed completed/imported GLBs by their literal version-specific media URL (never base64).
 
 ## 3. Pre-Integration GLB Gate & Payload Discipline
 
-Inspect `version.result.glb` / `version.result.boneNames` (or run `node scripts/game-glb-inspect.mjs <file.glb>`):
+Inspect `version.result.glb` / `version.result.boneNames` (or inspect the GLB file directly):
 - **Scale, grounding & `alphaMode: BLEND`:** Check `bounds`, `minY`, `boneNames`, and `materials.blendMaterials` (`HumanoidRigController.js` grounds feet to `y = 0`, orients `+Z`, and hardens misflagged opaque `BLEND` materials automatically).
-- **Textures, not triangles, dominate size:** AI-generated GLBs are ~90% embedded PNG/JPEG bytes. `web_publish` and `exportZip` automatically transcode embedded GLB textures to **`EXT_texture_webp`** while preserving geometry, skins, and clips (`vendor/GLTFLoader.js` decodes natively). Avoid worker-based Draco decoders (CSP sets `worker-src 'none'`). Archive raw masters in `assets-raw/`.
+- **Textures, not triangles, dominate size:** AI-generated GLBs are ~90% embedded PNG/JPEG bytes. Web publication and ZIP export automatically transcode embedded GLB textures to **`EXT_texture_webp`** while preserving geometry, skins, and clips (`vendor/GLTFLoader.js` decodes natively). Avoid worker-based Draco decoders (CSP sets `worker-src 'none'`). Archive raw masters in `assets-raw/`.
 
 ## 4. Lighting, Shaders & Performance Craft
 

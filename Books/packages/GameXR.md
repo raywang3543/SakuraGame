@@ -82,7 +82,7 @@ Future<void> enterVR(Scene scene, XRFrameCallback update) async {
 
 1. 场景由应用持有。会话有效期间由 WebXR 独占帧循环，同一场景不能同时挂载在 SceneHost。保留会话引用以便离开页面时 `await session.stop()`。在启动失败或 `done` 完成后由应用释放场景和资源。AR/MR 场景需保留透明背景，避免不透明天空盒遮住现实环境。
 2. `frame.inputs` 提供指向、握持、左右手、选择状态及可用关节。用 `frame.hits` 预览前方命中。在 `onFrame` 内确认 `session.supportsAnchors` 且有命中后，按放置动作调用一次 `session.anchor('piece', 0)` 并处理 Future 错误。读取 `frame.anchors['piece']` 跟踪锚点，丢失时该键缺席。用 `session.removeAnchor('piece')` 删除。锚点生命周期限于本次会话。
-3. [WebGL 提交代码](../../Templates/project/packages/GameXR/lib/src/web_layer.dart) 使用 Flutter Scene 0.24.3 的内部 WebGL 上下文和纹理接口。升级时同步核对两个包的版本、离屏上下文的 XR 兼容性、双目视口、上下方向和透明通道。原生入口不导入这段代码。
+3. [WebGL 提交代码](../../Templates/project/packages/GameXR/lib/src/web_layer.dart) 使用 Flutter Scene 的公开纹理接口。升级时同步核对两个包的版本、浏览器的 XR 兼容性、双目视口、上下方向和透明通道。原生入口不导入这段代码。
 
 ## 回归与真机检查
 

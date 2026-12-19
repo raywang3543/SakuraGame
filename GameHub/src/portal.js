@@ -73,7 +73,7 @@ function isLocalAddress(address) {
 }
 
 function managementOrigin(req, root, workspace) {
-  if (path.resolve(root) !== path.join(workspace, 'GameService/apps')) return null;
+  if (path.resolve(root) !== path.join(workspace, 'GameHub/apps')) return null;
   if (!isLocalAddress(req.socket.remoteAddress)) return null;
   const host = req.headers.host;
   if (!/^(?:\[[0-9a-f:.]+\]|[a-z0-9.-]+)(?::\d+)?$/i.test(host || '')) return null;
@@ -134,7 +134,7 @@ async function servePortal(root, req, res, { indexPage = 'index.html', workspace
     res.writeHead(400).end('Invalid URL');
     return true;
   }
-  const iconsRoot = path.join(workspace, 'GameService/icons');
+  const iconsRoot = path.join(workspace, 'GameHub/icons');
   const origin = managementOrigin(req, root, workspace);
   if (pathname.startsWith(deletePrefix)) {
     await serveDeletion(req, res, pathname.slice(deletePrefix.length), origin, workspace, indexPage);

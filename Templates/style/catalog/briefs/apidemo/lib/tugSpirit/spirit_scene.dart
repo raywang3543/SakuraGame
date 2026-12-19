@@ -69,7 +69,7 @@ class SpiritScene {
   }
 
   bool grab(Offset point, Size size) {
-    final ray = camera.screenPointToRay(point, size);
+    final ray = camera.screenPointToRay(point.toVector2(), size.toSize2D());
     final hit = scene.raycast(ray, where: (node) => node == _body);
     final uv = hit?.uv;
     if (hit == null || uv == null) return false;
@@ -89,7 +89,7 @@ class SpiritScene {
   void drag(Offset point, Size size) {
     final anchor = _anchor;
     if (anchor == null) return;
-    final ray = camera.screenPointToRay(point, size);
+    final ray = camera.screenPointToRay(point.toVector2(), size.toSize2D());
     // Intersect a fixed camera-facing plane through the original hit.
     final distance = (anchor.z - ray.origin.z) / ray.direction.z;
     _drag = ray.origin + ray.direction * distance - anchor;

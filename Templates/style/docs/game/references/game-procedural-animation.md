@@ -36,5 +36,5 @@ Idle for any creature: subtle breathing (`±2–4°`, ~4 s cycle), slow head swa
 
 ## 3. Visual QC & Rigged Non-Humanoid GLBs
 
-- Verify motion in `openmotion_game_playtest` using `{ type: "burst", count: 4, intervalMs: 110, label: "gait" }` (or non-uniform phase samples `0.0, 0.23, 0.41, 0.68, 0.87` so captures do not alias the period) to confirm phases differ and joints stay connected.
-- If a rigged non-humanoid `.glb` is supplied or generated, inspect it with `scripts/game-glb-inspect.mjs` and drive it with `GLTFLoader` + `AnimationMixer` like any rigged GLB.
+- Verify motion in playtesting using a burst of 4 frames 110 ms apart labeled `gait` (or non-uniform phase samples `0.0, 0.23, 0.41, 0.68, 0.87` so captures do not alias the period) to confirm phases differ and joints stay connected.
+- If a rigged non-humanoid `.glb` is supplied or generated, inspect it for geometry, skeleton and clips and drive it with `GLTFLoader` + `AnimationMixer` like any rigged GLB.

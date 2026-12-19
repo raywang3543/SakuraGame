@@ -4,7 +4,7 @@ import 'dart:ui';
 
 import 'package:kinetic_engine_2d/lighting.dart';
 import 'package:flame/components.dart';
-import 'package:flutter/material.dart' show Colors;
+import 'package:material_ui/material_ui.dart' show Colors;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

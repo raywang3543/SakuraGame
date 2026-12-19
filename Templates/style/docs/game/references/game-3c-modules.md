@@ -1,8 +1,8 @@
-> Written for OpenMotion; see [source and execution notes](../../../../../Skills/plan-game/references/art-references.md#参考库索引与来源).
+> See [source and execution notes](../../../../../Skills/plan-game/references/art-references.md#参考库索引与来源).
 
 # 3C Interaction and Functional-Visual Contracts
 
-Apply **only the section** matching your game's control and camera profile. Translate its principles into 3–5 concrete project invariants in `design/plan.md` and `window.__omGame.runSelfTests()`.
+Apply **only the section** matching your game's control and camera profile. Translate its principles into 3–5 concrete project invariants in `design/plan.md` and project self-tests.
 
 | Profile | Section | Typical Games |
 |---|---|---|
@@ -17,7 +17,7 @@ Apply **only the section** matching your game's control and camera profile. Tran
 - **Readability & occlusion clarity:** Interactive cards/tiles clearly pop above the table surface. Partially covered board tiles remain scannable (clear staggered peek + muted dimming rather than opaque black squares), while genuinely buried stacks stay hidden until revealed.
 - **Focused gaze-zone readouts:** Anchor primary constraints (energy/cost, tray capacity, enemy intent with icon + bold value + timing) in one scannable slot that updates synchronously on input.
 - **Responsive input & layout:** Touch targets ≥ 48–56 px with clean spacing; drag actions preview snap slots; zero double-submits or silent > 500 ms input locks; no clipped numbers or overflow at `390×844` under peak HUD density.
-- **Verify:** Pass `movementThreshold: 0` in `openmotion_game_playtest`, capture active peak-density `390×844` screenshots, and run solvability/balance sweeps in `simulate` or local Node. Lookup trigger: constructive solvable puzzle dealing → [game-lookup.md](game-lookup.md).
+- **Verify:** Use a movement threshold of 0 in playtesting, capture active peak-density `390×844` screenshots, and run solvability/balance sweeps in simulation or local Node. Lookup trigger: constructive solvable puzzle dealing → [game-lookup.md](game-lookup.md).
 
 ---
 
@@ -26,7 +26,7 @@ Apply **only the section** matching your game's control and camera profile. Tran
 - **Forgiving physics & fixed-step stability:** Player hurtbox slightly smaller than visual sprite; platformers include coyote time (~80–120 ms) and jump buffering (~100 ms); fixed-step simulation prevents framerate-dependent speed or wall tunneling; boundaries slide cleanly instead of snagging.
 - **Visual separation & telegraphs:** Foreground actors separate unmistakably from muted backgrounds via silhouettes and role contrast; hazards telegraph before impact.
 - **Input hygiene:** Clear opposing directional keys, reset held state on blur/visibility change (never dropping `Shift` dash modifiers), and avoid stuck states across keyboard/touch transitions.
-- **Verify:** Exercise movement and hazard/boundary interactions in `openmotion_game_playtest` (`scriptedMovement` + `runSelfTests()`), and inspect desktop + `390×844` framing.
+- **Verify:** Exercise movement and hazard/boundary interactions in playtesting (`scriptedMovement` + self-tests), and inspect desktop + `390×844` framing.
 
 ---
 
@@ -47,6 +47,6 @@ Design 3D controls, space, and visuals from **player intuition first** so every 
   - Establish clear luminance hierarchy (`ground < obstacles < heroes & focal signals`) with intentional tone mapping/exposure, readable silhouettes at camera distance, and high-contrast scrims behind transient center callouts.
   - **Same-frame visual consistency:** When upgrading a focal hero or hero vehicle to high fidelity, check neighboring primary-sightline assets (other vehicles, water craft, infrastructure, landmarks) so crude placeholder blocks do not break immersion right next to the hero.
 - **Verify:**
-  - Encode the game's 3–5 highest-risk 3D invariants (boundary/actor/prop collisions, finite entity states, space/camera clearances, core combat/interaction transitions, loading-overlay unmount) in **`window.__omGame.runSelfTests()`**.
-  - Run consolidated `openmotion_game_playtest` scripts exercising real hazards (wall graze, aim/fire, vehicle/interior entry) with `{ type: "screenshot", label }` at key moments and inspect for camera clipping, floating geometry, texture stretching, and HUD clearance.
+  - Encode the game's 3–5 highest-risk 3D invariants (boundary/actor/prop collisions, finite entity states, space/camera clearances, core combat/interaction transitions, loading-overlay unmount) in **project self-tests**.
+  - Run consolidated playtesting scripts exercising real hazards (wall graze, aim/fire, vehicle/interior entry) with labeled screenshots at key moments and inspect for camera clipping, floating geometry, texture stretching, and HUD clearance.
   - **Lookup trigger:** Non-trivial 3D capsule slide, arcade drift state machines, FPS recoil/aim math, or custom Three.js shaders → [game-lookup.md](game-lookup.md).

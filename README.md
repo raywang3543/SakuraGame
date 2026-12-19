@@ -2,7 +2,7 @@
 
 SakuraGame 是一个用 AI Agent 协作制作游戏的项目。你可以从一句玩法构想开始，做出能在浏览器里游玩的 2D 或 3D 游戏，也可以从游戏库里选一款已发布的作品，在原作的基础上制作新版本。
 
-![GameService 游戏库首页，尚未发布游戏时的界面](GameService/docs/game-library.png)
+![GameHub 游戏库首页，尚未发布游戏时的界面](GameHub/docs/game-library.png)
 
 ## 项目能做什么
 

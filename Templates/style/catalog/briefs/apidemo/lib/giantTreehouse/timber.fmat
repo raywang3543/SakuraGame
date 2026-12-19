@@ -50,7 +50,9 @@ fragment {
 
     vec3 sun = normalize(vec3(-13.7,16.8,17.5));
     float shadow = 1.;
+#ifndef FLUTTER_SCENE_SKIP_SHADOWS
     if (frag_info.casts_shadow > .5) shadow = SampleShadow(v_position,n);
+#endif
     float key = band(dot(n,sun));
     vec3 light = mix(vec3(.075,.065,.048),vec3(.148,.206,.245),n.y*.5+.5);
     light += vec3(.72,.65,.51) * key * shadow;

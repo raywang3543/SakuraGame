@@ -52,7 +52,7 @@ Windows 在本目录执行 `npm install --omit=dev` 安装本地依赖，随后�
 
 游戏路径继续沿用原地址；`/icons/`、`/_portal/` 是首页资源保留前缀。直接运行通用 `server` 时不启用游戏库，需显式传 `--portal`。
 
-在 `GameService/` 运行 `node --test src/*.test.js` 检查游戏库、首页和音乐播放逻辑。
+在 `GameHub/` 运行 `node --test src/*.test.js` 检查游戏库、首页和音乐播放逻辑。
 
 ### 安装
 

@@ -26,7 +26,7 @@ done
 
 ## 场景编译与加载
 
-以[模板引擎](../../Templates/project/packages/engine3d/pubspec.yaml)对应的 [flutter_scene 0.24.3 资源构建流程](https://pub.dev/packages/flutter_scene/versions/0.24.3) 为例，`.fscene` 是构建输入，`.fsceneb` 是生成的运行时文件。按当前工程锁定版本核对以下步骤。
+以[模板引擎](../../Templates/project/packages/engine3d/pubspec.yaml)对应的 [flutter_scene 0.25.1 资源构建流程](https://pub.dev/packages/flutter_scene/versions/0.25.1) 为例，`.fscene` 是构建输入，`.fsceneb` 是生成的运行时文件。按当前工程锁定版本核对以下步骤。
 
 1. 在承载场景的 `project/packages/GameAsset/` 中检查构建钩子。使用原生场景时按需补齐兼容的 `flutter_scene`、`hooks` 依赖，在 `hook/build.dart` 中调用 `buildScenes`，按需调用 `buildMaterials`。在该包的 `pubspec.yaml` 下将 `flutter_scene_generated/` 登记到 `flutter.assets`，另行登记直接读取的光照 JSON 等文件。同一目录下的 GLB 和场景文档采用不同主文件名，避免生成同名文件。
 2. 在 `SceneHost.prepareScene` 中按包内源路径加载。以下示例使用编辑器保存的环境设置。若由游戏应用原始光照，省略 `applyStageTo` 并按上文加载 JSON。

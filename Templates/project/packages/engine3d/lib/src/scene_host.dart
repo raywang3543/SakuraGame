@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart' show TextButton;
+import 'package:material_ui/material_ui.dart' show TextButton;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_scene/scene.dart';
 
@@ -179,8 +179,6 @@ class _SceneHostState extends State<SceneHost> with WidgetsBindingObserver {
     if (!_ready) {
       return widget.loadingBuilder?.call(context) ?? const SizedBox.expand();
     }
-    // flutter_scene 0.24.3 recreates a SingleTickerProvider ticker when
-    // autoTick is toggled twice. Keep the ticker and mute it via TickerMode.
     final view = TickerMode(
       enabled: _foreground && widget.running,
       child: SceneView(

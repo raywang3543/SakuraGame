@@ -4,41 +4,31 @@ Checked against official documentation on 2026-11-13. Sections: discovery, reque
 
 ## Setup and discovery
 
-Save the key in editor **Model providers**. `ATLASCLOUD_API_KEY` is the environment alternative; the saved key wins. The service injects `Authorization: Bearer ...`. Agents discover with `openmotion_media_use` and generate with `openmotion_assets_use`; never read credential files or put keys in arguments.
+Save the key in editor **Model providers**. `ATLASCLOUD_API_KEY` is the environment alternative; the saved key wins. The service injects `Authorization: Bearer ...`. Never read credential files or put keys in arguments.
 
-```json
-{"action":"models","provider":"atlascloud","refresh":true,"modality":"image","query":"nano-banana","limit":20}
-```
+Refresh the `atlascloud` image model list for `nano-banana` with a limit of 20 results.
 
 Discovery reads the public catalogue `GET https://api.atlascloud.ai/api/v1/models`. Read the response `data` array. Change or omit modality/query for video/audio. The tool returns normalized metadata, not every model's input schema. Confirm the selected model in the current [model library](https://www.atlascloud.ai/models) and read its API schema. Public discovery and cached/built-in examples do not establish key validity, balance or model entitlement.
 
 ## Request templates
 
-These JSON objects are `openmotion_assets_use` arguments. Assign a unique requestId per intended generation. Verify current availability and schema first; generation can incur charges.
+Assign a unique requestId per intended generation. Verify current availability and schema first; generation can incur charges.
 
 Image — [Nano Banana 2 text-to-image](https://www.atlascloud.ai/models/google/nano-banana-2/text-to-image):
 
-```json
-{"action":"generate","requestId":"atlas-image-01","model":"atlascloud:google/nano-banana-2/text-to-image","modality":"image","mode":"text-to-image","prompt":"A ceramic cup on a wooden table, soft morning light","parameters":{"aspect_ratio":"1:1","resolution":"1k","output_format":"png"}}
-```
+Example with requestId `atlas-image-01`, model `atlascloud:google/nano-banana-2/text-to-image`, modality `image`, mode `text-to-image`, prompt “A ceramic cup on a wooden table, soft morning light”, `aspect_ratio` `1:1`, `resolution` `1k`, `output_format` `png`.
 
 Video — [Seedance 2.0 text-to-video](https://www.atlascloud.ai/models/bytedance/seedance-2.0/text-to-video):
 
-```json
-{"action":"generate","requestId":"atlas-video-01","model":"atlascloud:bytedance/seedance-2.0/text-to-video","modality":"video","mode":"text-to-video","prompt":"Steam rises from a ceramic cup as the camera slowly moves closer","parameters":{"duration":5,"resolution":"720p","aspect_ratio":"16:9","generate_audio":false}}
-```
+Example with requestId `atlas-video-01`, model `atlascloud:bytedance/seedance-2.0/text-to-video`, modality `video`, mode `text-to-video`, prompt “Steam rises from a ceramic cup as the camera slowly moves closer”, `duration` `5`, `resolution` `720p`, `aspect_ratio` `16:9`, `generate_audio` `false`.
 
 Speech — [audio input guide](https://www.atlascloud.ai/docs/models/audio):
 
-```json
-{"action":"generate","requestId":"atlas-speech-01","model":"atlascloud:bytedance/seed-audio-1.0","modality":"audio","mode":"text-to-speech","prompt":"Welcome to a quiet morning.","parameters":{"format":"mp3","sample_rate":24000}}
-```
+Example with requestId `atlas-speech-01`, model `atlascloud:bytedance/seed-audio-1.0`, modality `audio`, mode `text-to-speech`, prompt “Welcome to a quiet morning.”, `format` `mp3`, `sample_rate` `24000`.
 
 Instrumental music — the same audio guide documents Suno's non-custom prompt input:
 
-```json
-{"action":"generate","requestId":"atlas-music-01","model":"atlascloud:suno/chirp-v5","modality":"audio","mode":"text-to-audio","prompt":"A gentle instrumental piano piece for a quiet morning","parameters":{"instrumental":true}}
-```
+Example with requestId `atlas-music-01`, model `atlascloud:suno/chirp-v5`, modality `audio`, mode `text-to-audio`, prompt “A gentle instrumental piano piece for a quiet morning”, `instrumental` `true`.
 
 Suno can return multiple tracks. Custom lyrics/style modes have different required fields; consult the schema rather than reusing this minimal prompt template.
 
@@ -57,9 +47,7 @@ Reference-media URLs, if the selected model supports them, belong in provider-na
 
 Read the envelope `code` and `data.id`; the adapter polls that same prediction at `GET /api/v1/model/prediction/{data.id}`. It waits through nonterminal states; `completed` / `succeeded` imports media from `data.outputs`. `failed`, `timeout`, `cancelled` or `canceled` ends local processing. Image Base64 output is also recognized. Agent polling uses the local ID, not the remote prediction ID:
 
-```json
-{"action":"status","jobId":"LOCAL_JOB_ID_FROM_GENERATE"}
-```
+Check progress using the original local job ID (`LOCAL_JOB_ID_FROM_GENERATE`).
 
 Submission is never automatically retried. Polling failure/local timeout does not prove a remote stop; cancellation is local and does not guarantee refunds. Query the original prediction before creating another billable task.
 
@@ -78,7 +66,7 @@ The [official error guide](https://www.atlascloud.ai/docs/errors) separates HTTP
 | HTTP 500 / 503 / 504 | Internal/unavailable service or synchronous wait timeout. Inspect an existing prediction before any new POST; an unknown outcome can still incur a charge. |
 | Task `error_code: 1039` | Content moderation failure. Review the prompt/reference and provider detail; changing the key does not address it. Other task codes require the actual provider explanation. |
 
-Current OpenMotion non-2xx handling omits the raw provider error body/headers. Its `credentials or permissions rejected` suffix is synthesized locally, not an Atlas diagnostic. When `msg`, `request_id` or `error_code` is unavailable, state that the exact cause is unknown and inspect provider history/support. Do not claim a missing detail was returned or expose authenticated headers.
+Current non-2xx handling omits the raw provider error body/headers. Its `credentials or permissions rejected` suffix is synthesized locally, not an Atlas diagnostic. When `msg`, `request_id` or `error_code` is unavailable, state that the exact cause is unknown and inspect provider history/support. Do not claim a missing detail was returned or expose authenticated headers.
 
 ## Sources
 

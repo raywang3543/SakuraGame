@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const paper = Color(0xfff4f0e7),
     ink = Color(0xff283e38),

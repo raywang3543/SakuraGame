@@ -38,7 +38,7 @@ def delete_game(workspace, slug, game_id, index_page):
     if not slug or slug.startswith('.') or any(char in slug for char in ('/', '\\', '\0')):
         raise GameMissing('找不到该游戏。')
 
-    apps = workspace / 'GameService/apps'
+    apps = workspace / 'GameHub/apps'
     product = workspace / 'Templates/product'
     index_path = product / 'index.json'
     staged = []

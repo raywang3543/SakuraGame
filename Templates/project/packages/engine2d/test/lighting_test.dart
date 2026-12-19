@@ -1,7 +1,7 @@
 // Adapted from Bonfire 4.2.2. Copyright (c) 2018 Rafaelbarbosatec. See LICENSE.
 import 'package:kinetic_engine_2d/lighting.dart';
 import 'package:flame/components.dart';
-import 'package:flutter/material.dart' show Colors;
+import 'package:material_ui/material_ui.dart' show Colors;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

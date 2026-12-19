@@ -20,7 +20,7 @@ class ArchiveTest(unittest.TestCase):
         self.destination = self.workspace / 'Templates/product/sample'
         self.game_id = str(uuid4())
         self.record = json.dumps({'name': 'sample', 'gameId': self.game_id, 'mainBgm': 'music/theme.mp3'})
-        self.web = self.workspace / 'GameService/apps/sample'
+        self.web = self.workspace / 'GameHub/apps/sample'
         self.write(self.web / 'index.html', b'game')
         self.staged = self.workspace / 'staged'
         self.write(self.staged / 'icon.png', b'png')
@@ -58,7 +58,7 @@ class ArchiveTest(unittest.TestCase):
         self.assertEqual((icons / 'Icon-512.png').read_bytes(), b'flutter')
         self.assertEqual((icons / 'icon.png').read_bytes(), b'png')
         self.assertEqual((icons / 'icon.webp').read_bytes(), b'webp')
-        self.assertFalse((self.workspace / 'GameService/icons').exists())
+        self.assertFalse((self.workspace / 'GameHub/icons').exists())
 
     def test_partial_install_cannot_overwrite_existing_files_or_pass_archive(self):
         icons = self.web / 'icons'
@@ -83,7 +83,7 @@ class ArchiveTest(unittest.TestCase):
             archive_game.archive(self.workspace, 'sample', self.game_id)
 
     def test_only_final_exports_are_archived(self):
-        bundle = self.workspace / 'GameService/apps/sample/assets/packages/game_asset/assets'
+        bundle = self.workspace / 'GameHub/apps/sample/assets/packages/game_asset/assets'
         assets = self.project / 'packages/GameAsset/assets'
         for source, key in (
             ('audios/music/theme.mp3', 'shared/audio/music/theme.mp3'),
@@ -146,7 +146,7 @@ class ArchiveTest(unittest.TestCase):
             self.assertEqual((self.destination / name).read_text(), name)
         for name in self.remove:
             self.assertFalse((self.destination / name).exists(), name)
-        marker = self.workspace / 'GameService/apps/sample' / archive_game.MARKER
+        marker = self.workspace / 'GameHub/apps/sample' / archive_game.MARKER
         self.assertTrue(json.loads(marker.read_text())['publishedAt'])
         self.assertEqual(json.loads(marker.read_text())['mainBgm'], 'music/theme.mp3')
         self.assertEqual(json.loads((self.destination.parent / 'index.json').read_text()),

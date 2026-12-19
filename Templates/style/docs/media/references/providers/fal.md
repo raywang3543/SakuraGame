@@ -4,37 +4,29 @@ Checked against official documentation on 2026-11-15. Sections: discovery, reque
 
 ## Setup and discovery
 
-Save the key in editor **Model providers**. `FAL_KEY` is the environment alternative; a saved key wins. The service injects `Authorization: Key ...` (not Bearer). Agents discover with `openmotion_media_use` and generate with `openmotion_assets_use`; never read credential files or put keys in tool arguments.
+Save the key in editor **Model providers**. `FAL_KEY` is the environment alternative; a saved key wins. The service injects `Authorization: Key ...` (not Bearer). Never read credential files or put keys in tool arguments.
 
-Call the tool with:
+Model discovery example:
 
-```json
-{"action":"models","provider":"fal","refresh":true,"modality":"image","query":"flux","limit":20}
-```
+Refresh the `fal` image model list for `flux` with a limit of 20 results.
 
 Discovery reads the public catalogue `GET https://api.fal.ai/v1/models?status=active` without authentication. Read `models` and use `next_cursor` as the next `cursor` query parameter. The adapter follows at most three pages. Remove or change the tool's modality/query for video or audio. The tool normalizes model metadata; consult the selected model's API page for its full schema. Public discovery does not validate the saved key, balance or account access; cached/built-in entries are not live entitlement checks.
 
 ## Request templates
 
-These are `openmotion_assets_use` arguments, not provider HTTP bodies. Choose a new `requestId` for each intended generation. Models/fields below are starting points; check the current model schema before submission. Each generate call can incur charges.
+These examples describe generation parameters, not provider HTTP bodies. Choose a new `requestId` for each intended generation. Models/fields below are starting points; check the current model schema before submission. Each generate call can incur charges.
 
 Image — [FLUX Schnell schema](https://fal.ai/models/fal-ai/flux/schnell/api):
 
-```json
-{"action":"generate","requestId":"fal-image-01","model":"fal:fal-ai/flux/schnell","modality":"image","mode":"text-to-image","prompt":"A ceramic cup on a wooden table, soft morning light","parameters":{"image_size":"square_hd","num_images":1,"num_inference_steps":4,"output_format":"png"}}
-```
+Example with requestId `fal-image-01`, model `fal:fal-ai/flux/schnell`, modality `image`, mode `text-to-image`, prompt “A ceramic cup on a wooden table, soft morning light”, `image_size` `square_hd`, `num_images` `1`, `num_inference_steps` `4`, `output_format` `png`.
 
 Video — [Wan text-to-video schema](https://fal.ai/models/fal-ai/wan/v2.2-a14b/text-to-video/api):
 
-```json
-{"action":"generate","requestId":"fal-video-01","model":"fal:fal-ai/wan/v2.2-a14b/text-to-video","modality":"video","mode":"text-to-video","prompt":"Steam rises from a ceramic cup as the camera slowly moves closer","parameters":{"num_frames":81,"resolution":"720p","aspect_ratio":"16:9"}}
-```
+Example with requestId `fal-video-01`, model `fal:fal-ai/wan/v2.2-a14b/text-to-video`, modality `video`, mode `text-to-video`, prompt “Steam rises from a ceramic cup as the camera slowly moves closer”, `num_frames` `81`, `resolution` `720p`, `aspect_ratio` `16:9`.
 
 Speech — [Kokoro schema](https://fal.ai/models/fal-ai/kokoro/american-english/api):
 
-```json
-{"action":"generate","requestId":"fal-speech-01","model":"fal:fal-ai/kokoro/american-english","modality":"audio","mode":"text-to-audio","prompt":"Welcome to a quiet morning.","parameters":{"voice":"af_heart","speed":1}}
-```
+Example with requestId `fal-speech-01`, model `fal:fal-ai/kokoro/american-english`, modality `audio`, mode `text-to-audio`, prompt “Welcome to a quiet morning.”, `voice` `af_heart`, `speed` `1`.
 
 Kokoro expects **`prompt`**. The exact `fal-ai/kokoro/american-english` adapter preserves that field for both audio and speech modes. For a different speech model whose schema expects **`text`**, use `mode: "text-to-speech"`. This mode controls the input field, not whether the output contains speech. Do not assume every TTS model uses `text`.
 
@@ -46,13 +38,9 @@ For fal models, reference-image/video/audio fields, if supported, belong in `par
 
 Reviewed 2026-11-16 against the [ElevenLabs music schema](https://fal.ai/models/fal-ai/elevenlabs/music/api), [Sound Effects V2 schema](https://fal.ai/models/fal-ai/elevenlabs/sound-effects/v2/api) and [Sound Effects V3 OpenAPI](https://fal.ai/api/openapi/queue/openapi.json?endpoint_id=elevenlabs/sound-effects/v3). Audio output alone does not establish speech: choose the model’s actual operation.
 
-```json
-{"action":"generate","requestId":"music-01","model":"fal:fal-ai/elevenlabs/music","modality":"audio","mode":"text-to-audio","prompt":"Gentle piano background music, warm and calm","parameters":{"music_length_ms":10000,"force_instrumental":true}}
-```
+Example with requestId `music-01`, model `fal:fal-ai/elevenlabs/music`, modality `audio`, mode `text-to-audio`, prompt “Gentle piano background music, warm and calm”, `music_length_ms` `10000`, `force_instrumental` `true`.
 
-```json
-{"action":"generate","requestId":"sfx-01","model":"fal:elevenlabs/sound-effects/v3","modality":"audio","mode":"text-to-audio","prompt":"A gentle wind chime tinkling in a soft breeze","parameters":{"duration_seconds":2,"loop":true}}
-```
+Example with requestId `sfx-01`, model `fal:elevenlabs/sound-effects/v3`, modality `audio`, mode `text-to-audio`, prompt “A gentle wind chime tinkling in a soft breeze”, `duration_seconds` `2`, `loop` `true`.
 
 Music sends the brief in `prompt`. ElevenLabs Sound Effects, Sound Effects V2 and Sound Effects V3 send it in `text` while retaining `text-to-audio`; they are not relabeled as speech and require no voice. Other parameters pass through under their native keys. Do not apply music duration units or speech voice options to SFX. Availability, accepted options and billing remain model-specific; inspect the current catalogue and schema. These examples do not submit a request by themselves.
 
@@ -62,9 +50,7 @@ Submission returns `request_id`, `status_url`, `response_url` and optionally `ca
 
 `IN_QUEUE` / `IN_PROGRESS` mean wait. `COMPLETED` means retrieve the result, not that generation necessarily succeeded. Recognized `images`, `video` or `audio` URLs are imported. In the Agent workflow poll the local job, without another generate call:
 
-```json
-{"action":"status","jobId":"LOCAL_JOB_ID_FROM_GENERATE"}
-```
+Check progress using the original local job ID (`LOCAL_JOB_ID_FROM_GENERATE`).
 
 Only local `completed` plus imported assets establishes media availability. Cancel uses the returned remote cancel URL on a best-effort basis; charges can continue. Polling errors/local deadlines do not prove remote cancellation. Submission is not automatically retried.
 
@@ -81,7 +67,7 @@ Distinguish HTTP status, provider error type and model validation detail. These 
 | HTTP 5xx / network timeout | Transient failure or an uncertain submission outcome. If an ID exists, inspect that original request; otherwise check provider history before deciding on a new submission. |
 | `error_type` / validation `detail` | Request errors can include a flat detail and `error_type`; model validation can include a detail array. `X-Fal-Error-Type` can add context when available. Preserve the distinction instead of calling every failure a key error. |
 
-Current OpenMotion non-2xx handling does **not** expose the provider's raw body or response headers. `Provider HTTP 401: credentials or permissions rejected` is locally synthesized wording, not fal's confirmed explanation. Report missing detail as unknown; use provider-side request history/support for a definitive cause. Never include keys or authenticated headers in diagnostics.
+Current non-2xx handling does **not** expose the provider's raw body or response headers. `Provider HTTP 401: credentials or permissions rejected` is locally synthesized wording, not fal's confirmed explanation. Report missing detail as unknown; use provider-side request history/support for a definitive cause. Never include keys or authenticated headers in diagnostics.
 
 ## Sources
 

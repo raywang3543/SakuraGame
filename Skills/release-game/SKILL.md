@@ -74,4 +74,4 @@ python3 -B Skills/release-game/scripts/release_game.py --platform android
 
 构建成功后，将本次产物保存到仓库根目录下的 `Releases/<projectSlug>/<平台参数>/<时间戳>/`。项目目录名取自清单的 `projectSlug`，传入 `--project-slug` 时使用该值。每次构建独立保存。脚本默认输出到工作区下的 `Releases/`。使用独立发布副本时，从仓库根目录传入 `--output-dir Releases`，确保产物保存在仓库中。用户指定其他输出位置时，改用该路径并保留其下的目录结构。
 
-交付前核对本次目录中的产物。原生平台应有以完整包名命名的 APK、IPA、.app 或 Windows ZIP。Bilibili Toy 应同时有 `web/index.html`、配套资源和 `<包名>.zip`。向用户报告所选平台、完整包名、签名情况和本次产物的绝对路径，Toy 同时列出 Web 目录和 ZIP 的路径。失败时说明失败步骤和缺失项，不引用旧包。此技能只做本地构建，不安装、不发布到 GameService，也不归档或替换工作工程。
+交付前核对本次目录中的产物。原生平台应有以完整包名命名的 APK、IPA、.app 或 Windows ZIP。Bilibili Toy 应同时有 `web/index.html`、配套资源和 `<包名>.zip`。向用户报告所选平台、完整包名、签名情况和本次产物的绝对路径，Toy 同时列出 Web 目录和 ZIP 的路径。失败时说明失败步骤和缺失项，不引用旧包。此技能只做本地构建，不安装、不发布到 GameHub，也不归档或替换工作工程。

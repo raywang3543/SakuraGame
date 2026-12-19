@@ -1,6 +1,6 @@
 ---
 name: publish-game
-description: 将当前游戏工程作为新游戏发布到 GameService。准备发布信息和图标，构建发布、安装图标并归档。核验发布结果后清空 Tools/Agent/。
+description: 将当前游戏工程作为新游戏发布到 GameHub。准备发布信息和图标，构建发布、安装图标并归档。核验发布结果后清空 Tools/Agent/。
 ---
 
 # 发布游戏
@@ -20,7 +20,7 @@ description: 将当前游戏工程作为新游戏发布到 GameService。准备�
 
 - **Slug**。为本次发布拟一个唯一的 URL 路径名，以小写字母开头，只使用小写字母、数字和连字符，避开保留路径 `icons`。如遇占用，选一个新的 slug。
 - **游戏 ID**。为本次发布生成 UUID，例如运行 `python3 -c 'from uuid import uuid4; print(uuid4())'`，保存生成的值供后续步骤使用。
-- **图标**。用内置 ImageGen 生成与本次游戏主题相符的方形透明底图标。将同一张图导出为 `512 × 512` 的 `icon.png` 和 `icon.webp`，暂存到 `Tools/Agent/` 下的独立目录。检查两份文件的外观、尺寸和实际透明度，验收通过后保留该目录，第三步再安装到游戏发布目录。不要提前创建 `GameService/apps/<slug>/`。
+- **图标**。用内置 ImageGen 生成与本次游戏主题相符的方形透明底图标。将同一张图导出为 `512 × 512` 的 `icon.png` 和 `icon.webp`，暂存到 `Tools/Agent/` 下的独立目录。检查两份文件的外观、尺寸和实际透明度，验收通过后保留该目录，第三步再安装到游戏发布目录。不要提前创建 `GameHub/apps/<slug>/`。
 
 确定 slug 和游戏 ID 后，在仓库根目录运行以下命令。脚本自动从清单读取上述信息并创建 `project/.build-deployment.json`。
 
@@ -44,7 +44,7 @@ sips -g pixelWidth -g pixelHeight -g hasAlpha "$staging_dir/icon.png" "$staging_
 python3 -B Skills/publish-game/scripts/publish_game.py "$slug"
 ```
 
-脚本读取第一步创建的 `.build-deployment.json`，更新 Web 入口的标题和描述，构建 Flutter Web release，并将产物部署到 `GameService/apps/<slug>/`。在运行中的 GameService 打开 `http://localhost:9000/<slug>/` 确认游戏加载。服务未运行时，使用 `./GameService/start.sh --no-openbrowser` 启动。
+脚本读取第一步创建的 `.build-deployment.json`，更新 Web 入口的标题和描述，构建 Flutter Web release，并将产物部署到 `GameHub/apps/<slug>/`。在运行中的 GameHub 打开 `http://localhost:9000/<slug>/` 确认游戏加载。服务未运行时，使用 `./GameHub/start.sh --no-openbrowser` 启动。
 
 ## 3. 安装图标
 
@@ -54,7 +54,7 @@ python3 -B Skills/publish-game/scripts/publish_game.py "$slug"
 python3 -B Skills/publish-game/scripts/install_icon.py "$slug" "$staging_dir"
 ```
 
-脚本将两份图标安装到 `GameService/apps/<slug>/icons/`，保留 Flutter 已有的 `Icon-*.png`。若目标文件同名，脚本会停止，先核对冲突文件。刷新游戏库，确认对应卡片加载 `/<slug>/icons/icon.webp`，并检查 `/<slug>/icons/icon.png` 可访问。归档前脚本会核对这两份文件。
+脚本将两份图标安装到 `GameHub/apps/<slug>/icons/`，保留 Flutter 已有的 `Icon-*.png`。若目标文件同名，脚本会停止，先核对冲突文件。刷新游戏库，确认对应卡片加载 `/<slug>/icons/icon.webp`，并检查 `/<slug>/icons/icon.png` 可访问。归档前脚本会核对这两份文件。
 
 ## 4. 清理并归档
 
@@ -77,13 +77,13 @@ python3 -B Skills/publish-game/scripts/archive_game.py "$slug" --game-id "$game_
 - 工程根目录、游戏应用和各 Dart 包下的编译产物、依赖缓存、覆盖率报告及测试目录，包括 `build/`、`.dart_tool/`、`coverage/`、`test/`、`tests/`、`integration_test/` 和 `test_driver/`。
 - Android 测试目录和构建缓存、Apple 平台的 Pods、Flutter 平台临时文件及本机 IDE 生成文件。
 
-脚本先暂存待清理的文件，再将工程移入 `Templates/product/<slug>/`，并将游戏 ID 登记到 `Templates/product/index.json`。脚本在第一步的 `.build-deployment.json` 中填入当前 UTC 时间 `publishedAt`，将记录移到 `GameService/apps/<slug>/`。归档成功后删除验收材料与构建缓存等暂存内容。归档失败时，已移出的文件和目录随工程一并恢复。
+脚本先暂存待清理的文件，再将工程移入 `Templates/product/<slug>/`，并将游戏 ID 登记到 `Templates/product/index.json`。脚本在第一步的 `.build-deployment.json` 中填入当前 UTC 时间 `publishedAt`，将记录移到 `GameHub/apps/<slug>/`。归档成功后删除验收材料与构建缓存等暂存内容。归档失败时，已移出的文件和目录随工程一并恢复。
 
 ## 5. 核验发布结果并清空临时目录
 
 归档成功后，从游戏库核对卡片、图标和适用的背景音乐，进入游戏确认可玩，核对游戏 ID 和源码归档路径。发布或核验失败时保留排查材料，解决问题后再清理。
 
-**每次发布核验通过后都必须再次清空整个 `Tools/Agent/`，即使验收结束时已经清空过。** 结束本次临时检查进程，保留正式 GameService。确认没有其他任务或试玩实例仍在使用该目录后，从仓库根目录运行[验收收尾共用的清理脚本](../review-game/scripts/clear_agent.py)。
+**每次发布核验通过后都必须再次清空整个 `Tools/Agent/`，即使验收结束时已经清空过。** 结束本次临时检查进程，保留正式 GameHub。确认没有其他任务或试玩实例仍在使用该目录后，从仓库根目录运行[验收收尾共用的清理脚本](../review-game/scripts/clear_agent.py)。
 
 ```sh
 python3 -B Skills/review-game/scripts/clear_agent.py

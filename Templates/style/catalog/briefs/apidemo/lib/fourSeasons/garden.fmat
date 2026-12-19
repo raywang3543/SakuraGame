@@ -129,7 +129,9 @@ fragment {
       n=normalize(n+(textureBump-.5)*.07);
     }
     float shadow=1.;
+#ifndef FLUTTER_SCENE_SKIP_SHADOWS
     if (frag_info.casts_shadow>.5) shadow=SampleShadow(v_position,n);
+#endif
     vec3 sky=mix(vec3(1.,.896,.738), vec3(.82,.896,.956),snow*.73);
     vec3 key=mix(vec3(1.,.871,.694),vec3(1.,.922,.84),snow);
     vec3 light=1.88*mix(vec3(.462,.402,.314),sky,.5+.5*n.y);

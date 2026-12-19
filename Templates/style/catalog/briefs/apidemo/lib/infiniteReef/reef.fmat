@@ -74,7 +74,9 @@ fragment {
     vec3 albedo=texture(pigment,uv).rgb;
     vec3 sun=normalize(vec3(-.54,1.,.38));
     float shadow=1.;
+#ifndef FLUTTER_SCENE_SKIP_SHADOWS
     if(frag_info.casts_shadow>.5) shadow=SampleShadow(p,n);
+#endif
     vec2 lightUV=q-sun.xz*p.y;
     float ca=caustic(lightUV*1.57,t*.64);
     float patches=.54+.46*NoiseSimplex2(lightUV*.38+vec2(t*.058,0.),2);
