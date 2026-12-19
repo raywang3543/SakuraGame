@@ -8,7 +8,8 @@
 - 3D 新计划增加 `displayModes`，填第 3A 题选中的非空、去重 ID 数组。选了 XR 时增加 `xrInputs` 对象，键恰好是已选的各 XR 模式 ID，值为对应 3B 答案的非空、去重 ID 数组。只选普通 3D 时省略 `xrInputs`，2D 省略两个字段。ID 取自[选项表](options.json)，按 [3D 条件题](intake.md#3d-条件题)核对组合。
 - 旧版 3D 计划缺少 `displayModes` 时，先核对已有策划和插件清单。无 XR 需求按普通 3D 处理，有明确 XR 需求则沿用已有模式与交互，信息有歧义时只补问影响本次任务的部分。无关的局部修改无需迁移。
 - 有背景音乐时按[音频计划](audio-planning.md)填写 `mainBgm`，指定游戏库聚焦该游戏时循环播放的曲目。无配乐时省略该字段。
-- slug 使用小写字母、数字和连字符。保留 `genreNotes`、`artStyleNotes`、`themeNotes` 中的用户细节。自定义主要玩法类型填 `genre: "custom"`，并在 `genreNotes` 中保存非空的用户原文。
+- `projectSlug` 使用小写字母、数字和连字符。新工程取唯一标识。重做沿用原值，按[发布归档规则](../../publish-game/SKILL.md#4-清理并归档)同步本次发布的 slug。
+- 保留 `genreNotes`、`artStyleNotes`、`themeNotes` 中的用户细节。自定义主要玩法类型填 `genre: "custom"`，并在 `genreNotes` 中保存非空的用户原文。
 - `artStyle` 和 `theme` 必须填写最终采用的选项 ID。自定义画风填 `artStyle: "custom"`，并在 `artStyleNotes` 中保存非空的用户原文。自定义题材填 `theme: "custom"`，原文写入必填的 `themeNotes`。`artStyleSelection` 和 `themeSelection` 均为可选字段。记录来源时，用户交给 Agent 决定的填 `auto`，用户直接选定的填对应的最终 ID。
 - `constraints` 记录确认的约束，`assumptions` 记录 Agent 推导的决策，均为字符串数组。不要把推断标成用户已确认。
 - `references` 保存实际使用的参考数组，条目至少有 `id`、`purpose`、`path` 或 `url`。本地路径指向真实存在的计划内文件。引用仓库内的选项图、文字规范或案例设计时，各用自己的参考 ID，`path` 指向 `references/art/index.md` 或单项说明。说明中记录原件的仓库相对路径，文字资料注明采用的章节。每张生成的策划效果图各填一条 `"kind": "concept-art"`，沿用索引中对应的参考 ID，`path` 直接指向 `references/art/` 内各自的图文件。网络资料也可用描述文件加原始 URL。

@@ -45,10 +45,6 @@ description: 根据用户描述在 SakuraGame 的 apidemo 中制作可独立运�
      python3 -B Skills/brief-make/scripts/clean_apidemo.py
      ```
 
-   - **清空整个 `Tools/Agent/`。** 沿用[验收收尾](../review-game/SKILL.md#关闭验收试玩服务并清空临时目录)的清理脚本。确认没有其他任务或试玩实例仍在使用该目录后执行。脚本删除所有任务的临时文件、隐藏项和子目录，保留目录本身，符号链接只删除链接。若仍有占用，保留相关服务和文件，待占用结束后重试。
-
-     ```sh
-     python3 -B Skills/review-game/scripts/clear_agent.py
-     ```
+   - **清空整个 `Tools/Agent/`。** 正式资源和许可确认保存后，按[临时目录占用与清理](../../AGENTS.md#临时目录占用与清理)释放本次占用、核查其他任务并执行清理。
 
    清理后再次核对清单、入口和正式 WebP 预览图。回复提供三者的链接、本次演示的启动命令、实际验收平台及检查结果，以及两个目录各自的清理结果。未完成清理时说明原因和剩余事项。

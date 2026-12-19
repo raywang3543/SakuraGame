@@ -10,12 +10,12 @@
 
 ## 查阅效果演示
 
-新建或重做游戏时，按[策划前查阅规则](../../../AGENTS.md#策划前查阅-brief-实现)执行，沿用已经查阅的结果。
+新建或重做游戏时，工程准备完成后、进入策划前查阅效果演示。以 [briefs.json](../../../Templates/style/catalog/briefs/briefs.json) 所在目录为基准解析 `codePath` 和 `screenshotPath`。
 
-- 用户指定效果演示时，逐项核对指定效果，补看描述、运行截图和尚未查阅的相关实现。
-- 用户未指定时，必须完整读取 [briefs.json](../../../Templates/style/catalog/briefs/briefs.json)，根据游戏需求和各项 `description` 判断是否匹配。无匹配时直接继续策划。有匹配时，逐项打开 `screenshotPath` 对应的运行截图，从 `codePath` 指向的演示入口追踪并阅读相关源码。
+- **用户指定了效果演示。** 逐一按效果键查找。中文名查 [catalog.dart](../../../Templates/style/catalog/briefs/apidemo/lib/catalog.dart) 的 `scenes` 映射，效果描述按 `description` 匹配。无法唯一匹配或入口缺失时，先在演示目录内检索源码。仍不确定时列出候选项或缺失文件，请用户澄清后进入策划。
+- **用户未指定效果演示。** 必须完整读取 `briefs.json`，结合需求和各项 `description` 匹配。重做时兼顾原规划与本次改动范围。需求不足时先读完整清单，记录待匹配项，允许进入问卷或修改范围确认，补齐需求后、写计划前完成匹配。确定无匹配时跳过截图和源码，直接继续。
 
-两个路径都相对于 `briefs.json` 所在目录。登记时写明效果名称、实际查阅的文件和采纳的要点。
+逐项查看指定或匹配效果的描述、运行截图，从演示入口追踪并阅读相关实现。仅看描述或截图不足以确认实现。记录效果键、名称、实际查阅的源码路径、参考图和实现要点，交给策划。沿用已完成的结果，仅补查遗漏或需求变化涉及的内容。
 
 ## 生成策划效果图
 
@@ -140,7 +140,7 @@
 | [游戏工作流](../../../Templates/style/docs/game/workflow.md)和[游戏策划与美术规范](../../../Templates/style/docs/game/references/) | 按[策划工作流](design-workflow.md)查阅玩法、画面与验收规则。 |
 | [媒体工作流](../../../Templates/style/docs/media/workflow.md)和[媒体策划资料](../../../Templates/style/docs/media/references/) | 按[媒体交接规则](media-planning.md)规划素材规格与制作交接。 |
 | [选项图](../../../Templates/style/catalog/options/) | 查阅画风、题材和玩法类型的缩略图。 |
-| [效果演示清单](../../../Templates/style/catalog/briefs/briefs.json) | 指定效果时按名称或描述查找，未指定时完整读取清单并匹配需求。 |
+| [效果演示清单](../../../Templates/style/catalog/briefs/briefs.json) | 按[查阅效果演示](#查阅效果演示)处理。 |
 | [Co-op 3D 起步策划样例](../../../Templates/style/examples/coop-3d/design/) | 参考 3D 联机策划与验收的组织方式。 |
 
 按项目环境复核参考资料中的测量结果。计划复用案例、图片或其他素材时，查阅对应的许可并在项目索引记录。

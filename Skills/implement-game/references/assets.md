@@ -8,12 +8,14 @@
 
 ## 配乐和音效
 
-- **复用音频。** 按 `audio-plan.md` 的来源和用途接入已有文件。用户提供的 WAV、MP3 或 OGG 优先使用，可直接解码时保留原格式并跳过生成。目标平台确需转换时，从源文件转换为可播放的副本并保留原件。实施时新增或替换用户指定的音频，或因转换改变目标文件名时，同步更新 `audio-plan.md`、`asset-scope.audio` 和受影响的开发说明。
-- **创作游戏配乐。** 需要新制背景音乐时，默认调用 [audio-make](../../audio-make/SKILL.md) 为当前游戏创作原创旋律并完成编曲。用户已确认其他制作方式、改编来源或目标格式时按计划执行。沿用项目已有命名。
+按[音频计划规则](../../plan-game/references/audio-planning.md)确定来源、制作方式与目标格式。以下仅说明制作、导出与接入，实机质量按[实机音频自测](acceptance.md#实机音频自测)验证。
+
+- **复用音频。** 按 `audio-plan.md` 的来源和用途接入已有文件。用户提供的 WAV、MP3 或 OGG 优先使用，可直接解码时保留原格式并跳过生成。目标平台确需转换时，从源文件转换为可播放的副本并保留原件。实施时新增或替换用户指定的音频，或因转换改变目标文件名时，同步更新 `audio-plan.md`、`asset-scope.audio`、适用的 `manifest.json` 中的 `mainBgm` 和受影响的开发说明。
+- **创作游戏配乐。** 采用 `audio-make` 时沿用项目已有命名，按以下步骤制作。
   1. 结合 `audio-plan.md` 中的创作提示词、玩家操作和关卡节奏，按 [audio-make 原创流程](../../audio-make/SKILL.md#从描述创作原创乐谱) 先研究参考曲谱、比较独立写出的候选主题，再完成和声、配器和段落。为关键音效留出空间，循环曲写好末句到首句的过渡。
   2. 编写多声部 MusicXML 源谱，在技能目录运行 `python3 scripts/pipeline.py --input <源谱路径> --name <曲名>`。按技能的「游戏 BGM：音色库选型与峰值对齐」选择 `--soundfont` 和 `--normalize-to`。若项目已配置 `audio`，传入 `--manifest ../../project/plans/manifest.json` 使用项目设置。
   3. 复核旋律和编配是否符合玩法，按技能要求在 `Report.md` 记录结果。默认接入本次导出的 MP3，位于仓库根目录下的 `Tools/Agent/audio-make/<曲名>/<曲名>.mp3`。循环曲先检查 WAV 的时长与首尾衔接，再在游戏中试听实际接入文件的循环效果。
-- **新制音效。** 有其他已确认的制作方式或目标格式时按计划执行。默认按 [audio-make 音效流程](../../audio-make/SKILL.md#创作事件音效) 为每个事件先搜索 PlinkFX 参考音效，结合提示词和参考特征独立编写短谱、渲染并复核。在各自的 `Report.md` 中记录参考与创作取舍。按计划文件名只接入本次创作的 WAV，默认位于仓库根目录下的 `Tools/Agent/audio-make/<音效名>/<音效名>.wav`。
+- **新制音效。** 采用 `audio-make` 时按 [audio-make 音效流程](../../audio-make/SKILL.md#创作事件音效) 为每个事件先搜索 PlinkFX 参考音效，结合提示词和参考特征独立编写短谱、渲染并复核。在各自的 `Report.md` 中记录参考与创作取舍。按计划文件名与格式接入成品。管线输出的 WAV 默认位于仓库根目录下的 `Tools/Agent/audio-make/<音效名>/<音效名>.wav`。
 - **保存和复制。** 将要接入的音乐和音效先保存到 `project/audios/`，再复制到 `project/packages/GameAsset/assets/shared/audio/`。可按项目约定使用 `music/` 和 `sfx/` 子目录。
 - **登记和接入。** 在 GameAsset 的 `pubspec.yaml` 中通过 `flutter.assets` 登记实际子目录或文件，用 `AssetRef(AssetCategory.audio, ...)` 引用相对路径。配乐用 `MusicCue` 登记，音效用 `SoundCue` 登记，按目录 ID 播放。按 [GameAudio 规则](../../../Books/packages/GameAudio.md) 核对 Web 的 SoLoud 初始化、在真实用户手势中启用音频、静音回退和重开时的播放实例生命周期。在对应游戏场景中试听配乐并核对循环，在游戏中触发并试听音效。
 

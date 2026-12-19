@@ -5,7 +5,7 @@ description: 将当前游戏工程作为新游戏发布到 GameHub。准备发�
 
 # 发布游戏
 
-发布前对照[游戏品质准则](../../Books/品质准则.md)和[验收判定规则](../review-game/SKILL.md#结果判定)核对当前版本的验收报告。报告覆盖必需品质检查、总体验收通过且用户已明确确认发布后，再开始以下五步。报告缺失或不完整、版本不符或结论为「阻断」「待验证」时，先回到验收流程处理，按[发布条件](../../AGENTS.md#用户反馈复验与发布条件)重新交付结论并等待发布确认。新建工程和从归档恢复的工程遵循相同流程。
+发布前对照[游戏品质准则](../../Books/品质准则.md)和[验收判定规则](../review-game/SKILL.md#结果判定)核对当前版本的验收报告。核实报告包含[基础插件](../plan-game/references/plugins.md#基础插件强制要求)逐包证据、各主要场景的美术和音频判定及其他必需检查。总体验收通过且用户已明确确认发布后，再开始以下五步。报告缺失或不完整、版本不符或结论为「阻断」「待验证」时，按[审查时限](../review-game/SKILL.md#审查时限)回到验收流程处理，按[发布条件](../../AGENTS.md#用户反馈复验与发布条件)重新交付结论并等待发布确认。新建工程和从归档恢复的工程遵循相同流程。
 
 ## 1. 创建发布信息并验收图标
 
@@ -18,7 +18,7 @@ description: 将当前游戏工程作为新游戏发布到 GameHub。准备发�
 
 清单缺失或字段无效时，先补齐策划信息。Slug、游戏 ID 和图标使用用户为本次发布指定的内容，其余按下列规则准备。
 
-- **Slug**。为本次发布拟一个唯一的 URL 路径名，以小写字母开头，只使用小写字母、数字和连字符，避开保留路径 `icons`。如遇占用，选一个新的 slug。
+- **Slug**。为本次发布拟一个唯一的 URL 路径名，以小写字母开头，只使用小写字母、数字和连字符，避开保留路径 `icons`。如遇占用，选一个新的 slug。此时保留 `manifest.json` 的原 `projectSlug`，在第 4 步归档前同步。
 - **游戏 ID**。为本次发布生成 UUID，例如运行 `python3 -c 'from uuid import uuid4; print(uuid4())'`，保存生成的值供后续步骤使用。
 - **图标**。用内置 ImageGen 生成与本次游戏主题相符的方形透明底图标。将同一张图导出为 `512 × 512` 的 `icon.png` 和 `icon.webp`，暂存到 `Tools/Agent/` 下的独立目录。检查两份文件的外观、尺寸和实际透明度，验收通过后保留该目录，第三步再安装到游戏发布目录。不要提前创建 `GameHub/apps/<slug>/`。
 
@@ -62,7 +62,9 @@ python3 -B Skills/publish-game/scripts/install_icon.py "$slug" "$staging_dir"
 
 归档前检查非标准目录中的测试脚本和临时产物，仅移除确认不参与重新编译、运行或重做的文件。保留运行源码、资源、配置、依赖清单和锁文件、平台工程及重做需要的规划文件。
 
-用第一步的同一个 slug 和游戏 ID 归档：
+**同步工程标识。** 新建和重做均使用本次发布的新 slug 和 UUID。核对 `project/.build-deployment.json` 的 `name` 与 `gameId`，记下 `project/plans/manifest.json` 的原 `projectSlug`。由发布者在运行归档命令前将 `projectSlug` 更新为本次发布的 slug，重新读取并确认只改了该字段。发布脚本不会自动回写清单。此处仅同步发布标识，不改原作归档或游戏内容。
+
+用第一步的同一个 slug 和游戏 ID 归档。
 
 ```sh
 python3 -B Skills/publish-game/scripts/archive_game.py "$slug" --game-id "$game_id"
@@ -77,18 +79,12 @@ python3 -B Skills/publish-game/scripts/archive_game.py "$slug" --game-id "$game_
 - 工程根目录、游戏应用和各 Dart 包下的编译产物、依赖缓存、覆盖率报告及测试目录，包括 `build/`、`.dart_tool/`、`coverage/`、`test/`、`tests/`、`integration_test/` 和 `test_driver/`。
 - Android 测试目录和构建缓存、Apple 平台的 Pods、Flutter 平台临时文件及本机 IDE 生成文件。
 
-脚本先暂存待清理的文件，再将工程移入 `Templates/product/<slug>/`，并将游戏 ID 登记到 `Templates/product/index.json`。脚本在第一步的 `.build-deployment.json` 中填入当前 UTC 时间 `publishedAt`，将记录移到 `GameHub/apps/<slug>/`。归档成功后删除验收材料与构建缓存等暂存内容。归档失败时，已移出的文件和目录随工程一并恢复。
+脚本先暂存待清理的文件，再将工程移入 `Templates/product/<slug>/`，并将游戏 ID 登记到 `Templates/product/index.json`。脚本在第一步的 `.build-deployment.json` 中填入当前 UTC 时间 `publishedAt`，将记录移到 `GameHub/apps/<slug>/`。归档成功后删除验收材料与构建缓存等暂存内容。归档失败时，脚本恢复已移出的文件和目录。确认工程仍在 `project/` 后，由发布者将本次同步的 `projectSlug` 恢复为原值并核对。重试归档前重新同步。
 
 ## 5. 核验发布结果并清空临时目录
 
-归档成功后，从游戏库核对卡片、图标和适用的背景音乐，进入游戏确认可玩，核对游戏 ID 和源码归档路径。发布或核验失败时保留排查材料，解决问题后再清理。
+归档成功后，从游戏库核对卡片、图标和适用的背景音乐，进入游戏确认可玩，核对游戏 ID 和源码归档路径。确认 `Templates/product/index.json` 中该 UUID 对应的 slug、发布记录的 `name` 和 `Templates/product/<slug>/plans/manifest.json` 的 `projectSlug` 三者一致。发布或核验失败时保留排查材料，解决问题后再清理。
 
-**每次发布核验通过后都必须再次清空整个 `Tools/Agent/`，即使验收结束时已经清空过。** 结束本次临时检查进程，保留正式 GameHub。确认没有其他任务或试玩实例仍在使用该目录后，从仓库根目录运行[验收收尾共用的清理脚本](../review-game/scripts/clear_agent.py)。
+**每次发布核验通过后都必须再次清空整个 `Tools/Agent/`，即使验收结束时已经清空过。** 结束本次临时检查进程，保留正式 GameHub。按[临时目录占用与清理](../../AGENTS.md#临时目录占用与清理)释放占用并清理。清理后不得再向其中写入本次检查文件。
 
-```sh
-python3 -B Skills/review-game/scripts/clear_agent.py
-```
-
-脚本删除所有任务的临时文件、隐藏项和子目录，保留目录本身。符号链接只删除链接。若仍有占用，保留相关服务和文件，待占用结束后重试。清理后确认目录为空，后续检查不得再向其中写入文件。
-
-交付游戏地址、游戏 ID、图标和源码归档路径，单独说明清理结果。清理失败时说明原因和剩余事项，重试清理即可，无需重新发布。
+报告发布核验成功或失败。成功时交付游戏地址、游戏 ID、图标和源码归档路径，单独说明清理结果。清理失败时说明原因和剩余事项，重试清理即可，无需重新发布。

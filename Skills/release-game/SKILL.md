@@ -19,9 +19,11 @@ description: 将 SakuraGame 工作区当前开发的 Flutter 游戏打包成安�
 
 ## 2. 确定工程和签名
 
-在仓库根目录阅读 [Deployment.md 的环境与工具版本](../../Deployment.md#环境与工具版本)，确认 Python、Flutter 和所选平台的工具链。打包对象是 `project/game/`，兼容旧版 `project/apps/game/`。脚本在 `Tools/Agent/` 下复制临时工程，保留 Dart workspace 和本地包依赖，退出时清理副本。
+在仓库根目录阅读 [Deployment.md 的环境与工具版本](../../Deployment.md#环境与工具版本)，确认 Python、Flutter 和所选平台的工具链。打包对象是 `project/game/`，兼容旧版 `project/apps/game/`。按[临时目录占用与清理](../../AGENTS.md#临时目录占用与清理)登记本次打包，脚本在 `Tools/Agent/` 下复制临时工程，保留 Dart workspace 和本地包依赖，退出时清理副本。
 
-读取 [策划清单](../plan-game/references/plan-contract.md#manifestjson) 中的 `project/plans/manifest.json`。包名为 `com.sakuragame.xxx`，后缀由字母 `g`、去掉连字符的 `projectSlug` 前 28 个字符、原始 slug 的 SHA-256 前 12 位十六进制组成。不同游戏使用不同 slug，同一游戏更新和跨平台构建时保持不变。清单或标识缺失时，向用户询问该游戏的唯一标识，通过 `--project-slug` 传入。标识只含小写字母、数字和连字符，不要共用模板名 `game`。
+按[基础插件强制要求](../plan-game/references/plugins.md#基础插件强制要求)核对所选工程的清单和接入。缺项时说明并交回策划或实现补齐，不在打包副本中绕过。
+
+读取 [策划清单](../plan-game/references/plan-contract.md#manifestjson) 中的 `project/plans/manifest.json`。包名为 `com.sakuragame.xxx`，后缀由字母 `g`、去掉连字符的 `projectSlug` 前 28 个字符、原始 slug 的 SHA-256 前 12 位十六进制组成。默认使用当前工程清单值。重做尚未发布时沿用原值，发布后从[同步过标识的归档](../publish-game/SKILL.md#4-清理并归档)取出的工程使用新值。同一发布版本跨平台打包时保持一致，不从目录名推断或预先生成新标识。清单或标识缺失时，向用户询问该游戏的唯一标识，通过 `--project-slug` 传入。标识只含小写字母、数字和连字符，不要共用模板名 `game`。
 
 安卓将包名写入 applicationId，Apple 平台写入 Runner 的 Release Bundle ID，Windows 用作可执行文件名和内部产品标识，Toy 用作 Web 清单中的相对 ID 和压缩包名。脚本会在构建前打印完整包名。
 
