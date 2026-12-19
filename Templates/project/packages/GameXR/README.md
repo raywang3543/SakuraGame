@@ -6,4 +6,4 @@
 - `package:game_xr/game_xr_web.dart` 仅供 Web 使用。通过用户点击启动浏览器的沉浸式 VR 或 AR 会话，使用设备视图提交画面。该路径仍需目标设备验证。
 - 手机分屏仅追踪旋转。不提供手机镜片校正、原生 OpenXR、ARCore 或 ARKit 驱动。外部驱动可实现 `XRBackend` 接入空间数据。
 
-在已解析依赖的 workspace 下，进入本包运行 `flutter analyze` 和 `flutter test`。配置示例与真机检查见仓库的 [GameXR 接入说明](../../../../Books/packages/GameXR.md)。
+在已解析依赖的 workspace 下，进入本包运行 `flutter analyze`。配置示例与真机检查见仓库的 [GameXR 接入说明](../../../../Books/packages/GameXR.md)。

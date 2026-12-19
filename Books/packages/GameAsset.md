@@ -1,6 +1,6 @@
 # GameAsset 游戏资源插件
 
-GameAsset 为 Flutter 游戏提供统一的资源路径、包资源读取、图片缓存、Shader 管理和共享界面主题。包名为 `game_asset`。Flame 和 Flutter Scene 可以共用素材目录和资源引用，由各引擎解释精灵、图集、模型、贴图和材质。[公开入口源码](../../Templates/project/packages/GameAsset/lib/game_asset.dart) · [开发计划](../game-asset/development-plan.md)
+GameAsset 为 Flutter 游戏提供统一的资源路径、包资源读取、图片缓存、Shader 管理和共享界面主题。包名为 `game_asset`。Flame 和 Flutter Scene 可以共用素材目录和资源引用，由各引擎解释精灵、图集、模型、贴图和材质。[公开入口源码](../../Templates/project/packages/GameAsset/lib/game_asset.dart)
 
 ## 详细功能
 
@@ -42,7 +42,7 @@ flutter:
 - **通用读取。** 从 `AssetBundle` 读取二进制或 UTF-8 文本，或创建支持 Flutter 分辨率变体的 `AssetImage`。普通读取错误包含资源键和原始异常，便于上层定位和重试。
 - **解码图片。** 缓存按完整资源键合并并发请求，解码并缓存首帧 `ui.Image`。图片由缓存持有，使用方借用到清理为止。清理期间迟到的解码结果会释放，失败的加载可以重试。Flutter Widget 可使用 `imageProvider()`，由 Flutter 管理对应图片。
 - **编译与实例化 Shader。** 程序按资源键共享，加载失败的缓存项被淘汰。每次创建获得独立的 Shader 实例，可设置各自的 uniforms，由指定的 `ResourceScope` 释放。
-- **管理场景资源。** `ResourceScope` 按对象身份去重，逆序执行同步清理。游戏可在场景退出时先解除节点和组件对资源的引用，再清理作用域。Flutter Scene 的模型和贴图解码、GameAudio 的播放器及音源各由对应的调用方管理。[资源生命周期验收](../game-asset/acceptance.md)
+- **管理场景资源。** `ResourceScope` 按对象身份去重，逆序执行同步清理。游戏可在场景退出时先解除节点和组件对资源的引用，再清理作用域。Flutter Scene 的模型和贴图解码、GameAudio 的播放器及音源各由对应的调用方管理。
 - **统一界面样式。** `GameTheme` 提供以 `0xFF168374` 为种子色的深色主题和 8.0 的间距。传入已注册的字族名可绑定本包字体，缺字由 Flutter 回退。
 
 ## 公开 API

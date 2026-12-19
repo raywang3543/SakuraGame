@@ -86,6 +86,6 @@ Future<void> enterVR(Scene scene, XRFrameCallback update) async {
 
 ## 回归与真机检查
 
-- 在已复制并解析依赖的 workspace 中分别进入两个包运行 `flutter analyze`、`flutter test`。另建只包含 engine3d 的工程构建 Web，确认锁文件没有 `game_xr`、`flutter_rotation_sensor`，单相机仍能独立运行。
+- 在已复制并解析依赖的 workspace 中分别进入两个包运行 `flutter analyze`。另建只包含 engine3d 的工程构建 Web，确认锁文件没有 `game_xr`、`flutter_rotation_sensor`，单相机仍能独立运行。
 - 手机横屏确认左右眼无垂直视差，近远景视差方向正确，转头方向、回正、暂停恢复和权限拒绝符合预期。检查场景更新频率、相机与游戏移动、退后台后的订阅释放。
 - 头显检查设备提交、跟踪丢失与恢复、有效帧率和控制器选择。AR/MR 还要检查透明背景、真实表面命中和锚点稳定性。重复进入退出，检查资源释放。模拟会话无法验证光学效果、设备延迟和实际权限。

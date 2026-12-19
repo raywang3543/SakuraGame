@@ -1,14 +1,14 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'frame_sync.dart';
+import 'guest_sync.dart';
 import 'host_room.dart';
 import 'protocol.dart';
-import 'relay_peer.dart';
+import 'session_link.dart';
 import 'signaling/client.dart';
 import 'signaling/messages.dart';
 import 'simulation.dart';
-import 'state_sync.dart';
+import 'signaling/session_signaling.dart';
 import 'tick_clock.dart';
 import 'transport.dart';
 
@@ -129,33 +129,27 @@ final class NetSession<S> {
   final _statusChanges = StreamController<NetStatus>.broadcast();
   final _events = StreamController<String>.broadcast();
   final _confirmations = StreamController<NetConfirmation>.broadcast();
-  final _links = <GuestConnection, _Link>{};
+  final _links = <GuestConnection, SessionLink>{};
   final _eventIds = <String, int>{};
-  RoomMembership? _membership;
+  late final _registration = SessionSignaling(
+    signaling,
+    relay: relayAfter != null,
+  );
+  RoomMembership? get _membership => _registration.member;
   NetStatus _status = NetStatus.idle;
   HostRoom<S>? _host;
-  FrameSync<S>? _frame;
-  StateSync<S>? _state;
+  GuestSync<S>? _guest;
   TickClock? _clock;
-  Timer? _timer, _heartbeat;
+  Timer? _timer;
   Future<void>? _closing;
-  Future<RoomMembership>? _registering;
   Completer<void>? _firstJoin;
-  _Link? _upstream;
-  NetInputFrame? _lastInput;
-  String? _memberRecoveryKey,
-      _error,
-      _signalingError,
-      _lastEventId,
-      _resumeRequestId;
-  int? _slot, _recoveryStart, _lastCheckpoint;
-  int _nextRecovery = 0,
-      _nextCheckpoint = 0,
-      _guestTick = 0,
-      _sequence = 0,
-      _ack = 0;
+  SessionLink? _upstream;
+  NetInputFrame? _hostInput;
+  String? _memberRecoveryKey, _error, _lastEventId;
+  int? _slot, _recoveryDeadline;
+  int _nextRecovery = 0, _nextCheckpoint = 0;
   bool _peerEnded = false;
-  bool _paused = false, _stopping = false, _renewing = false;
+  bool _paused = false, _stopping = false;
 
   NetStatus get status => _status;
   Stream<NetStatus> get statusChanges => _statusChanges.stream;
@@ -166,40 +160,35 @@ final class NetSession<S> {
   int? get slot => _slot;
   bool get isHost => _membership?.isHost ?? false;
   String? get error => _error;
-  String? get signalingError => _signalingError;
-  int get confirmedTick =>
-      _host?.tick ?? _frame?.confirmedTick ?? _state?.confirmedTick ?? 0;
+  String? get signalingError => _registration.error;
+  int get confirmedTick => _host?.tick ?? _guest?.confirmedTick ?? 0;
   int get _now => _time.elapsedMicroseconds;
 
   NetStats get stats => NetStats(
-    tick: _host?.tick ?? _frame?.predictedTick ?? _guestTick,
+    tick: _host?.tick ?? _guest?.tick ?? 0,
     confirmedTick: confirmedTick,
-    confirmedSequence: _host != null
-        ? _sequence
-        : _state?.confirmedSequence ?? _ack,
-    digest: _host?.digest ?? _frame?.digest ?? _state?.digest ?? '',
+    confirmedSequence: _guest?.confirmedSequence ?? _hostInput?.sequence ?? 0,
+    digest: _host?.digest ?? _guest?.digest ?? '',
     peers: List.unmodifiable(
       _links.values.map(
         (link) => (
           memberId: link.key.memberId,
           generation: link.key.generation,
-          open: link.channel != null,
+          open: link.open,
           localIce: link.localIce,
           remoteIce: link.remoteIce,
         ),
       ),
     ),
-    pendingInputs: _state?.pendingInputs ?? 0,
-    replayedInputs: _state?.replayedInputs ?? 0,
-    rollbackCount: _frame?.rollbackCount ?? 0,
-    lastRollbackTick: _frame?.lastRollbackTick,
-    lastDesyncTick: _frame?.lastDesyncTick,
-    lastCheckpointTick: _lastCheckpoint,
-    snapshotAge: _state == null
-        ? null
-        : Duration(microseconds: _now - _state!.receivedAt),
+    pendingInputs: _guest?.pendingInputs ?? 0,
+    replayedInputs: _guest?.replayedInputs ?? 0,
+    rollbackCount: _guest?.rollbackCount ?? 0,
+    lastRollbackTick: _guest?.lastRollbackTick,
+    lastDesyncTick: _guest?.lastDesyncTick,
+    lastCheckpointTick: _guest?.lastCheckpoint,
+    snapshotAge: _guest?.snapshotAge(_now),
     droppedClockTicks: _clock?.droppedTicks ?? 0,
-    lastInput: _lastInput,
+    lastInput: _guest?.lastInput ?? _hostInput,
     lastEventId: _lastEventId,
   );
 
@@ -207,25 +196,13 @@ final class NetSession<S> {
     _requireIdle();
     _checkCompatibility(spec);
     _setStatus(NetStatus.creating);
-    final requestId = newCredential();
     try {
-      final member = await _register(
-        () => signaling.createRoom(
-          spec,
-          requestId: requestId,
-          relay: relayAfter != null,
-        ),
-      );
+      final member = await _registration.create(spec);
       if (_stopping) throw StateError('Session closed');
-      _membership = member;
       _host = HostRoom(spec, simulation, codec, reconnectGrace);
       _slot = 0;
       _startClock();
-      _startPoll(member);
-      _heartbeat = Timer.periodic(
-        heartbeatInterval,
-        (_) => unawaited(_renew()),
-      );
+      _registration.listen(_handleSignalEvent, heartbeatInterval);
       _setStatus(NetStatus.active);
       return member.roomId;
     } catch (error) {
@@ -237,17 +214,9 @@ final class NetSession<S> {
   Future<void> joinRoom(String roomId) async {
     _requireIdle();
     _setStatus(NetStatus.joining);
-    final requestId = newCredential();
     try {
-      final member = await _register(
-        () => signaling.joinRoom(
-          roomId,
-          requestId: requestId,
-          relay: relayAfter != null,
-        ),
-      );
+      final member = await _registration.join(roomId);
       if (_stopping) throw StateError('Session closed');
-      _membership = member;
       _checkCompatibility(member.spec);
       final first = _firstJoin = Completer<void>();
       _setStatus(NetStatus.connecting);
@@ -264,26 +233,6 @@ final class NetSession<S> {
     }
   }
 
-  Future<RoomMembership> _register(
-    Future<RoomMembership> Function() operation,
-  ) async {
-    Future<RoomMembership> attempt() async {
-      try {
-        return await operation();
-      } on SignalingException catch (error) {
-        if (_stopping || !error.transient) rethrow;
-        return operation();
-      }
-    }
-
-    final running = _registering = attempt();
-    try {
-      return await running;
-    } finally {
-      if (identical(_registering, running) && !_stopping) _registering = null;
-    }
-  }
-
   void submitInput(NetInput input) {
     if (!_paused && status == NetStatus.active) _input.add(input);
   }
@@ -293,7 +242,7 @@ final class NetSession<S> {
     _paused = true;
     _discardLocalInput();
     final link = _upstream;
-    if (link?.ready ?? false) _send(link!, PacketType.neutral, {});
+    if (link?.ready ?? false) link!.send(PacketType.neutral, {});
   }
 
   void resume() => _paused = false;
@@ -308,18 +257,9 @@ final class NetSession<S> {
   }
 
   NetPresentation<S>? samplePresentation() {
-    final state = _state;
-    if (state != null) return state.sample(_now);
-    if (_host == null && _frame == null) return null;
-    final value = _host != null ? _host!.state : _frame!.state;
-    return NetPresentation(
-      local: value,
-      older: value,
-      newer: value,
-      olderTick: confirmedTick,
-      newerTick: confirmedTick,
-      alpha: 0,
-    );
+    final host = _host;
+    if (host == null) return _guest?.sample(_now);
+    return NetPresentation.single(host.state, confirmedTick);
   }
 
   Future<void> close() => _shutdown(NetStatus.closed);
@@ -330,15 +270,13 @@ final class NetSession<S> {
     _setStatus(terminal);
     _firstJoin?.completeIfPending();
     _timer?.cancel();
-    _heartbeat?.cancel();
     _clock = null;
     final closingLinks = _links.values.toList();
     _links.clear();
     _upstream = null;
     _discardLocalInput();
     _host = null;
-    _frame = null;
-    _state = null;
+    _guest = null;
     _eventIds.clear();
     final completion = Completer<void>();
     _closing = completion.future;
@@ -346,7 +284,7 @@ final class NetSession<S> {
       try {
         await Future.wait([
           for (final link in closingLinks) _finishLink(link, terminal),
-          _unregister(),
+          _registration.unregister(peerEnded: _peerEnded),
         ]);
       } finally {
         signaling.close();
@@ -359,149 +297,45 @@ final class NetSession<S> {
     return completion.future;
   }
 
-  Future<void> _unregister() async {
-    try {
-      final registering = _registering;
-      var member = _membership;
-      if (registering != null) {
-        try {
-          member = await registering;
-        } on Exception {
-          // A failed reconnect still has its previous membership to clean up.
-        }
-      }
-      if (member == null || _peerEnded) return;
-      await (member.isHost
-              ? signaling.closeRoom(member)
-              : signaling.leaveRoom(member))
-          .timeout(const Duration(seconds: 2));
-    } on Exception {
-      // The lease and host's disconnected-slot deadline handle offline exit.
-    }
-  }
-
-  Future<void> _finishLink(_Link link, NetStatus terminal) async {
+  Future<void> _finishLink(SessionLink link, NetStatus terminal) async {
     if (link.ready && terminal == NetStatus.closed) {
-      await _sendDirect(
-        link,
-        isHost ? PacketType.ended : PacketType.leave,
-        {},
-      ).timeout(const Duration(milliseconds: 500), onTimeout: () => false);
+      await link
+          .trySend(isHost ? PacketType.ended : PacketType.leave, {})
+          .timeout(const Duration(milliseconds: 500), onTimeout: () => false);
     }
-    await _closeLink(link)
-        .timeout(const Duration(seconds: 2), onTimeout: () {});
+    await link.close().timeout(const Duration(seconds: 2), onTimeout: () {});
   }
 
   void _beginGuest(RoomMembership member) {
-    _upstream = _newLink(
-      (memberId: member.hostId, generation: member.generation),
-      false,
-      member.relayEnabled,
-    );
-    _startPoll(member);
-    _timer ??= Timer.periodic(
-      const Duration(milliseconds: 8),
-      (_) => _update(),
-    );
+    _upstream = _newLink((
+      memberId: member.hostId,
+      generation: member.generation,
+    ), member.relayEnabled);
+    _registration.listen(_handleSignalEvent, heartbeatInterval);
+    _ensureTimer();
   }
 
-  _Link _newLink(GuestConnection key, bool initiator, bool relayEnabled) {
-    final link = _Link(key, _now);
+  SessionLink _newLink(GuestConnection key, bool relayEnabled) {
+    final member = _membership!;
+    final link = SessionLink(key, member, signaling, () => _now, _drop);
     _links[key] = link;
-    link.deadline = Timer(
-      handshakeTimeout,
-      () => _drop(link, 'Connection or game handshake timed out'),
+    unawaited(
+      link.connect(
+        peers: peers,
+        handshakeTimeout: handshakeTimeout,
+        relayAfter: relayEnabled && member.relayEnabled ? relayAfter : null,
+        onMessage: (message) => _read(link, message),
+        onOpen: () {
+          if (!_owns(link) || member.isHost) return;
+          link.send(PacketType.hello, {
+            'memberId': member.memberId,
+            'spec': member.spec.toJson(),
+            'recovery': _memberRecoveryKey,
+          });
+        },
+      ),
     );
-    void send(PeerSignal signal) => _queueOutgoingSignal(link, signal);
-    final member = _membership!;
-    link.peer = Future.sync(() {
-      if (relayEnabled && member.relayEnabled && relayAfter != null) {
-        return RelayPeer(
-          direct: peers,
-          signaling: signaling,
-          member: member,
-          guestId: initiator ? key.memberId : member.memberId,
-          generation: key.generation,
-          relayAfter: relayAfter!,
-          onSignal: send,
-        );
-      }
-      return peers.create(initiator: initiator, onSignal: send);
-    });
-    unawaited(_open(link));
     return link;
-  }
-
-  Future<void> _open(_Link link) async {
-    try {
-      final peer = await link.peer;
-      if (!_owns(link)) return;
-      final channel = await peer.opened;
-      if (!_owns(link)) return;
-      link.channel = channel;
-      link.lastReceived = _now;
-      link.subscription = channel.messages.listen(
-        (message) => _read(link, message),
-        onError: (Object error) => _drop(link, 'DataChannel error: $error'),
-        onDone: () => _drop(link, 'DataChannel closed'),
-      );
-      _inspectCandidates(link);
-      if (!isHost) {
-        _send(link, PacketType.hello, {
-          'memberId': _membership!.memberId,
-          'spec': roomSpec!.toJson(),
-          'recovery': _memberRecoveryKey,
-        });
-      }
-    } catch (error) {
-      _drop(link, 'Peer connection failed: $error');
-    }
-  }
-
-  void _queueOutgoingSignal(_Link link, PeerSignal signal) {
-    final member = _membership!;
-    link.outgoing = link.outgoing.then((_) async {
-      if (!_owns(link)) return;
-      try {
-        await signaling.sendSignal(
-          member,
-          link.key.memberId,
-          link.key.generation,
-          signal,
-        );
-      } on SignalingException catch (error) {
-        if (!_owns(link)) return;
-        if (!link.ready) {
-          _drop(link, 'Cannot exchange WebRTC signaling: $error');
-        }
-      } catch (error) {
-        _drop(link, 'Cannot exchange WebRTC signaling: $error');
-      }
-    });
-  }
-
-  void _startPoll(RoomMembership member) => unawaited(_poll(member));
-
-  Future<void> _poll(RoomMembership member) async {
-    var cursor = 0;
-    while (!_stopping && identical(_membership, member)) {
-      try {
-        final events = await signaling.readSignals(member, cursor);
-        if (_stopping || !identical(_membership, member)) return;
-        _signalingError = null;
-        for (final event in events) {
-          cursor = math.max(cursor, event.cursor);
-          _handleSignalEvent(member, event);
-        }
-      } catch (error) {
-        if (_stopping || !identical(_membership, member)) return;
-        _signalingError = error.toString();
-        if (error is SignalingException && !error.transient) {
-          return;
-        }
-        await Future<void>.delayed(const Duration(milliseconds: 400));
-      }
-    }
   }
 
   void _handleSignalEvent(RoomMembership member, SignalEvent event) {
@@ -528,35 +362,14 @@ final class NetSession<S> {
       for (final link in obsolete) {
         _drop(link, 'Superseded negotiation', unregister: false);
       }
-      if (!_links.containsKey(key)) _newLink(key, true, event.relayEnabled);
+      if (!_links.containsKey(key)) _newLink(key, event.relayEnabled);
       return;
     }
-    final link = _links[key];
-    if (link == null) return;
-    // A stalled RTC operation must not block the host's path selection.
-    if (!member.isHost && event.viaRelay != null) {
-      unawaited(
-        link.peer.then<void>((peer) {
-          if (_owns(link) && peer is RelayPeer) peer.select(event.viaRelay!);
-        }, onError: (Object _) {}),
-      );
-      return;
-    }
-    final signal = event.signal;
-    if (signal == null) return;
-    link.incoming = link.incoming.then((_) async {
-      if (!_owns(link)) return;
-      try {
-        final peer = await link.peer;
-        if (_owns(link)) await peer.receiveSignal(signal);
-      } catch (error) {
-        _drop(link, 'WebRTC negotiation failed: $error');
-      }
-    });
+    _links[key]?.negotiate(event);
   }
 
-  void _read(_Link link, String data) {
-    if (!_owns(link)) return;
+  void _read(SessionLink link, String data) {
+    if (!_owns(link) || _expireRecovery(_now)) return;
     try {
       final packet = Packet.decode(
         data,
@@ -569,7 +382,7 @@ final class NetSession<S> {
       } else {
         _readHost(link, packet);
       }
-      link.lastReceived = _now;
+      link.received();
     } on FormatException catch (error) {
       if (!link.ready) {
         if (isHost) {
@@ -583,7 +396,7 @@ final class NetSession<S> {
     }
   }
 
-  void _readGuest(_Link link, Packet packet) {
+  void _readGuest(SessionLink link, Packet packet) {
     final host = _host!;
     final body = packet.body;
     if (!link.ready) {
@@ -609,9 +422,8 @@ final class NetSession<S> {
                 candidate.key.memberId == link.key.memberId,
           )
           .toList();
-      link.guest = slot;
-      link.deadline?.cancel();
-      _send(link, PacketType.welcome, {
+      link.accept(slot);
+      link.send(PacketType.welcome, {
         ...host.snapshot(slot, checkpoint: true),
         'slot': slot.index,
         'recovery': slot.recoveryKey,
@@ -631,17 +443,14 @@ final class NetSession<S> {
       case PacketType.neutral:
         host.neutralize(slot);
       case PacketType.checkpointRequest:
-        if (_now >= link.nextCheckpoint) {
-          link.nextCheckpoint =
-              _now + const Duration(milliseconds: 250).inMicroseconds;
-          _send(
-            link,
+        if (link.allowCheckpoint()) {
+          link.send(
             PacketType.checkpoint,
             host.snapshot(slot, checkpoint: true),
           );
         }
       case PacketType.ping:
-        _send(link, PacketType.pong, {});
+        link.send(PacketType.pong, {});
       case PacketType.pong:
         break;
       case PacketType.leave:
@@ -651,7 +460,7 @@ final class NetSession<S> {
     }
   }
 
-  void _readHost(_Link link, Packet packet) {
+  void _readHost(SessionLink link, Packet packet) {
     final body = packet.body;
     if (packet.type == PacketType.ended || packet.type == PacketType.reject) {
       final reason = packet.type == PacketType.ended
@@ -680,11 +489,11 @@ final class NetSession<S> {
         throw const FormatException('Host changed the recovery slot or key');
       }
       _applyCheckpoint(body, index, welcome: true);
+      _guest!.observeRoundTrip(link.takeRoundTrip());
       _slot = index;
       _memberRecoveryKey = recovery;
-      link.accepted = true;
-      link.deadline?.cancel();
-      _recoveryStart = null;
+      link.accept();
+      _recoveryDeadline = null;
       _error = null;
       _setStatus(NetStatus.active);
       _firstJoin?.completeIfPending();
@@ -693,110 +502,55 @@ final class NetSession<S> {
 
     switch (packet.type) {
       case PacketType.frame:
-        final frame = _frame;
-        if (frame == null) {
-          throw const FormatException('Frame sent to a state room');
-        }
-        final tick = readInt(body['tick'], 'confirmed tick', min: 1);
-        final ack = _readAck(body);
-        if (tick <= confirmedTick || ack < _ack) return;
-        final result = frame.confirm(
-          tick,
-          _decodeInputs(body['inputs']),
-          _readDigest(body),
-        );
-        if (result.recoveryTick != null) {
+        final guest = _guest!;
+        final events = guest.confirmFrame(body);
+        if (guest.recovering) {
           _requestCheckpoint(link);
-        } else if (frame.confirmedTick == tick) {
-          _ack = ack;
-          _commit(tick, result.committedEvents);
-          _publishConfirmation(tick, frame.digest, ack);
+        } else if (events != null) {
+          _commit(guest.confirmedTick, events);
+          _confirmGuest(guest);
         }
       case PacketType.snapshot:
-        final state = _state;
-        if (state == null) {
-          throw const FormatException('Snapshot sent to a frame room');
-        }
-        final tick = readInt(body['tick'], 'snapshot tick', min: 1);
-        final ack = _readAck(body);
-        if (tick <= confirmedTick || ack < _ack) return;
-        final snapshot = _decodeSnapshot(body);
-        if (state.apply(tick, ack, snapshot.state, snapshot.digest, _now)) {
-          _ack = ack;
-          _publishConfirmation(tick, snapshot.digest, ack);
-        }
+        final guest = _guest!;
+        if (guest.applySnapshot(body, _now)) _confirmGuest(guest);
       case PacketType.checkpoint:
         _applyCheckpoint(body, _slot!);
       case PacketType.ping:
-        _send(link, PacketType.pong, {});
+        link.send(PacketType.pong, {});
       case PacketType.pong:
-        break;
+        _guest!.observeRoundTrip(link.takeRoundTrip());
       default:
         throw const FormatException('Unexpected host message');
     }
   }
 
   void _applyCheckpoint(JsonObject body, int slot, {bool welcome = false}) {
-    final tick = readInt(body['tick'], 'checkpoint tick');
-    final ack = _readAck(body);
-    if (tick < confirmedTick || ack < _ack) {
+    final guest = _guest ?? GuestSync(roomSpec!, slot, simulation, codec);
+    if (!guest.restore(body, _now, welcome: welcome)) {
       if (welcome) throw const FormatException('Host sent an old checkpoint');
       return;
     }
-    final snapshot = _decodeSnapshot(body);
-    final spec = roomSpec!;
-    if (spec.mode == SyncMode.frame) {
-      final inputs = _decodeInputs(body['inputs']);
-      (_frame ??= FrameSync(
-        simulation,
-        codec,
-        spec,
-        slot,
-      )).restore(tick, snapshot.state, snapshot.digest, inputs);
-    } else {
-      (_state ??= StateSync(
-        simulation,
-        spec,
-        slot,
-      )).restore(tick, ack, snapshot.state, snapshot.digest, _now);
-    }
-    _ack = ack;
-    _lastCheckpoint = _guestTick = tick;
-    _publishConfirmation(tick, snapshot.digest, ack, checkpoint: true);
+    _guest = guest;
+    _confirmGuest(guest, checkpoint: true);
     _startClock();
   }
 
-  int _readAck(JsonObject body) =>
-      readInt(body['ack'], 'input acknowledgment', max: _sequence);
-  String _readDigest(JsonObject body) =>
-      readString(body['digest'], 'state digest');
-
-  ({S state, String digest}) _decodeSnapshot(JsonObject body) {
-    final digest = _readDigest(body);
-    late S state;
-    try {
-      state = codec.decode(body['state']);
-    } catch (_) {
-      throw const FormatException('Invalid simulation snapshot');
-    }
-    if (codec.digest(state) != digest) {
-      throw const FormatException('Snapshot digest mismatch');
-    }
-    return (state: state, digest: digest);
-  }
-
-  List<NetInput> _decodeInputs(Object? data) {
-    if (data is! List || data.length != roomSpec!.maxPlayers) {
-      throw const FormatException('Invalid confirmed input set');
-    }
-    return List.unmodifiable(
-      data.map((input) => NetInput.fromJson(readObject(input))),
+  void _confirmGuest(GuestSync<S> guest, {bool checkpoint = false}) {
+    _publishConfirmation(
+      guest.confirmedTick,
+      guest.digest,
+      guest.confirmedSequence,
+      checkpoint: checkpoint,
     );
   }
 
   void _startClock() {
     final settings = roomSpec!.ticks;
     _clock = TickClock(settings.rate, settings.maxCatchUp, _now);
+    _ensureTimer();
+  }
+
+  void _ensureTimer() {
     _timer ??= Timer.periodic(
       const Duration(milliseconds: 8),
       (_) => _update(),
@@ -807,19 +561,9 @@ final class NetSession<S> {
     if (_stopping) return;
     try {
       final now = _now;
+      if (_expireRecovery(now)) return;
       for (final link in _links.values.toList()) {
-        if (!link.ready) continue;
-        if (now - link.lastReceived >= peerTimeout.inMicroseconds) {
-          _drop(link, 'Peer stopped responding');
-          continue;
-        }
-        if (now >= link.nextPing) {
-          link.nextPing = now + Duration.microsecondsPerSecond;
-          _send(link, PacketType.ping, {});
-          if (link.localIce == null || link.remoteIce == null) {
-            _inspectCandidates(link);
-          }
-        }
+        link.maintain(now, peerTimeout);
       }
       if (status == NetStatus.reconnecting &&
           _upstream == null &&
@@ -830,7 +574,7 @@ final class NetSession<S> {
       final host = _host;
       if (host != null) {
         for (final memberId in host.expire(now)) {
-          unawaited(_unregisterGuest(memberId));
+          unawaited(_registration.removeGuest(memberId));
         }
       }
       if (status != NetStatus.active) return;
@@ -848,25 +592,26 @@ final class NetSession<S> {
   }
 
   void _hostTick(HostRoom<S> host) {
-    final local = _input.take();
-    host.addLocal(local, ++_sequence);
-    _lastInput = NetInputFrame(host.tick + 1, _sequence, local);
+    final input = _hostInput = host.addLocal(
+      _input.take(),
+      (_hostInput?.sequence ?? 0) + 1,
+    );
     final confirmed = host.step();
     _commit(confirmed.tick, readStepEvents(simulation));
-    _publishConfirmation(confirmed.tick, confirmed.digest, _sequence);
+    _publishConfirmation(confirmed.tick, confirmed.digest, input.sequence);
     final frameRoom = host.spec.mode == SyncMode.frame;
     if (!frameRoom && confirmed.tick % host.spec.ticks.snapshotInterval != 0) {
       return;
     }
+    if (_links.isEmpty) return;
     final inputs = frameRoom
         ? confirmed.inputs.map((input) => input.toJson()).toList()
         : null;
-    if (_links.isEmpty) return;
     final snapshot = frameRoom ? null : codec.encode(confirmed.state);
     for (final link in _links.values.toList()) {
       final slot = link.guest;
       if (slot == null || slot.generation != link.key.generation) continue;
-      _send(link, frameRoom ? PacketType.frame : PacketType.snapshot, {
+      link.send(frameRoom ? PacketType.frame : PacketType.snapshot, {
         'tick': confirmed.tick,
         'digest': confirmed.digest,
         'ack': slot.acknowledged,
@@ -878,36 +623,19 @@ final class NetSession<S> {
   void _guestStep() {
     final link = _upstream;
     if (link == null || !link.ready) return;
-    final spec = roomSpec!;
-    if (_frame?.recovering ?? false) {
+    final guest = _guest!;
+    if (guest.recovering) {
       _requestCheckpoint(link);
       return;
     }
-    final nextTick = math.max(_guestTick + 1, confirmedTick + 1);
-    if (nextTick >=
-            confirmedTick +
-                spec.ticks.predictionWindow -
-                spec.ticks.inputLead ||
-        (_state?.pendingInputs ?? 0) >= spec.ticks.predictionWindow) {
-      return;
-    }
-    _guestTick = nextTick;
-    final frame = NetInputFrame(
-      nextTick + spec.ticks.inputLead - 1,
-      ++_sequence,
-      _input.take(),
-    );
-    _lastInput = frame;
-    _frame?.schedule(frame);
-    _frame?.predict(nextTick);
-    _state?.schedule(frame);
-    _send(link, PacketType.input, frame.toJson());
+    final frame = guest.schedule(_input);
+    if (frame != null) link.send(PacketType.input, frame.toJson());
   }
 
-  void _requestCheckpoint(_Link link) {
+  void _requestCheckpoint(SessionLink link) {
     if (_now < _nextCheckpoint) return;
     _nextCheckpoint = _now + Duration.microsecondsPerSecond;
-    _send(link, PacketType.checkpointRequest, {});
+    link.send(PacketType.checkpointRequest, {});
   }
 
   void _publishConfirmation(
@@ -941,47 +669,28 @@ final class NetSession<S> {
 
   void _discardLocalInput() {
     _input.clear();
-    _frame?.clearLocal();
-    _state?.clearLocal();
+    _guest?.clearLocal();
   }
 
-  Future<void> _renew() async {
-    if (_stopping || _renewing) return;
-    _renewing = true;
-    try {
-      await signaling.renewRoom(_membership!);
-      _signalingError = null;
-    } catch (error) {
-      if (!_stopping) _signalingError = error.toString();
-    } finally {
-      _renewing = false;
-    }
+  // One deadline covers backoff, HTTP retries, transport and welcome.
+  // Recheck at async boundaries even if the periodic timer was throttled.
+  bool _expireRecovery(int now) {
+    final deadline = _recoveryDeadline;
+    if (deadline == null || now < deadline) return false;
+    _finish(NetStatus.ended, 'Host offline or recovery period expired');
+    return true;
   }
 
   Future<void> _recover() async {
-    if (_stopping) return;
-    final started = _recoveryStart!;
-    if (_now - started >= reconnectGrace.inMicroseconds) {
-      _finish(NetStatus.ended, 'Host offline or recovery period expired');
-      return;
-    }
-    final member = _membership!;
-    final requestId = _resumeRequestId ??= newCredential();
+    final now = _now;
+    if (_stopping || _expireRecovery(now)) return;
     try {
-      final restored = await _register(
-        () => signaling.joinRoom(
-          member.roomId,
-          resume: member,
-          relay: relayAfter != null,
-          requestId: requestId,
-        ),
-      );
-      if (_stopping) return;
-      _resumeRequestId = null;
-      _membership = restored;
+      final remaining = Duration(microseconds: _recoveryDeadline! - now);
+      final restored = await _registration.resume(remaining);
+      if (_stopping || _expireRecovery(_now)) return;
       _beginGuest(restored);
     } catch (error) {
-      if (_stopping) return;
+      if (_stopping || _expireRecovery(_now)) return;
       if (error is SignalingException && !error.transient) {
         _finish(
           NetStatus.ended,
@@ -996,24 +705,26 @@ final class NetSession<S> {
     }
   }
 
-  Future<void> _reject(_Link link, String reason) async {
-    await _sendDirect(link, PacketType.reject, {'reason': reason});
+  Future<void> _reject(SessionLink link, String reason) async {
+    await link.trySend(PacketType.reject, {'reason': reason});
     _drop(link, reason);
   }
 
   void _drop(
-    _Link link,
+    SessionLink link,
     String reason, {
     bool leave = false,
     bool unregister = true,
   }) {
     if (!_owns(link)) return;
     _links.remove(link.key);
-    unawaited(_closeLink(link));
+    unawaited(link.close());
     if (isHost) {
       _host?.disconnect(link.key, _now, leave: leave);
       if (unregister && (leave || _host?.slotFor(link.key.memberId) == null)) {
-        unawaited(_unregisterGuest(link.key.memberId, link.key.generation));
+        unawaited(
+          _registration.removeGuest(link.key.memberId, link.key.generation),
+        );
       }
       return;
     }
@@ -1024,75 +735,13 @@ final class NetSession<S> {
       return;
     }
     _error = reason;
-    _recoveryStart ??= _now;
+    _recoveryDeadline ??= _now + reconnectGrace.inMicroseconds;
     _nextRecovery = _now + const Duration(milliseconds: 350).inMicroseconds;
     _setStatus(NetStatus.reconnecting);
   }
 
-  Future<void> _unregisterGuest(String id, [int? generation]) async {
-    try {
-      await signaling.leaveRoom(
-        _membership!,
-        guestId: id,
-        generation: generation,
-      );
-    } on Exception {
-      // Another generation may have been registered, or HTTP may be offline.
-    }
-  }
-
-  void _inspectCandidates(_Link link) {
-    if (link.inspecting) return;
-    link.inspecting = true;
-    unawaited(() async {
-      try {
-        final candidates = await (await link.peer).selectedCandidates();
-        if (!_owns(link)) return;
-        link.localIce = candidates.local;
-        link.remoteIce = candidates.remote;
-      } catch (_) {
-        // Diagnostics can be unavailable during ICE selection or shutdown.
-      } finally {
-        link.inspecting = false;
-      }
-    }());
-  }
-
-  void _send(_Link link, PacketType type, JsonObject body) {
-    unawaited(
-      _sendDirect(link, type, body).then((success) {
-        if (!success) _drop(link, 'DataChannel send failed');
-      }),
-    );
-  }
-
-  Future<bool> _sendDirect(_Link link, PacketType type, JsonObject body) async {
-    try {
-      final channel = link.channel;
-      if (channel == null) return false;
-      await channel.send(
-        Packet(
-          type,
-          body,
-        ).encode(roomId!, link.key.generation, protocolVersion),
-      );
-      return true;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  Future<void> _closeLink(_Link link) async {
-    link.deadline?.cancel();
-    await link.subscription?.cancel();
-    try {
-      await (await link.peer).close();
-    } catch (_) {
-      // Factory or transport already failed.
-    }
-  }
-
-  bool _owns(_Link link) => !_stopping && identical(_links[link.key], link);
+  bool _owns(SessionLink link) =>
+      !_stopping && identical(_links[link.key], link);
 
   void _requireIdle() {
     if (status != NetStatus.idle) {
@@ -1121,21 +770,6 @@ final class NetSession<S> {
     _status = status;
     _statusChanges.add(status);
   }
-}
-
-final class _Link {
-  _Link(this.key, this.lastReceived);
-  final GuestConnection key;
-  late Future<NetPeer> peer;
-  NetTransport? channel;
-  StreamSubscription<String>? subscription;
-  Timer? deadline;
-  GuestSlot? guest;
-  bool accepted = false, inspecting = false;
-  int lastReceived, nextPing = 0, nextCheckpoint = 0;
-  String? localIce, remoteIce;
-  Future<void> incoming = Future.value(), outgoing = Future.value();
-  bool get ready => accepted || guest != null;
 }
 
 extension on Completer<void> {

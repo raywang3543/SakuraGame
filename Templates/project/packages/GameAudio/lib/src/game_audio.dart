@@ -472,7 +472,7 @@ final class GameAudio {
     _alive();
     if (_suspended) return;
     _suspended = true;
-    _autoResume = _musicState == MusicState.playing;
+    _autoResume = _autoResume || _musicState == MusicState.playing;
     _pause();
     _stopSounds(SoundEndReason.interrupted, AudioErrorCode.suspended);
     _emit();

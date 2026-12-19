@@ -20,7 +20,7 @@ SoLoud 直接解码 GameAsset 中的 MP3、PCM WAV 等音频文件。需要新�
 
 ### 启用音频与会话生命周期
 
-应用先调用 `initialize()`，再调用 `enableOutput()`。Web 应在真实点击或触摸回调内调用后者，由后端启动设备并确认音频引擎时钟前进。输出尚未就绪或会话挂起时，新播放请求会报错。挂起停止正在播放的音效并暂停 BGM，恢复时可续播此前正在播放的曲目。若输出再次需要手势，成功启用后才继续播放。应用退出时等待异步释放。[SoLoud 后端源码](../../Templates/project/packages/GameAudio/lib/src/backend/soloud_backend.dart)
+应用先调用 `initialize()`，再调用 `enableOutput()`。Web 应在真实点击或触摸回调内调用后者，由后端启动设备并确认音频引擎时钟前进。输出尚未就绪或会话挂起时，新播放请求会报错。挂起停止正在播放的音效并暂停 BGM，恢复时可续播此前正在播放的曲目。若输出再次需要手势，等待期间反复挂起和恢复仍保留续播请求。用户点击并成功启用输出后，音乐从暂停位置继续。主动暂停或停止音乐会取消自动续播。应用退出时等待异步释放。[SoLoud 后端源码](../../Templates/project/packages/GameAudio/lib/src/backend/soloud_backend.dart)
 
 ## 公开 API
 
@@ -41,7 +41,7 @@ SoLoud 直接解码 GameAsset 中的 MP3、PCM WAV 等音频文件。需要新�
 
 | 成员 | 用途 |
 | --- | --- |
-| `GameAudio({required AudioCatalog catalog, int maxVoices = 16, AudioMix initialMix = const AudioMix()})`、`catalog`、`maxVoices` | 创建会话，音效并发上限必须为正整数。源码另提供带 `@visibleForTesting` 的 `GameAudio.withBackend(...)`，用于注入测试后端。 |
+| `GameAudio({required AudioCatalog catalog, int maxVoices = 16, AudioMix initialMix = const AudioMix()})`、`catalog`、`maxVoices` | 创建会话，音效并发上限必须为正整数。 |
 | `Future<void> initialize()`、`Future<void> enableOutput()` | 初始化并启用音频。并发初始化合并，初始化失败后可重试。启用成功后可以播放和预加载。 |
 | `Future<void> preload(Iterable<String> ids)`、`Future<void> unload(String id)` | 按目录 ID 预加载音源或请求释放缓存。 |
 | `Future<MusicPlayResult> playMusic(String id, {Duration crossfade = Duration.zero, bool restart = false})` | 启动、换曲或重播。淡化时长须非负。相同曲目默认保留原进度及暂停状态。 |
@@ -92,7 +92,6 @@ Future<SoundPlayback?> onJump() => audio.playSound('jump');
 
 ```text
 Templates/project/packages/GameAudio/
-├── .gitignore
 ├── README.md
 ├── analysis_options.yaml
 ├── lib/
@@ -105,8 +104,5 @@ Templates/project/packages/GameAudio/
 │       │   ├── backend.dart
 │       │   └── soloud_backend.dart
 │       └── game_audio.dart
-├── pubspec.yaml
-└── test/
-    ├── audio_catalog_test.dart
-    └── audio_source_cache_test.dart
+└── pubspec.yaml
 ```

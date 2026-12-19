@@ -26,9 +26,8 @@ class _VirtualJoystickState extends TouchControlState<VirtualJoystick> {
   Offset axis = Offset.zero;
   @override
   void write(PointerEvent event) {
-    final center = widget.radius * 1.45;
-    final delta =
-        (event.localPosition - Offset(center, center)) / widget.radius;
+    final center = context.size!.center(Offset.zero);
+    final delta = (event.localPosition - center) / widget.radius;
     setState(() => axis = delta.distance > 1 ? delta / delta.distance : delta);
     source.setVector(widget.control, InputVector(axis.dx, -axis.dy));
   }

@@ -1,6 +1,6 @@
 # GameInput 游戏输入插件
 
-GameInput 将键盘、触屏和 Web 手柄的设备状态转换为游戏动作。包名为 `game_input`。Flame、Flutter Scene 和 Flutter HUD 可以共用同一个控制器，由游戏决定动作如何驱动移动、跳跃、镜头和菜单。[开发计划](../game-input/development-plan.md) · [包内说明](../../Templates/project/packages/GameInput/README.md)
+GameInput 将键盘、触屏和 Web 手柄的设备状态转换为游戏动作。包名为 `game_input`。Flame、Flutter Scene 和 Flutter HUD 可以共用同一个控制器，由游戏决定动作如何驱动移动、跳跃、镜头和菜单。[包内说明](../../Templates/project/packages/GameInput/README.md)
 
 ## 详细功能
 
@@ -8,7 +8,7 @@ GameInput 将键盘、触屏和 Web 手柄的设备状态转换为游戏动作�
 - **合并多个设备来源。** 按钮在任一有效来源按住时保持 `held`，只有总状态变化才累加按下或释放次数。连续值选处理后幅度最大的结果，同幅度依次按绑定声明顺序、来源注册顺序决胜。数字组合在同一个来源内计算，相反方向抵消，斜向限幅到单位圆。二维坐标以向右和向上为正。
 - **死区、反向与滞回。** 标量死区作用于绝对值，向量使用径向死区。幅度小于或等于死区时输出零，其余区间重新映射至单位范围。可反转指定轴，或通过不同的按下与释放阈值把扳机轴转为按钮。
 - **按帧读取边沿。** 输入写入时更新聚合状态，宿主调用 `publishFrame()` 固化快照并清空本次的边沿计数。同一帧内按下再释放仍可读到两个边沿。旧快照可重复读取。切图或挂起会清空待发布状态和边沿，仍非中立的控件通常需要先回到中立。键盘挂起会清空已按状态，以处理失焦期间丢失的抬键事件。
-- **接入多种设备。** 键盘适配器区分物理键位和逻辑键，忽略重复和合成事件产生的状态写入。虚拟按钮和摇杆各自跟踪一个触点，支持双指同时操作，抬起、取消、禁用或卸载后释放当前输入。Web 手柄在 `poll()` 时读取浏览器设备，支持 `standard` 映射、热插拔和非中立初始基线抑制。非标准手柄可使状态显示为 `connected`，其输入不会进入动作。原生条件实现报告 `unsupported`。[当前输入验收与设备范围](../game-input/acceptance.md)
+- **接入多种设备。** 键盘适配器区分物理键位和逻辑键，忽略重复和合成事件产生的状态写入。虚拟按钮和摇杆各自跟踪一个触点，支持双指同时操作，抬起、取消、禁用或卸载后释放当前输入。Web 手柄在 `poll()` 时读取浏览器设备，支持 `standard` 映射、热插拔和非中立初始基线抑制。非标准手柄可使状态显示为 `connected`，其输入不会进入动作。原生条件实现报告 `unsupported`。
 
 ## 公开 API
 
@@ -50,7 +50,7 @@ GameInput 将键盘、触屏和 Web 手柄的设备状态转换为游戏动作�
 | `KeyboardInput` | `KeyboardInput(InputController controller, [String id = 'keyboard'])`、`controller`、`physical(key)`、`logical(key)` | 注册键盘来源，通过静态方法构造物理或逻辑按键控件。 |
 | `KeyboardInput` | `KeyEventResult handle(KeyEvent event)`、`clear()`、`dispose()` | 在 Flutter 焦点路径中转发键盘事件并返回是否消费。失焦或卸载时可清除、注销来源。 |
 | `VirtualButton` | `VirtualButton({key, required controller, required id, required control, required child, enabled = true})` | 用任意子 Widget 提供触屏按钮。控件须为 `touch/button`。 |
-| `VirtualJoystick` | `VirtualJoystick({key, required controller, required id, required control, required double radius, enabled = true})` | 固定中心的虚拟摇杆。控件须为 `touch/vector`，半径为有限正值，表示达到满强度的位移。 |
+| `VirtualJoystick` | `VirtualJoystick({key, required controller, required id, required control, required double radius, enabled = true})` | 以实际布局中心为零点，父容器改变尺寸后仍以可见中心为准。控件须为 `touch/vector`，半径是达到满强度的位移，须为有限正值。 |
 | `GamepadAdapter` | `createGamepadAdapter(InputController controller)`、`status`、`poll()`、`reset()`、`dispose()` | 工厂选择平台实现。宿主在发布帧前采样，必要时重建基线，退出时注销手柄来源。 |
 | `GamepadStatus` | `unsupported`、`awaitingInput`、`connected`、`blocked` | 表示不支持、尚未获得设备、设备已可见或浏览器读取受阻。 |
 

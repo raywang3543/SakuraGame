@@ -6,8 +6,6 @@
 
 `prepareScene(scene)` 在 GPU 初始化之后、视图显示之前执行。`releaseScene(scene)` 在场景节点断开之后、`Scene.dispose()` 之前执行，包括准备失败和场景被替换的情况。应用可以用 `viewBuilder` 包装就绪的场景视图。
 
-模板的 [输入适配](../../apps/game/lib/game_input.dart) 在同一场景 tick 中先采样手柄并发布输入帧，再调用应用的 tick 回调。模板的 [3D 资源适配](../../apps/game/lib/game_assets.dart) 可为每个场景加载并管理 GameAsset 中的模型、贴图和材质。异步加载后应在将节点附加到场景之前检查资源作用域是否已释放。
+在同一场景 tick 中，应用可先通过 [GameInput](../GameInput/README.md) 采样手柄并发布输入帧，再更新游戏逻辑。用 [GameAsset](../GameAsset/README.md) 的 `ResourceScope` 管理需要显式释放的场景资源。异步加载后应在将节点附加到场景之前检查资源作用域是否已释放。
 
 需要分屏时可用 `SceneHost.viewsBuilder` 传入多台相机及各自的视口，与 `camera` 互斥。普通游戏无需设置。双目和头部追踪由可选的 GameXR 提供，engine3d 无需依赖它。
-
-通过 MiniTest 的 3D 资源页验证实际渲染、场景替换和资源释放。

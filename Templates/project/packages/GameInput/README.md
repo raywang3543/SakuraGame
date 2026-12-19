@@ -16,7 +16,9 @@ final controller = InputController([
 final pad = createGamepadAdapter(controller);
 ```
 
-将 `controller`、`pad` 作为 `inputController`、`gamepadAdapter` 传给应用层的 2D `InputFlameGame` 或 3D `InputSceneHost`。将同一个控制器传给 HUD，例如 `VirtualButton(controller: controller, id: 'hud.jump', control: touchJump, child: ...)`。Flame 组件通过 `inputFrame.button(jump)` 读取当前帧，3D 使用 `onInputFrame(frame, dt)`。同一快照可以供多个读者反复读取。会话结束时由应用释放自己创建的适配器和控制器。
+在 Flame 的 `update(dt)` 或 `SceneHost.onTick` 开始时调用 `pad.poll()`，再用 `final frame = controller.publishFrame()` 固化本帧输入。多个组件可以反复读取 `frame.button(jump)`。HUD 与游戏共用控制器。退出时先释放手柄适配器，再释放控制器。
+
+`VirtualJoystick` 以实际布局中心为零点，`radius` 决定达到满强度的位移。默认边长为 `2.9 × radius`。父容器改变控件尺寸时，按住可见中心仍输出零向量。布局时给摇杆柄留足移动空间。
 
 | 读取 | 语义 |
 | --- | --- |

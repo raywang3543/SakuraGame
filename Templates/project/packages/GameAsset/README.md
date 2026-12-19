@@ -13,7 +13,7 @@ final theme = GameTheme.build();
 
 将实际使用的文件逐个登记在这个包的 `pubspec.yaml`。一般素材用 `flutter.assets`，每个 Flutter 片元程序用 `flutter.shaders`，字体字族与字重用 `flutter.fonts`。用目录声明时，目录内应全为运行时所需文件。将已声明的字族名传给 `GameTheme.build(fontFamily: 'MyGameFont')`，应用的根主题可供菜单与 HUD 共用。字体缺字时走 Flutter 的回退流程。包资源与声明规则见 [Flutter 资源文档](https://docs.flutter.dev/ui/assets/assets-and-images)。
 
-`GameImageCache.load(ref)` 合并同一资源键的并发读取和解码，失败后可重新加载。图片可借用到缓存清理为止。`ShaderLibrary.createAsset(ref, scope)` 使用包内片元程序创建独立 Shader 实例，由传入的 `ResourceScope` 释放。2D 应用可使用 [Flame 资源适配](../../apps/game/lib/game_assets.dart) 将缓存与场景资源接到宿主生命周期。
+`GameImageCache.load(ref)` 合并同一资源键的并发读取和解码，失败后可重新加载。图片可借用到缓存清理为止。`ShaderLibrary.createAsset(ref, scope)` 使用包内片元程序创建独立 Shader 实例，由传入的 `ResourceScope` 释放。2D 应用应在 [Flame 宿主](../engine2d/README.md) 的场景组件移除后释放对应资源。
 
 Flutter Scene 自行解码模型、材质与贴图，3D 宿主退出时断开渲染引用。Flutter 管理 Widget 图片与字体。应用音频层负责播放、停止和等待播放器释放。
 

@@ -15,10 +15,35 @@ GameNet 为 Flame 和 Flutter Scene 游戏提供房间、固定 tick、帧同步
 
 | 模式 | 房主处理 | 来宾处理 | 应用职责 |
 | --- | --- | --- | --- |
-| `SyncMode.frame` 帧同步 | 按槽位顺序确认每个 tick 的输入。缺少新输入时使用最近的持续状态，初始或断线槽位使用中立值。补齐时将按下、释放计数设为零。 | 在预测窗口内运行相同模拟。预测输入与房主确认不同时回滚并重演，摘要不匹配或确认帧缺失时请求检查点。 | 提供确定性模拟及完整的可恢复状态，使用稳定事件 ID 消费已确认的表现事件。 |
-| `SyncMode.state` 状态同步 | 推进权威模拟，按间隔发送全量快照和已处理输入序号。 | 预测自己的输入。应用较新快照后只重演序号尚未确认且 tick 晚于快照的本地输入。已过期输入即使未被确认也会释放，避免预测窗口耗尽。远端状态从两个场景快照采样。 | 为两个快照中的远端实体做插值，需要复制的事件可编码到游戏快照。 |
+| `SyncMode.frame` 帧同步 | 按槽位顺序推进模拟，逐帧发送实际输入、摘要和已处理输入序号。 | 预测输入与房主确认不同时回滚并重演。摘要不匹配或确认帧缺失时请求检查点，保留检查点之后已排队的输入。 | 提供确定性模拟及完整的可恢复状态，使用稳定事件 ID 消费已确认的表现事件。 |
+| `SyncMode.state` 状态同步 | 推进权威模拟，按间隔发送全量快照和已处理输入序号。 | 收到新快照后恢复权威状态，只重演未确认且目标帧晚于快照的输入。预测与重演均逐步推进到原目标帧，间隔帧不重复按下或释放。远端状态从两个快照采样。 | 为两个快照中的远端实体做插值，需要复制的事件可编码到游戏快照。 |
 
 网络时钟独立于渲染。应用从 GameInput 等来源读取输入，转换成 `NetInput` 后交给会话。标量轴可以用 `quantizeAxis()` 量化。会话保存最新持续状态并累计按钮边沿，到下一个网络 tick 消费。Flame 或 Flutter Scene 可以在各自的更新回调中提交输入并读取呈现状态。[输入与模拟源码](../../Templates/project/packages/GameNet/lib/src/simulation.dart) · [帧同步源码](../../Templates/project/packages/GameNet/lib/src/frame_sync.dart) · [状态同步源码](../../Templates/project/packages/GameNet/lib/src/state_sync.dart)
+
+### 来宾的输入窗口
+
+两种模式共用一份按目标帧排列的待确认输入记录。`inputLead` 是配置下限，范围为 `1..predictionWindow - 1`。来宾将握手和心跳的往返时间换算成帧数，向上取整后再留一帧发送余量。实际提前量至少为 `inputLead`，最多为 `predictionWindow`。
+
+1. 取「最新确认帧加当前提前量」和「队尾目标帧加 1」中的较大值作为新目标。目标等于 `confirmedTick + predictionWindow` 时仍可发送。等待窗口开放或缩短提前量时，尚未发送的按键边沿继续保留。
+2. 已确认或目标帧已过的输入移出队列。若房主已推进到目标帧，确认序号仍小于该输入序号，来宾将提前量增加一帧。同一批已发输入只触发一次增加。往返时间缩短且新输入得到确认后，每次采样最多缩短一帧。
+3. 房主丢弃过期输入。缺帧时延续最近的轴值和按住状态，按下、释放计数归零。从上次有效输入起经过 `predictionWindow` 帧仍无新输入生效时，房主改用中立输入。超过窗口的持续延迟仍可能造成输入丢失。
+
+### 暂停、检查点与重连
+
+- 调用 `pauseInput()` 时，来宾丢弃待发送和待确认的输入，清除本地预测，恢复到最近的确认状态，并通知房主清空该槽位的输入。恢复后重新提交当前操作。
+- 帧同步在同一连接内恢复检查点时保留未来输入。例如房主已缓存第 3 到 6 帧，恢复第 2 帧的检查点后，新输入最早排在第 7 帧。
+- 断线后，房主将该槽位输入置为中立并按自己的 `reconnectGrace` 保留席位。来宾从检测到断线起计时，等待、信令重试、连接和握手共用一个截止时间。`handshakeTimeout` 限制单次连接和握手，重试不会延长总时限。到期后会话进入 `ended` 并忽略迟到响应。
+- 新连接通过身份、代次和槽位校验后，双方清空旧连接的未来输入。来宾按房主检查点重建预测，沿用原槽位和递增的输入序号。
+
+`stats.tick` 表示本地模拟推进到的帧，`confirmedTick` 表示最新权威帧，`confirmedSequence` 表示房主已处理的输入序号。两种模式都可通过 `pendingInputs` 查看待确认数量。状态同步的 `replayedInputs` 仅统计最近一次快照重演的输入条数，补齐的间隔帧不计入。
+
+[NetSession](../../Templates/project/packages/GameNet/lib/src/session.dart) 协调建房、握手、模拟与退出。内部职责如下。
+
+| 模块 | 职责 |
+| --- | --- |
+| [SessionSignaling](../../Templates/project/packages/GameNet/lib/src/signaling/session_signaling.dart) | 登记、续租、长轮询、重连登记和退出。更新成员身份后忽略旧轮询结果。 |
+| [SessionLink](../../Templates/project/packages/GameNet/lib/src/session_link.dart) | 每个连接代次独立管理协商队列、数据通道、心跳、超时和关闭。 |
+| [GuestSync](../../Templates/project/packages/GameNet/lib/src/guest_sync.dart) | 计算目标帧，处理输入确认、帧预测、快照和检查点恢复。 |
 
 ## 公开 API
 
@@ -56,7 +81,7 @@ GameNet 为 Flame 和 Flutter Scene 游戏提供房间、固定 tick、帧同步
 | `NetSimulation<S>` | `void step(int tick, List<NetInput> inputs)`、`S save()`、`void restore(S state)` | 游戏提供按槽位推进、保存及恢复模拟的实现。保存值必须不可变或是独立副本。 |
 | `NetEventSource` | `Iterable<String> get stepEventIds` | 可选的模拟扩展，返回最近一次 step 产生的稳定事件 ID。 |
 | `SnapshotCodec<S>`、`canonicalDigest(Object? value)` | `encode(state)`、`decode(payload)`、`digest(state)` | 游戏提供快照解码与摘要。工具函数对对象键排序后使用 UTF-8 JSON 计算 FNV-1a 摘要，跨 Web 使用时确保整数在 JavaScript 的精确范围内。 |
-| `NetPresentation<S>` | `NetPresentation({required local, required older, required newer, required olderTick, required newerTick, required alpha})` 及对应字段 | 提供本地呈现结果和远端插值区间。`older`、`newer` 为快照，`alpha` 为 0–1 的插值比例。 |
+| `NetPresentation<S>` | `NetPresentation({required local, required older, required newer, required olderTick, required newerTick, required alpha})`、`NetPresentation.single(S state, int tick)` 及对应字段 | 提供本地呈现结果和远端插值区间。`older`、`newer` 为快照，`alpha` 为 0–1 的插值比例。房主和帧同步来宾使用 `single` 共享同一状态，插值比例为 0。 |
 
 ### 传输和信令客户端
 
@@ -144,28 +169,25 @@ Templates/project/packages/GameNet/
 │   ├── analysis_options.yaml
 │   ├── lib/
 │   │   └── game_net_flutter.dart
-│   ├── pubspec.yaml
-│   └── test/
-│       ├── factory_test.dart
-│       └── webrtc_browser_test.dart
+│   └── pubspec.yaml
 ├── lib/
 │   ├── game_net.dart
 │   └── src/
 │       ├── frame_sync.dart
+│       ├── guest_sync.dart
 │       ├── host_room.dart
 │       ├── protocol.dart
 │       ├── relay_peer.dart
 │       ├── session.dart
+│       ├── session_link.dart
 │       ├── signaling/
 │       │   ├── client.dart
 │       │   ├── messages.dart
-│       │   └── room_registry.dart
+│       │   ├── room_registry.dart
+│       │   └── session_signaling.dart
 │       ├── simulation.dart
 │       ├── state_sync.dart
 │       ├── tick_clock.dart
 │       └── transport.dart
-├── pubspec.yaml
-└── test/
-    ├── relay_test.dart
-    └── session_regression_test.dart
+└── pubspec.yaml
 ```

@@ -6,13 +6,13 @@ import 'simulation.dart';
 typedef FrameResult = ({int? recoveryTick, List<String> committedEvents});
 
 final class FrameSync<S> {
-  FrameSync(this.simulation, this.codec, this.spec, this.slot);
+  FrameSync(this.simulation, this.codec, this.spec, this.slot, this.localAt);
 
   final NetSimulation<S> simulation;
   final SnapshotCodec<S> codec;
   final RoomSpec spec;
   final int slot;
-  final _local = <int, NetInput>{};
+  final NetInput? Function(int tick) localAt;
   final _history = <int, _Frame<S>>{};
   late _Frame<S> _confirmed;
   int confirmedTick = 0, predictedTick = 0;
@@ -26,14 +26,16 @@ final class FrameSync<S> {
   void restore(int tick, S state, String digest, List<NetInput> sustained) {
     simulation.restore(state);
     _history.clear();
-    _local.removeWhere((key, _) => key <= tick);
     _confirmed = _Frame(state, List.unmodifiable(sustained), digest, const []);
     confirmedTick = predictedTick = tick;
     recovering = false;
   }
 
-  void schedule(NetInputFrame frame) => _local[frame.tick] = frame.input;
-  void clearLocal() => _local.clear();
+  void clearLocal() {
+    _history.clear();
+    predictedTick = confirmedTick;
+    simulation.restore(_confirmed.state);
+  }
 
   void predict(int target) {
     if (recovering) return;
@@ -42,7 +44,7 @@ final class FrameSync<S> {
       final previous = _history[predictedTick] ?? _confirmed;
       final tick = ++predictedTick;
       final inputs = [for (final input in previous.inputs) input.sustained()];
-      inputs[slot] = _local[tick] ?? inputs[slot];
+      inputs[slot] = localAt(tick) ?? inputs[slot];
       _history[tick] = _step(tick, inputs);
     }
   }
@@ -73,7 +75,6 @@ final class FrameSync<S> {
     _confirmed = next;
     confirmedTick = tick;
     _history.remove(tick);
-    _local.removeWhere((key, _) => key <= tick);
     predict(previousPrediction);
     return (recoveryTick: null, committedEvents: next.events);
   }
@@ -81,9 +82,7 @@ final class FrameSync<S> {
   FrameResult _desync(int tick) {
     lastDesyncTick = tick;
     recovering = true;
-    _history.clear();
-    predictedTick = confirmedTick;
-    simulation.restore(_confirmed.state);
+    clearLocal();
     return (recoveryTick: tick, committedEvents: const []);
   }
 

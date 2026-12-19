@@ -13,7 +13,7 @@ final class GuestSlot {
   int lastGeneration = 0;
   int? reserveUntil;
   final inputs = <int, NetInputFrame>{};
-  int lastReceived = 0, acknowledged = 0;
+  int lastReceived = 0, acknowledged = 0, lastAppliedTick = 0;
   NetInput sustained = NetInput.neutral;
 }
 
@@ -125,8 +125,11 @@ final class HostRoom<S> {
     return true;
   }
 
-  void addLocal(NetInput input, int sequence) =>
-      accept(_slots[0]!, NetInputFrame(tick + 1, sequence, input));
+  NetInputFrame addLocal(NetInput input, int sequence) {
+    final frame = NetInputFrame(tick + 1, sequence, input);
+    accept(_slots[0]!, frame);
+    return frame;
+  }
 
   void neutralize(GuestSlot slot) {
     slot.inputs.clear();
@@ -140,7 +143,13 @@ final class HostRoom<S> {
       final frame = slot?.inputs.remove(tick);
       if (slot != null && frame != null) {
         slot.acknowledged = frame.sequence;
+        slot.lastAppliedTick = tick;
         slot.sustained = frame.input.sustained();
+      } else if (slot != null &&
+          tick - slot.lastAppliedTick >= spec.ticks.predictionWindow) {
+        // A live channel can keep delivering only expired inputs. Never
+        // hold the previous movement indefinitely when the window is exhausted.
+        slot.sustained = NetInput.neutral;
       }
       inputs.add(frame?.input ?? slot?.sustained ?? NetInput.neutral);
     }

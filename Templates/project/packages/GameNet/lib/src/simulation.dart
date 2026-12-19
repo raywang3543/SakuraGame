@@ -217,6 +217,14 @@ final class NetPresentation<S> {
     required this.alpha,
   });
 
+  const NetPresentation.single(S state, int tick)
+    : local = state,
+      older = state,
+      newer = state,
+      olderTick = tick,
+      newerTick = tick,
+      alpha = 0;
+
   final S local, older, newer;
   final int olderTick, newerTick;
   final double alpha;

@@ -10,46 +10,45 @@ final class StateSync<S> {
   final NetSimulation<S> simulation;
   final RoomSpec spec;
   final int slot;
-  final _pending = Queue<NetInputFrame>();
+  NetInputFrame? _confirmedInput, _previous;
   final _snapshots = Queue<({int tick, S state})>();
   late S local;
-  int confirmedTick = 0, confirmedSequence = 0, _localTick = 0;
+  int confirmedTick = 0, predictedTick = 0;
   int receivedAt = 0, replayedInputs = 0;
   double _presentationTick = 0;
   String digest = '';
-  int get pendingInputs => _pending.length;
 
-  void restore(int tick, int ack, S state, String digest, int now) {
+  void restore(int tick, S state, String digest, int now) {
     _snapshots.clear();
-    _pending.clear();
     _presentationTick = tick.toDouble();
-    _apply(tick, ack, state, digest, now);
+    _confirmedInput = null;
+    apply(tick, state, digest, now, const []);
   }
 
-  bool schedule(NetInputFrame input) {
-    if (_pending.length >= spec.ticks.predictionWindow) return false;
-    _pending.addLast(input);
-    _predict(input.input);
-    return true;
-  }
+  void acknowledge(NetInputFrame frame) => _confirmedInput = frame;
 
   void clearLocal() {
-    _pending.clear();
+    _confirmedInput = null;
+    _resetPrediction();
+  }
+
+  void _resetPrediction() {
+    replayedInputs = 0;
+    _previous = _confirmedInput;
     final baseline = _snapshots.last;
     simulation.restore(baseline.state);
     local = baseline.state;
-    _localTick = baseline.tick;
+    predictedTick = baseline.tick;
   }
 
-  bool apply(int tick, int ack, S state, String digest, int now) {
-    if (tick <= confirmedTick || ack < confirmedSequence) return false;
-    _apply(tick, ack, state, digest, now);
-    return true;
-  }
-
-  void _apply(int tick, int ack, S state, String digest, int now) {
-    confirmedTick = _localTick = tick;
-    confirmedSequence = ack;
+  void apply(
+    int tick,
+    S state,
+    String digest,
+    int now,
+    Iterable<NetInputFrame> pending,
+  ) {
+    confirmedTick = tick;
     receivedAt = now;
     this.digest = digest;
     _snapshots.addLast((tick: tick, state: state));
@@ -58,29 +57,37 @@ final class StateSync<S> {
       _snapshots.removeFirst();
     }
 
-    // The host discards late inputs. On an overloaded client an entire
-    // window can arrive late during scene loading. Those ticks are final,
-    // even if no newer sequence was accepted to advance the ACK.
-    _pending.removeWhere(
-      (frame) => frame.sequence <= ack || frame.tick <= tick,
-    );
-    simulation.restore(state);
-    local = state;
-    replayedInputs = _pending.length;
-    for (final frame in _pending) {
-      _predict(frame.input);
+    _resetPrediction();
+    for (final frame in pending) {
+      predict(frame);
+      replayedInputs++;
     }
   }
 
-  void _predict(NetInput input) {
+  // Project to the actual target, including initial lead and any later gaps.
+  // Only the target tick carries button edges, both live and during replay.
+  void predict(NetInputFrame frame) {
+    assert(frame.tick > predictedTick);
+    if (predictedTick + 1 < frame.tick) {
+      final held = _previous?.input.sustained() ?? NetInput.neutral;
+      final expires = (_previous?.tick ?? 0) + spec.ticks.predictionWindow;
+      while (predictedTick + 1 < frame.tick) {
+        _step(predictedTick + 1 < expires ? held : NetInput.neutral);
+      }
+    }
+    _step(frame.input);
+    _previous = frame;
+    local = simulation.save();
+  }
+
+  void _step(NetInput input) {
     simulation.step(
-      ++_localTick,
+      ++predictedTick,
       List.unmodifiable([
         for (var index = 0; index < spec.maxPlayers; index++)
           index == slot ? input : NetInput.neutral,
       ]),
     );
-    local = simulation.save();
   }
 
   NetPresentation<S> sample(int now) {

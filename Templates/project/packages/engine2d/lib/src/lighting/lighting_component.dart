@@ -76,6 +76,11 @@ class LightingComponent extends Component {
   void render(Canvas canvas) {
     _shadows.computations = 0;
     _normalPasses = 0;
+    if (kIsWeb) {
+      for (final surface in _surfaces) {
+        surface._drawIndex = 0;
+      }
+    }
     final ambient = isEnabled();
     final visible = _bounds;
     final additive = <_PendingLight>[];

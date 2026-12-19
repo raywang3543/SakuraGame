@@ -211,9 +211,15 @@ final class DualGridComponent extends PositionComponent {
       final h = math.max(1, (img.height * item.scale).round()).toDouble();
       // JS Math.round rounds negative halves towards positive infinity.
       // Match World.drawItem at exact nearest-neighbor ties on scaled sprites.
+      // Integer upscaling has no sampling ties. On Web a fractional
+      // translation can blend the outer edge with the terrain.
       const bias = 1 / 256;
-      final dx = w == img.width ? 0.0 : (item.flip ? -bias : bias);
-      final dy = h == img.height ? 0.0 : bias;
+      final dx = w == img.width || (kIsWeb && w % img.width == 0)
+          ? 0.0
+          : (item.flip ? -bias : bias);
+      final dy = h == img.height || (kIsWeb && h % img.height == 0)
+          ? 0.0
+          : bias;
       final x = (item.x - w / 2 + .5).floorToDouble() + dx;
       final y = (item.y - h / 2 + .5).floorToDouble() + dy;
       if (item.flip) {

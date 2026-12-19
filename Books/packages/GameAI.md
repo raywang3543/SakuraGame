@@ -1,6 +1,6 @@
 # GameAI 行为树插件
 
-GameAI 为 NPC、敌人和其他自主角色运行行为树。它是纯 Dart 包，包名为 `game_ai`，依赖 `behavior_tree`。Flame 和 Flutter Scene 可以共用同一份树定义，各宿主在自己的更新回调内驱动树，角色移动、感知和战斗由游戏注册的节点实现。[公开入口源码](../../Templates/project/packages/GameAI/lib/game_ai.dart) · [Behavior3 接入说明](../game-ai/behavior3.md)
+GameAI 为 NPC、敌人和其他自主角色运行行为树。它是纯 Dart 包，包名为 `game_ai`，依赖 `behavior_tree`。Flame 和 Flutter Scene 可以共用同一份树定义，各宿主在自己的更新回调内驱动树，角色移动、感知和战斗由游戏注册的节点实现。[公开入口源码](../../Templates/project/packages/GameAI/lib/game_ai.dart)
 
 ## 详细功能
 
@@ -72,7 +72,7 @@ GameBehaviorTree makePatrolTree(
     );
 ```
 
-每个角色创建一棵树，然后在 Flame `update(dt)` 或 `SceneHost.onTick` 中调用 `tick()`。[巡检机器人示例](../game-ai/demo/patrol_robot.json) · [验证记录](../game-ai/demo/verification.md)
+每个角色创建一棵树，然后在 Flame `update(dt)` 或 `SceneHost.onTick` 中调用 `tick()`。
 
 ## 目录结构图
 

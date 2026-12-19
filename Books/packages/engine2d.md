@@ -6,7 +6,7 @@ engine2d 将 Flame 游戏挂载到 Flutter Widget 树，并提供按名称切换
 
 - **挂载 Flutter 视图。** `EngineHost` 在 Widget 的状态初始化时调用 `createGame`，再把同一实例交给 `GameWidget`。默认加载视图为深色背景，初始化失败时显示异常信息。需要重建游戏实例时，以新 Widget key 重建宿主状态。
 - **按名称替换场景。** 应用可以提供从场景 ID 到 `World` 工厂的映射，`EngineGame.onLoad()` 安装 Flame 的 `RouterComponent`。有场景映射时必须提供可用的初始 ID。路由使用 `maintainState: false`。切换前触发 `onSceneChanging()`，应用可以借此清理即将退出的场景资源或引用。空映射时可在 `EngineGame` 子类中直接组织 Flame 场景。
-- **联动焦点和前后台。** 指针按下或抬起时宿主请求游戏焦点。应用处于 `resumed` 且游戏拥有主焦点时，`onHostActiveChanged(true)` 通知游戏。应用可以覆盖回调以挂起输入或提交中立网络输入，默认回调为空。宿主卸载时移除焦点与生命周期监听，游戏的 `onDispose()` 调用 `dispose()` 和 Flame 父类钩子。[GameInput 的 Flame 接入设计](../game-input/development-plan.md#2dengine-和-flame) · [GameAsset 的 Flame 接入设计](../game-asset/development-plan.md#2dengine-和-flame) · [GameNet 的 Flame 接入设计](../game-net/development-plan.md#2dengine-和-flame)
+- **联动焦点和前后台。** 指针按下或抬起时宿主请求游戏焦点。应用处于 `resumed` 且游戏拥有主焦点时，`onHostActiveChanged(true)` 通知游戏。应用可以覆盖回调以挂起输入或提交中立网络输入，默认回调为空。宿主卸载时移除焦点与生命周期监听，游戏的 `onDispose()` 调用 `dispose()` 和 Flame 父类钩子。[GameInput](GameInput.md) · [GameAsset](GameAsset.md) · [GameNet](GameNet.md)
 - **图集默认使用双线性采样。** `EngineGame` 在绘制图集子区域和批量图集时，将绘制参数中的 `FilterQuality.none` 替换为 `atlasFilterQuality`，默认值为 `FilterQuality.low`。`Paint` 上的 `low`、`medium` 或 `high` 优先生效。需要沿用 Flame 的最近邻默认值时，从 `dart:ui` 导入 `FilterQuality`，并传入 `atlasFilterQuality: FilterQuality.none`。[图集采样源码](../../Templates/project/packages/engine2d/lib/src/atlas_sampling_canvas.dart)
 
 ## 公开 API
@@ -49,7 +49,7 @@ EngineHost create2dHost() => EngineHost(
 
 ## 2D 光照
 
-[模块入口](../../Templates/project/packages/engine2d/lib/lighting.dart) · [萤火遗庭演示](../../Templates/style/catalog/briefs/apidemo/lib/lighting2D/court.dart) · [渲染回归测试](../../Templates/project/packages/engine2d/test/engine_lighting_test.dart)
+[模块入口](../../Templates/project/packages/engine2d/lib/lighting.dart) · [萤火遗庭演示](../../Templates/style/catalog/briefs/apidemo/lib/lighting2D/court.dart)
 
 光照模块改编自 Bonfire 4.2.2，使用 Flutter Canvas 和 Flame 1.38.2。复制插件时保留 [MIT 许可和原作者声明](../../Templates/project/packages/engine2d/LICENSE)。无需安装 Bonfire。
 
@@ -137,7 +137,7 @@ lamp.config = lamp.config.copyWith(height: 300);
 - [片元着色器](../../Templates/project/packages/engine2d/shaders/normal_light.frag) 计算相对平面的 Lambert 明暗变化，叠加正交视角下的 Blinn–Phong 镜面高光。`normalStrength` 调整法线倾斜程度，`specularStrength: 0` 关闭高光，`shininess` 越大高光越集中。平坦的哑光材质保留基础光效。
 - `LightingConfig.height` 是光源距受光面的垂直距离，与半径同单位，默认为 100，必须大于零。可用 `lighting.animateTo` 过渡。高度改变光线入射角和高光分布，光斑半径和二维遮挡轮廓保持不变。
 - 材质作用于光照层下方对应的世界区域，包括在该区域内先绘制的精灵。可按区块添加多个互不重叠的材质，或用透明像素排除局部区域。光源沿用形状与投影裁剪。`cutout` 的法线效果随环境暗色淡出，`additive` 在环境色之前绘制。推荐平滑或线性衰减，使用模糊边缘时法线效果只覆盖原始形状。
-- 不添加材质时无需加载 Shader 和贴图。可用 `surface.enabled` 停用材质，或对装饰灯设置 `normalLighting: false`。每个可见的受光组合复用既有形状、阴影与材质 Shader，采样一次贴图，无需额外的全屏离屏层。`lights.normalPasses` 记录上次绘制的材质次数。「萤火遗庭」夜间只给主灯启用，开关前后分别为 1 和 0。
+- 不添加材质时无需加载 Shader 和贴图。可用 `surface.enabled` 停用材质，或对装饰灯设置 `normalLighting: false`。每个可见的受光组合复用既有形状和阴影，采样一次贴图。Web 端同一材质上的每盏可见灯使用独立的着色器参数，避免后画的灯覆盖先画的灯。着色器实例跨帧复用，移除材质时统一释放。`lights.normalPasses` 记录上次绘制的材质次数。「萤火遗庭」夜间只给主灯启用，开关前后分别为 1 和 0。
 
 ### 投影与性能
 
@@ -146,11 +146,10 @@ lamp.config = lamp.config.copyWith(height: 300);
 - 混入组件在挂载和移除时更新所属世界的注册表。渲染前按光照半径和模糊范围剔除屏外光源。
 - [静态遮挡索引](../../Templates/project/packages/engine2d/lib/src/lighting/shadow_cache.dart) 按 256 世界单位划分网格。超大墙体和查询范围有回退路径。相机移动、灯光转向和改变颜色可以复用静态可见多边形。光心、投影半径、质量或静态几何变化时重新计算。移动遮挡物只让覆盖它的灯跳过缓存。
 - [射线计算](../../Templates/project/packages/engine2d/lib/src/lighting/lighting_occluder.dart) 按 64 个角度区间筛选候选边。复杂地图优先合并相邻墙体，装饰光保持默认关闭投影。
-- [基准入口](../../Templates/project/packages/engine2d/benchmark/shadows.dart) 可在带 Web 宿主的工作区作为 Flutter Web release 入口执行。每档预热 5 组、采样 15 组、每组 30 次，输出每盏灯求可见多边形的中位耗时。该数据不含场景更新、图层合成或 GPU 绘制。
 
 ## 精灵堆叠
 
-[模块入口](../../Templates/project/packages/engine2d/lib/sprite_stack.dart) · [转换技能](../../Skills/sprite-stack-make/SKILL.md) · [Web 示例](../../Templates/style/catalog/briefs/apidemo/lib/spriteStack/main.dart) · [回归测试](../../Templates/project/packages/engine2d/test/sprite_stack_test.dart)
+[模块入口](../../Templates/project/packages/engine2d/lib/sprite_stack.dart) · [转换技能](../../Skills/sprite-stack-make/SKILL.md) · [Web 示例](../../Templates/style/catalog/briefs/apidemo/lib/spriteStack/main.dart)
 
 把 `stack.json`、`stack.png` 和清单引用的可选 `normal.png`、`shadow.png` 放入同一目录，在应用的 `pubspec.yaml` 声明这些资源。像素画建议使用最近邻采样。下面的加载方式适合由游戏持有、多个场景实例共享的资源。
 
@@ -286,7 +285,7 @@ map.showDecorations = true;
 
 - **网格**。`getTerrain` 和 `setTerrain` 访问 0 或 1 的角点，范围是 `0..width`、`0..height`。`getTileId` 访问格子，坐标严格小于宽高。角点按左上、右上、左下、右下的权重 1、2、4、8 合成 0–15 的编号。修改角点会影响相邻最多四格。运行时修改只作用于当前组件。
 - **合成**。`setBrushVisible(index, visible)` 控制地形。最下方可见地形绘制 0 号瓦片，上层跳过 0 号并保留其他瓦片的透明度。装饰绘制在全部地形上方，按图片中心定位，保留缩放和水平翻转，裁切到地图边界。按名称设置显隐会影响所有同名装饰层，按索引可单独控制。总开关为 `showDecorations`。
-- **性能**。按层缓存绘制指令。原生端可对最近邻笔刷批量绘制。Web 和线性过滤的笔刷使用单格源矩形取样，避免相邻贴图串色。`groundFilter` 控制贴地装饰的过滤方式，平滑过滤保留小数锚点及尺寸。连续改点时在下一次绘制前合并同一笔刷的更新。游戏可以通过角点、瓦片编号和 `asset.layers` 中的对象位置定义碰撞、寻路等玩法规则。
+- **性能**。按层缓存绘制指令。原生端可对最近邻笔刷批量绘制。Web 和线性过滤的笔刷使用单格源矩形取样，避免相邻贴图串色。`groundFilter` 控制贴地装饰的过滤方式，平滑过滤保留小数锚点及尺寸。最近邻模式下，Web 端对整数倍放大的轴采用整像素定位，避免边缘混色。其他缩放比例保留采样偏移以处理等距像素。连续改点时在下一次绘制前合并同一笔刷的更新。游戏可以通过角点、瓦片编号和 `asset.layers` 中的对象位置定义碰撞、寻路等玩法规则。
 
 ### 角色与景物共同排序
 
@@ -319,11 +318,9 @@ Templates/project/packages/engine2d/
 ├── LICENSE
 ├── README.md
 ├── analysis_options.yaml
-├── benchmark/
 ├── shaders/
 │   ├── normal_light.frag
 │   └── sprite_stack.frag
-├── test/
 ├── lib/
 │   ├── dual_grid.dart
 │   ├── engine_2d.dart

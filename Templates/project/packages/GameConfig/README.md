@@ -4,7 +4,6 @@
 
 - `assets/configs/`：直接创建、编辑的 JSON 配置文件，可包含子目录；模板默认没有业务配置。
 - `lib/src/game_config.dart`：从 Flutter 资源清单发现 JSON、并发加载、只读快照与失败恢复。
-- `test/`：资源加载、类型检查、并发、嵌套只读与重载失败恢复测试。
 
 ```dart
 import 'package:game_config/game_config.dart';

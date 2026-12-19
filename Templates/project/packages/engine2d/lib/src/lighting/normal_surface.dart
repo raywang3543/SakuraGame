@@ -45,7 +45,10 @@ class NormalSurface extends Component {
       ui.FragmentProgram.fromAsset(_asset);
 
   ui.FragmentProgram? _program;
-  late ui.FragmentShader _shader;
+  // CanvasKit can retain the uniform buffer until the picture is replayed.
+  // Reuse one shader per visible light across frames, never within a Web frame.
+  final _shaders = <ui.FragmentShader>[];
+  int _drawIndex = 0;
   final _paint = Paint();
 
   @override
@@ -61,31 +64,43 @@ class NormalSurface extends Component {
     if (layer is! LightingComponent) {
       throw StateError('Add NormalSurface directly to a LightingComponent');
     }
-    _shader = _program!.fragmentShader()
-      ..setFloat(0, bounds.left)
-      ..setFloat(1, bounds.top)
-      ..setFloat(2, 1 / bounds.width)
-      ..setFloat(3, 1 / bounds.height)
-      ..setFloat(4, normalStrength)
-      ..setFloat(5, flipY ? -normalStrength : normalStrength)
-      ..setFloat(6, specularStrength)
-      ..setFloat(7, shininess)
-      ..setFloat(8, encoding == NormalEncoding.rgSpecular ? 1 : 0);
-    if (!kIsWeb) _bindMap();
-    _paint.shader = _shader;
     layer._surfaces.add(this);
+  }
+
+  ui.FragmentShader _createShader() => _program!.fragmentShader()
+    ..setFloat(0, bounds.left)
+    ..setFloat(1, bounds.top)
+    ..setFloat(2, 1 / bounds.width)
+    ..setFloat(3, 1 / bounds.height)
+    ..setFloat(4, normalStrength)
+    ..setFloat(5, flipY ? -normalStrength : normalStrength)
+    ..setFloat(6, specularStrength)
+    ..setFloat(7, shininess)
+    ..setFloat(8, encoding == NormalEncoding.rgSpecular ? 1 : 0);
+
+  ui.FragmentShader _nextShader() {
+    final index = kIsWeb ? _drawIndex++ : 0;
+    final fresh = index == _shaders.length;
+    if (fresh) _shaders.add(_createShader());
+    final shader = _shaders[index];
+    // CanvasKit may collect the sampler between frames.
+    if (fresh || kIsWeb) {
+      shader.setImageSampler(0, image, filterQuality: FilterQuality.low);
+    }
+    return shader;
   }
 
   @override
   void onRemove() {
     (parent! as LightingComponent)._surfaces.remove(this);
     _paint.shader = null;
-    _shader.dispose();
+    for (final shader in _shaders) {
+      shader.dispose();
+    }
+    _shaders.clear();
+    _drawIndex = 0;
     super.onRemove();
   }
-
-  void _bindMap() =>
-      _shader.setImageSampler(0, image, filterQuality: FilterQuality.low);
 
   int _draw(
     Canvas canvas,
@@ -109,7 +124,7 @@ class NormalSurface extends Component {
       // A transparent cutout is an untinted light. Its alpha controls the
       // ambient tint, independently of its strength.
       final white = color.a == 0;
-      _shader
+      _paint.shader = _nextShader()
         ..setFloat(9, light.center.x)
         ..setFloat(10, light.center.y)
         ..setFloat(11, config.height)
@@ -124,9 +139,6 @@ class NormalSurface extends Component {
         )
         ..setFloat(18, config.falloff == LightFalloff.smooth ? 1 : 0);
 
-      // CanvasKit can collect the sampler between frames even while the
-      // Flutter FragmentShader is still alive. Rebind only on a visible draw.
-      if (kIsWeb && count == 0) _bindMap();
       canvas.save();
       canvas.clipRect(region, doAntiAlias: false);
       if (light.clip != null) canvas.clipPath(light.clip!);
