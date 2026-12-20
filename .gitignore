@@ -5,7 +5,7 @@ Tools/Agent/
 Templates/product/
 /project/
 /Releases/
-/PV/
+/PVs/
 __pycache__/
 *.py[cod]
 

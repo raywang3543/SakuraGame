@@ -1,0 +1,90 @@
+--- canvaskit_api.dart
++++ canvaskit_api.dart
+@@ -781,6 +781,9 @@
+ }
+ 
+ extension type SkImage(JSObject _) implements JSObject {
++  external bool? get isGraphiteTexture;
++  external JSPromise<JSUint8Array> readGraphitePixels();
++
+   external void delete();
+ 
+   external double width();
+--- picture.dart
++++ picture.dart
+@@ -139,6 +139,9 @@
+     ckCanvas.clear(const ui.Color(0x00000000));
+     ckCanvas.drawPicture(this);
+     final SkImage skImage = skiaSurface.makeImageSnapshot();
++    if (skImage.isGraphiteTexture == true) {
++      return EngineImage(CkImageDelegate(skImage), width, height);
++    }
+ 
+     // TODO(hterkelsen): This is a hack to get the pixels from the SkImage.
+     // We should be able to do this without creating a new image. This is
+--- surface.dart
++++ surface.dart
+@@ -234,6 +234,34 @@
+     _grContext?.setResourceCacheLimitBytes(bytes.toDouble());
+   }
+ 
++  Future<ByteData?> _readTexture(SkImage image, ui.ImageByteFormat format) async {
++    final int width = image.width().toInt();
++    final int height = image.height().toInt();
++    final Uint8List rgba = (await image.readGraphitePixels().toDart).toDart;
++    if (format == ui.ImageByteFormat.rawRgba || format == ui.ImageByteFormat.rawUnmodified) {
++      return ByteData.sublistView(rgba);
++    }
++    SkImageInfo info(SkAlphaType alpha) => SkImageInfo(
++      alphaType: alpha,
++      colorType: canvasKit.ColorType.RGBA_8888,
++      colorSpace: SkColorSpaceSRGB,
++      width: width.toDouble(),
++      height: height.toDouble(),
++    );
++    final SkImage? raster = canvasKit.MakeImage(info(canvasKit.AlphaType.Premul), rgba, 4 * width);
++    if (raster == null) {
++      return null;
++    }
++    try {
++      final Uint8List? bytes = format == ui.ImageByteFormat.png
++          ? raster.encodeToBytes()
++          : raster.readPixels(0, 0, info(canvasKit.AlphaType.Unpremul));
++      return bytes == null ? null : ByteData.sublistView(bytes);
++    } finally {
++      raster.delete();
++    }
++  }
++
+   @override
+   Future<ByteData?> rasterizeImage(ui.Image image, ui.ImageByteFormat format) async {
+     await _initialized.future;
+@@ -247,12 +275,15 @@
+       throw ArgumentError('The image being rasterized must be a CanvasKit image.');
+     }
+ 
++    if (skImage.isGraphiteTexture == true) {
++      return _readTexture(skImage, format);
++    }
+     final SkAlphaType alphaType = format == ui.ImageByteFormat.rawStraightRgba
+         ? canvasKit.AlphaType.Unpremul
+         : canvasKit.AlphaType.Premul;
+ 
+     Uint8List? bytes;
+-    if (format == ui.ImageByteFormat.rawRgba || format == ui.ImageByteFormat.rawStraightRgba) {
++    if (format != ui.ImageByteFormat.png) {
+       final imageInfo = SkImageInfo(
+         alphaType: alphaType,
+         colorType: canvasKit.ColorType.RGBA_8888,
+@@ -280,7 +311,10 @@
+     final SkImage snapshot = skSurface.makeImageSnapshot();
+ 
+     try {
+-      if (format == ui.ImageByteFormat.rawRgba || format == ui.ImageByteFormat.rawStraightRgba) {
++      if (snapshot.isGraphiteTexture == true) {
++        return await _readTexture(snapshot, format);
++      }
++      if (format != ui.ImageByteFormat.png) {
+         final imageInfo = SkImageInfo(
+           alphaType: alphaType,
+           colorType: canvasKit.ColorType.RGBA_8888,
