@@ -4,8 +4,12 @@ work-log/
 Tools/Agent/
 Templates/product/
 /project/
-/Releases/
-/PVs/
+/Products/*
+!/Products/.gitkeep
+/PVs/*
+!/PVs/.gitkeep
+/Releases/*
+!/Releases/.gitkeep
 __pycache__/
 *.py[cod]
 
