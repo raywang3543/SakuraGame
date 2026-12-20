@@ -85,11 +85,14 @@ def match(games, evidence):
 
 def draft(games, game, args):
     name, link = game["title"], game["url"]
-    fields = [args.hook, args.intro, args.cover, args.challenge, *args.tag]
+    cover = name if args.cover is None else args.cover.strip()
+    fields = [args.hook, args.intro, args.challenge, *args.tag]
+    if args.cover is not None and args.cover != name:
+        fields.append(args.cover)
     if any(re.search(r"[\r\n]|联机|对战|组队|多人|[0-9二三四五六七八九十两]+人(?:同玩|协作|合作|开黑)|https?://", f) for f in fields):
         raise ValueError("检查卖点、标签及换行，游戏链接由清单提供")
-    hook, intro, cover = (s.strip() for s in [args.hook, args.intro, args.cover])
-    if not all((hook, intro, cover)) or "【" in hook or f"《{name}》" in hook:
+    hook, intro = args.hook.strip(), args.intro.strip()
+    if not hook or not intro or "【" in hook or f"《{name}》" in hook:
         raise ValueError("只提供玩法句，前缀和游戏名自动添加")
     title = f"【BilibiliToy】{hook}《{name}》"
     action = "在 B 站 App 里玩👇" if game["app_only"] else "点击即玩👇"
@@ -141,8 +144,9 @@ def main():
         p.add_argument("--toy-id", type=int, required=True)
         p.add_argument("--mid", type=int, required=True)
         p.add_argument("--game", required=True)
-    for key in ("hook", "intro", "cover"):
+    for key in ("hook", "intro"):
         d.add_argument("--"+key, required=True)
+    d.add_argument("--cover", help='封面默认写游戏全名，可指定简称，传入空字符串 "" 表示无字封面')
     d.add_argument("--tag", action="append", default=[])
     d.add_argument("--challenge", default="")
     b.add_argument("--bvid", required=True)
