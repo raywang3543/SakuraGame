@@ -30,7 +30,8 @@
 | `ThirdParty/` | 存放通过 Git 子模块接入的六个第三方工具。 |
 | `GameHub/` | 游戏库网页和已发布 Web 游戏的服务目录。 |
 | `GameClient/` | 客户端工程目录。客户端通过 WebView 打开 `GameHub/` 提供的游戏库网页。 |
-| `Templates/` | 存放创建游戏所需的模板工程和配套资源。`Templates/product/` 存放已发布游戏的工程归档，供重做流程使用。 |
+| `Templates/` | 存放创建游戏所需的模板工程和配套资源。 |
+| `Products/` | 存放已发布游戏的工程归档，供重做流程使用。 |
 
 当前游戏的工作目录为 `project/`，其中 `project/game/` 是游戏应用，`project/plans/` 存放游戏规划文件。
 

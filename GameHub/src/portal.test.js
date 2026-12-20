@@ -11,7 +11,7 @@ async function serverFixture(t, managed = false) {
   const workspace = await fs.realpath(temporary);
   const root = managed ? path.join(workspace, 'GameHub/apps') : workspace;
   const icons = path.join(workspace, 'GameHub/icons');
-  const product = path.join(workspace, 'Templates/product');
+  const product = path.join(workspace, 'Products');
   if (managed) {
     await Promise.all([root, icons, product].map(directory => fs.mkdir(directory, { recursive: true })));
   }

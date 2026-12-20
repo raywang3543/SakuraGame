@@ -55,6 +55,6 @@ flutter run -d chrome -t lib/paperCourier/main.dart
 
 ## 来源与检查
 
-模型原样取自仓库 `Templates/product/paper-city/arts/models/` 的 `courier.glb` 与 `scenes/orbit.glb`。分件与着色代码改编自同一归档的 `game/lib/view/orbit.dart`、`game/shaders/press.frag`。随附仓库 MIT 许可。运行时无需原工程或联网服务。
+模型原样取自仓库 `Products/paper-city/arts/models/` 的 `courier.glb` 与 `scenes/orbit.glb`。分件与着色代码改编自同一归档的 `game/lib/view/orbit.dart`、`game/shaders/press.frag`。随附仓库 MIT 许可。运行时无需原工程或联网服务。
 
 运行 `flutter test test/paper_courier_test.dart` 检查时长、中途反向、固定朝向和相机辅助朝向。

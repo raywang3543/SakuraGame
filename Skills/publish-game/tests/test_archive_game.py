@@ -17,7 +17,7 @@ class ArchiveTest(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.workspace = Path(temporary.name)
         self.project = self.workspace / 'project'
-        self.destination = self.workspace / 'Templates/product/sample'
+        self.destination = self.workspace / 'Products/sample'
         self.game_id = str(uuid4())
         self.record = json.dumps({'name': 'sample', 'gameId': self.game_id, 'mainBgm': 'music/theme.mp3'})
         self.web = self.workspace / 'GameHub/apps/sample'

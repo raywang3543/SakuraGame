@@ -39,7 +39,7 @@ def delete_game(workspace, slug, game_id, index_page):
         raise GameMissing('找不到该游戏。')
 
     apps = workspace / 'GameHub/apps'
-    product = workspace / 'Templates/product'
+    product = workspace / 'Products'
     index_path = product / 'index.json'
     staged = []
 

@@ -2,7 +2,6 @@
 .playwright-cli/
 work-log/
 Tools/Agent/
-Templates/product/
 /project/
 /Products/*
 !/Products/.gitkeep

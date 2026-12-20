@@ -85,7 +85,7 @@ GameHub\start.bat --no-openbrowser
 | --- | --- |
 | Flutter Web 构建产物，含原有的 `.build-deployment.json` | `GameHub/apps/<slug>/` |
 | 游戏目录内的卡片图标 `icon.webp` 和 `icon.png` | `GameHub/apps/<slug>/icons/` |
-| 需要支持重做时的源码归档和索引 | `Templates/product/<slug>/` 和 `Templates/product/index.json` |
+| 需要支持重做时的源码归档和索引 | `Products/<slug>/` 和 `Products/index.json` |
 
 首次部署时，假设已将发布包解压到 `/path/to/release`，且发布包中的 `apps/` 按 slug 存放。将示例路径和 slug 换成实际值，从仓库根目录运行下面的复制命令。
 
@@ -167,7 +167,7 @@ set "GAME_SERVICE_URL="
 
 ## 7. 更新、回滚与排错
 
-- **更新前**记录现有代码提交、启动方式和地址。在部署目录外保留同一版本的 `GameHub/apps/` 和 `GameHub/icons/`，包括隐藏发布记录。也保存该次安装生成的 `GameHub/package-lock.json`，它受 Git 忽略。支持重做时，同时备份 `Templates/product/` 和其中的索引。
+- **更新前**记录现有代码提交、启动方式和地址。在部署目录外保留同一版本的 `GameHub/apps/` 和 `GameHub/icons/`，包括隐藏发布记录。也保存该次安装生成的 `GameHub/package-lock.json`，它受 Git 忽略。支持重做时，同时备份 `Products/` 和其中的索引。
 - **更新时**先准备新版本的代码、依赖和完整游戏目录，再切换服务或替换对应 slug 的目录。沿用已有 slug 时，整目录替换可以避免混入旧版资源。更新后按第 6 节检查。
 - **回滚时**停止当前服务，恢复上一版代码、游戏产物、图标和所需归档。将保存的锁文件放回 `GameHub/`，运行 `npm --prefix GameHub ci --omit=dev` 恢复依赖，再用原配置启动。从玩家使用的网络复验。
 

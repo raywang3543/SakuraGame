@@ -67,7 +67,7 @@ def require_unused_path(path):
 
 
 def require_available_release(workspace, slug, game_id):
-    product = workspace / 'Templates/product'
+    product = workspace / 'Products'
     require_new_game(read_product_index(product / 'index.json'), slug, game_id)
     for root in (workspace / 'GameHub/apps', product):
         require_unused_path(root / slug)

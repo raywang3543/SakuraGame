@@ -18,6 +18,6 @@ flutter run -d macos --enable-flutter-gpu -t lib/infiniteReef/main.dart
 
 ## 素材来源
 
-本演示改编自仓库内的 `Templates/product/tunhai-plus/game/lib/sea.dart`、`game/shaders/waves.vert` 和 `game/shaders/reef.frag`。沙床来自该归档的 `arts/shared/images/tex/floor1.png` 和 `floor1_n.png`，转为 WebP。模型来自 `arts/3d/models/props/` 下的同名 GLB，保留网格和 512 像素颜色贴图，去除未用的法线和金属粗糙度贴图。资源随演示放在 `assets/` 中，运行时无需读取原工程。
+本演示改编自仓库内的 `Products/tunhai-plus/game/lib/sea.dart`、`game/shaders/waves.vert` 和 `game/shaders/reef.frag`。沙床来自该归档的 `arts/shared/images/tex/floor1.png` 和 `floor1_n.png`，转为 WebP。模型来自 `arts/3d/models/props/` 下的同名 GLB，保留网格和 512 像素颜色贴图，去除未用的法线和金属粗糙度贴图。资源随演示放在 `assets/` 中，运行时无需读取原工程。
 
 在 apidemo 目录执行 `flutter test test/infinite_reef_test.dart` 可检查取景范围、布景复现和长距离往返。

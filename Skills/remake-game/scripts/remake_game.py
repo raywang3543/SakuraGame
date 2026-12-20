@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 
 
 def find_archive(workspace, game_id):
-    product = workspace / 'Templates/product'
+    product = workspace / 'Products'
     index_path = product / 'index.json'
     index = json.loads(index_path.read_text(encoding='utf-8'))
     name = next((name for key, name in index.items() if key.lower() == game_id), None)

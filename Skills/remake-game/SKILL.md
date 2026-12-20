@@ -1,6 +1,6 @@
 ---
 name: remake-game
-description: 按原作的 gameId 从 Templates/product 恢复完整游戏工程到仓库根目录的 project/。
+description: 按原作的 gameId 从 Products 恢复完整游戏工程到仓库根目录的 project/。
 ---
 
 # 重做游戏
@@ -11,7 +11,7 @@ description: 按原作的 gameId 从 Templates/product 恢复完整游戏工程�
 python3 Skills/remake-game/scripts/remake_game.py <gameId>
 ```
 
-脚本按 `Templates/product/index.json` 中的 `gameId → 游戏目录名` 映射复制整个归档，保留原目录结构。复制成功后，用副本替换根目录的 `project/`。如果旧 `project/` 是符号链接，只移除链接本身。
+脚本按 `Products/index.json` 中的 `gameId → 游戏目录名` 映射复制整个归档，保留原目录结构。复制成功后，用副本替换根目录的 `project/`。如果旧 `project/` 是符号链接，只移除链接本身。
 
 脚本成功后报告原作 ID、归档路径和工作工程路径。工作副本沿用原 `projectSlug`，到[本次发布归档](../publish-game/SKILL.md#4-清理并归档)时再同步新值。按[效果演示查阅规则](../plan-game/references/art-references.md#查阅效果演示)准备参考，将工作副本、改版要求和查阅结果交给 [plan-game](../plan-game/SKILL.md)。
 

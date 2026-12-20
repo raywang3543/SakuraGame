@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Move the cleaned working project into Templates/product after publication."""
+"""Move the cleaned working project into Products after publication."""
 
 import argparse
 from contextlib import ExitStack
@@ -139,7 +139,7 @@ def archive(workspace, slug, game_id):
             if icon.is_symlink() or not icon.is_file():
                 raise ValueError(f'请先安装本次发布的图标：{icon}')
 
-        product = workspace / 'Templates/product'
+        product = workspace / 'Products'
         product.mkdir(parents=True, exist_ok=True)
         destination = product / slug
         index_path = product / 'index.json'
