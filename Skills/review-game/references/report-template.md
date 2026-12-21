@@ -97,6 +97,21 @@ Use this structure for measured results. Apply [verdict rules](../SKILL.md#verdi
 - Environment <date, browser, viewport, device and inputs>
 - Sources <current tests or reused developer evidence with version and coverage>
 
+## Browser performance
+
+- Runs <baseline and candidate IDs, toolchain, release flags, actual backend, presentation mode, device/GPU, browser, CSS viewport, pixel ratio, cap, adaptive settings, VSync and verification>
+- Route <start/end events, warm-up, camera, seed, actions, peak load, late play, recovery, restarts and instrumentation>
+
+| Build, test, phase | Actual render sizes and full-size share | Frame source, count / seconds, FPS | Interval P95 / P99 / max (ms), count >100 ms | Raw records |
+| --- | --- | --- | --- | --- |
+| <Build and window> | <Dimensions, percentages> | <Rendered or submitted> | <Values> | <Link and timestamps> |
+
+| Build, phase and sampling interval | JS heap (MiB) | Renderer RSS (MiB) | GPU process RSS (MiB) | Recovery and evidence |
+| --- | --- | --- | --- | --- |
+| <Build and window> | <Mean / peak> | <Mean / peak> | <Mean / peak> | <Comparable checkpoints, retained resources, raw samples> |
+
+<Explain before/after differences, same-camera quality and HUD checks, thermal or measurement interference, monitoring overhead, release diagnostics status, extended testing if triggered, and remaining gaps. Link original captures and independent recalculations.>
+
 ## Acceptance results
 
 | Check and feature | Pass criteria | Environment and actions | Measurements and evidence | Result |
@@ -105,6 +120,8 @@ Use this structure for measured results. Apply [verdict rules](../SKILL.md#verdi
 | Firsthand listening | Current reviewer records, listens, evaluates each item and verifies mandatory requirements | <Capture, playback and scope> | See Listening log | <Pass / Fail / Unverified> |
 | In-game audio | Meet scores, disqualifier and silence rules by scene | <Scene and device> | See Listening log | <Pass / Fail / Unverified> |
 | Mandatory plugins | All three listed and integrated | <List, dependencies and resolution> | <Per-plugin evidence and runtime findings> | <Pass / Fail / Unverified> |
+| Frame rate | Fixed-resolution benchmark and approved threshold | <Device and route> | See Browser performance | <Pass / Fail / Unverified> |
+| Browser performance and memory | Sustained release behavior, approved budgets and release diagnostics | <Target devices and routes> | See Browser performance | <Pass / Fail / Unverified> |
 | <AC-xx/F-xx or required or supplementary check> | <Original criteria> | <Environment, command or steps> | <Values, logs, screenshots, recordings or listening notes> | <Pass / Fail / Unverified / Not applicable> |
 
 ## Issues and retesting
@@ -135,3 +152,7 @@ The current reviewer independently fills play and listening logs per [firsthand 
 Log each clip and dimension per [audio review](checklist.md#audio-review). Use Pass / Fail / Unverified / Not applicable with plan justification for exclusions. Report missing capture or playback without guessing.
 
 Cite source and version for other reused evidence. Explain gaps for unverified checks. Specify optional and mandatory scope separately and cite plans for exclusions. Report device, simulation and browser coverage separately.
+
+## Browser performance
+
+Use the [browser checklist](checklist.md#browser-performance). Give the fixed benchmark its own row. For each production comparison include the full run, both halves and peak windows. Link any separate diagnostic runs. Use the same interval definition and sampling method across builds. Label unavailable metrics with reasons. Distinguish measured changes from hypotheses about their causes.

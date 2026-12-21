@@ -6,10 +6,14 @@ engine3d 将 Flutter Scene 的实时三维视图接入 Flutter 应用，管理�
 
 - **初始化与预热。** 先等待 `Scene.initializeStaticResources()`，再调用场景工厂和可选的 `prepareScene(scene)`。准备完成后挂载启用预热的 `SceneView`，加载中显示 `loadingBuilder`。初始化或准备失败时进入错误界面，默认界面带重试按钮。
 - **替换及释放。** 改变 `sceneKey` 或使用默认重试按钮会创建新场景。异步初始化使用代次检查，避免旧场景覆盖当前画面。清理依次拆除根节点下的场景内容、调用场景创建时绑定的 `releaseScene`，最后调用 `Scene.dispose()`。替换已挂载场景时，旧资源在该帧视图更新后清理。应用异步加载资源时应在挂载节点前检查自己的资源作用域是否仍存活。
-- **帧更新与暂停。** `SceneView` 的最大帧率默认为 60。`maxFrameRate: null` 可取消宿主限帧，实际帧率仍受屏幕刷新率和渲染负载影响。`onTick` 收到 `Duration` 类型的累计时间及裁剪到 0–0.05 秒的 delta。宿主通过 `TickerMode` 在后台或 `running: false` 时暂停场景视图的 ticker。若玩法需要随暂停冻结计时，可在回调内累计有效 delta 作为自己的模拟时钟。
+- **帧更新与暂停。** `SceneHost` 默认不限帧，实际帧率受浏览器调度、屏幕刷新率和渲染负载影响。需要限定上限时显式传入 `maxFrameRate: 60` 等有限正数。`onTick` 收到 `Duration` 类型的累计时间及裁剪到 0–0.05 秒的 delta。按时间推进玩法，避免高刷新率下游戏加速。宿主通过 `TickerMode` 在后台或 `running: false` 时暂停场景视图的 ticker。若玩法需要随暂停冻结计时，可在回调内累计有效 delta 作为自己的模拟时钟。
 - **宿主接入。** 输入适配可在同一 tick 中先采样手柄、发布输入帧，再执行业务更新。资源适配可在 `prepareScene` 中创建场景的资源作用域，再在 `releaseScene` 中清理。[GameInput](GameInput.md) · [GameAsset](GameAsset.md) · [GameNet](GameNet.md)
 
 ## 公开 API
+
+新项目的 `SceneHost` 默认开启动态分辨率。Flutter Scene 根据帧耗时调整 3D 渲染目标的宽高，默认范围为 `Scene.renderScale` 的 70% 至 100%。Flutter HUD 保持原分辨率。宿主不自动调整全局光照和画质档位，也不记录采样历史。分辨率切换会重新分配部分渲染目标，不能保证峰值内存下降。需要固定分辨率时设置 `adaptiveResolution: false`。
+
+宿主在 `prepareScene` 前执行 `applyResolutionSettings(scene.renderQuality)`。可在回调中覆盖设置。运行时更改下表中的帧率上限、开关或比例下限会重新应用宿主设置，其他组件重建保留回调中的配置。
 
 导入 `package:kinetic_engine_3d/engine_3d.dart`。宿主入口为 `const SceneHost({...})`。下表各项均为命名构造参数和同名只读字段，另可传入 Flutter 的 `key`。
 
@@ -22,7 +26,10 @@ engine3d 将 Flutter Scene 的实时三维视图接入 Flutter 应用，管理�
 | `camera` | `Camera?` | 为视图指定观察相机。 |
 | `viewsBuilder` | `SceneViewsBuilder?` | 与 `camera` 互斥。按帧返回 `List<RenderView>`，多个视图共享同一场景和一次逻辑更新。未设置时沿用单相机路径。双目和头显接入见 [GameXR](GameXR.md)。 |
 | `onTick` | `SceneTickCallback?` | 接收 `(Duration elapsed, double deltaSeconds)` 并更新玩法与节点。 |
-| `maxFrameRate` | `double?`，默认 `60` | 传入有限正数设置渲染帧率上限，传入 `null` 跟随显示刷新。网络 tick 和固定步长由应用单独管理。 |
+| `maxFrameRate` | `double?`，默认 `null` | 省略或传入 `null` 时不限帧。网络 tick 和固定步长由应用单独管理。 |
+| `adaptiveResolution` | `bool`，默认 `true` | 只对 3D 画面启用动态分辨率。目标跟随 `maxFrameRate`，为 `null` 时以 60 FPS 为调节目标。 |
+| `minRenderScale` | `double`，默认 `0.70` | 动态分辨率的宽高比例下限，须大于 0 且不超过 1。 |
+| `webPresentation` | `ScenePresentation`，默认 `flutterCanvas` | 单视图的 Web 项目可选择 `ScenePresentation.domCanvas` 直接显示 3D 画面，省去逐帧上传。上层 Flutter 滤镜和组件截图无法包含独立画布。多视图仍由 Flutter 合成。WebGL 2 下应先测额外画布的开销。 |
 | `running` | `bool`，默认 `true` | 与应用前台状态共同控制场景视图的 ticker。 |
 | `loadingBuilder` | `WidgetBuilder?` | 构建 GPU 初始化、场景准备、视图预热期间的占位内容。 |
 | `errorBuilder` | `Widget Function(BuildContext, Object)?` | 构建错误画面。自定义后可用外部状态更新 `sceneKey` 重试。 |

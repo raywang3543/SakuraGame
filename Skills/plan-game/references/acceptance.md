@@ -17,7 +17,8 @@ Below the mandatory table in `game-design.md`, list the checks required by the [
 | Mandatory plugins | Check each [required plugin](plugins.md#mandatory-plugins) in the list, project dependencies and runtime. |
 | Visual clarity | List permitted UI and its rationale by state. Inspect the first screen, gameplay, pause and results as applicable. |
 | Runtime logs | Specify actions from startup through normal exit, log sources and error checks. |
-| Frame rate | Select hardware, browser, render size, VSync verification, route, duration and frame counting per [measurement requirements](../../../Books/品质准则.md#性能与运行日志). |
+| Frame rate | Plan the [fixed-resolution benchmark](../../../Books/品质准则.md#性能与运行日志). Specify hardware, browser, actual render size, VSync verification, frame counter, cap, route and duration. Keep the FPS pass threshold separate from the rendering cap and resolution target. |
+| Browser performance and memory | Plan the [release comparison and sustained run](../../../Books/品质准则.md#浏览器性能对照与长时间运行). Name the baseline, target devices, backends, pixel ratios, reproducible workload, late-session and restart checkpoints, frame-time and memory budgets, sampling methods and release diagnostics checks. Specify same-camera visuals at peak load and recovery. Allow time for a longer run if degradation is suspected. |
 | Delivery notes | Schedule [delivery notes](../../../Books/品质准则.md#交付说明规范) during implementation. Verify entry points, self-test parameters and controls against actual behavior at review. |
 
 ## Select checks by gameplay and platform

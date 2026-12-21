@@ -56,9 +56,17 @@ Start with checks in `project/plans/game-design.md` and `project/plans/developme
 
 - [ ] Cover keyboard, mouse, touch and controllers selected in `manifest.json` and development plans. Check core actions and applicable focus changes, touch cancellation and controller loss.
 - [ ] At planned orientations, browsers and sizes inspect HUD, text, safe areas and touch targets at peak density. Record CSS sizes where required.
-- [ ] **Frame rate**. Verify environment, actual rendering dimensions and VSync per [frame rate requirements](../../../Books/品质准则.md#性能与运行日志). Check route coverage, recompute averages from complete frames and elapsed time and identify gaps.
 - [ ] Check initial load and package size against budget and hardware. For 3D check clipping, terrain and collision boundaries.
 - [ ] Verify reduced motion, rapid flashes and other planned accessibility checks.
+
+### Browser performance
+
+Apply the [browser performance standard](../../../Books/品质准则.md#浏览器性能对照与长时间运行) and complete the [performance report](report-template.md#browser-performance). Independently check raw data for the submitted build and its identified baseline. Reuse matching long runs under the [review procedure](../SKILL.md#review-procedure). Reproduce the peak and recovery path on the submitted build. Do not substitute scripted measurements for firsthand play.
+
+- [ ] **Frame rate.** Verify foreground release, actual 1920×1080 scene targets throughout, VSync-off evidence, cap and frame source per [frame rate requirements](../../../Books/品质准则.md#性能与运行日志). Recompute FPS from total rendered frames and elapsed seconds. Check the default 60 FPS minimum or applicable approved requirement. Reject callbacks, refresh rate or upscaled output as proof. Mark missing proof Unverified.
+- [ ] **Browser performance and memory.** Match versions, device, toolchain, browser, backend, presentation path, workload, pixel ratio and windows. Separate changed variables. Check the [developer test records](../../implement-game/references/acceptance.md#browser-performance-tests) for sustained play, the actual late session, restarts and any required extended investigation. Recompute frame intervals, stalls and memory trends by phase. Check interference from collection, screenshots and forced GC. Record regressions even when average FPS improves.
+- [ ] **Rendering quality.** Review the [optimization evidence](../../../Books/品质准则.md#渲染优化与画质复核) for changed draw calls, allocations and uploads. Compare full-page captures and movement at matching cameras under normal load, peak load and recovery. Check culling seams, shadows, thin edges, critical cues, HUD clarity and input alignment. Where adaptive scaling applies, verify observed sizes, native share, recovery and stable quality settings. Check gameplay timing across refresh rates and supported fallback paths.
+- [ ] **Release and verdict.** Verify performance collection and diagnostic controls are inactive in the distributed build. Check device coverage and planned budgets separately. Treat a confirmed required breach as Fail. Mark missing comparable evidence or required hardware Unverified with retest steps. Report retained-resource evidence separately from process memory growth.
 
 ## D. Plugins and assets
 

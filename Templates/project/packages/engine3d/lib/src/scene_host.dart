@@ -16,12 +16,16 @@ class SceneHost extends StatefulWidget {
     this.camera,
     this.viewsBuilder,
     this.onTick,
-    this.maxFrameRate = 60,
+    this.webPresentation = ScenePresentation.flutterCanvas,
+    this.maxFrameRate,
+    this.adaptiveResolution = true,
+    this.minRenderScale = 0.70,
     this.running = true,
     this.loadingBuilder,
     this.errorBuilder,
     this.viewBuilder,
   }) : assert(camera == null || viewsBuilder == null),
+       assert(minRenderScale > 0 && minRenderScale <= 1),
        assert(
          maxFrameRate == null ||
              (maxFrameRate > 0 && maxFrameRate < double.infinity),
@@ -45,8 +49,32 @@ class SceneHost extends StatefulWidget {
   final SceneViewsBuilder? viewsBuilder;
   final SceneTickCallback? onTick;
 
-  /// Set to null to align the scene with every display refresh and HUD frame.
+  /// Forward the web presentation choice to SceneView.
+  final ScenePresentation webPresentation;
+
+  /// Optional render cap. By default the host does not skip refreshes to limit FPS.
   final double? maxFrameRate;
+
+  /// Let Flutter Scene adjust the 3D target size independently of Flutter UI.
+  /// The target is [maxFrameRate], or 60 when the view is uncapped.
+  final bool adaptiveResolution;
+
+  /// Minimum multiplier of Scene.renderScale, in (0, 1].
+  final double minRenderScale;
+
+  /// Applies the host's resolution policy before [prepareScene] and when the
+  /// policy changes. Leaves the base scale, quality tier and lighting intact.
+  void applyResolutionSettings(RenderQualitySettings quality) {
+    quality.adaptive = adaptiveResolution;
+    if (!adaptiveResolution) return;
+    quality
+      ..targetFrameRate = maxFrameRate ?? 60
+      ..minRenderScale = minRenderScale
+      ..maxRenderScale = 1
+      ..adaptiveTiers = false
+      ..adaptiveGlobalIllumination = false;
+  }
+
   final bool running;
   final WidgetBuilder? loadingBuilder;
   final Widget Function(BuildContext, Object)? errorBuilder;
@@ -75,6 +103,11 @@ class _SceneHostState extends State<SceneHost> with WidgetsBindingObserver {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.sceneKey != widget.sceneKey) {
       _replaceScene();
+    } else if (oldWidget.adaptiveResolution != widget.adaptiveResolution ||
+        oldWidget.minRenderScale != widget.minRenderScale ||
+        oldWidget.maxFrameRate != widget.maxFrameRate) {
+      final scene = _scene;
+      if (scene != null) widget.applyResolutionSettings(scene.renderQuality);
     }
   }
 
@@ -95,6 +128,7 @@ class _SceneHostState extends State<SceneHost> with WidgetsBindingObserver {
       if (!mounted || generation != _generation) return;
       final scene = _scene = widget.createScene();
       _releaseSceneResources = widget.releaseScene;
+      widget.applyResolutionSettings(scene.renderQuality);
       if (widget.prepareScene case final prepare?) {
         await prepare(scene);
       }
@@ -189,6 +223,7 @@ class _SceneHostState extends State<SceneHost> with WidgetsBindingObserver {
         loadingBuilder: (context, _) =>
             widget.loadingBuilder?.call(context) ?? const SizedBox.expand(),
         autoTick: true,
+        webPresentation: widget.webPresentation,
         maxFrameRate: widget.maxFrameRate,
         onTick: _onSceneTick,
       ),
