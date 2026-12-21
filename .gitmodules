@@ -10,9 +10,9 @@
 	path = ThirdParty/PlinkFX
 	url = https://github.com/raywang3543/PlinkFX.git
 	branch = main
-[submodule "ThirdParty/foliage-mass-prototype"]
-	path = ThirdParty/foliage-mass-prototype
-	url = https://github.com/koerye/foliage-mass-prototype.git
+[submodule "ThirdParty/VegetationStudio"]
+	path = ThirdParty/VegetationStudio
+	url = https://github.com/raywang3543/VegetationStudio.git
 	branch = main
 [submodule "ThirdParty/Material2D"]
 	path = ThirdParty/Material2D

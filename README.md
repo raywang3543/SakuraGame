@@ -110,4 +110,9 @@ Find the original in the library, click **Remake** (重做), and paste the copie
 
 ## License
 
-Original code in this project is available under the [MIT License](LICENSE). Third-party code and assets retain their own licenses and copyright notices. Follow their terms when using or redistributing them.
+The [MIT License](LICENSE) covers SakuraGame's original code and documentation. Third-party code and assets retain their own licenses and copyright notices.
+
+**VegetationStudio** and its modified versions follow the [license for koerye/foliage-mass-prototype](https://github.com/koerye/foliage-mass-prototype/blob/b8f8d3c2c2e2c5661220911f47c0603d213f7ba2/LICENSE).
+
+- **Software and source code.** You may modify and redistribute the tool for noncommercial purposes. Keep the original copyright notice and `LICENSE` with all copies and substantial portions. Obtain the copyright holder's written permission before distributing the tool commercially or embedding it or its code in a commercial game.
+- **Generated assets.** You may run or modify the tool internally to create models, textures, and other assets for commercial games. You can distribute these assets without royalties, attribution, or a copy of the tool's license. Separate terms still apply to any third-party materials you import.
