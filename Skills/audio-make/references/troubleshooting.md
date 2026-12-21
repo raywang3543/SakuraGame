@@ -1,66 +1,66 @@
-# 排错
+# Troubleshooting
 
-先跑自检，多数问题在这里就能定位：
+Start with the self-check to locate common problems.
 
 ```bash
 python3 scripts/env_check.py --full
 ```
 
-`FAIL` 是阻塞项（流程会失败），`WARN` 是非阻塞项（只影响部分来源）。
+`FAIL` blocks the workflow. `WARN` affects only some sources.
 
-## 环境
+## Environment
 
-| 现象 | 原因 | 处理 |
+| Symptom | Cause | Action |
 | --- | --- | --- |
-| `运行环境不满足要求` | 当前 Python 版本或依赖不满足要求，且 `scripts/.venv` 不可用，脚本以退出码 2 结束 | 先 `python3 scripts/setup_env.py` 准备环境，再重跑原来的脚本 |
-| `scoreproof` / `music21` 装不上 | Python < 3.12 | `setup_env.py` 会找 >= 3.12 的解释器，用标准库 `venv` + `pip` 建环境（不需要 uv）；不要用系统 pip |
-| `未找到 GM 音色库` | `assets/soundfonts/` 下没有 `.sf2/.sf3` | `python3 scripts/setup_env.py`（自动下载到技能目录），或 `export MSP_SOUNDFONT=/path/to.sf2` |
-| `tinysoundfont 不可用` | 依赖没装全 | `python3 scripts/setup_env.py` |
-| `MP3 编码失败` | lameenc 不可用且找不到可用 ffmpeg | `python3 scripts/setup_env.py`；或 `pip install imageio-ffmpeg`；或 `export MSP_FFMPEG=/path/to/ffmpeg` |
-| 换机器或移动技能后脚本报缺依赖 | `scripts/.venv` 中的启动脚本仍指向旧的绝对路径 | 在技能根目录运行 `python3 scripts/setup_env.py --force-venv` 重建环境 |
-| 首次检索 music21 曲库很慢 | 需要建立曲库索引 | 正常，第一次几十秒；之后有缓存 |
-| 报告里的路径是 `../…` 或打不开 | 报告路径相对报告文件所在目录；输入谱/音色库在输出目录之外时会写成 `../…` | 只移动输出目录会让这两条失效；用 `--out-dir` 指向最终目录重新生成即可 |
-| 报告里出现绝对路径 | 用了旧版本脚本 | 升级后重跑；现在的报告一律写相对路径 |
+| `Runtime requirements not met` | Unsupported Python or missing dependencies with no usable `scripts/.venv`. Exit 2 | Run `python3 scripts/setup_env.py` and retry |
+| Cannot install `scoreproof` / `music21` | Python < 3.12 | `setup_env.py` finds Python ≥3.12 and uses standard `venv` and `pip` without uv. Avoid system pip |
+| `No GM SoundFont found` | Missing `.sf2/.sf3` in `assets/soundfonts/` | Download locally via `python3 scripts/setup_env.py` or set `export MSP_SOUNDFONT=/path/to.sf2` |
+| `tinysoundfont unavailable` | Incomplete dependencies | `python3 scripts/setup_env.py` |
+| `MP3 encoding failed` | Neither lameenc nor usable ffmpeg | `python3 scripts/setup_env.py`, `pip install imageio-ffmpeg` or `export MSP_FFMPEG=/path/to/ffmpeg` |
+| Missing dependencies after moving | `scripts/.venv` launchers contain old absolute paths | Rebuild with `python3 scripts/setup_env.py --force-venv` in the skill root |
+| Slow initial music21 search | Corpus indexing | Allow tens of seconds initially. Later queries use cache |
+| `../…` or broken report paths | Paths are relative to the report. External inputs or banks use `../…` | Moving output alone breaks external paths. Regenerate with `--out-dir` at the final location |
+| Absolute paths in report | Old scripts | Update and rerun for relative paths |
 
-## 导出与渲染
+## Export and rendering
 
-| 现象 | 原因 | 处理 |
+| Symptom | Cause | Action |
 | --- | --- | --- |
-| 生成的 WAV/MP3 缺失或为 0 字节 | 渲染或编码失败被忽略 | 脚本对 WAV、MP3 都检查文件存在且非空，失败会抛错并带上原因 |
-| MP3 时长比 WAV 略长 | LAME 编码器会补帧 | 正常（几十毫秒），不要当成错误 |
-| WAV 比乐谱时值长 | MIDI 导出会展开反复记号（`|:` `:|`），或显式设了 `--tail-seconds > 0` | 正常行为；默认尾音为 0，需要关掉时确认该参数为 0 |
-| 音频没有声音（峰值接近 0） | 音色库与 MIDI 通道不匹配，或 `--gain` 太小 | 换 `assets/soundfonts/` 下的标准 GM 音色库；调大 `--gain` |
-| SVG 是空的或没有谱面 | 渲染失败被当成成功 | 脚本校验 `<svg` 与 `<path`/`<g>`，不通过直接报错；加 `--png` 可目视确认 |
-| `ScoreError: Unknown format 'svg'` | 用了 Python API 的 `convert(..., to="svg")` | SVG/PNG/WAV 只能走 CLI `scoreproof render` |
-| 乐谱长度翻倍、声部错位 | 扁平声部直接写 MusicXML | 脚本在导出前统一 `makeMeasures`，并保持声部结构风格一致 |
-| 伴奏声部没有内容 | 重建声部时只复制了小节、丢掉扁平音符 | 已修为统一复制所有顶层元素；如自行改脚本请注意这一点 |
-| 音频比谱面时值长、音符数翻倍 | MIDI 导出会展开反复记号（`|:` `:|`） | 正常行为，谱面上能看到反复线；不要当成错误 |
-| 音频听起来偏慢 | 谱面没有速度标记，按 120 BPM 渲染；6/8 曲目尤其明显 | 检索得到的谱已按曲式补 `Q:`；本地谱加 `--tempo` |
-| 修复后复检仍有问题 | 源谱本身有不规则小节等情况 | 报告的 `issues_after` 会列出；确认可接受后再交付 |
-| 每次都报 `name_parts` 修复项 | 声部名是占位名 `"MusicXML Part"` | 管线已先补齐声部名；自行拼装流程时注意 |
-| `ModuleNotFoundError: No module named 'pyaudioop'` | Python 3.13+ 移除了标准库 `audioop`，而 pydub 0.25.1 未声明任何依赖 | `requirements.txt` 已加 `audioop-lts; python_version >= "3.13"`；用 3.12 时不会触发 |
-| 长谱 SVG 只有 1 页但很高 | Verovio 的 SVG 输出不分页，PNG/PDF 才按页面分页 | 内容完整（可数 `<g class="measure">` 与乐谱小节数核对）；需要分页打印请用 PNG/PDF |
+| Missing or empty WAV/MP3 | Overlooked rendering or encoding failure | Scripts require nonempty files for both. Inspect the error |
+| MP3 slightly longer than WAV | LAME padding | Tens of milliseconds are normal |
+| WAV longer than notation | Expanded MIDI repeats (`\|:` `:\|`) or `--tail-seconds > 0` | Expected. Set tail to zero for default behavior |
+| Silent audio or near-zero peak | SoundFont/channel mismatch or low `--gain` | Use standard GM in `assets/soundfonts/` or increase `--gain` |
+| Empty SVG | Failed rendering | Scripts require `<svg` and `<path` or `<g>`. Inspect with `--png` |
+| `ScoreError: Unknown format 'svg'` | Python `convert(..., to="svg")` | Use CLI `scoreproof render` for SVG/PNG/WAV |
+| Doubled length or misalignment | Flat parts exported directly | Scripts use `makeMeasures` and preserve part structure |
+| Empty accompaniment | Rebuild lost flat notes when copying measures | Preserve the fix copying all top-level elements |
+| Longer audio and doubled notes | MIDI repeats (`\|:` `:\|`) | Check visible repeat signs. This is expected |
+| Slow audio | No marking gives 120 BPM, especially slow in 6/8 | Fetched tunes receive `Q:` by form. For local files set `--tempo` |
+| Remaining issues after repair | Irregular source measures or similar | Check `issues_after` and confirm acceptability before delivery |
+| Recurring `name_parts` repair | Placeholder `"MusicXML Part"` | Pipeline supplies part names. Do likewise in custom workflows |
+| `ModuleNotFoundError: No module named 'pyaudioop'` | Python 3.13+ removed `audioop` and pydub 0.25.1 declares no dependencies | `requirements.txt` includes `audioop-lts; python_version >= "3.13"`. Does not apply on 3.12 |
+| One very tall SVG | Verovio paginates PNG/PDF only here | Compare `<g class="measure">` count with bars and print via PNG/PDF |
 
-## 检索
+## Search
 
-| 现象 | 原因 | 处理 |
+| Symptom | Cause | Action |
 | --- | --- | --- |
-| `Could not find a work that met this criterion` | 用 `corpus.parse(path)` 解析检索条目 | 已改为优先使用检索结果自带的 `entry.parse()` |
-| `未检索到…相关的曲目` | 关键词太窄或来源不对 | `--list` 看候选；换 `--source session` / `corpus`；或用 `--type` 放宽 |
-| thesession 报 `未知曲式 … 拍号按 4/4 推断` | 曲式不在映射表里 | 人工确认拍号后，用 `--meter` 覆盖 |
-| `--setting` 超出范围 | 该曲目的 setting 数量有限 | 先看详情里的 `settings` 数量 |
+| `Could not find a work that met this criterion` | Search entry parsed with `corpus.parse(path)` | Prefer the result's `entry.parse()` as implemented |
+| `No tunes found for` | Narrow query or wrong source | Use `--list`, switch `--source session` / `corpus` or broaden `--type` |
+| `Unknown tune type … Assuming meter 4/4` | Missing mapping | Confirm meter and override with `--meter` |
+| `--setting` out of range | Limited settings | Check `settings` count first |
 
-## 创作
+## Composition
 
-| 现象 | 原因 | 处理 |
+| Symptom | Cause | Action |
 | --- | --- | --- |
-| `--to-key` 报 `is not a supported accidental type` | 值含空格未加引号，或格式不对 | 用 `--to-key "G major"`；也可用 `--transpose` |
-| `--form` 报错 | 没给 `--section-bars` | 两者必须同时给出，或改用 `--sections` |
-| `--meter` 后节奏听起来别扭 | 换拍只重划小节，不改写节奏型 | 属于预期行为；需要 idiomatic 改写请人工处理 |
-| 和弦听起来不理想 | 选和弦是启发式规则 | 调整 `--chord-per-bar`、换伴奏型，或人工改和弦 |
+| `--to-key` reports `is not a supported accidental type` | Missing quotes or invalid format | Use `--to-key "G major"` or `--transpose` |
+| `--form` fails | Missing `--section-bars` | Provide both or use `--sections` |
+| Awkward rhythm after `--meter` | Meter changes rebar existing rhythms | Rewrite idiomatically by hand as needed |
+| Unsatisfactory chords | Heuristic selection | Change `--chord-per-bar`, accompaniment pattern or chords manually |
 
-## 仍然失败时
+## If problems persist
 
-保留 `--json` 输出与 `Report.md`，并加 `--keep-intermediates` 留住中间产物
-（`<name>.repair.json` / `.audio.json` / `.source.abc` / `.arranged.musicxml` / `.repaired.musicxml` 等）。
-它们记录了每一步的实际参数与 scoreproof 的校验结果，比终端摘要更适合定位问题。
+Retain `--json` output and `Report.md` and add `--keep-intermediates` to preserve intermediate files
+(`<name>.repair.json` / `.audio.json` / `.source.abc` / `.arranged.musicxml` / `.repaired.musicxml` and others).
+They capture actual arguments and scoreproof checks at each step in greater detail than the terminal summary.

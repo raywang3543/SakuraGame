@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""从项目 manifest.json 推断音频配置（音色库 + 响度归一化）。
+"""Infer SoundFont and normalization settings from manifest.json.
 
-优先级（高 → 低）：
-  1. 命令行 --soundfont / --normalize-to
-  2. manifest 显式字段 audio.soundfont / audio.normalizeTo
-  3. manifest 标签映射（artStyle 优先于 genre）
-  4. 环境变量 MSP_SOUNDFONT / 技能默认库（由 msp_common.find_soundfont 兜底）
+Precedence from highest to lowest
+  1. Command-line --soundfont and --normalize-to
+  2. Explicit audio.soundfont and audio.normalizeTo fields
+  3. Manifest tags with artStyle before genre
+  4. MSP_SOUNDFONT or skill default via msp_common.find_soundfont
 
-标签映射只覆盖技能目录 assets/soundfonts/advanced/ 或 basic/ 中已存在的音色库；
-查不到时返回 None，由 find_soundfont 回退到默认库，并在报告里记录来源，不会静默误配。
+Tag mapping only considers existing assets/soundfonts/advanced/ or basic/ files.
+On a miss return None for default selection by find_soundfont and report the source.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from pathlib import Path
 
 from msp_common import SOUNDFONT_SEARCH_DIRS
 
-# 画风比玩法类型更直接决定音色，因此 artStyle 优先匹配
+# Visual style is a stronger timbre cue than genre.
 ARTSTYLE_SOUNDFONTS = {
     "pixel": "TimGM6mb.sf2",
     "retro": "TimGM6mb.sf2",
@@ -51,10 +51,10 @@ DEFAULT_NORMALIZE_TO = 0.89
 
 
 def _resolve_soundfont(value: str, manifest_path: Path) -> Path | None:
-    """把 manifest 中的音色库值解析为实际存在的路径，找不到返回 None。
+    """Resolve the manifest SoundFont value to an existing path or return None.
 
-    接受：绝对路径、相对路径、技能音色库目录下的文件名（可省略扩展名）、
-    以及相对 manifest 所在目录的路径。
+    Accept absolute or relative paths, filenames in skill banks with optional
+    extensions and paths relative to the manifest directory.
     """
     raw = value.strip()
     if not raw:
@@ -63,7 +63,7 @@ def _resolve_soundfont(value: str, manifest_path: Path) -> Path | None:
     if path.is_absolute():
         return path if path.is_file() else None
 
-    # 音色库目录按进阶版、基础版顺序查找；进阶版无匹配时自然落到基础版
+    # Search advanced banks before basic banks.
     bases = (*SOUNDFONT_SEARCH_DIRS, manifest_path.parent, Path.cwd())
     for base in bases:
         candidate = (base / path).resolve()
@@ -79,16 +79,16 @@ def _resolve_soundfont(value: str, manifest_path: Path) -> Path | None:
 
 
 def load_manifest_audio(manifest_path: str | Path) -> dict:
-    """读取 manifest.json，返回显式配置与标签推断结果（不做优先级合并）。"""
+    """Read explicit values and tag inferences separately from manifest.json."""
     path = Path(manifest_path).expanduser().resolve()
     if not path.is_file():
-        raise SystemExit(f"找不到 manifest 文件：{path}")
+        raise SystemExit(f"Manifest not found: {path}")
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        raise SystemExit(f"manifest 不是有效 JSON：{path}（{exc}）")
+        raise SystemExit(f"Invalid manifest JSON in {path} ({exc})")
     if not isinstance(data, dict):
-        raise SystemExit(f"manifest 顶层必须是对象：{path}")
+        raise SystemExit(f"Expected a JSON object at the manifest root: {path}")
 
     audio = data.get("audio")
     if not isinstance(audio, dict):
@@ -101,7 +101,7 @@ def load_manifest_audio(manifest_path: str | Path) -> dict:
         "explicit_normalize_to": None,
         "tag_soundfont": None,
         "tag_normalize_to": None,
-        "tag_reason": "无匹配标签",
+        "tag_reason": "No matching tag",
     }
 
     raw_font = audio.get("soundfont")
@@ -125,7 +125,7 @@ def load_manifest_audio(manifest_path: str | Path) -> dict:
     if font_name:
         result["tag_soundfont"] = _resolve_soundfont(font_name, path)
         result["tag_normalize_to"] = DEFAULT_NORMALIZE_TO
-        result["tag_reason"] = "、".join(reason_parts) + f" → {font_name}"
+        result["tag_reason"] = ", ".join(reason_parts) + f" → {font_name}"
     return result
 
 
@@ -134,14 +134,14 @@ def resolve_audio_config(
     cli_soundfont: str | None,
     cli_normalize_to: float | None,
 ) -> dict:
-    """按优先级合并 CLI、manifest 与环境变量，返回最终配置及来源说明。"""
+    """Merge CLI, manifest and environment values and report the selected sources."""
     cfg = {
         "soundfont": cli_soundfont,
         "soundfont_source": "cli" if cli_soundfont else None,
-        "soundfont_reason": "命令行 --soundfont 显式指定" if cli_soundfont else None,
+        "soundfont_reason": "Explicit --soundfont option" if cli_soundfont else None,
         "normalize_to": float(cli_normalize_to) if cli_normalize_to is not None else 0.0,
         "normalize_source": "cli" if cli_normalize_to is not None else None,
-        "normalize_reason": "命令行 --normalize-to 显式指定" if cli_normalize_to is not None else None,
+        "normalize_reason": "Explicit --normalize-to option" if cli_normalize_to is not None else None,
         "notes": [],
     }
 
@@ -150,13 +150,13 @@ def resolve_audio_config(
         cfg["manifest"] = manifest["path"]
         if manifest["explicit_soundfont_raw"] and manifest["explicit_soundfont"] is None:
             cfg["notes"].append(
-                f"manifest audio.soundfont 指向的文件不存在：{manifest['explicit_soundfont_raw']}，已忽略"
+                f"Ignoring missing manifest audio.soundfont file: {manifest['explicit_soundfont_raw']}"
             )
         if not cfg["soundfont"]:
             if manifest["explicit_soundfont"]:
                 cfg["soundfont"] = str(manifest["explicit_soundfont"])
                 cfg["soundfont_source"] = "manifest_explicit"
-                cfg["soundfont_reason"] = "manifest audio.soundfont 显式指定"
+                cfg["soundfont_reason"] = "Explicit manifest audio.soundfont"
             elif manifest["tag_soundfont"]:
                 cfg["soundfont"] = str(manifest["tag_soundfont"])
                 cfg["soundfont_source"] = "manifest_tag"
@@ -165,20 +165,20 @@ def resolve_audio_config(
             if manifest["explicit_normalize_to"] is not None:
                 cfg["normalize_to"] = manifest["explicit_normalize_to"]
                 cfg["normalize_source"] = "manifest_explicit"
-                cfg["normalize_reason"] = "manifest audio.normalizeTo 显式指定"
+                cfg["normalize_reason"] = "Explicit manifest audio.normalizeTo"
             elif manifest["tag_normalize_to"] is not None:
                 cfg["normalize_to"] = manifest["tag_normalize_to"]
                 cfg["normalize_source"] = "manifest_tag"
-                cfg["normalize_reason"] = f"标签推断默认 {manifest['tag_normalize_to']}"
+                cfg["normalize_reason"] = f"Tag-based default {manifest['tag_normalize_to']}"
 
     if not cfg["soundfont"]:
         if os.environ.get("MSP_SOUNDFONT"):
             cfg["soundfont_source"] = "env"
-            cfg["soundfont_reason"] = "环境变量 MSP_SOUNDFONT"
+            cfg["soundfont_reason"] = "MSP_SOUNDFONT environment variable"
         else:
             cfg["soundfont_source"] = "default"
-            cfg["soundfont_reason"] = "技能默认音色库"
+            cfg["soundfont_reason"] = "Default skill SoundFont"
     if cfg["normalize_source"] is None:
         cfg["normalize_source"] = "default"
-        cfg["normalize_reason"] = "未启用归一化"
+        cfg["normalize_reason"] = "Normalization disabled"
     return cfg

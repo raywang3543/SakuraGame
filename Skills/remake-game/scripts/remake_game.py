@@ -17,7 +17,7 @@ def find_archive(workspace, game_id):
     index = json.loads(index_path.read_text(encoding='utf-8'))
     name = next((name for key, name in index.items() if key.lower() == game_id), None)
     if name is None:
-        raise ValueError(f'归档索引中没有登记 gameId {game_id}：{index_path}')
+        raise ValueError(f'No entry for gameId {game_id} in the archive index: {index_path}')
     return product / name
 
 
@@ -36,7 +36,7 @@ def working_project_lock(workspace):
                 import fcntl
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError as error:
-            raise RuntimeError(f'工作工程正在发布或恢复，无法取得锁：{error}') from error
+            raise RuntimeError(f'Could not lock the working project during publishing or restoration: {error}') from error
         yield
 
 
@@ -57,19 +57,19 @@ def restore(workspace, game_id):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('game_id', help='原作的 gameId')
-    parser.add_argument('--workspace', type=Path, default=Path.cwd(), help='工作区路径，默认为当前目录')
+    parser.add_argument('game_id', help='Original gameId')
+    parser.add_argument('--workspace', type=Path, default=Path.cwd(), help='Workspace path (defaults to the current directory)')
     args = parser.parse_args()
     game_id = args.game_id.strip().lower()
     try:
         archive, project = restore(args.workspace.resolve(), game_id)
     except (OSError, RuntimeError, ValueError) as error:
-        print(f'重做工程恢复失败：{error}', file=sys.stderr)
+        print(f'Could not restore the project for a remake: {error}', file=sys.stderr)
         return 1
 
-    print(f'原作 gameId：{game_id}')
-    print(f'原作归档：{archive}')
-    print(f'工作工程：{project}')
+    print(f'Original gameId: {game_id}')
+    print(f'Original archive: {archive}')
+    print(f'Working project: {project}')
     return 0
 
 

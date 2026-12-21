@@ -1,50 +1,50 @@
-# 审查与交付
+# Review and delivery
 
-开工时从用户要求提取必须保留、明确排除、目标平台、优先级和验收范围。把用户审查预算分给初稿、整体验收和复查。用户只要求改一处时，检查影响到的文件即可。
+Extract requirements, exclusions, platforms, priorities and review scope at kickoff. Divide the user's review budget among draft, full review and recheck. For a single change inspect affected files only.
 
-## 分轮审查
+## Review in stages
 
-在允许委派且需要完整验收时，启用独立验收子 Agent。由设计者负责修订，验收者负责读取实际文件、独立找问题和复核。提供用户简报、优先级、必要参考、成果路径和范围，避免将作者预设结论传给验收者。验收者不改生产文件，不递归委派。缺少独立审查条件时，说明实际完成的自查范围。
+When delegation is allowed and full acceptance needed, use an independent reviewer subagent. The designer revises. The reviewer reads actual files, finds issues independently and rechecks. Provide brief, priorities, references, paths and scope without steering conclusions. Reviewers must leave production files untouched and never delegate further. When independent review is unavailable state actual self-review coverage.
 
-1. **代表性体验**。先看正常游玩及高负荷状态的目标图，再看文字。判断能否辨认主目标、操作入口、主体比例、关键反馈和层级，指出风格偏差、尺度错误、遮挡、错误读数和平台不适配。沿一个决策复核图、规则与结果。影响方向的问题优先修改，避免扩散到整套图纸。
-2. **全稿与附表**。对照用户要求检查首发内容和排除项。从一条配置追到画面、规则、任务与用例，再从一张图反查配置。复算一条关键路径和一个边界，核查操作与界面可达性、资产工作量和排期。实际打开导出件，记录具体页码和图号。
-3. **修改后复查**。优先解决无法制作、规则矛盾、核心画面失真和错误结论。回到修改后的文件验证原问题和关联部分。把尚未解决的问题、受影响范围和原因列入交付说明。不得沿用过期的通过结论。
+1. **Representative experience**. Inspect typical and high-load images before reading. Check goals, controls, scale, feedback and hierarchy. Flag style drift, scale errors, occlusion, incorrect values and platform mismatch. Trace one choice across images, rules and outcomes. Fix direction early before errors spread.
+2. **Full draft and tables**. Compare launch content and exclusions against requirements. Trace configuration through visuals, rules, tasks and tests, then back from an image. Recalculate one key path and boundary. Check reachability, asset effort and schedule. Open exports and cite pages and figures.
+3. **Recheck**. Prioritize production blockers, contradictions, inaccurate core visuals and false conclusions. Verify fixes and related areas in revised files. List unresolved issues, impact and causes in delivery notes. Discard obsolete verdicts.
 
-每条审查记录写明轮次、对象及位置、问题与影响、优先级、修订动作、复查证据和状态。计划将来由团队执行的测试单列为待测。记录清楚哪些属于独立审查、作者自查、自动校验或尚未验证。
+Record round, object and location, issue, impact, priority, revision, evidence and status. List future team tests separately as pending. Identify independent review, self-review, automated checks and unverified work.
 
-## 各岗位能否用这套资料开工
+## Readiness by discipline
 
-| 使用者 | 从成品中抽查 |
+| Reader | Spot check |
 | --- | --- |
-| 玩家视角 | 只看目标图和提示能否理解当下目标、可选行动和后果 |
-| 策划 | 能否按模板新增一条内容，知道应同步修改哪些表和图 |
-| 程序 | 能否从初态、输入和配置复算下一状态，包括无效操作 |
-| 美术与音频 | 能否读出尺度、事件、时序、素材数量和首批样件标准 |
-| 测试 | 能否依据前置条件、操作步骤、预期值和容差明确判定通过或失败 |
-| 制作人 | 能否核算人力、成本、依赖、关键风险和可削减范围 |
+| Player | Do images and prompts convey goals, available actions and consequences? |
+| Designer | Can they add content from a template and identify affected tables and diagrams? |
+| Programmer | Can they compute the next state from inputs, initial state and configuration, including invalid actions? |
+| Art and audio | Can they identify scale, events, timing, counts and first sample standards? |
+| QA | Do prerequisites, steps, expected values and tolerances yield a definite verdict? |
+| Producer | Can they estimate staffing, cost, dependencies, risks and possible cuts? |
 
-## 交付组织与文件检查
+## Organize and verify files
 
-统一导出到 SakuraGame 仓库根目录的 `GDDs/<项目名>/交付资料/`，按需创建目录。默认只保留这个交付文件夹。临时输出、草稿和内部原始资料留在交付目录外。使用简单稳定的中文名称。按需组织以下内容。
+Export under `GDDs/<project>/交付资料/` at the SakuraGame root, creating directories as needed. Keep only this delivery folder by default. Keep temporary output, drafts and internal originals elsewhere. Use simple stable Chinese names. Include the following as appropriate.
 
-- **阅读指南**。标注项目、版本、主文件、推荐阅读顺序、修改方式、各编号含义、数据单位、假设、使用边界与未完成事项。
-- **开发计划书**。PDF 具备可点击目录、书签、页码和可定位的图表索引。附可编辑源稿，默认可离线打开的 HTML 及相对路径资源。需要时附一页操作速查和相应源稿。
-- **美术、图纸与音频**。保留原尺寸文件，区分原创设计、仅限研究的参考和待制作资产。受限或未获授权外发的参考保留在本地研究区，在阅读指南中注明来源和范围。
-- **数据与研发**。配置、字段字典、推演、内容清单、资产委托、界面流转、输入对照、任务、工时估算、里程碑、风险与验收用例可编辑。适用时提供复算方法。编号与正文一致。
-- **审查**。保留评审和复查记录，避免把已退回的旧版整书放入交付目录。
+- **Reading guide**. Identify project, version, main file, reading order, editing, IDs, units, assumptions, usage limits and outstanding work.
+- **Game design document**. Provide a PDF with clickable contents, bookmarks, pagination and a navigable figure and table index. Attach editable sources, by default offline HTML with relative assets. Add a one-page control guide and source if needed.
+- **Art, drawings and audio**. Keep original sizes. Distinguish original designs, research-only references and planned assets. Keep restricted references in local research and describe sources and permitted use in the guide.
+- **Data and engineering**. Supply editable configuration, dictionaries, calculations, inventories, asset briefs, UI flows, input mappings, tasks, estimates, milestones, risks and tests. Include reproduction steps as needed. Match document IDs.
+- **Review**. Keep review and retest records. Exclude rejected editions of the full document.
 
-导出后渲染全部 PDF 页，逐页查看缩略图，放大检查重点图、密集表格、跨页和有疑问的页面。实际检查可点击跳转、字体、裁切、重叠、图文比例和小字可读性。用程序检查结构化文件能否解析、编号与外键、范围、公式和合计。只申明实际完成的检查。
+Render every exported PDF page, inspect all thumbnails and zoom in on key figures, dense tables, page breaks and suspect pages. Test links, fonts, cropping, overlap, proportions and small text. Programmatically check parsing, IDs, foreign keys, ranges, formulas and totals. Report only completed checks.
 
-从交付文件夹的阅读指南进入，确认主书可打开、离线资源与相对链接有效，原尺寸图纸和配置齐全。未明确要求打包时，交付主书和文件夹链接后结束，不运行打包脚本。
+Start from the reading guide and verify the main document, offline resources, relative links, full-size drawings and configuration. Without an explicit packaging request, deliver the document and folder links and stop before packaging.
 
-## 按需打包
+## Optional packaging
 
-仅在用户明确要求打包或生成 ZIP 时执行。先逐项确认交付目录只含允许交付的文件。从 SakuraGame 仓库根目录执行以下命令，将“项目名”替换为实际目录名。
+Package only on explicit request for a bundle or ZIP. Check every file for distribution eligibility. Run from the SakuraGame root, replacing ProjectName with the actual folder name.
 
 ```sh
-python3 Skills/gdd-make/scripts/package.py "GDDs/项目名/交付资料"
+python3 Skills/gdd-make/scripts/package.py "GDDs/ProjectName/交付资料"
 ```
 
-脚本默认输出 `GDDs/项目名/项目名_开发资料.zip`，也可用第二个参数指定交付目录外的 ZIP 路径。脚本在压缩包内生成 SHA-256 清单，重新读取各项验证内容，不改动源目录。确认目标为本项目需要更新的旧交付包时才加 `--replace`。脚本不判断文件内容是否齐全、适合对外交付或排版正确。
+The default output is `GDDs/ProjectName/ProjectName_开发资料.zip`. An optional second argument specifies a ZIP outside the delivery directory. The script adds a SHA-256 manifest and rereads entries for verification, leaving sources intact. Use `--replace` only for a confirmed obsolete bundle of this project. The script cannot judge completeness, suitability for distribution or layout.
 
-将新生成的 ZIP 解压到临时目录，复核主书、离线资源、相对链接、图纸和配置。保留原交付文件夹，交付时附上已验证的 ZIP 链接。
+Extract the new ZIP in a temporary directory and verify the main document, offline resources, relative links, drawings and configuration. Retain the delivery folder and include the verified ZIP link.

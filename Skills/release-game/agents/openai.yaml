@@ -1,0 +1,3 @@
+interface:
+  display_name: "Package a Game Release"
+  short_description: "Build a local release for mobile, desktop, or Bilibili Toy"

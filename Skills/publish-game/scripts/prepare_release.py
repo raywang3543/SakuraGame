@@ -27,11 +27,11 @@ def read_plan_metadata(path):
     for field, source in (('title', 'title'), ('description', 'originalDescription')):
         value = manifest.get(source)
         if not isinstance(value, str) or not value.strip():
-            raise ValueError(f'{path} 中的 {source} 必须是非空字符串。')
+            raise ValueError(f'Field {source} in {path} must be a nonempty string.')
         metadata[field] = value.strip()
     dimension = manifest.get('dimension')
     if dimension not in GAME_TYPES:
-        raise ValueError(f'{path} 中的 dimension 必须为 2d 或 3d。')
+        raise ValueError(f'The dimension in {path} must be 2d or 3d.')
     metadata['type'] = dimension
     if 'mainBgm' in manifest:
         validate_main_bgm(manifest['mainBgm'])
@@ -41,12 +41,12 @@ def read_plan_metadata(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('slug', help='本次发布的游戏 URL 子目录')
-    parser.add_argument('--game-id', required=True, type=uuid.UUID, help='本次发布的新 UUID')
-    parser.add_argument('--workspace', type=Path, default=Path.cwd(), help='工作区路径，默认为当前目录')
+    parser.add_argument('slug', help='Game URL subdirectory for this release')
+    parser.add_argument('--game-id', required=True, type=uuid.UUID, help='New UUID for this release')
+    parser.add_argument('--workspace', type=Path, default=Path.cwd(), help='Workspace path (defaults to the current directory)')
     args = parser.parse_args()
     if not is_game_slug(args.slug):
-        parser.error('游戏目录名须以小写字母开头，只含小写字母、数字或连字符，并避开保留路径 icons。')
+        parser.error('Start the game directory name with a lowercase letter. Use only lowercase letters, digits, and hyphens. The name icons is reserved.')
 
     workspace = args.workspace.resolve()
     project = workspace / 'project'
@@ -66,9 +66,9 @@ def main():
                 metadata['framework'] = 'flame' if metadata['type'] == '2d' else 'flutter_scene'
             write_atomic(record, json_bytes(metadata))
     except (OSError, ValueError, RuntimeError) as error:
-        print(f'发布信息创建失败：{error}', file=sys.stderr)
+        print(f'Failed to create release metadata: {error}', file=sys.stderr)
         return 1
-    print(f'已创建发布记录：{record}')
+    print(f'Created release record: {record}')
     return 0
 
 

@@ -1,55 +1,55 @@
-# 修改已有游戏计划
+# Edit an existing game plan
 
-## 选择修改范围
+## Choose the scope
 
-用户只说「帮我修改当前游戏」等笼统请求时，问「你想修改当前游戏的哪些方面？」并标注「可多选，至少选一项」。按下表顺序展示全部选项。表单能一次提交多项并接收「其他」的手填内容时，使用多选控件。否则在聊天里按编号列出选项，允许一次回复多个编号或名称，也可以同时填写其他想改的内容，例如「1、4，其他：增加触屏操作」。
+For broad requests such as “Help me change the current game,” ask “Which aspects of the current game would you like to change?” Add “Select one or more.” For Chinese use the scope question and labels in [zh-CN.json](zh-CN.json). Show all options in the order below. Use a multi-select form if it supports multiple choices and an Other field together. Otherwise number the options in chat. Accept several numbers or names plus text, such as “1, 4, and add touch controls.”
 
-| 编号 | 选项 | 确认具体修改后优先核对 |
+| No. | Option | Check first after confirming details |
 | --- | --- | --- |
-| 1 | 美术 | 美术方向、场景、角色或 UI，查看 `art-plan.md` 与有关参考。 |
-| 2 | 数值 | 难度、平衡、参数与关卡数据，查看 `game-design.md` 和已有的 `config-plan.md`。 |
-| 3 | 玩法设计 | 规则、操作、关卡目标与核心循环，查看 `game-design.md` 及相关实现和验收计划。 |
-| 4 | 音乐 | 配乐、使用场景或播放规则，查看 `audio-plan.md` 的对应条目。 |
-| 5 | 其他（手动输入） | 根据用户填写的内容定位计划文档。 |
+| 1 | Art | Direction, scenes, characters, or UI in `art-plan.md` and relevant references. |
+| 2 | Balance | Difficulty, balance, parameters, and level data in `game-design.md` and existing `config-plan.md`. |
+| 3 | Gameplay design | Rules, controls, level objectives, and core loop in `game-design.md` and corresponding implementation and acceptance plans. |
+| 4 | Music | Music, scenes, or playback rules in `audio-plan.md`. |
+| 5 | Other (manual entry) | Locate plan documents from the description. |
 
-范围选择只用于收集本次修改的意图。带入用户已经提供的具体要求，一次补问所选范围中仍缺的目标。只答「其他」时，请用户描述想改什么。若最后落实为修改一项已有问卷答案，按下文的单项规则处理。其他局部修改以当前计划为基线，按实际依赖更新受影响的段落及相关验收项，最后统一[核对并交付](#核对并交付)。原计划缺失时，说明缺口，请用户指定可用的计划或明确要求新建。
+Use scope selection only to establish intent. Carry forward specific requests and ask together for missing goals across selected areas. For Other alone, ask for a description. Follow the single-answer rules below where appropriate. Otherwise update affected sections and checks based on existing plans and actual dependencies, then [verify and deliver](#verify-and-deliver). If no plan exists, explain the gap and ask for a usable plan or an explicit request to create one.
 
-## 确认是哪一项
+## Identify the question
 
-读取 `project/plans/manifest.json`，用[问卷题干](intake.md)定位用户指定的题号、题名、字段或自然语言描述。例如「把游戏改成竖屏」对应第 7 题。按该题的[答案归一规则](intake.md#手动答案处理)和[选项表](options.json)解析新答案，已有答案作为修改基线。「加上触屏」是在旧的 `inputMethods` 上追加，「只留触屏」是替换整项。
+Read `project/plans/manifest.json`. Locate the question by number, name, field, or natural-language description using the [questionnaire](intake.md). “Switch to portrait” maps to question 7. Use the [normalization rules](intake.md#handle-manual-answers) and [options](options.json) to parse the new answer relative to the current one. “Add touch” appends to `inputMethods`. “Keep only touch” replaces the selection.
 
-题目、新答案有歧义，或新答案与另一项已确认的需求冲突时，只询问解决当前修改所需的信息。原计划缺失、清单不可读或没有足够信息判断旧答案时，指出具体缺口，由用户指定可用的计划或明确要求新建。采用完整问卷前以用户明确的完整策划需求为准。
+Ask only what is needed to resolve an ambiguous question, new answer, or conflict with another approved requirement. If the plan is missing, manifest unreadable, or old answer unclear, identify the gap and ask for a usable plan or explicit creation request. Reserve the full questionnaire for explicit full planning requests.
 
-## 确认影响并修改
+## Assess impact and edit
 
-先比较新旧答案，包括该题的备注和选择来源。基础插件清单已齐全、答案相同且无其他变动时直接告知用户。新答案有变化时生成最小差异，更新清单中的对应字段，以及因该答案失效的约束、假设和派生字段。预设选项变化时检查旧备注是否仍适用。只改游戏显示名时沿用 `projectSlug`。
+Compare answers including notes and selection sources. If mandatory plugins are present, the answer matches, and nothing else changes, tell the user directly. Otherwise minimize changes to affected manifest fields and invalidated constraints, assumptions, and derived fields. Check whether preset notes still apply. Keep `projectSlug` when changing only the display name.
 
-下表用于查找可能受影响的章节。顺着实际引用和功能编号核对现有内容，只修改体现旧答案或依赖旧答案的段落。另一问卷项的答案依然以用户的确认为准。
+Use this table to locate likely impacts. Trace actual references and feature IDs and change only passages reflecting or depending on the prior answer. Preserve user approvals for other questions.
 
-| 问卷项 | 清单之外优先核对的内容 |
+| Question | Check beyond the manifest |
 | --- | --- |
-| 1 游戏名 | 策划及其余计划中实际用于展示的游戏名。 |
-| 2 游戏简介 | 概念、简介、玩法摘要。若动作、目标或规则改变，再核对核心循环、实现、验收及对应专项。 |
-| 3 2D / 3D | 引擎宿主、镜头、空间操作、美术资产规格、开发和验收。转 3D 时按[条件题](intake.md#3d-条件题)补齐答案，确认转 2D 后移除两个条件字段、GameXR 选包和 XR 专属计划。 |
-| 3A 显示与沉浸模式 | 「增加」保留原模式，「只留」替换原模式。新增 XR 模式时只补问缺失的 3B 答案，删除模式同步删除对应交互。取消最后一种 XR 时移除 `xrInputs`、GameXR 选包及 XR 专属设计和验收。保留至少一种显示模式。 |
-| 3B 空间交互 | 核对所改模式的设备能力、控制映射、空间反馈、不可用时的处理与真机验收。保留其他模式和第 9 题的答案。 |
-| 4 主要玩法类型 | 玩法路由、核心循环、难度、功能与验收。按实际变化核对配置、AI、插件和资源。 |
-| 5 主要美术风格 | 美术方向、参考依据、材质与资产制作规格，以及相关视觉验收。 |
-| 6 主要题材 | 概念、世界设定、美术与参考。题材影响场景事件、资源或声音时，核对对应条目。 |
-| 7 横屏 / 竖屏 | 取景、HUD、安全区、输入布局、响应式规则与设备验收。 |
-| 8 单机 / 局域网 | `network`、房间与断线流程、网络插件、接入步骤与多人验收。转为单机时清理仅适用联机的规则和清单字段。 |
-| 9 输入方式 | 按新选择增删[界面操作映射](plan-contract.md#界面操作映射)的输入列，逐项核对控制映射、操作说明、输入接入和硬验收。核对必选插件并同步选包、用途或依赖变化。 |
+| 1 Title | Displayed game name across design and other plans. |
+| 2 Description | Concept, introduction, and gameplay summary. For changes to actions, goals, or rules, check the loop, implementation, acceptance, and relevant supplementary plans. |
+| 3 2D / 3D | Engine host, camera, spatial controls, art specs, development, and review. For 3D complete the [conditional questions](intake.md#conditional-3d-questions). After confirming 2D, remove both conditional fields, GameXR, and XR-only planning. |
+| 3A Display and immersion | “Add” retains current modes. “Keep only” replaces them. Ask only for missing 3B selections for new XR modes. Remove interactions with deleted modes. Removing the last XR mode removes `xrInputs`, GameXR, XR designs, and checks. Keep at least one display mode. |
+| 3B Spatial interactions | Check device capabilities, mapping, spatial feedback, fallback, and on-device tests for the changed mode. Preserve other modes and question 9. |
+| 4 Genre | Gameplay approach, loop, difficulty, features, and tests. Check configuration, AI, plugins, and assets according to impact. |
+| 5 Art style | Direction, references, materials, production specifications, and related visual checks. |
+| 6 Theme | Concept, world, art, and references. Check affected events, assets, and sound. |
+| 7 Landscape / portrait | Framing, HUD, safe areas, control layout, responsive behavior, and device tests. |
+| 8 Single-player / LAN | `network`, rooms and disconnection, network plugins, integration, and multiplayer checks. Remove online-only rules and fields for single-player. |
+| 9 Inputs | Update [control mapping](plan-contract.md#ui-control-mappings) columns for selected inputs. Check bindings, instructions, integration, and required tests individually. Verify mandatory plugins and update selections, purposes, or dependencies. |
 
-修改维度、画风、镜头或物体动作时，按 [2D 像素游戏的精灵堆叠规则](art-references.md#2d-像素游戏的精灵堆叠)复核受影响的素材，同步调整 `asset-scope.art`、资产表、接入与验收项。
+For changes to dimension, art style, camera, or object movement, reassess assets under [2D pixel art stacking rules](art-references.md#sprite-stacking-in-2d-pixel-art-games). Update `asset-scope.art`, the asset table, integration, and tests together.
 
-每次修改先核对[基础插件强制要求](plugins.md#基础插件强制要求)，发现缺项须补齐并同步验收要求。其他插件按[选包规则](plugins.md)只核对受影响的插件及其本地依赖。需要核实美术、音频、配置、AI 或验收约束时，按[产物契约](plan-contract.md)查阅对应专项规则。
+Always check [mandatory plugins](plugins.md#mandatory-plugins) first. Fill gaps and synchronize acceptance criteria. For others check only affected packages and local dependencies under the [selection rules](plugins.md). Consult the [deliverable contract](plan-contract.md) for relevant art, audio, configuration, AI, or review constraints.
 
-重做游戏时，仅在修改涉及美术资产时执行[新版效果图生成与清理](art-references.md#重做游戏时更新效果图)，否则沿用已有参考。日常单项修改可沿用已有参考。旧图失效时在索引注明适用的旧方案，更新当前引用并保留原图。用户明确要求更新效果图时，按[效果图流程](art-references.md#生成策划效果图)重新生成受影响的场景画面。
+For remakes, [regenerate and clean up concept art](art-references.md#update-concept-art-for-a-remake) only if art assets change. Otherwise reuse references. Routine single changes may also reuse references. Mark obsolete images with the previous design in the index, update current links, and retain originals. On explicit request [regenerate affected scenes](art-references.md#generate-concept-art).
 
-## 核对并交付
+## Verify and deliver
 
-若本次修改增删了界面操作或改变了操作路径，同步更新受影响的映射行和验收步骤，按[界面操作映射](plan-contract.md#界面操作映射)核对普通界面的每种输入和各 XR 模式的交互组合。
+When actions are added, removed, or changed, update corresponding mappings and test steps. Check each standard input and XR combination against [UI control mappings](plan-contract.md#ui-control-mappings).
 
-范围限于 `project/plans/` 内受影响的计划文档、参考说明、效果图及裁图。保留与修改无关的手工内容、功能编号和文件名。允许因本次修改新增或停用必需的专项计划，按[文件交付规则](plan-contract.md#文件交付)同步交接范围及引用。其余已有计划缺项仅在影响本次改动时处理。
+Limit work to affected plans, reference notes, concept art, and crops in `project/plans/`. Preserve unrelated manual content, feature IDs, and filenames. Add or retire necessary supplementary plans, updating handoff scope and links under [file delivery](plan-contract.md#file-delivery). Address other plan gaps only when relevant to this change.
 
-检查实际写入的文件和段落、变更字段、受影响的标识与链接，以及相关验收项。交付时报告落实的修改、实际修改的文件和本次变更产生的待办。改动涉及已有问卷答案时，列出题目与新答案。完成后结束本次调用。
+Verify actual files and sections written, changed fields, impacted IDs and links, and related acceptance checks. Report changes made, files edited, and resulting open items. For changed questionnaire answers include questions and new answers. End the invocation here.

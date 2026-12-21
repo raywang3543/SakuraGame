@@ -1,52 +1,52 @@
-# 问卷题干与答案归一
+# Questionnaire and answer normalization
 
-逐字使用「固定题干」一栏的原文。使用对话表单时，将原文用作题目标题，选项及补充说明单独呈现。
+Use the fixed question wording verbatim in the user's language. For English, use the table below. For Chinese, use the questions, option labels, recommendations, and selection instructions in [zh-CN.json](zh-CN.json). For other languages, translate the prompts faithfully. In forms use the question alone as the title. Show options and explanations separately.
 
-- 每题给出一个明确标注「推荐」的选项。根据用户已提供的信息和先前答案推荐，信息不足时给一个便于起步的建议。用户选择后才将推荐项记为答案。
-- 游戏名和简介各提供一条可直接采用的推荐文本，再列「其他（手动输入）」。推荐文本根据已有线索起草，用户也可直接提交自己的文字。
-- 单选和多选题从 [选项表](options.json) 列出当前字段的全部选项。第 3B 题按下方模式限制列出适用项。该字段有「交给 Agent 决定」时也一并列出。把推荐项放在首位，其余按选项表顺序列出，提供「其他（手动输入）」入口。第 4–6 题用这个入口接收「自定义」选项的描述，同一题只展示一个手填入口。多选题标注可以选多项。
-- 表单自带「其他」入口时使用该入口。若表单无法一次显示完整选项，或无法接收该题需要的多选或手动输入，就在对话中完整编号列出，允许用户回复编号或直接填写。
+- Mark one option “Recommended” for every question. Base it on the user's information and prior answers. With little context, suggest an accessible starting point. Record it only if selected.
+- Offer one ready-to-use recommendation each for title and description based on available clues, followed by “Other (manual entry).” Accept the user's own text directly.
+- List all single- and multiple-choice options for the field from the [options table](options.json). Limit 3B by mode as below. Include “Let the agent decide” where available. Put the recommendation first and keep the remaining options in table order. Offer “Other (manual entry).” For questions 4–6, use this one field for Custom descriptions. Mark multiple-select questions clearly.
+- Use the form's built-in Other field if present. If it cannot show all choices together or support required multiple selections or text input, number every option in chat and accept numbers or direct answers.
 
-| 顺序 | 固定题干 | 答题方式 | 清单字段 | 规则 |
+| Order | Fixed question | Response | Manifest field | Rules |
 |---|---|---|---|---|
-| 1 | 游戏叫什么名字？ | 推荐文本或手动输入 | `title` | 非空，显示名可以使用中文。 |
-| 2 | 用一句或几句话介绍游戏。 | 推荐文本或手动输入 | `originalDescription` | 保留用户确认的文本，之后提炼玩家动作、目标和玩法如何持续或收束。 |
-| 3 | 游戏采用 2D 还是 3D？ | 单选 | `dimension` | 2.5D 等描述需要落实到选用的引擎维度，可保留为备注。 |
-| 3A | 游戏需要支持哪些显示与沉浸模式？ | 多选，至少选一项 | `displayModes` | 仅 3D。无其他偏好时推荐普通 3D。 |
-| 3B | 各 XR 模式需要支持哪些空间交互方式？ | 每种 XR 模式多选，至少选一项 | `xrInputs` | 仅选择 XR 时，按模式记录。 |
-| 4 | 游戏的主要玩法类型是什么？ | 单选 | `genre`、`genreNotes` | 选预设类型时，子类型和混合机制记入备注。选「自定义」时，`genre` 填 `custom`，`genreNotes` 保存用户原文。 |
-| 5 | 游戏采用哪种主要美术风格？ | 单选 | `artStyle`、`artStyleNotes` | 补充笔触、年代或混合风格记入备注。 |
-| 6 | 游戏的主要题材是什么？ | 单选 | `theme`、`themeNotes` | 场景、世界设定和叙事细节记入备注。 |
-| 7 | 游戏采用横屏还是竖屏？ | 单选 | `orientation` | 横屏／竖屏描述设备方向，镜头由策划决定。 |
-| 8 | 游戏采用单机还是局域网联机？ | 单选 | `playMode` | |
-| 9 | 游戏需要支持哪些输入方式？ | 多选，至少选一项 | `inputMethods` | 按下方规则收集并保存。 |
+| 1 | What is the game called? | Suggested or custom text | `title` | Required. Chinese display names are allowed. |
+| 2 | Describe the game in one or a few sentences. | Suggested or custom text | `originalDescription` | Preserve the approved wording. Derive actions, goals, and how play continues or ends afterward. |
+| 3 | Is the game 2D or 3D? | Single choice | `dimension` | Map descriptions such as 2.5D to the actual engine dimension. Keep the description in notes if useful. |
+| 3A | Which display and immersive modes should the game support? | Select one or more | `displayModes` | 3D only. Recommend standard 3D absent other preferences. |
+| 3B | Which spatial interactions should each XR mode support? | Select one or more per XR mode | `xrInputs` | Only for selected XR modes. Record separately by mode. |
+| 4 | What is the main gameplay genre? | Single choice | `genre`, `genreNotes` | For presets, note subgenres and hybrid mechanics. For Custom, set `genre` to `custom` and preserve the original text in `genreNotes`. |
+| 5 | What is the main art style? | Single choice | `artStyle`, `artStyleNotes` | Note brushwork, era, and blended styles. |
+| 6 | What is the main theme? | Single choice | `theme`, `themeNotes` | Note scenes, worldbuilding, and narrative details. |
+| 7 | Should the game use landscape or portrait orientation? | Single choice | `orientation` | This describes device orientation. Choose the camera during design. |
+| 8 | Is the game single-player or LAN multiplayer? | Single choice | `playMode` | |
+| 9 | Which input methods should the game support? | Select one or more | `inputMethods` | Collect and save as described below. |
 
-## 3D 条件题
+## Conditional 3D questions
 
-- 2D 跳到第 4 题。3D 在 3A 列全[选项表](options.json)中的五种模式，允许普通 3D 与多个 XR 模式共存。只选普通 3D 时跳过 3B。只选 XR 时保留普通页面供进入、重试和退出，完整的普通 3D 玩法仅在选中时交付。已有明确答案直接带入，单说「VR」且设备不明时先区分手机分屏与 WebXR 头显。
-- 3B 按每个已选 XR 模式列出空间交互，可一次回复多组，如「手机双目用转头和凝视，WebXR VR 用转头和控制器」。手机双目只提供头部转动、凝视交互。WebXR 列全五项，提示控制器、手势及位置追踪取决于设备、浏览器和授权。结合[插件能力](../../../Books/packages/GameXR.md)补齐影响方案的目标设备信息。手填不兼容组合时按[手动答案处理](#手动答案处理)确认取舍。
-- 两题均按实际展示的编号、中文名称或 ID 接收多选，去重后按[清单契约](plan-contract.md#manifestjson)保存。表单无法多选时在聊天中列出编号。区分 XR 控制器与 Web 标准手柄，头部转动和位置追踪可用于驱动视角，不要求单独承担确认、取消等操作。
+- For 2D, skip to question 4. For 3D, list all five [modes](options.json) in 3A. Standard 3D and multiple XR modes may coexist. Skip 3B for standard 3D alone. XR-only games retain a standard page for entry, retry, and exit. Deliver full standard 3D gameplay only if selected. Reuse explicit answers. For unspecified VR devices, distinguish split-screen mobile from WebXR headsets first.
+- In 3B, list spatial interactions per selected mode. Accept grouped replies such as “Head rotation and gaze on mobile, head rotation and controllers in WebXR VR.” Mobile stereo supports only rotation and gaze. List all five for WebXR and explain that controllers, hand and position tracking depend on hardware, browser, and permissions. Consult [plugin capabilities](../../../Books/packages/GameXR.md) and obtain device details that affect the design. For incompatible combinations, [confirm tradeoffs](#handle-manual-answers).
+- Accept multiple displayed numbers, localized names, or IDs for both questions. Deduplicate and save under the [manifest contract](plan-contract.md#manifestjson). Number choices in chat when forms lack multiple selection. Distinguish XR controllers from standard web gamepads. Rotation and position tracking may drive the camera without independently handling confirm or cancel.
 
-## 输入方式多选
+## Select multiple input methods
 
-在题目说明中告知用户，每种选中的输入方式都将独立支持普通界面的全部操作，包括本作提供的菜单、设置和弹窗。XR 项目沿用第 9 题，已答时只补问目标设备上进入、授权、重试和退出的操作缺口。仅用于启动会话或授权的设备动作单列在对应模式的入口说明中。例如手机轻点授权不自动把触屏加入 `inputMethods`。进入 XR 后按 3B 的组合设计。
+Explain that each selected method will independently support every standard UI action, including menus, settings, and dialogs. Keep question 9 for XR. If answered, ask only about gaps in entry, authorization, retry, or exit on target devices. List actions used solely to launch or authorize a session under the mode's entry notes. A phone tap to authorize does not automatically add touch to `inputMethods`. Inside XR, design for the combinations in 3B.
 
-问第 9 题时，附上「可多选，至少选一项」。从选项表列全键盘、鼠标／指针、触屏、Web 标准手柄，并提供「其他（手动输入）」。表单支持一次提交多个选项时，使用多选控件。表单只支持单选时，直接在聊天里用编号列出选项，并提示可以一次回复多个编号（例如 `1、3`）或直接填写多个输入方式（例如「键盘、触屏」）。
+Add “Select one or more” to question 9. Include keyboard, mouse/pointer, touchscreen, standard web gamepad, and Other (manual entry). Use multiple selection when supported. Otherwise number choices in chat and allow multiple numbers (e.g. `1, 3`) or names (e.g. “keyboard, touchscreen”) together.
 
-按实际展示的编号解析选择，也接受中文标签、ID 和「键鼠」等组合说法。把所有选中的输入方式转成去重后的 ID 数组，写入 `inputMethods`。例如，「键鼠、触屏」保存为 `["keyboard", "pointer", "touch"]`。只选一项时也保存为数组。
+Interpret the displayed numbers. Accept localized labels, IDs, and combined phrases like “keyboard and mouse.” Store unique IDs in `inputMethods` as an array even for one selection. “Keyboard, mouse, and touch” becomes `["keyboard", "pointer", "touch"]`.
 
-## 手动答案处理
+## Handle manual answers
 
-第 1、2 题按表中的文本规则接收答案。第 3–9 题接受所展示的编号、中文标签、ID 或手填描述，包括用户在提问前已给出的信息。
+Apply the table's text rules to 1 and 2. For 3–9 accept displayed numbers, localized labels, IDs, or free text, including information given before the question.
 
-第 4–6 题统一按答案内容归一。先匹配展示的编号或选项表中的完整标签、ID，手填“像素”和点选“像素”都保存为 `pixel`。明确选择预设项并另附说明时，保留该 ID，把补充内容记入备注。对明确的非预设描述保存 `custom`，并把用户原文记入该题对应的 Notes。只选「自定义」且已有简报里也没有具体描述时，直接询问想要的内容。
+Normalize 4–6 by content. Match displayed numbers, full labels, or IDs first. Selecting or typing “Pixel art” both yield `pixel`. Keep explicit preset IDs and put extra details in notes. For a clear nonpreset answer use `custom` and save the user's original text in the corresponding Notes field. If only Custom is selected and the brief lacks detail, ask what they want.
 
-其余答案按以下规则处理。
+Handle other answers as follows.
 
-- **能归类**。按本题单选或多选规则保存对应 ID，保留用户补充的细节。
-- **含义不清或内容为空**。利用已有信息补足细节并把推断记入 `assumptions`。若不同理解会改变方案，直接追问当前缺少的信息。
-- **需求明确且当前方案无法满足**。保留用户原话和多选答案中已支持的部分。说明哪一项无法满足、具体限制和可行选项，当场问用户如何取舍，再按答复处理受影响的部分。用户可以选择替代方案，或明确把原需求留作待办。对任何题目和简报中已识别的冲突都按此处理。
+- **Recognizable.** Save the matching ID or IDs according to the question's selection rules. Retain extra details.
+- **Unclear or empty.** Use existing information and record inferences in `assumptions`. If different interpretations change the plan, ask directly for missing details.
+- **Clear but unsupported.** Preserve the user's words and any supported selections. Immediately explain what cannot be met, why, and feasible alternatives. Ask the user to choose, then update affected parts accordingly. They may choose an alternative or explicitly defer the original need. Handle conflicts in any question or brief this way.
 
-用户选择「交给 Agent 决定」时，由 Agent 确定具体画风或题材，并将最终选项 ID 填入 `artStyle` 或 `theme`。如需记录选择来源，可在对应的 `artStyleSelection` 或 `themeSelection` 中填写 `auto`。
+For “Let the agent decide,” choose the final style or theme ID and write it to `artStyle` or `theme`. Optionally record the source in `artStyleSelection` or `themeSelection` as `auto`.
 
-从资料归纳 `gameplaySummary` 和 `camera`。局域网方案结合[选包规则](plugins.md#选包规则)确定人数、合作或对战、建房加入、中途加入、断线恢复、房主退出、传输和同步方式。没有答案就根据玩法和包能力给出首版规则，并列为假设。Web 下的鼠标输入和手柄、触屏布局写入开发方案与验收，不增加平台和玩法问卷。
+Derive `gameplaySummary` and `camera` from the materials. For LAN, follow [package selection](plugins.md#package-selection) to define player count, cooperation or competition, hosting, joining, late entry, reconnection, host exit, transport, and synchronization. Where unspecified, propose initial rules based on gameplay and package capabilities and record assumptions. Include web pointer, gamepad, and touch layouts in development and review without adding platform or gameplay questions.

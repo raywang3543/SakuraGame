@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""共享运行时层：依赖自举、路径、scoreproof 调用、音色库/编码器解析、报告工具。
+"""Shared runtime, paths, scoreproof, SoundFont and encoder discovery, and reporting.
 
-所有脚本都先经过 ensure_runtime()：
-  * 当前解释器缺依赖时，自动 re-exec 到 scripts/.venv（由 setup_env.py 创建）；
-  * 没有可用的虚拟环境时给出安装指引并退出。
+Scripts first call ensure_runtime().
+  * If dependencies are missing, restart in scripts/.venv created by setup_env.py.
+  * If no usable environment exists, print setup instructions and exit.
 
-可移植性约定：除 Python 解释器与 pip 依赖外不依赖任何本机文件或命令行程序。
-默认音色库放在技能目录 assets/soundfonts/basic/ 下（进阶库放 advanced/ 按需指定，缺失时由 setup_env.py 下载），
-WAV 由 tinysoundfont 进程内渲染，MP3 由 lameenc 进程内编码。
+Only Python and pip packages are required on the host.
+setup_env.py installs the default bank in assets/soundfonts/basic/. Optional banks use advanced/.
+tinysoundfont renders WAV and lameenc encodes MP3 in process.
 """
 from __future__ import annotations
 
@@ -34,8 +34,8 @@ DEFAULT_OUT_DIR = SKILL_DIR.parent.parent / "Tools" / "Agent" / "audio-make"
 
 ASSETS_DIR = SKILL_DIR / "assets"
 SOUNDFONT_DIR = ASSETS_DIR / "soundfonts"
-# 音色库分两级：默认库在基础版（basic），进阶库放 advanced（按显式参数/标签推断选用）。
-# 扫描顺序仍为 advanced → basic，仅用于裸名/通配兜底；默认库由 SOUNDFONT_LOCAL 指定。
+# Keep the default bank in basic and optional banks selected by argument or tags in advanced.
+# Search advanced before basic for bare names or fallback scans. SOUNDFONT_LOCAL defines the default.
 SOUNDFONT_ADVANCED_DIR = SOUNDFONT_DIR / "advanced"
 SOUNDFONT_BASIC_DIR = SOUNDFONT_DIR / "basic"
 SOUNDFONT_SEARCH_DIRS = (SOUNDFONT_ADVANCED_DIR, SOUNDFONT_BASIC_DIR)
@@ -46,7 +46,7 @@ SOUNDFONT_URL = (
 
 
 # --------------------------------------------------------------------------- #
-# 运行时自举
+# Runtime setup
 # --------------------------------------------------------------------------- #
 def log(message: str) -> None:
     print(f"[msp] {message}", file=sys.stderr, flush=True)
@@ -63,7 +63,7 @@ def modules_available() -> bool:
 
 
 def ensure_runtime() -> None:
-    """保证后续导入的第三方依赖可用，必要时切换到技能 venv。"""
+    """Ensure third-party modules are available, switching to the skill venv if needed."""
     if os.environ.get("MSP_BOOTSTRAPPED") == "1":
         if not modules_available():
             _die_missing_deps()
@@ -82,24 +82,24 @@ def ensure_runtime() -> None:
 
 def _die_missing_deps() -> None:
     sys.stderr.write(
-        "运行环境不满足要求：\n"
-        f"  * 当前解释器 {sys.version.split()[0]}（需要 >= {MIN_PYTHON[0]}.{MIN_PYTHON[1]}）\n"
-        f"  * 依赖模块：{', '.join(REQUIRED_MODULES)}\n"
-        "请先执行一次环境准备：\n"
+        "Runtime requirements not met:\n"
+        f"  * Current interpreter {sys.version.split()[0]} (requires >= {MIN_PYTHON[0]}.{MIN_PYTHON[1]})\n"
+        f"  * Dependencies: {', '.join(REQUIRED_MODULES)}\n"
+        "Set up the environment first:\n"
         f"  python3 {SCRIPTS_DIR / 'setup_env.py'}\n"
     )
     sys.exit(2)
 
 
 # --------------------------------------------------------------------------- #
-# scoreproof 调用（统一走子进程 CLI，保证与人工排查时行为一致）
+# Use the scoreproof CLI in a subprocess for consistency with manual diagnostics.
 # --------------------------------------------------------------------------- #
 def run_scoreproof(args: list[str], check: bool = True) -> subprocess.CompletedProcess:
     cmd = [sys.executable, "-m", "scoreproof", *args]
     proc = subprocess.run(cmd, capture_output=True, text=True)
     if check and proc.returncode != 0:
         detail = (proc.stderr or proc.stdout).strip()[:600]
-        raise RuntimeError(f"scoreproof {' '.join(args)} 失败（rc={proc.returncode}）：{detail}")
+        raise RuntimeError(f"scoreproof {' '.join(args)} failed (rc={proc.returncode}): {detail}")
     return proc
 
 
@@ -108,7 +108,7 @@ def run_scoreproof_json(args: list[str]) -> dict:
     text = proc.stdout.strip()
     start = text.find("{")
     if start < 0:
-        raise RuntimeError(f"scoreproof 未返回 JSON：{text[:300]!r}")
+        raise RuntimeError(f"scoreproof returned invalid JSON: {text[:300]!r}")
     return json.loads(text[start:])
 
 
@@ -117,7 +117,7 @@ def scoreproof_version() -> str:
         from importlib.metadata import version
 
         return version("scoreproof")
-    except Exception:  # pragma: no cover - 仅用于报告展示
+    except Exception:  # pragma: no cover - Reporting only
         return "unknown"
 
 
@@ -131,23 +131,23 @@ def music21_version() -> str:
 
 
 # --------------------------------------------------------------------------- #
-# 音色库（技能目录内，缺失时按需下载）
+# Local SoundFonts with on-demand download
 # --------------------------------------------------------------------------- #
 def _valid_soundfont(path: Path) -> bool:
     return path.is_file() and path.stat().st_size > 100_000
 
 
 def download_soundfont(target: Path | None = None, force: bool = False) -> Path:
-    """把 GM 音色库下载到技能目录（默认 assets/soundfonts/basic/GeneralUser-GS.sf2）。"""
+    """Download a GM SoundFont to the skill, normally assets/soundfonts/basic/GeneralUser-GS.sf2."""
     import urllib.request
 
     target = Path(target) if target else SOUNDFONT_LOCAL
     if _valid_soundfont(target) and not force:
-        log(f"音色库已存在：{target}")
+        log(f"SoundFont already exists: {target}")
         return target
 
     target.parent.mkdir(parents=True, exist_ok=True)
-    log(f"下载 GM 音色库到 {target} …")
+    log(f"Downloading GM SoundFont to {target} ...")
     tmp = target.with_suffix(target.suffix + ".part")
     req = urllib.request.Request(SOUNDFONT_URL, headers={"User-Agent": "audio-make/1.0"})
     with urllib.request.urlopen(req, timeout=300) as resp, open(tmp, "wb") as fh:
@@ -155,19 +155,19 @@ def download_soundfont(target: Path | None = None, force: bool = False) -> Path:
     with open(tmp, "rb") as fh:
         if fh.read(4) != b"RIFF":
             tmp.unlink(missing_ok=True)
-            raise SystemExit("下载的音色库不是有效 SF2（缺少 RIFF 头），已删除")
+            raise SystemExit("Downloaded SoundFont is not a valid SF2 (missing RIFF header). File removed")
     tmp.replace(target)
-    log(f"音色库就绪：{target}（{target.stat().st_size / 1e6:.1f} MB）")
+    log(f"SoundFont ready: {target} ({target.stat().st_size / 1e6:.1f} MB)")
     return target
 
 
 def find_soundfont(explicit: str | None = None) -> Path | None:
-    """按优先级解析音色库：显式参数 → MSP_SOUNDFONT → 默认库 basic/GeneralUser-GS.sf2 → 目录扫描。
+    """Resolve by argument, MSP_SOUNDFONT, basic/GeneralUser-GS.sf2, then directory scan.
 
-    默认库固定为基础版下的 GeneralUser-GS.sf2；只有显式参数、MSP_SOUNDFONT 或 manifest
-    标签推断才会选中 advanced/ 下的进阶库。裸名/通配兜底时目录扫描顺序为 advanced/ → basic/。
-    故意不找系统音色库（~/Library、/usr/share/sounds 等）：技能要在任何机器上表现一致，
-    缺音色库时由 setup_env.py 下载到技能目录。
+    Explicit arguments, MSP_SOUNDFONT or manifest tags can select advanced banks.
+    Search advanced/ before basic/ when resolving bare names or scanning.
+    Skip system banks to keep results consistent across machines.
+    Use setup_env.py to download the missing bank into the skill.
     """
     candidates: list[str] = []
     if explicit:
@@ -180,7 +180,7 @@ def find_soundfont(explicit: str | None = None) -> Path | None:
         path = Path(raw).expanduser()
         if _valid_soundfont(path):
             return path
-        # 裸文件名（无目录部分）时，按 advanced → basic 顺序在技能音色库目录下找
+        # Search advanced then basic for a bare filename.
         if path.parent == Path("."):
             for directory in SOUNDFONT_SEARCH_DIRS:
                 named = directory / path.name
@@ -196,7 +196,7 @@ def find_soundfont(explicit: str | None = None) -> Path | None:
 
 
 # --------------------------------------------------------------------------- #
-# MP3 编码器（lameenc 为主，ffmpeg 仅作回退）
+# MP3 encoding via lameenc with ffmpeg fallback
 # --------------------------------------------------------------------------- #
 def _binary_works(path: str | None) -> bool:
     if not path:
@@ -209,13 +209,13 @@ def _binary_works(path: str | None) -> bool:
 
 
 def find_ffmpeg() -> str | None:
-    """定位可用的 ffmpeg：MSP_FFMPEG → imageio-ffmpeg 自带二进制 → 系统 PATH。"""
+    """Find ffmpeg via MSP_FFMPEG, imageio-ffmpeg or PATH, in order."""
     candidates: list[str | None] = [os.environ.get("MSP_FFMPEG")]
     try:
         import imageio_ffmpeg
 
         candidates.append(imageio_ffmpeg.get_ffmpeg_exe())
-    except Exception:  # noqa: BLE001 - 没装 imageio-ffmpeg 就走系统 ffmpeg
+    except Exception:  # noqa: BLE001 - Fall back to the system ffmpeg
         pass
     candidates.append(shutil.which("ffmpeg"))
     for path in candidates:
@@ -225,16 +225,16 @@ def find_ffmpeg() -> str | None:
 
 
 def find_ffprobe() -> str | None:
-    """ffprobe 只在读取非 WAV 音频时需要；本管线只导出，不依赖它。"""
+    """Only reading non-WAV files requires ffprobe. This pipeline only exports them."""
     path = os.environ.get("MSP_FFPROBE") or shutil.which("ffprobe")
     return path if _binary_works(path) else None
 
 
 def load_pydub():
-    """导入 pydub，并屏蔽它“找不到 ffmpeg”的告警。
+    """Import pydub while suppressing its missing ffmpeg warning.
 
-    本管线默认用 lameenc 编码 MP3，pydub 只负责读 WAV / 淡出 / 取时长，
-    不需要 ffmpeg；不屏蔽的话每次运行都会多一条误导性告警。
+    By default lameenc encodes MP3 and pydub reads WAV, fades and measures duration.
+    These operations require no ffmpeg, so the warning would be misleading.
     """
     with warnings.catch_warnings():
         warnings.filterwarnings("ignore", message="Couldn't find ffmpeg", category=RuntimeWarning)
@@ -245,7 +245,7 @@ def load_pydub():
 
 
 def patch_pydub_converters() -> tuple[str | None, str | None]:
-    """把 pydub 指向真正可用的 ffmpeg/ffprobe（仅 MP3 回退路径需要）。"""
+    """Configure pydub with working ffmpeg and ffprobe for fallback MP3 encoding."""
     AudioSegment = load_pydub()
 
     ffmpeg, ffprobe = find_ffmpeg(), find_ffprobe()
@@ -257,13 +257,13 @@ def patch_pydub_converters() -> tuple[str | None, str | None]:
 
 
 # --------------------------------------------------------------------------- #
-# 报告路径：统一写成相对报告文件的路径
+# Store paths relative to the report file
 # --------------------------------------------------------------------------- #
 def relativize_paths(payload, report_dir: str | Path):
-    """把报告结构里的绝对路径改写成相对报告所在目录的路径（递归）。
+    """Recursively convert absolute paths to paths relative to the report directory.
 
-    这样把整个输出目录复制或移动到别处后，报告里的路径依然有效。
-    非路径字符串（URL、说明文字等）原样保留。
+    This preserves internal links when the output directory moves.
+    Leave URLs and descriptive strings unchanged.
     """
     base = Path(report_dir).resolve()
 
@@ -275,7 +275,7 @@ def relativize_paths(payload, report_dir: str | Path):
         if isinstance(value, str) and os.path.isabs(value):
             try:
                 return os.path.relpath(value, base)
-            except ValueError:  # 跨盘符（Windows）时无法相对化，保留绝对路径
+            except ValueError:  # Preserve absolute paths across Windows drives
                 return value
         return value
 
@@ -283,7 +283,7 @@ def relativize_paths(payload, report_dir: str | Path):
 
 
 # --------------------------------------------------------------------------- #
-# 通用小工具
+# Shared utilities
 # --------------------------------------------------------------------------- #
 def slugify(text: str, fallback: str = "score") -> str:
     cleaned = re.sub(r"[^0-9A-Za-z\u4e00-\u9fff]+", "-", str(text or "").strip().lower())
@@ -308,7 +308,7 @@ def add_out_dir_arg(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--out-dir",
         default=str(DEFAULT_OUT_DIR),
-        help="输出根目录（默认 %(default)s），每首音乐会在其下创建同名子目录",
+        help="Output root (default %(default)s). Each track gets its own named subdirectory",
     )
 
 
@@ -319,14 +319,14 @@ def ensure_out_dir(path: str | Path) -> Path:
 
 
 def ensure_music_dir(root: str | Path, slug: str) -> Path:
-    """在输出根目录下创建该曲目的子目录。"""
+    """Create a track directory under the output root."""
     out = Path(root).expanduser().resolve() / slug
     out.mkdir(parents=True, exist_ok=True)
     return out
 
 
 def emit(payload: dict, as_json: bool) -> None:
-    """统一出口：--json 时只打印 JSON，否则打印人类可读摘要。"""
+    """Print only JSON for --json, otherwise a readable summary."""
     if as_json:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:

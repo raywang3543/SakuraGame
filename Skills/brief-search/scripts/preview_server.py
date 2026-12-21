@@ -1,4 +1,4 @@
-"""本机 API Demo 预览。每个进程只管理自己的临时构建目录。"""
+"""Serve API Demo locally. Each process manages only its own temporary build."""
 
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -57,7 +57,7 @@ class PreviewHandler(SimpleHTTPRequestHandler):
 
 def serve(run, revision, port=0):
     if run.parent != BASE or not run.name.startswith('preview-') or run.is_symlink():
-        raise ValueError('预览目录无效')
+        raise ValueError('Invalid preview directory')
     web = run / 'web'
     index = web / 'index.html'
     html = index.read_text(encoding='utf-8')

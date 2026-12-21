@@ -1,146 +1,150 @@
-# 美术参考与统一视觉方向
+# Art references and visual direction
 
-## 按 Brief 选参考
+## Choose references from the brief
 
-1. **先锁定设计输入。** 在 Brief 中保留用户明确选定的 `artStyle`、`theme` 和原始描述，用 `[locked]` 标明指定项。画风或题材为 `custom` 时，从对应的 `artStyleNotes` 或 `themeNotes` 读取用户原文，用于设计简报、策划效果图提示词和统一美术方向。将画风理解为画面怎么画，题材理解为画面表现的世界与事物，再结合核心玩法、镜头和屏幕方向确定优先看清什么。用户交给 Agent 决定时，从核心动作推导媒介、氛围或题材，避开最容易套用的类型惯例，并把最终 ID 和依据记为 `[assumption]`。
-2. **读统一规范，再按需求读专项。** 定稿前读 [统一美术方向](../../../Templates/style/docs/game/references/game-stylization.md)。2D 有对应素材时查 [精灵动画](../../../Templates/style/docs/game/references/game-2d-animation.md) 或 [贴图](../../../Templates/style/docs/game/references/game-textures.md)。3D 按本文件的[模型资产规则](#3d-游戏)编写规格，运动需求可参考 [程序化动画](../../../Templates/style/docs/game/references/game-procedural-animation.md) 中适用的状态、转轴与节奏要求。
-3. **根据具体问题补查图文。** 先看用户指定的资料和当前工程已有的参考。需要解决配色、构图、角色辨识或其他具体问题时，在 [参考库索引](#参考库索引与来源) 用枚举 ID、名称和玩法关键词查相关文字及图片。选项图 `style-<artStyle>.webp` 和 `setting-<theme>.webp` 是选择器缩略图，用户指定该图或它能帮助解决当前问题时才打开。自定义项按用户原文中的关键词查询资料，跳过该项的枚举缩略图。本地效果参考按[查阅效果演示](#查阅效果演示)处理。只记录实际读到的文字和看到的画面，无法查看时标注未核实。点名作品、特殊布局、复杂物理或规则等按 [调研条件](design-workflow.md#2-定稿前按需查参考) 做定向查询。
+1. **Lock design inputs.** Preserve chosen `artStyle`, `theme` and original wording in the brief. Mark specified items `[locked]`. For `custom` style or theme use the original `artStyleNotes` or `themeNotes` in the brief, concept prompts and unified direction. Style determines rendering and theme determines the world and objects depicted. Use gameplay, camera and orientation to prioritize visibility. When delegated, infer medium, mood or theme from core actions, avoid obvious genre clichés and record the final ID and reasoning as `[assumption]`.
+2. **Read shared standards before specialist guides.** Read [unified art direction](../../../Templates/style/docs/game/references/game-stylization.md) before finalizing. For relevant 2D assets consult [sprite animation](../../../Templates/style/docs/game/references/game-2d-animation.md) or [textures](../../../Templates/style/docs/game/references/game-textures.md). Specify 3D assets per [model rules](#3d-games) here and consult [procedural animation](../../../Templates/style/docs/game/references/game-procedural-animation.md) for states, axes and timing.
+3. **Research specific visual problems.** Start with user and project references. For palette, composition, recognition or other questions search the [reference library](#reference-library-and-sources) by enum ID, name and gameplay terms. Open selector thumbnails `style-<artStyle>.webp` and `setting-<theme>.webp` only on request or when useful. Search custom choices by original keywords and skip enum thumbnails. Follow [effect demos](#consult-effect-demos) for local work. Record only observed text and visuals and mark inaccessible items unverified. Apply [research triggers](design-workflow.md#2-research-before-finalizing) for named works, special layouts, complex physics or rules.
 
-`style-3d.webp` 是通用的 3D 参考图。需要查低多边形、写实等特定画法时，根据画面和说明判断，并注明参考画法与目标画法的差异。未找到精确组合时，分别检查画法、题材和镜头可用的依据。
+`style-3d.webp` is generic. Assess low-poly, realistic and other styles from images and descriptions and explain differences from the target. Without an exact combination check style, theme and camera evidence separately.
 
-## 查阅效果演示
+## Consult effect demos
 
-新建或重做游戏时，工程准备完成后、进入策划前查阅效果演示。以 [briefs.json](../../../Templates/style/catalog/briefs/briefs.json) 所在目录为基准解析 `codePath` 和 `screenshotPath`。
+For new games or remakes consult demos after setup and before planning. Resolve `codePath` and `screenshotPath` relative to the directory containing [briefs.json](../../../Templates/style/catalog/briefs/briefs.json).
 
-- **用户指定了效果演示。** 逐一按效果键查找。中文名查 [catalog.dart](../../../Templates/style/catalog/briefs/apidemo/lib/catalog.dart) 的 `scenes` 映射，效果描述按 `description` 匹配。无法唯一匹配或入口缺失时，先在演示目录内检索源码。仍不确定时列出候选项或缺失文件，请用户澄清后进入策划。
-- **用户未指定效果演示。** 必须完整读取 `briefs.json`，结合需求和各项 `description` 匹配。重做时兼顾原规划与本次改动范围。需求不足时先读完整清单，记录待匹配项，允许进入问卷或修改范围确认，补齐需求后、写计划前完成匹配。确定无匹配时跳过截图和源码，直接继续。
+- **Specified demos.** Look up each effect key. Match Chinese names via `scenes` in [catalog.dart](../../../Templates/style/catalog/briefs/apidemo/lib/catalog.dart) and descriptions via `description`. For ambiguous matches or missing entries search demo sources first. If still uncertain list candidates or missing files and ask before planning.
+- **Unspecified demos.** Read all of `briefs.json` and match requirements against every `description`. For remakes consider original plans and requested changes. With insufficient requirements read the full list, log pending matches and proceed to questions or scope confirmation. Complete matching before writing. When no match exists skip images and code.
 
-逐项查看指定或匹配效果的描述、运行截图，从演示入口追踪并阅读相关实现。仅看描述或截图不足以确认实现。记录效果键、名称、实际查阅的源码路径、参考图和实现要点，交给策划。沿用已完成的结果，仅补查遗漏或需求变化涉及的内容。
+Inspect each selected description and runtime screenshot. Trace implementation from the demo entry and read relevant code. Descriptions and images alone cannot verify implementation. Hand off key, name, inspected paths, references and technical findings. Reuse prior findings and revisit only gaps or changes.
 
-## 生成策划效果图
+## Generate concept art
 
-从 `remake-game` 进入时，先按[重做游戏时更新效果图](#重做游戏时更新效果图)确定出图范围。以下步骤仅适用于需要出图的场景。
+From `remake-game` determine scope per [remake updates](#update-concept-art-for-a-remake). Apply these steps only to scenes needing new images.
 
-1. 在 `game-design.md` 的核心玩法和设计方向确定后、编写 `art-plan.md` 前，检查当前会话是否有可用的生图工具。结合核心玩法和已确认的画风、题材、维度、屏幕方向，按[游戏品质准则](../../../Books/品质准则.md)为每个主要场景编写提示词。写明实际游戏镜头、场景焦点、前后景层次、表面质感、光照、动作瞬间和允许显示的界面元素。
-2. 按场景分别生成多张目标游玩画面的效果图。以同类型优秀商业游戏为目标，在实际游玩画幅下逐张检查视角、焦点、风格、层次、材质、光影和信息辨识度。占位物、错误视角、多余文字、近景粗糙或风格冲突均须修正后重试。只选能指导实机制作的候选图，注明采用理由和需要在运行时验证的动态效果。
-3. 将通过检查的图片保存到 `project/plans/references/art/`，文件名可用 `gameplay-concept-<场景名>` 加实际扩展名，按场景区分。在 `references/art/index.md` 给每张效果图分别分配参考编号，标明「生成的策划效果图」，链接对应图文件并记录观察结果及采纳的视觉要点。再用各图编号在 `art-plan.md` 中按场景引用，说明它对统一美术方向或资产规格的影响。
-4. 缺少生图工具或某场景未取得可用图片时，注明原因，跳过该场景的新图登记，继续按本地参考库编写美术计划。下文的「可读效果图」仅指可打开且通过本次检查的图片。资产文件格式按[对应维度的规则](#资产文件与截图)确定。
+1. After gameplay and direction are set in `game-design.md` and before `art-plan.md`, check available image generation tools. Per [game quality standards](../../../Books/品质准则.md) write prompts for each major scene based on gameplay, style, theme, dimensions and orientation. Specify actual camera, focus, depth, surface quality, lighting, action moment and permitted UI.
+2. Generate multiple target gameplay images separately by scene. Aim for leading commercial peers. Inspect perspective, focus, style, depth, materials, lighting and readability at gameplay aspect. Correct and retry placeholders, wrong perspectives, excess text, rough foregrounds or style conflicts. Select only production-useful images and explain why and what motion needs runtime testing.
+3. Save approved images in `project/plans/references/art/` with distinct names such as `gameplay-concept-<scene>` and actual extensions. In `references/art/index.md` assign individual IDs, label generated concept art, link files and log observations and adopted details. Cite IDs by scene in `art-plan.md` and explain implications for direction or specifications.
+4. Without tools or usable images record why, skip new registration for that scene and continue with local references. Readable concept art means accessible images passing this review. Determine formats by [dimension](#asset-files-and-screenshots).
 
-## 重做游戏时更新效果图
+## Update concept art for a remake
 
-对照原作和新版规划，判断本次修改是否涉及角色、场景、道具、特效或 UI 等美术资产的新增、修改、替换或移除。只调整数值、玩法规则、操作或音频且美术资产不变时，沿用已有效果图、裁图及引用，跳过下列步骤。即使只改一项玩法规则，只要需要新增美术资产（如道具图标），也要为受影响的主要场景重新出图。
+Compare original and revised plans for added, changed, replaced or removed characters, scenes, props, effects or UI. For value, rule, input or audio changes leaving art unchanged, reuse images, crops and citations and skip these steps. Even one rule requiring new art such as an icon triggers regeneration for affected major scenes.
 
-1. 按新版 `game-design.md` 列出受资产变更影响的主要场景。对照工作副本的 `manifest.json`、`references/art/index.md`、美术计划及 `references/art/` 核对对应的效果图和裁图。未受影响的场景沿用已有参考。
-2. 按[生成策划效果图](#生成策划效果图)仅为受影响的主要场景生成新图，以新文件名保存。逐张打开，核对游戏维度、实际镜头、关键动作和界面布局。某场景未取得可用新图时，保留该场景原图及裁图，在交付中注明待补场景和原因。
-3. 将通过核对的新图登记到清单和索引，在 `art-plan.md` 对应场景直接嵌入原图。从新图截取资产表需要的局部，更新各计划中的参考编号、图片路径和制作说明。仍承担配色、造型等用途的旧图，在索引注明具体用处。
-4. 清理范围限于工作副本的 `project/plans/references/art/` 及其 `crops/`。对已替换或取消场景中停用的生成图及裁图，移除失效的索引、提示词和清单条目，再按参考编号和文件路径检索工作工程。确认没有使用方后逐文件删除。保留仍被采用的参考、来源不明的文件和用户提供的素材；原作归档位于 `Products/`，清理只作用于副本。
-5. 交付前核对清单可解析、图片链接可打开、裁图与来源对应。在规划交付中链接新版效果图，并列出已清理的文件和待补项。
+1. List affected scenes per updated `game-design.md`. Check images and crops against the working copy's `manifest.json`, `references/art/index.md`, art plan and `references/art/`. Keep references for unaffected scenes.
+2. [Generate concepts](#generate-concept-art) for affected major scenes only under new filenames. Open each and verify dimensionality, camera, action and layout. Without usable replacements keep original images and crops and report missing scenes and reasons.
+3. Register approved replacements in manifest and index. Embed originals by scene in `art-plan.md`. Crop regions for asset tables and update IDs, paths and production details throughout plans. Document continuing uses of old images such as palette or shape.
+4. Restrict cleanup to working `project/plans/references/art/` and `crops/`. For retired generated images and crops in replaced or removed scenes, remove obsolete index, prompt and manifest entries. Search the working project by ID and path before deleting each unused file. Keep active references, unknown files and user assets. Leave the original archive in `Products/` untouched.
+5. Verify manifest parsing, image links and crop provenance. Link new concepts at handoff and list removed files and outstanding work.
 
-## 统一美术方向
+## Unified art direction
 
-在 `art-plan.md` 的「统一美术方向」写一段可直接复用的英文说明，覆盖以下五项。用中文说明选择依据、参考编号，以及设备方向对安全区、裁切和 HUD 的影响。
+In Unified art direction in `art-plan.md` write a reusable English paragraph covering the five elements below. Explain rationale, IDs and orientation effects on safe areas, cropping and HUD in Chinese.
 
-| 要素 | 定稿时要明确 |
+| Element | Final decisions |
 | --- | --- |
-| 绘制媒介 | 画法和表面质感，题材通过哪些环境元素、物件或材质表现。 |
-| 轮廓语言 | 在实际游玩镜头下，玩家怎样辨认角色、障碍和关键物件。 |
-| 配色与对比 | 环境用相对克制的底色，障碍有足够辨识度，玩家角色对比更强，给危险、奖励或目标安排明确的提示色。 |
-| 光影与气氛 | 主光方向、冷暖、时间和氛围。3D 同时规划补光、环境光、雾色和色调映射，确保游戏内渲染与说明一致。 |
-| 镜头与透视 | 以本游戏视角和游玩距离确定取景，分别说明必要的素材出图视角和构图约束。 |
+| Medium | Technique, surface quality and environmental details, objects or materials conveying theme. |
+| Silhouettes | How players recognize characters, obstacles and key objects through the actual camera. |
+| Palette and contrast | Restrained environmental base, distinct obstacles, stronger player contrast and clear warning, reward or objective colors. |
+| Lighting and mood | Key direction, temperature, time and atmosphere. For 3D specify fill, ambient, fog color and tone mapping to match the intended render. |
+| Camera and perspective | Frame at actual gameplay angle and distance. Specify production angles and composition constraints separately. |
 
-在英文方向后，按[美术评分与否决条件](../../../Books/品质准则.md#美术评分与否决条件)用中文逐个列出主要场景、实际机位、参考编号及采证动作。为每个适用维度写明可观察的目标、必须保留的细节和失败表现，不适用时给出设计依据。即使没有效果图，也要能依据文字和本地参考检查实机画面。区分必须实现的效果和仅供参考的构图，禁止用概念图代替实机验证。例如雨夜送餐时，车灯扫过湿路面，反光不能淹没路缘和行人轮廓，刹车时车身先前倾再缓慢回正。
+After the English direction, list major scenes, actual angles, reference IDs and capture actions in Chinese per [art scores and disqualifiers](../../../Books/品质准则.md#美术评分与否决条件). Define visible goals, required details and failures per dimension. Justify exclusions. Ensure text and local references support inspection even without concepts. Separate required effects from illustrative framing. Always verify in-game. For a night delivery in rain, for example, headlights sweep wet pavement without hiding curbs or pedestrians and braking pitches the body forward before gradual recovery.
 
-生成图像素材时，按「素材用途和清晰轮廓＋同一段英文方向＋该素材的构图、背景与输出规格」组织提示词并注明参考编号。根据目标游玩画面确定可验收条件，例如像素平台游戏要在霓虹背景中一眼看清角色与落脚边缘。需要新制的正式素材列入资产表和制作批次。
+Combine asset purpose and silhouette, identical English direction, then composition, background and output requirements in image prompts. Cite reference IDs. Derive criteria from gameplay, such as instantly visible characters and landing edges against neon in a pixel platformer. Include new production assets in tables and batches.
 
-## 留档与引用
+## Documentation and citations
 
-在 `references/art/index.md` 给每份实际采用的图片和文字资料各列一项，分配稳定 ID，例如 `ART-REF-01`。每项记录类型（图片、文字规范或案例设计）、来源、原始位置、查阅状态、观察或文字要点、采纳的规则及其使用位置，以及适用的许可或复用限制。图片写实际看到的画面特征，文字资料写查阅的章节标题或锚点，并概括采用的要点。需要详细说明时，索引链接到计划内的单项说明。
+Give each adopted image or text a stable ID such as `ART-REF-01` in `references/art/index.md`. Record type (image, written standard or case study), source, original location, inspection status, findings, adopted rules, use sites and licensing or reuse limits. Describe observed visual features or cite section headings or anchors and summarize applied guidance. Link detailed notes within the plan as needed.
 
-库内原件保留在 `Templates/style/`，索引写原件的仓库相对路径。只登记支持本项目决策的资料，逐项说明用途。计划需要后续取得的文件继续记为待办。
+Leave originals in `Templates/style/` and cite repository-relative paths in the index. Register only sources informing decisions and explain each use. Keep future acquisitions pending.
 
-`manifest.json` 的参考条目沿用同一 ID。仓库内参考资料的 `path` 指向计划内的 `references/art/index.md` 或单项说明，生成的策划效果图直接指向计划内的图文件，用 `"kind": "concept-art"` 标记，`purpose` 写明具体用途。`art-plan.md` 的视觉说明和素材行引用对应的图片和文字 ID。若没有采用参考，保留 `references/art/`，并在美术计划解释依据来自哪些已确认的需求或设计假设。
+Reuse IDs in `manifest.json`. For repository sources set `path` to the plan's `references/art/index.md` or a dedicated note. For generated concepts point directly to plan images, set `"kind": "concept-art"` and specify `purpose`. Cite image and text IDs in `art-plan.md` descriptions and rows. Without references retain `references/art/` and explain confirmed requirements or assumptions in the art plan.
 
-## 资产文件与截图
+## Asset files and screenshots
 
-根据问卷确认并写入清单的 `dimension` 选择下面对应的规则。
+Select rules by the confirmed manifest `dimension`.
 
-### 2D 游戏
+### 2D games
 
-逐项确定运行时文件和制作方式。用户明确指定的格式或方式优先，单项指定优先于项目通则。直接复用的素材沿用原格式，在规格中单独写一段「沿用已有：`来源路径`」。`references/…` 相对于计划目录，其他相对路径从工作区根解析。填写可读取的源文件，若源文件位于即将替换的插件目录，先把它保存在计划的 `references/art/` 下再引用。用户要求转换时填写目标格式。
+Determine file and method per asset. Prioritize explicit user choices and specific exceptions over general defaults. Preserve formats for direct reuse and add a separate “Reuse existing `source-path`” note. Resolve `references/…` against plans and other relative paths against workspace root. Cite readable files. Before replacing plugins save referenced sources from them under `references/art/`. Specify target formats for requested conversions.
 
-2D 像素游戏先按[精灵堆叠规则](#2d-像素游戏的精灵堆叠)选定制作方式。其余新制的角色、道具、场景分层、瓦片、图标、界面装饰和动画图像默认交付 `.png`（`PNG`）。普通图像和堆叠的俯视原图按场景选择制作方式：
+For pixel games select methods per [sprite stacking](#sprite-stacking-in-2d-pixel-art-games) first. Default remaining new characters, props, scene layers, tiles, icons, UI decorations and animation images to `.png` (`PNG`). Choose methods per scene for ordinary images and stack inputs.
 
-- 有可用生图工具和可读的策划效果图时，按效果图规划生图制作。需要新制的图像从已登记的原图截取对应区域，存入 `references/art/crops/`，在「优先级与规格」中嵌入截图并注明参考编号。元素或状态不可见时，可截取近似元素并说明参考范围，补全缺失规格。
-- 缺少生图工具或未取得可读效果图时，默认由实现阶段调用 [svg-make](../../svg-make/SKILL.md)。有原图时沿用上述裁图规则，没有时依据统一美术方向、文字规格和本地参考创作。在「优先级与规格」写明制作方式、SVG 源文件相对路径、图层或部件、导出尺寸、透明区域和实际显示尺寸。制作时把源稿和预览放在 `Tools/Agent/svg-make/<资产名>/`，例如 `runner.svg` 导出为 `runner.png`。工程的 `project/arts/` 只收最终导出结果。
+- With tools and readable concepts plan generation from concepts. Crop relevant areas from registered originals into `references/art/crops/`. Embed crops with IDs under Priorities and specifications. For hidden elements or states cite comparable details, delimit their use and fill missing specifications.
+- Without tools or readable concepts default to [svg-make](../../svg-make/SKILL.md) during implementation. Apply crop rules when originals exist, otherwise use shared direction, text and local references. Document method, relative SVG paths, layers or components, export dimensions, transparency and display size under Priorities and specifications. Keep sources and previews in `Tools/Agent/svg-make/<asset>/`, for example `runner.svg` exported as `runner.png`. Only final exports enter `project/arts/`.
 
-**图像与动效分开规划。** 在美术计划写明部件、枢轴、关键姿势、帧序与循环衔接，在开发计划写明由 Dart 根据游戏状态驱动的位移、旋转、缩放、切帧、视差和粒子等效果，实时光效可用 Shader。界面排版、动态文字和交互仍由代码控制。将动作触发、节奏、锚点和循环稳定性列入实机验收。无需为这些控制逻辑另列美术文件。
+**Plan images and motion separately.** Specify parts, pivots, key poses, frame order and seams in art. Describe Dart state-driven translation, rotation, scaling, frames, parallax and particles in development. Consider shaders for dynamic lights. Keep UI layout, dynamic text and interaction in code. Test triggers, timing, anchors and loops in-game. Control logic needs no art files.
 
-#### 2D 材质与光照需求
+#### 2D material and lighting requirements
 
-按主要场景确定哪些表面需要随光源变化的凹凸或高光。适用时先读 [Material2D 指南](../../../Books/thirdParty/material2d.md)，在 `art-plan.md` 写明底图、受光范围、材质质感和期望的高光强度。优先选择光照均匀、没有明显固定阴影的底图，规划由实现阶段用 Material2D 生成同尺寸的 `_engine2d.png`。只需要环境色或普通光斑时可直接规划光照层。切片法线沿用[精灵堆叠流程](#2d-像素游戏的精灵堆叠)。
+Identify surfaces needing light-responsive relief or highlights by major scene. Read [Material2D](../../../Books/thirdParty/material2d.md) where relevant. Define base, lit area, texture and highlight strength in `art-plan.md`. Prefer evenly lit bases without baked shadows. Schedule a matching `_engine2d.png` from Material2D. Use a light layer alone for simple ambient color or spots. Use [sprite stacking](#sprite-stacking-in-2d-pixel-art-games) for slice normals.
 
-按 [engine2d 光照层](../../../Books/packages/engine2d.md#在-world-中使用)说明环境色、光源位置与移动方式、颜色、半径、灯高及遮挡需求。选定能看清材质变化的机位与操作。与瓦片地图共用时，写明材质覆盖的地图区域、世界坐标和地形变化后的更新方式。按[产物契约](plan-contract.md#art-planmd)登记底图和合并贴图。
+Per [engine2d lighting](../../../Books/packages/engine2d.md#在-world-中使用) specify ambient color, light positions, movement, color, radius, height and occlusion. Choose actions and views exposing changes. For tilemaps define coverage, world coordinates and updates on terrain changes. Register base and packed textures per [contract](plan-contract.md#art-planmd).
 
-#### 2D 瓦片地图需求
+#### 2D tilemap requirements
 
-需要新建或编辑瓦片地图时，先读 [DualGridTiles 指南](../../../Books/thirdParty/dualgridtiles.md)。在 `art-plan.md` 按地图写明宽高格数、瓦片像素尺寸、每支地形笔刷的 4×4 PNG 图集、两种地形及其过渡、叠放顺序和装饰层。结合镜头标出主要通路、地标、出生点、可通行边界与遮挡。已有成品直接复用时核对格式和依赖。
+Read [DualGridTiles](../../../Books/thirdParty/dualgridtiles.md) before creating or editing maps. For each map in `art-plan.md` specify grid dimensions, pixel tile size, 4×4 PNG atlas per brush, terrain pair and transition, stacking and decoration. Mark routes, landmarks, spawns, traversable edges and occlusion for the camera. Verify reused formats and dependencies.
 
-规划由实现阶段在 DualGridTiles 中编辑并导出游戏资源包 ZIP。底图、图集和装饰素材按普通 2D 图像规则准备。在 `development-plan.md` 说明如何从地图坐标、角点、瓦片编号或对象位置确定玩法所需的碰撞、寻路与触发区域。按[产物契约](plan-contract.md#art-planmd)登记地图 ZIP。
+Plan DualGridTiles editing and game asset ZIP export during implementation. Prepare bases, atlases and decorations as ordinary 2D images. In `development-plan.md` explain how map coordinates, corners, tile IDs or object positions determine collision, navigation and triggers. Register ZIP per [contract](plan-contract.md#art-planmd).
 
-#### 2D 像素游戏的精灵堆叠
+#### Sprite stacking in 2D pixel art games
 
-当 `dimension` 为 `2d` 且 `artStyle` 为 `pixel`，或 2D 自定义画风明确采用像素美术时，在定稿 `asset-scope.art` 前自动逐项判断。新建和全面重做时检查全部资产，局部修改只复核受影响的资产。保留用户指定的方式和直接复用的成品，无需新增问卷。
+When `dimension` is `2d` and `artStyle` is `pixel` or a custom 2D style explicitly uses pixel art, evaluate each item before finalizing `asset-scope.art`. Check all assets for new games and full remakes and affected assets for local changes. Preserve specified methods and reused exports. No extra questions are needed.
 
-- **适合堆叠**。游戏镜头需要展示随朝向或俯角变化的立体轮廓，且能用俯视色图和高度图表达主体。例如斜俯视下转向的车辆、绕视时可见侧面的建筑和树木。此类新制或需重新烘焙的资产默认采用 [sprite-stack-make](../../sprite-stack-make/SKILL.md)。
-- **保留普通 2D**。固定视角下只需平面旋转的物体、地表瓦片、背景、UI 和依靠逐帧变形的角色等，沿用常规流程。每个像素柱只能有一段连续高度和一种基础色。悬空处可用底部高度图，多段或独立运动的结构可拆成共用画布与枢轴的部件。拆分后仍无法表现关键细节时另选合适的制作方式。
+- **Use stacking** for silhouettes changing with direction or pitch that a top-down color image and height map can represent. Examples include turning vehicles, buildings and trees viewed from changing angles. Default new or rebaked items to [sprite-stack-make](../../sprite-stack-make/SKILL.md).
+- **Keep ordinary 2D** for planar rotation at fixed angles, ground tiles, backgrounds, UI and frame-deformed characters. Each pixel column supports one continuous height interval and base color. Use a bottom map for overhangs or separate parts sharing canvas and pivot for multiple intervals or independent motion. Choose another method if critical details remain impossible.
 
-在 `art-plan.md` 的「优先级与规格」写明选用依据、俯视原图与同尺寸灰度高度图的来源或制作方法、底部留空、分件、层数、层距、枢轴、显示尺寸及是否需要动态法线和投影。普通资产可按同类合并说明判断依据。按[资产表契约](plan-contract.md#art-planmd)逐文件登记成品。参考[引擎精灵堆叠说明](../../../Books/packages/engine2d.md#精灵堆叠)，在 `plugin-plan.md` 核对 `game_asset` 和 `kinetic_engine_2d`，在 `development-plan.md` 写明加载、朝向与俯角驱动、遮挡排序和资源释放。将游玩镜头下的转向、接地、层间连续性、光影和同屏性能列入对应验收项。
+Under Priorities and specifications in `art-plan.md` give rationale, sources or creation of aligned top-down and grayscale height maps, clearances, parts, layers, spacing, pivot, display size, dynamic normals and shadows. Group ordinary assets by rationale. Register each export per [asset contract](plan-contract.md#art-planmd). Consult [engine stacking](../../../Books/packages/engine2d.md#精灵堆叠) and verify `game_asset` and `kinetic_engine_2d` in `plugin-plan.md`. In `development-plan.md` specify loading, direction, pitch, draw order and release. Test turning, contact, continuity, light, shadows and simultaneous load through gameplay cameras.
 
-### 3D 游戏
+<a id="3d-游戏"></a>
 
-资产表收录角色、敌人、载具、武器和专用交互道具等独立模型。最终模型文件统一用 `.glb`，格式填 `GLB`。场景本身以及地图编辑器提供的草地、树木、土地、石头等地图资源归入「场景环境需求」。
+### 3D games
 
-1. **用户指定制作方式时**，按指定方式规划，模型成品以 GLB 交付。
-2. **已有可复用的素材时**，直接采用已有 GLB，来源路径沿用上述 2D 规则。其他源格式写明源文件和转换方式，目标文件仍填 `.glb`。
-3. **其余新制模型**，有可读效果图时引用已登记的对应场景原图，可见对象沿用 2D 的截图规则。没有可读效果图时，依据本地参考默认规划程序化建模，并安排导出 GLB。
+List standalone characters, enemies, vehicles, weapons and dedicated interactive props. Use `.glb` and format `GLB`. Describe scenes and editor grass, trees, soil and rocks under environment requirements.
 
-每个模型写明几何、材质、部件层级、轮廓、比例、尺寸、枢轴和所需动作。按采用的制作方式补充可执行的建模与导出规格。
+1. **Specified methods** take precedence. Deliver GLB models.
+2. **Reusable assets** can use GLB directly with the 2D source path rules. For other formats document source and conversion and target `.glb`.
+3. **Other new models** should cite registered scene originals and crop visible objects per 2D rules. Without readable concepts default to procedural modeling from local references and export GLB.
 
-## 3D 场景环境需求
+Specify geometry, materials, hierarchy, silhouette, proportions, dimensions, pivot and motions per model. Include actionable modeling and export details for the chosen method.
 
-需要新建 3D 场景环境时，先读 [Vegetation Studio MCP 说明](../../../Books/thirdParty/foliage-mass-prototype.md)，再按 [Flutter Scene Editor 说明](../../../Books/thirdParty/flutter-scene-editor.md)检测编辑器。按场景规划下列步骤，实际搭建留到实现阶段。
+## 3D environment requirements
 
-1. **生成模型和光照。** 优先用 Vegetation Studio 的 Scene Studio 完成它能满足的部分，其余部分按实际需求规划制作方式。写明哪些区域用 `scene_grass_and_terrain` 处理地表和草层，哪些地标、植被或岩石用 `scene_add_item` 和 `scene_update_item` 布置。标明关键对象的位置、朝向和比例。后续交给编辑器加工或需要匹配光照时，列出 `scene_export_glb` 同次导出的 GLB 和光照 JSON（`includeLighting: true`）。
-2. **按需继续编辑。** 检测到 Flutter Scene Editor 时，可用上一步的模型和光照作为基础。采用时，在本节写明还要调整的布局、材质、机位和灯光，列出最终场景文件及依赖，在开发计划中说明打包、加载和光照应用方式。未采用时沿用原有场景接入流程。碰撞与交互触发等游戏逻辑写入相应的实现模块。
+For new environments read [Vegetation Studio MCP](../../../Books/thirdParty/foliage-mass-prototype.md) and check availability per [Flutter Scene Editor](../../../Books/thirdParty/flutter-scene-editor.md). Plan these steps by scene. Build during implementation.
 
-在 `art-plan.md` 的资产表后加「场景环境需求」一节，用连续段落描述地图编辑器需要实现的目标场景。结合核心玩法与游玩镜头，写清地形轮廓、主要区域和通行关系、地标与视线、植被及岩石等环境元素的分布，以及光照和整体氛围。按玩法需要交代通行、遮挡和辨识度要求，场景元素作为整体环境的一部分描述。
+1. **Models and lights.** Prefer Scene Studio in Vegetation Studio for supported work. Specify other methods where needed. Identify terrain and grass areas for `scene_grass_and_terrain` and landmarks, vegetation and rocks for `scene_add_item` and `scene_update_item`. Specify placement, orientation and scale. For further editing or matching light list GLB and lighting JSON from one `scene_export_glb` call (`includeLighting: true`).
+2. **Additional editing.** When available, Flutter Scene Editor can start from these models and lights. Document layout, material, camera and lighting adjustments and final files and dependencies here. Specify packaging, loading and lighting in development. Otherwise use existing integration. Put collisions and triggers in implementation modules.
 
-有可用生图工具并成功获得策划效果图时，在此节按场景直接嵌入 `references/art/` 内已登记的对应原图，并用正文说明应参考的环境特征。无法取得效果图时照常写文字需求。
+After the asset table in `art-plan.md` add Scene environment requirements in prose for the map editor. Describe terrain silhouettes, zones and connections, landmarks, sight lines, vegetation, rock distribution, light and atmosphere for actual gameplay and cameras. Define traversal, occlusion and visibility. Describe elements within the overall environment.
 
-## 按项目拆分规格
+Embed available generated originals registered under `references/art/` by scene here. Describe relevant features in text even without images.
 
-| 资源 | 计划应明确 |
+## Specifications by project
+
+| Asset | Planning details |
 | --- | --- |
-| 2D 精灵和动画 | 角色轮廓、统一视角和比例、单帧尺寸、透明背景、脚底或枢轴对齐、动作状态与循环、图集顺序和像素缩放。少量关键姿势优先逐帧规划。确需视频提帧时，规划统一锚点、单动作、固定相机与朝向、主体留边、纯底抠像和统一裁切框。像素帧规划最近邻缩放，逐项验收背景清边、循环接缝和画面抖动。 |
-| 3D 模型和动作 | 标明焦点对象、优先级和预计复用次数。每项说明制作方式、基础几何或网格、部件连接、轮廓、尺寸和单位、配色与材质。可动对象说明关节转轴、挂点、接地与动作状态。按实际游玩距离验收模型辨识度、尺寸、部件运动和性能。 |
-| 瓦片和贴图 | 用途、像素尺寸、重复边缘、纹理密度、是否需要颜色、法线和粗糙度图。由场景统一布光的资源使用平光参考。规划原尺寸和 2×2 平铺检查，确认结构在拼接处连续，法线和粗糙度与颜色贴图的用途有明确区分。 |
-| 参数化和非人形动作 | 对载具、门、机械关节和规则明确的循环，先规划由玩法状态驱动的位置、转轴、相位和节奏。需要关节动作时，写明各部件由代码驱动的姿态及切换条件。 |
-| UI 和特效 | 以所选设备方向与信息最密集场景定义字号、尺寸、安全区和响应。危险、目标、可交互对象用形状或动效配合颜色。 |
+| 2D sprites and animation | Silhouette, consistent view and scale, frame size, transparency, foot or pivot alignment, states, loops, atlas order and pixel scaling. Plan small sets of key poses frame by frame. For necessary video extraction specify shared anchors, single action, fixed camera and facing, margins, solid keying background and uniform crop. Use nearest-neighbor scaling for pixel frames. Test edges, seams and jitter. |
+| 3D models and motion | Identify focal items, priority and reuse count. Describe method, geometry or mesh, connections, silhouette, size, units, colors and materials. Define axes, sockets, ground contact and states for moving parts. Test recognition, scale, motion and performance at gameplay distance. |
+| Tiles and textures | Purpose, pixels, repeating edges, texel density and color, normal or roughness needs. Use flat-lit references for scene lighting. Check native size and 2×2 tiling for continuity. Distinguish map functions. |
+| Parametric and nonhuman motion | For vehicles, doors, joints and regular loops specify state-driven positions, axes, phase and rhythm. Define part poses and switching conditions for articulated motion. |
+| UI and effects | Define type, dimensions, safe areas and response at peak density and target orientation. Combine color with shape or motion for hazards, targets and interactions. |
 
-## 资源来源与制作交接
+## Asset sourcing and production handoff
 
-为每项定义资源用途、清晰可辨的轮廓或主体、全局美术说明、构图与背景限制。制作批次和候选画面验收按 [媒体交接规则](media-planning.md) 规划，涉及来源、授权、费用或接入的待办交由开发计划记录。美术验收以目标画面为准，尤其比较焦点角色、近景道具和持物的细节是否一致，以及光照、运动和加载预算是否满足策划目标。
+Specify purpose, recognizable subject or silhouette, shared direction, composition and background constraints. Plan batches and candidate checks per [media handoff](media-planning.md). Record sourcing, licensing, cost and integration tasks in development. Review against target visuals, particularly consistency across characters, nearby props and held items, and compliance with lighting, motion and loading budgets.
 
-## 参考库索引与来源
+<a id="参考库索引与来源"></a>
 
-`Templates/style/` 是仓库内的参考库。下表列出各类资料的本地入口和用途。具体项目使用了哪些资料，由 `project/plans/references/art/index.md` 记录。
+## Reference library and sources
 
-| 本地资料 | 用途 |
+`Templates/style/` is the repository library. Use the local entry points below. Document actual use in `project/plans/references/art/index.md`.
+
+| Local material | Purpose |
 | --- | --- |
-| [游戏工作流](../../../Templates/style/docs/game/workflow.md)和[游戏策划与美术规范](../../../Templates/style/docs/game/references/) | 按[策划工作流](design-workflow.md)查阅玩法、画面与验收规则。 |
-| [媒体工作流](../../../Templates/style/docs/media/workflow.md)和[媒体策划资料](../../../Templates/style/docs/media/references/) | 按[媒体交接规则](media-planning.md)规划素材规格与制作交接。 |
-| [选项图](../../../Templates/style/catalog/options/) | 查阅画风、题材和玩法类型的缩略图。 |
-| [效果演示清单](../../../Templates/style/catalog/briefs/briefs.json) | 按[查阅效果演示](#查阅效果演示)处理。 |
-| [Co-op 3D 起步策划样例](../../../Templates/style/examples/coop-3d/design/) | 参考 3D 联机策划与验收的组织方式。 |
+| [Game workflow](../../../Templates/style/docs/game/workflow.md) and [design and art standards](../../../Templates/style/docs/game/references/) | Consult gameplay, visuals and acceptance per [design workflow](design-workflow.md). |
+| [Media workflow](../../../Templates/style/docs/media/workflow.md) and [media planning](../../../Templates/style/docs/media/references/) | Specify production and handoff per [media rules](media-planning.md). |
+| [Option images](../../../Templates/style/catalog/options/) | Inspect style, setting and genre thumbnails. |
+| [Effect catalog](../../../Templates/style/catalog/briefs/briefs.json) | Follow [effect demos](#consult-effect-demos). |
+| [Co-op 3D starter plan](../../../Templates/style/examples/coop-3d/design/) | See multiplayer 3D planning and acceptance structure. |
 
-按项目环境复核参考资料中的测量结果。计划复用案例、图片或其他素材时，查阅对应的许可并在项目索引记录。
+Recheck reference measurements in the project environment. Verify licenses for reused examples, images and assets and record them in the index.

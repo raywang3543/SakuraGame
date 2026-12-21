@@ -1,4 +1,4 @@
 interface:
-  display_name: "商业游戏开发计划书"
-  short_description: "制作商业游戏开发计划书、图纸和研发资料，默认交付文件夹，按需打包"
-  default_prompt: "使用 $gdd-make，根据我的游戏创意和参考资料制作完整的商业游戏开发计划书及配套研发资料。"
+  display_name: "Commercial Game Design Document"
+  short_description: "Create a commercial game design document and production files"
+  default_prompt: "Use $gdd-make to create a complete commercial game design document and supporting production materials from my game idea and references."

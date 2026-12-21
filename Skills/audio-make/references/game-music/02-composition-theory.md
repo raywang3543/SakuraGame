@@ -1,23 +1,23 @@
-# 主题、和声与乐句
+# Themes, harmony, and phrasing
 
-## 先定不变量
+## Choose what stays constant
 
-选择一个听得出来的标记，例如弱起后上行小三度、长音后的两次短音、或停顿后的下行回答。写下音高、起拍、时值和休止。变奏时保留一个标记，其余可移位、节奏扩缩、倒影、截短、换声部或移到弱拍。倒影后核对调式和低音，避免机械转写。
+Choose an audible signature such as a pickup rising a minor third, two short notes after a long one or a descending answer after silence. Specify pitches, onsets, lengths and rests. Preserve one feature while transposing, stretching, compressing, inverting, truncating, changing voices or moving offbeat. Check mode and bass after inversion.
 
-4/4 示例，每格为四分音符拍数。第 1 小节 D4(0.5) F4(0.5) A4(2) G4(1)，第 2 小节 F4(1) E4(1) D4(1) 休止(1)。第 3 小节保留前两音，把峰值延至末拍，第 4 小节以 E4 悬置，引回下一句 D4。写成八小节时，后四小节可以把回答挪给低声部，主奏让出空间。
+In 4/4 with quarter-note units, bar 1 has D4(0.5) F4(0.5) A4(2) G4(1), bar 2 F4(1) E4(1) D4(1) rest(1). Keep the first two notes in bar 3 and delay the peak to the last beat. Suspend E4 in bar 4 into D4. In eight bars give the second answer to a lower voice and rest the lead.
 
-## 从句法控制重复
+## Control repetition with phrasing
 
-- 4 小节可用陈述、回答、变化、回接。8 小节可先开放后收束。16 或 32 小节标出对比段与回归段，提前安排峰值和减法。
-- 用节奏细分表现步伐，以和声变化速度表现紧张程度。例如维持八分音符步伐，把每两小节换和弦加速为每半小节变化，再在句尾放慢。
-- 长循环分散显眼事件。旋律可每两小节变化，低音四小节回答，织体八小节更替。短提示音只保留识别标记和落点。
+- Try statement, answer, variation and return over four bars. Open then close over eight. In 16 or 32 bars mark contrast and return, peaks and thinning.
+- Use subdivisions for movement and harmonic rhythm for tension. Maintain eighth notes while speeding changes from every two bars to twice a bar, then slow at phrase ends.
+- Stagger prominent events in long loops. Vary melody every two bars, answer in bass every four and change texture every eight. Keep just the signature and landing for short cues.
 
-## 从低音和内声检查和声
+## Check harmony through bass and inner voices
 
-1. 确定调性中心、调式特征音和目标落点。D 多利亚可用 Dm–G/D 保持 D 并引出 B 自然音。D 弗里几亚可让 E♭ 向 D 靠拢。调式色彩要在实际声部出现。
-2. 低音选持续音、步进、固定音型变奏、反向回答或有意留空。逐句看低音与主旋律是否总在相同节奏同向移动。
-3. 把和弦拆成横向声部。例如 Dm 到 B♭，D、F 可保持，A 上行至 B♭，低音另走。把延留音的准备、摩擦、解决写清，经过音和邻音应有去向。
-4. 主奏拉长时让内声移动，主奏变密时收回副旋律。检查高低声部单独演奏时的方向，避免所有和弦在小节线一起断开。
-5. 展开每段，核对重拍、跨小节连音和休止。需要有意破坏稳定节拍时，保留一个能给玩家定位的参照层。
+1. Set tonal center, characteristic notes and destination. D Dorian can use Dm–G/D for a D pedal with B natural. In D Phrygian move E♭ toward D. Voice the modal color explicitly.
+2. Try a pedal, steps, varied ostinato, contrary answer or silence in bass. Check each phrase for persistent rhythmic and directional doubling of the lead.
+3. Voice chords horizontally. From Dm to B♭ retain D and F, raise A to B♭ and move bass separately. Prepare, sound and resolve suspensions. Give passing and neighbor notes destinations.
+4. Move inner parts under sustained melody and withdraw countermelody under dense leads. Listen to outer voices separately for direction. Avoid breaking every chord at the bar line.
+5. Expand sections and check stresses, ties and rests. Keep one orienting layer during intentional metric disruptions.
 
-完整编曲优先逐声部写入源谱。只有需要自动补伴奏或指定变奏时才使用管线的启发式操作，并复查生成结果是否保留主题。
+Write full arrangements part by part. Use pipeline heuristics only for requested variations or automatic accompaniment. Verify the theme survives.

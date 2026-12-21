@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""按发布归档规则原地清理演示库，保留可继续开发的工程。"""
+"""Clean the demo catalog in place using archive rules while keeping it ready for development."""
 
 import argparse
 from contextlib import ExitStack
@@ -14,14 +14,14 @@ sys.path.insert(0, str(ROOT / 'Skills/publish-game/scripts'))
 from archive_game import PACKAGE_EXCLUDES, PLATFORM_EXCLUDES, raise_error
 
 
-# 演示库持续维护，测试源码和构建钩子目录里的 .gitignore 都需要保留。
+# Preserve regression tests and the build hook directory's .gitignore.
 PACKAGE_CACHE = PACKAGE_EXCLUDES - {'test', 'tests', 'integration_test', 'test_driver'}
 PLATFORM_CACHE = PLATFORM_EXCLUDES - {'android/app/src/test', 'android/app/src/androidTest'}
 
 
 def cleanup_paths(app):
     if app.resolve() != app or not (app / 'pubspec.yaml').is_file():
-        raise ValueError(f'演示工程路径无效或经过符号链接：{app}')
+        raise ValueError(f'Invalid demo path or symlink in path: {app}')
     for directory, dirs, files in app.walk(on_error=raise_error):
         package = directory == app or 'pubspec.yaml' in files
         parent = directory.relative_to(app).as_posix()
@@ -41,7 +41,7 @@ def cleanup_paths(app):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--dry-run', action='store_true', help='仅列出待清理路径')
+    parser.add_argument('--dry-run', action='store_true', help='List cleanup targets without removing them')
     args = parser.parse_args()
     try:
         paths = list(cleanup_paths(APP))
@@ -50,7 +50,7 @@ def main():
                 print(path.relative_to(APP))
             return 0
 
-        # 和发布归档一样先暂存。移动或复查失败时按相反顺序恢复。
+        # Stage first and restore in reverse order if moving or verification fails.
         with TemporaryDirectory(dir=ROOT, prefix='.brief-clean-') as staging, ExitStack() as rollback:
             for path in paths:
                 saved = Path(staging) / path.relative_to(APP)
@@ -58,12 +58,12 @@ def main():
                 path.rename(saved)
                 rollback.callback(saved.rename, path)
             if any(cleanup_paths(APP)):
-                raise RuntimeError('仍有生成文件，请确认演示构建已停止。')
+                raise RuntimeError('Generated files remain. Check that the demo build has stopped.')
             rollback.pop_all()
     except (OSError, ValueError, RuntimeError) as error:
-        print(f'apidemo/ 清理失败：{error}', file=sys.stderr)
+        print(f'Could not clean apidemo/: {error}', file=sys.stderr)
         return 1
-    print(f'apidemo/ 已清理，共 {len(paths)} 项。')
+    print(f'Cleaned apidemo/. Removed {len(paths)} entries.')
     return 0
 
 

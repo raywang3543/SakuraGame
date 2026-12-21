@@ -1,103 +1,105 @@
 ---
 name: review-game
-description: 审查 SakuraGame 的 Flutter Web 游戏时，每轮新建独立审查子 Agent，亲自游玩送审版本，录制并回听游戏实际输出。优先审查实机美术效果，复核玩法、音频、构建、输入、插件资源及性能，交付含游玩和试听记录的验收报告与本机试玩链接。用于「审查游戏」「游戏做完了，帮我验收」「能不能发布」或「发布前要检查什么」。用户说明验收完成时，关闭该游戏的验收试玩服务并清空 Tools/Agent/。
+description: Review a SakuraGame Flutter web game with a new independent subagent each round. Play the submitted build, record and listen to its output, prioritize visuals, and check gameplay, audio, builds, controls, plugins, assets, and performance. Deliver an evidence-backed report and local playtest link. Use for acceptance, release readiness, or prepublication checks. When the user finishes acceptance, stop this game's preview and clear Tools/Agent/.
 ---
 
-# 游戏验收审查
+# Game acceptance review
 
-验收前先读[游戏品质准则](../../Books/品质准则.md)，结合 `project/plans/` 审查 `project/game/` 中实际实现的 Flutter Web 应用及其构建产物。[plan-game](../plan-game/SKILL.md) 定义本作验收门槛，[implement-game](../implement-game/SKILL.md) 实现并采集证据，本技能独立复核证据并交付审查结论。
+Read the [game quality standards](../../Books/品质准则.md) first. Review the actual Flutter web app under `project/game/` and its build against `project/plans/`. [plan-game](../plan-game/SKILL.md) defines thresholds. [implement-game](../implement-game/SKILL.md) builds the game and gathers evidence. This skill independently verifies the evidence and delivers a verdict.
 
-## 独立审查
+## Independent review
 
-- **主 Agent 发起审查。** 每次初验和复验都必须单独新建一名未参与本作策划或实现的审查子 Agent。在 Codex 中调用 `spawn_agent`，使用 `fork_turns="none"` 开启独立上下文。委派时明确审查角色、用户要求、仓库根目录、本技能路径、待审版本、计划与原始证据位置，要求子 Agent [亲自游玩](#亲自游玩)、[亲自试听](#亲自试听)，提交本轮游玩记录、原始录音和试听记录。复验时附上待复核的问题及复现步骤。不得指定预期结论，也不得由主 Agent 或开发者代审。
-- **审查子 Agent 独立判定。** 收到审查委派后直接执行下方第 1–5 步，不再创建审查子 Agent。美术效果是最高审查优先级，须亲自查看实机画面和动作证据，独立评分，并根据现有记录复算开发用时供复盘。按[报告模板](references/report-template.md)返回任务名或 ID、版本、逐项证据、问题及总体结论，留出「本机试玩」供主 Agent 填写。不得照抄实现自测结论、修改游戏或计划、降低门槛或自行修复问题。
-- **主 Agent 核对并交付。** 按[审查时限](#审查时限)跟进，核对审查标识、版本、游玩和试听记录。检查录音能否回放、时间点与操作及画面是否对应，核实各项证据的覆盖情况，再执行第 6–7 步。同一版本需补验时，在本轮剩余时间内交回原审查子 Agent 执行并判定。换版后重新发起复验。保留子 Agent 的原始结论，主 Agent 不得代填记录或自行改判通过。
-- **仅处理收尾时**，主 Agent 直接执行第 8 步。只咨询审查规则或编辑本技能时不启动验收。
+- **The lead agent initiates review.** For every initial review and retest, create a new reviewer who took no part in planning or implementation. In Codex use `spawn_agent` with `fork_turns="none"` for independent context. Specify the review role, user requirements, repository root, this skill's path, version, plans, and raw evidence locations. Require [firsthand play](#firsthand-play) and [firsthand listening](#firsthand-listening), a play log, original recordings, and listening notes from this round. Include issues and reproduction steps for retests. Never prescribe a verdict or let the lead or developer substitute for the reviewer.
+- **The reviewer judges independently.** On receiving the assignment, perform steps 1–5 directly without creating another reviewer. Prioritize visuals, personally inspect gameplay and motion evidence, score independently, and recalculate development time from records for retrospective use. Follow the [report template](references/report-template.md). Return task name or ID, version, itemized evidence, issues, and overall verdict. Leave local playtesting for the lead. Never copy developer conclusions, modify the game or plans, lower thresholds, or fix issues yourself.
+- **The lead verifies and delivers.** Observe the [review time limit](#review-time-limit). Check reviewer identity, version, play and listening logs, recording playback, alignment of timestamps with inputs and visuals, and evidence coverage. Then perform steps 6–7. Return same-version gaps to the original reviewer for testing and judgment within the remaining round. A changed version needs a fresh retest. Preserve the original verdict. Never fill in records on the reviewer's behalf or override the verdict to pass.
+- **For wrap-up alone**, the lead proceeds directly to step 8. Do not start acceptance when merely discussing review rules or editing this skill.
 
-### 审查时限
+### Review time limit
 
-**每轮验收预算为 15 分钟，单轮最多 30 分钟。同一次游戏开发的验收总预算为 1 小时（3600 秒）。** 初验、复验、补验和专项审查共用总时长，与[有效开发时长](../../Books/品质准则.md#有效开发时长)分开计算。证据齐全即可提前交付。
+**Budget 15 minutes per round, with a hard maximum of 30 minutes. All acceptance work for one game development effort shares 1 hour (3600 seconds).** Initial reviews, retests, supplemental checks, and focused reviews count toward this total, separate from [active development time](../../Books/品质准则.md#有效开发时长). Deliver early when evidence is complete.
 
-1. **核对剩余时间。** 主 Agent 在派发前查阅本次开发历轮验收报告（包括已暂存到 `project/review/` 的报告），按实际耗时逐轮累加，扣除已用秒数。返修换版、换人、拆分任务或跨会话均不重置累计用时。中断的轮次也计入，记录缺失时先据已有时间戳核实，不得直接归零。剩余时间为零时禁止派发或续跑。
-2. **确定本轮时限。** 主 Agent 在调用 `spawn_agent` 前读取系统时间。本轮预算取 15 分钟与剩余总时长中的较小值，硬截止时间为开始时间加上 30 分钟与剩余总时长中的较小值。委派时写明累计已用、剩余总时长、开始时间、预算到期时间和硬截止时间，精确到秒并注明时区。同轮补验沿用原预算和截止时间。
-3. **按实际经过时间计时。** 从本轮派发开始到主 Agent 完成第 7 步交付或中断为止，读计划、构建、等待、游玩、录制、回听、补验、主 Agent 复核、启动试玩和写报告均计入。主、子 Agent 并行时只计一次。轮次之间的开发返修、等待用户反馈及第 8 步清理不计入。
-4. **在预算内安排验收。** 优先覆盖用户指定问题、适用的必需项和复验路径，随查随记，为主 Agent 复核与交付预留时间。预算用尽前应完成交付。仅当仍有可能改变结论的必需项，且能在硬截止前完成检查和交付时，才可超出本轮预算，记录原因及剩余工作。不得为选做检查或重复采证延长审查。
-5. **按硬截止时间停止。** 最迟在硬截止前 5 分钟停止新增测试和采证，剩余不足 5 分钟时直接收尾。主 Agent 按实际时钟跟进，`wait_agent` 和其他阻塞操作不得越过下一计时节点，预留中断时间。到硬截止时立即停止本轮全部验收工作，对仍在运行的审查子 Agent 调用 `interrupt_agent`，不再等待或续跑。总预算耗尽后停止补验或复验。用户要求停止测试时立即停止采证。
-6. **按已有证据交付。** 主 Agent 在报告中记录本轮起止时间、实际耗时、累计用时和剩余时间。若中断则注明最后完成的步骤，不代写子 Agent 的结论。未完成的适用项记「未验证」，列明缺口和补验方式。已确认的阻断问题仍判「阻断」。缺少独立结论或必需证据且无阻断时，总体判「待验证」。不得因时间不足降低验收门槛。
+1. **Check the balance.** Before dispatch, the lead reviews all reports for this effort, including those staged in `project/review/`. Sum actual elapsed seconds and subtract them from the total. Fixes, version changes, personnel changes, parallel tasks, and new sessions never reset this total. Include interrupted rounds. Reconstruct gaps from available timestamps before proceeding. Never assume zero. Do not start or resume with no time left.
+2. **Set deadlines.** Read the system clock before `spawn_agent`. Budget the lesser of 15 minutes and the remaining total. The hard deadline is the start plus the lesser of 30 minutes and the remaining total. Include cumulative use, remaining total, start time, budget expiry, and hard deadline in the assignment, to the second with time zone. Supplemental checks in the same round retain the same budget and deadlines.
+3. **Measure elapsed time.** Count from dispatch until the lead delivers step 7 or interrupts the round. Include reading plans, building, waiting, playing, recording, listening, supplemental checks, lead verification, starting the preview, and writing the report. Count concurrent work only once. Exclude development fixes between rounds, waiting for user feedback between rounds, and step 8 cleanup.
+4. **Plan within budget.** Prioritize user-specified issues, applicable requirements, and retest paths. Record findings as you go and reserve time for lead verification and delivery. Aim to deliver before budget expiry. Exceed the round budget only for a required check that could change the verdict when both checking and delivery fit before the hard deadline. Record the reason and remaining work. Never extend for optional checks or duplicate evidence.
+5. **Enforce the hard deadline.** Stop new tests and evidence collection at least 5 minutes before the hard deadline. Start wrapping up immediately with less than 5 minutes left. The lead tracks the actual clock. Limit `wait_agent` and other blocking operations to the next timing checkpoint, reserving interruption time. At the deadline stop all review work immediately and call `interrupt_agent` on any running reviewer. Do not wait or resume. End supplemental checks and retests when the total runs out. Stop evidence collection immediately if the user asks to stop testing.
+6. **Deliver from available evidence.** Record round start and end, elapsed time, cumulative use, and remaining time. On interruption, identify the last completed step without inventing a reviewer verdict. Mark incomplete applicable checks Unverified, describing gaps and how to close them. Confirmed blockers still mean Blocked. Without a blocker, missing independent conclusions or required evidence mean Pending verification. Never lower thresholds for lack of time.
 
-总预算耗尽时保留本轮结论和证据。若仍需补验、返修复验或换版检查，说明剩余工作，当前版本通过前禁止发布。仅在用户明确追加验收预算后方可新开一轮，记录授权和追加秒数。剩余时间按初始总预算加历次追加额度再扣除累计用时计算，单轮限制不变。追加开发预算不增加验收时间。已在时限内通过的同一版本无需因余额为零重复验收。
+At total exhaustion, preserve the current verdict and evidence. Explain any remaining supplemental checks, retests after fixes, or new-version checks. Publication is prohibited until the current version passes. Start another round only after the user explicitly grants additional review time. Record authorization and seconds added. Remaining time equals initial total plus all authorized extensions minus cumulative use. Round limits stay unchanged. Development extensions never increase review time. A version that passed within the limit needs no repeat solely because the balance reached zero.
 
-### 亲自游玩
+### Firsthand play
 
-**每轮初验和复验，审查子 Agent 都必须以普通玩家身份亲自游玩送审版本，至少完成一轮核心循环。** 即使计划未列此项或复验只涉及局部修复，也不得免验或沿用上轮游玩记录。
+**In every initial review and retest, the reviewer must personally play the submitted version as an ordinary player through at least one core loop.** This applies even when omitted from the plan or retesting a local fix. Never reuse a prior play log.
 
-- 从实际 Web 构建的正式入口开始，使用玩家可用的操作，观察当前画面，根据游戏反馈决定下一步并核对结果。可用浏览器工具逐步查看画面、发送输入和采证。不得用预设脚本代玩、回放输入、调用内部接口跳关或直接修改游戏状态来完成本项。
-- 有明确局次的游戏须实际参与核心玩法直至胜负或结算。开放式或无尽玩法须走通计划约定的核心操作，达到可核验的里程碑或完成一次完整活动。按设计检查重开、继续或保存退出等后续操作。复验还须重走原问题的复现路径。
-- 在报告的「实际游玩记录」中按顺序写明关键操作、看到的反馈、据此作出的选择和最终结果。用步骤编号或时间点将本轮输入记录与对应画面关联起来。**禁止仅凭代码、自动化测试、截图、录屏或开发者提供的证据判定通过。** 主 Agent 核对试玩入口和用户自行试玩也不能代替此项。
+- Start at the real web build's normal entry point. Use player-accessible actions, inspect the current screen, decide what to do from feedback, and verify results. Browser tools may show the screen, send individual inputs, and collect evidence. Never substitute a preset script, replay recorded inputs, skip levels via internal calls, or modify state directly for this check.
+- For discrete rounds, play until victory, defeat, or results. For open-ended or endless games, complete the planned core actions and reach a verifiable milestone or finish an activity. Check follow-up actions such as restart, continue, or save and exit as designed. Retests must also reproduce the original issue path.
+- In the play log, list key actions, observed feedback, decisions based on it, and the final outcome in order. Connect inputs to visuals by step or timestamp. **Code, automated tests, screenshots, recordings, or developer evidence alone cannot establish a pass.** Neither a lead agent's entry check nor the user's own playtest can substitute.
 
-### 亲自试听
+<a id="亲自试听"></a>
 
-**每轮初验和复验，审查子 Agent 都必须在亲自游玩送审版本时录制游戏实际输出，并亲自回听本轮录音。** 即使旧计划未列试听、复验只改画面或音频文件未变，也要重新录制和回听。
+### Firsthand listening
 
-- 对照 `audio-plan.md`、开发计划和实际玩法，按[音频专项清单](references/checklist.md#音频专项审查)触发配乐和音效。录制正式入口运行时的系统音频，保留玩家实际听到的混音。可用含系统音轨的实机录屏，须回听音轨。保持用户的系统音量和静音设置，不录麦克风，避免混入其他应用的声音。
-- 逐段回听本轮录音，按[音频评分与否决条件](../../Books/品质准则.md#音频评分与否决条件)逐场景独立评分，核算总分并核对否决项。在「实际试听记录」中用原始录音链接和起止时间对应游玩步骤，写明具体听到了什么及判定依据。**不得仅凭播放日志、资源请求、波形、响度或自动化测试判定听感通过。** 单听素材、开发者录音或上轮听评均不能代替本轮实录和回听。
-- 只有已确认的设计明确不使用某类声音或循环时，才能将对应维度标为「不适用」。明确要求全程静音的游戏仍须确认录音通道有效，录制并回听游玩过程，核实全程无声且可玩。计划缺失或录音无声本身不能证明该项不适用。
+**During firsthand play in every initial review and retest, the reviewer must record actual game output and personally listen back to the new recording.** Record and listen again even for older plans without this requirement, visual-only fixes, and unchanged audio files.
 
-## 执行顺序
+- Use `audio-plan.md`, the development plan, gameplay, and the [audio checklist](references/checklist.md#audio-review) to trigger music and effects. Record system audio from the normal entry point, preserving the mix heard by the player. A gameplay recording with system audio is acceptable if you listen to the track. Preserve system volume and mute settings, avoid other apps' audio, and never record the microphone.
+- Listen to each segment. Apply the [audio scoring and disqualification criteria](../../Books/品质准则.md#音频评分与否决条件) independently per scene. Calculate totals and check disqualifiers. In the listening log, link original recordings and start/end times to play steps. State what you heard and why it supports the verdict. **Playback logs, asset requests, waveforms, loudness, and automated tests alone cannot establish listening quality.** Isolated assets, developer recordings, and earlier listening reviews cannot replace this round's recording and playback.
+- Use Not applicable only where the approved design explicitly excludes a sound category or loop. For intentionally silent games verify the recording channel, record and replay the session, and confirm silence throughout and playability. Missing plans or silent recordings alone cannot establish inapplicability.
 
-范围包含 XR 时，按[清单契约](../plan-game/references/plan-contract.md#manifestjson)读取 `displayModes` 和 `xrInputs`，结合旧计划中明确的 XR 需求，逐模式复核 [XR 真机验收](../plan-game/references/acceptance.md#xr-真机验收)。下方的本机试玩链接仅用于本机访问。报告中分开记录普通页面与各 XR 模式的实测环境、结果及缺口。
+## Review procedure
 
-1. **确定验收范围和版本。** 读取 `project/plans/` 下的 `manifest.json`、`game-design.md`、`development-plan.md`、`plugin-plan.md`、`art-plan.md`、`audio-plan.md` 和适用的专项计划。用 `dimension`、`orientation`、`inputMethods`、`playMode` 及计划指定的环境确定检查范围。从核心策划的「硬验收」和开发计划的「验收方案」提取原有 `AC-xx`、`F-xx`、前置条件、操作、阈值和证据。对照[必需品质检查](../plan-game/references/acceptance.md#必需品质检查)补列旧计划遗漏的检查，沿用检查名称。记录实际审查的工程快照或构建产物标识。计划文件缺失时，注明受影响项目并继续可验证的部分。
-2. **复核实现证据和 Web 构建。** 除本轮亲自游玩和亲自试听外，证据与当前审查版本、验收项和目标环境匹配时可复用。按 [开发自测](../implement-game/references/acceptance.md) 补跑缺项，在 `project/game/` 使用现有的 `flutter pub get`、`flutter analyze`、`flutter test` 和 `flutter build web` 检查依赖、测试和构建。通过本地 HTTP 服务打开实际构建产物。计划要求子路径时，按配置的 `--base-href` 验证入口、脚本和资源请求。若正式入口经核实仍是空白模板，将入口可玩性记为失败，无法执行的玩法条目记为未验证。
-3. **亲自游玩和试听，优先审查实机美术，验证输入与性能。** 按验收计划选择设备、方向、视口及输入，在能实时查看画面并操作的浏览器中[亲自游玩](#亲自游玩)，同步录音并[亲自试听](#亲自试听)。游玩时优先按[美术专项清单](references/checklist.md#美术专项审查)逐场景对照实机截图、动作连续帧或录屏，核查否决项并记录各维度分数和依据。再复核完整运行日志及帧率记录。逐项验证计划要求的键盘、鼠标、触屏、手柄和切换行为，沿用已有运行时自检。实机触控、实体手柄、实际 GPU 性能、音频听感等，按验收要求使用对应设备和方式获取证据。
-4. **验证真实游戏规则。** 有独立规则层时，复用现有测试、自检或重放，按计划的固定种子、初始状态、输入和门槛复核。熟练、弱化和闲置路线按实际设计选用。开放式玩法可以验证里程碑、建造、保存退出或安全停留，无操作失败仅用于策划明确要求的场景。使用与实际游戏相同的规则。
-5. **核对资源、元数据及开发记录。** 按[检查清单](references/checklist.md)对照计划、应用与插件的 `pubspec.yaml`、实际资源键和运行时结果。逐包核对[基础插件强制要求](../plan-game/references/plugins.md#基础插件强制要求)，再检查计划采用的配置表、行为树、美术、场景及联机能力。核对策划清单的标题、原始描述和游戏维度，以及计划中的封面、操作说明、本地化和资源许可。按[有效开发时长](../../Books/品质准则.md#有效开发时长)汇总本次完整开发的实际用时，复验沿用同次实现记录并核对新增工作。记录不全时注明缺口。
-6. **启动本机试玩。** 主 Agent 按下节运行试玩脚本，在浏览器中复核实际入口并确认与送审版本一致。若发现新问题，按[审查时限](#审查时限)交回本轮审查子 Agent 复核，来不及复核时如实记录问题和证据缺口。
-7. **输出结论并交接。** 按[报告模板](references/report-template.md)逐项给出结论和证据，并附可点击的试玩链接或启动失败原因。发现问题时给出复现条件、影响、修改建议和复验范围。需要修改代码、资源、计划或测试时，将问题与验收编号交给相应的实现或策划流程。实际发布由 [publish-game](../publish-game/SKILL.md) 执行。
-8. **用户确认验收完成。** 收到「我验收完了」「验收完成，发布吧」等明确说明时，执行[关闭验收试玩服务并清空临时目录](#关闭验收试玩服务并清空临时目录)。用户同时要求发布时，先完成收尾，再衔接发布流程。
+For XR, read `displayModes` and `xrInputs` under the [manifest contract](../plan-game/references/plan-contract.md#manifestjson). Include explicit XR needs in earlier plans and repeat [on-device XR testing](../plan-game/references/acceptance.md#on-device-xr-testing) per mode. The preview link below works locally only. Separate the tested environments, outcomes, and gaps for the standard page and each XR mode.
 
-## 本机试玩
+1. **Identify scope and version.** Read `manifest.json`, `game-design.md`, `development-plan.md`, `plugin-plan.md`, `art-plan.md`, `audio-plan.md`, and applicable supplementary plans under `project/plans/`. Determine scope from `dimension`, `orientation`, `inputMethods`, `playMode`, and planned environments. Extract existing `AC-xx`, `F-xx`, prerequisites, actions, thresholds, and evidence from mandatory gameplay criteria and the development acceptance plan. Add missing [required quality checks](../plan-game/references/acceptance.md#required-quality-checks) by name for older plans. Record the actual project snapshot or build ID. Identify items affected by missing plans and continue verifiable work.
+2. **Verify implementation evidence and web build.** Apart from firsthand play and listening, reuse evidence only when version, criterion, and target environment match. [Run missing developer checks](../implement-game/references/acceptance.md). Use `flutter pub get`, `flutter analyze`, `flutter test`, and `flutter build web` in `project/game/` to check dependencies, tests, and build. Serve the actual output over local HTTP. For a planned subpath use its `--base-href` to verify entry, script, and asset requests. If the normal entry is confirmed to be a blank template, fail entry playability and mark inaccessible gameplay checks Unverified.
+3. **Play and listen, prioritizing visuals, then verify controls and performance.** Select devices, orientation, viewports, and inputs from the acceptance plan. [Play firsthand](#firsthand-play) in a browser with live visuals and controls, recording audio and [listening back](#firsthand-listening). During play, prioritize the [art checklist](references/checklist.md#art-review). Compare screenshots, frame sequences, or videos per scene, checking disqualifiers and recording dimension scores and reasons. Review complete runtime logs and frame rate records. Verify planned keyboard, mouse, touch, controller, and switching behavior individually. Reuse runtime diagnostics. Obtain real touch, physical controller, actual GPU, and listening evidence on the devices and by the methods required.
+4. **Verify real game rules.** For a separate rules layer, reuse tests, diagnostics, or replays with planned seeds, initial states, inputs, and thresholds. Choose skilled, weakened, and idle paths as designed. For open-ended play, verify milestones, building, save and exit, or safe idling. Require failure on inactivity only where explicitly planned. Use the same rules as the running game.
+5. **Check assets, metadata, and development records.** Follow the [checklist](references/checklist.md) against plans, app and plugin `pubspec.yaml` files, actual keys, and runtime results. Verify [mandatory plugins](../plan-game/references/plugins.md#mandatory-plugins) individually, then planned configurations, behavior trees, art, scenes, and networking. Check title, original description, dimension, cover, controls, localization, and licenses. Summarize [active development time](../../Books/品质准则.md#有效开发时长) for full development. On retest reuse the same effort's records and verify additions. Note gaps.
+6. **Start local playtesting.** The lead follows the next section to launch the preview, open the real entry in a browser, and confirm the version. Return new issues to this round's reviewer under the [time limit](#review-time-limit). If time is insufficient, document findings and missing evidence.
+7. **Deliver the verdict.** Follow the [report template](references/report-template.md) with itemized outcomes and evidence. Provide a clickable preview link or explain startup failure. For issues, describe reproduction conditions, impact, suggested fixes, and retest scope. Route code, asset, plan, or test changes with issue and acceptance IDs to implementation or planning. [publish-game](../publish-game/SKILL.md) handles publication.
+8. **Finish on user confirmation.** On explicit statements such as “I'm done testing” or “Review complete, publish it,” [stop previews and clean up](#stop-previews-and-clear-temporary-files). If publication is also requested, finish cleanup before starting the publication workflow.
 
-核对 [Deployment.md 中的环境与工具版本](../../Deployment.md#环境与工具版本)后从仓库根目录运行。
+## Local playtesting
+
+Verify [environment and tool versions](../../Books/部署说明.md#环境与工具版本) and run from the repository root.
 
 ```sh
 python3 -B Skills/review-game/scripts/preview_game.py
 ```
 
-计划指定子路径时传入 `--base-href /my-game/`，将示例路径替换为计划值。脚本构建当前 `project/game/`，将产物和 HTTP 日志写入 `Tools/Agent/review-game/`，然后启动仅本机可访问的服务。它确认入口返回 HTTP 200 后输出 Markdown 链接和服务 PID。
+For a planned subpath, pass `--base-href /my-game/` with the actual value. The script builds the current `project/game/`, writes output and HTTP logs in `Tools/Agent/review-game/`, and starts a local-only service. After confirming HTTP 200 at the entry it prints a Markdown link and PID.
 
-打开该链接，确认游戏进入可操作状态，检查启动错误和关键资源请求。成功时把脚本输出的链接贴到最终回复，将游戏名、试玩地址、PID 和日志路径记入验收报告，保留后台服务供用户试玩。复验启动新实例时也记录其启动信息。构建、启动或浏览器加载失败时，写明具体问题与证据。
+Open the link, verify the game accepts input, and check startup errors and key asset requests. On success, include the script's link in the final reply. Record game name, URL, PID, and log path in the report. Leave the service running for the user. Record startup details for each new retest instance. For build, startup, or browser failures include specifics and evidence.
 
-### 关闭验收试玩服务并清空临时目录
+### Stop previews and clear temporary files
 
-1. **关闭本作试玩服务。** 从验收报告或脚本启动输出定位本次验收及复验的所有试玩实例。逐个用 `ps -ww -p <PID> -o command=` 核对进程。命令应为本机 `http.server`，且 `--directory` 必须是对应 `server.log` 同目录下的 `web/`。仅对匹配的实例执行 `kill -TERM <PID>`，确认进程退出或已释放记录中的监听端口。已退出的实例无需再次关闭，PID 已被复用时跳过并说明。保留正式 GameHub 和其他游戏的服务。
-2. **暂存发布前的验收依据。** 确认本作试玩实例均已关闭后，将仍存放在 `Tools/Agent/` 的本作验收报告及其引用的必要证据（含操作与画面、各轮原始录音和试听记录、各场景美术证据）保存到 `project/review/`，一并保存报告引用的已有开发时长记录与佐证，更新报告中的链接和试玩状态。仅保留报告引用的材料，禁止整目录复制制作工作区、测试脚本、历史构建或依赖缓存。核实录音可从报告链接打开并回放后再清理。`project/review/` 仅用于本轮验收和发布前核对，[发布归档](../publish-game/SKILL.md#4-清理并归档)成功后不保留该目录。不要在归档工程中补写验收材料或发布日志。
-3. **清空临时目录。** 即使试玩已退出，也须在移交完成后按[临时目录占用与清理](../../AGENTS.md#临时目录占用与清理)释放本作占用、复核其他任务并清空目录。分别报告服务关闭、证据暂存和清理结果。
+1. **Stop this game's previews.** Locate all initial and retest instances through reports or startup output. Inspect each with `ps -ww -p <PID> -o command=`. Verify a local `http.server` with `--directory` pointing to `web/` beside the matching `server.log`. Use `kill -TERM <PID>` only for matches. Confirm exit or release of the recorded port. Skip exited instances. Skip and report reused PIDs. Preserve the main GameHub and other games' services.
+2. **Stage evidence before publication.** Once all these instances stop, move this game's reports and necessary referenced evidence still in `Tools/Agent/` to `project/review/`. Include inputs and visuals, original recordings and listening logs from each round, scene art evidence, and referenced development time logs and supporting material. Update links and preview status. Keep only cited materials. Never copy entire production workspaces, test scripts, old builds, or dependency caches. Verify playback through report links before cleanup. Use `project/review/` only for this review and prepublication checks. A successful [release archive](../publish-game/SKILL.md#4-clean-up-and-archive) removes it. Never add review materials or publication logs to archived projects.
+3. **Clear temporary files.** Even if the preview already exited, [release this game's registration, verify other tasks, and clear the directory](../../AGENTS.md#temporary-workspace-and-cleanup) after handoff. Report service shutdown, evidence staging, and cleanup separately.
 
-## 结果判定
+## Verdicts
 
-| 单项结果 | 判定依据 |
+| Item result | Meaning |
 | --- | --- |
-| 通过 | 当前版本的证据覆盖该项要求的环境、操作和门槛。 |
-| 失败 | 证据表明实际结果违反通过条件。 |
-| 未验证 | 该项适用，但版本、环境、工具、实现前置条件或证据仍有缺口。写明缺口及补验方式。 |
-| 不适用 | 该项超出项目确认的范围。注明计划依据。 |
+| Pass | Current-version evidence covers the required environment, actions, and thresholds. |
+| Fail | Evidence demonstrates a violation of the pass conditions. |
+| Unverified | Applicable, but version, environment, tools, implementation prerequisites, or evidence are incomplete. Describe the gap and retest method. |
+| Not applicable | Outside the approved project scope. Cite the plan. |
 
-独立审查、[亲自游玩](#亲自游玩)和[亲自试听](#亲自试听)都是通过的必要条件。不得用实现自测或旧版结论代替本轮独立审查。「亲自游玩」和「亲自试听」两项均不得标为「不适用」。
+Independent review, [firsthand play](#firsthand-play), and [firsthand listening](#firsthand-listening) are mandatory for a pass. Neither developer tests nor earlier verdicts can substitute. Never mark firsthand play or listening Not applicable.
 
-- 已证实游戏缺陷导致核心循环无法完成时，对应必需验收记「失败」，总体判「阻断」。无法执行的后续检查记「未验证」。
-- 未亲自游玩、因环境限制未完成核心循环、缺少本轮实际游玩记录或证据不足时，「亲自游玩」记「未验证」。
-- 缺少本轮有效录音、无法实际听音、未亲自回听或适用维度缺少听评依据时，「亲自试听」记「未验证」。无声原因不明时先核对录音通道、用户手势解锁和游戏内静音状态并补录。已证实游戏违反必需音频要求时，对应项记「失败」，总体判「阻断」。
-- 遇到上述证据缺口，或无法创建子 Agent、审查中断、报告与当前版本不符时，主 Agent 记录原因及补验方式。保留已确认的阻断结论，其余情况判「待验证」。
+- If a confirmed defect prevents completion of the core loop, fail the relevant required check and mark the game Blocked. Mark unreachable downstream checks Unverified.
+- Mark firsthand play Unverified for missing play, environment limitations preventing loop completion, missing current play logs, or inadequate evidence.
+- Mark firsthand listening Unverified for missing valid recordings, inability to hear the output, missing personal playback, or insufficient listening evidence for applicable dimensions. For unexplained silence, check the recording channel, user gesture unlock, and in-game mute status and record again. A confirmed breach of required audio criteria fails the item and blocks acceptance.
+- For these evidence gaps, inability to create a reviewer, interrupted review, or version mismatch, the lead records causes and retest methods. Preserve confirmed blockers. Otherwise mark Pending verification.
 
-优先按[美术评分与否决条件](../../Books/品质准则.md#美术评分与否决条件)判定实机质感，再按[音频评分与否决条件](../../Books/品质准则.md#音频评分与否决条件)判定实机音频。任一主要场景违反对应的总分、维度门槛或命中否决项，均记 P0 并阻断。确认缺少必选插件同样阻断。在[审查时限](#审查时限)内继续其他可验证的检查。
+Judge visuals first using the [art criteria](../../Books/品质准则.md#美术评分与否决条件), then in-game audio using the [audio criteria](../../Books/品质准则.md#音频评分与否决条件). Any major scene missing a total or dimension threshold or triggering a disqualifier is P0 and blocks acceptance. A confirmed missing mandatory plugin also blocks acceptance. Continue other possible checks within the [time limit](#review-time-limit).
 
-按[有效开发时长](../../Books/品质准则.md#有效开发时长)复盘。开发用时和计时记录的完整性均不影响验收结论。
+Use [development time](../../Books/品质准则.md#有效开发时长) for retrospective analysis only. Neither duration nor timing record completeness affects the verdict.
 
-必需品质检查与玩法硬验收一起参与判定。已核实缺少必需交付物或实测不达标时，记为「失败」。测试条件不足或缺少必要的实机画面、性能测量等证据时，受影响项记为「未验证」。报告按以下优先级给出总体结论。
+Required quality and gameplay checks both count. Fail confirmed missing deliverables and measured shortfalls. Mark affected items Unverified when test conditions or evidence such as visuals or performance measurements are missing. Apply overall verdicts in priority order.
 
-1. **阻断**。存在已确认的 P0 问题，或任一必需验收失败。
-2. **待验证**。已确认的检查无阻断，仍有必需验收缺少证据。
-3. **通过**。本轮审查子 Agent 已亲自游玩和试听，提交可核验的游玩记录、原始录音及试听记录，独立判定通过，且当前版本所有适用的必需验收均有通过证据。记录已知的非阻断问题和选做检查的证据缺口。
+1. **Blocked.** Any confirmed P0 or failed required check.
+2. **Pending verification.** No confirmed blocker, but required evidence is missing.
+3. **Pass.** This round's reviewer personally played and listened, supplied verifiable play logs, original recordings, and listening notes, and independently passed the game. All applicable requirements have passing evidence for the current version. Record known nonblocking issues and gaps in optional checks.
 
-P0 涵盖影响运行或违反硬验收的问题。P1 影响体验、可读性或难度。P2 涉及局部打磨。硬验收执行品质准则及已确认的更高要求；涉及乐趣、手感和听感时记录实际人工试玩结果。
+P0 covers runtime problems or violations of mandatory criteria. P1 affects experience, readability, or difficulty. P2 concerns local polish. Apply the quality standards and any higher approved thresholds. For enjoyment, game feel, and listening quality, record actual hands-on findings.

@@ -1,38 +1,38 @@
-# 玩法与交互
+# Gameplay and interaction
 
-写策划时先确认玩家反复做的事、当下得到的反馈和下一次决策。按核心动词选一个主循环，规则确实互补时再加入一个次循环。表中的量化范围是可写入方案的起点，作为 `[assumption]` 留待实际试玩校准。
+Identify the repeated action, immediate feedback and next decision. Choose one primary loop by the core verb and add a secondary loop only for complementary rules. Mark numerical starting points `[assumption]` until playtesting.
 
-| 主循环 | 玩法本身的乐趣 | 计划应回答的验证问题 |
+| Primary loop | Source of enjoyment | Questions to test |
 | --- | --- | --- |
-| `puzzle-pressure` 益智解压与空间压力 | 在有限空间、信息和剩余步数下安排下一步 | 关卡生成如何保证有解？玩家能否辨认可用、部分遮挡和完全隐藏的对象？托盘将满时如何预警和补救？ |
-| `strategy-combo` 策略搭配 | 选择前可理解风险，有限资源支持不同构筑 | 至少有哪些可行选择和构筑？组合效果、资源消耗、敌方意图和反制怎样展示？ |
-| `skill-flow` 操作流与动态节奏 | 熟练玩家通过时机、路径或控制获得收益 | 如何从安全练习进入压力，再组合考验？普通失误是否有恢复窗口？熟练路线能否稳定体现优势？ |
-| `progression-rng` 成长与随机奖励 | 做决定、积累进展、获得能改变下次决策的奖励 | 第一轮进展何时出现？资源从哪里来、在哪里消耗？随机连败怎样受控？数值上界和无效状态如何检查？ |
-| `sandbox-explore` 沙盒和探索 | 通过地标、可达路径和互动状态形成自主目标 | 进入后能否找到方向、到达目标并看到反应？镜头、移动和状态转换有没有卡死？玩法需要什么结束条件？ |
+| `puzzle-pressure` Spatial puzzles | Plan within limited space, information and moves | How is solvability guaranteed? Can players distinguish available, partly covered and hidden objects? How do they spot and resolve a nearly full tray? |
+| `strategy-combo` Strategic combinations | Understand risks before choosing among builds with scarce resources | Which choices and builds work? How are synergies, costs, enemy intent and counters shown? |
+| `skill-flow` Timing and control | Gain through timing, routing or control | How does safe practice lead to pressure and combined challenges? Can players recover from common mistakes? Does mastery reliably help? |
+| `progression-rng` Progression and random rewards | Decide, progress and earn rewards that change later choices | When does progress first appear? What are the sources and sinks? What limits unlucky streaks? How are caps and invalid states checked? |
+| `sandbox-explore` Sandbox and exploration | Set goals using landmarks, routes and interactive states | Can players orient themselves, reach targets and see responses? Can camera, movement or transitions lock up? What ends play? |
 
-### 按选中的循环定初始目标
+### Set initial targets for the selected loop
 
-只采用适合本项目的参考起点。把这些数值标为 `[assumption]`，用户已锁定的节奏、规则或预算优先。
+Use relevant starting points only. Mark them `[assumption]`. User-defined pacing, rules and budgets take precedence.
 
-| 主循环 | 参考目标与典型失效 |
+| Primary loop | Initial targets and common failures |
 | --- | --- |
-| `puzzle-pressure` | 快节奏玩法可用首关 10–20 秒提供首次胜利，再引入空间压力与有限补救。本局出现无解布局、可读物被误遮挡或容量将满毫无提示时，纳入硬验收。 |
-| `strategy-combo` | 重要决策保留至少两种可行选择，成长后至少两类策略能达成目标。检查是否有明显强势选项挤掉组合，以及强化的作用能否被玩家察觉。 |
-| `skill-flow` | 难度逐步抬高，熟练动作有明显收益，安排近失误救回或受击后保护窗口。生存动作的保护时间可从约 0.4 秒试起。核对不可避免的开局死亡、无难度曲线和熟练度不影响结果。 |
-| `progression-rng` | 快节奏模式可按约 20–30 秒安排一次早期可感知成长，并用保底限制长时间无回报。成长阶段要能解锁新决策，核对无反馈重复点击、数值越界和过快满级。 |
-| `sandbox-explore` | 用地标明确方向，给出可操作或有反馈的世界对象。检查穿透、掉出场景、卡住和镜头阻挡。局结果按探索、任务或分支设计，需要胜利目标时写清真正达标的情形。 |
+| `puzzle-pressure` | Fast games can offer a win in 10–20 seconds, then add space pressure and limited recovery. Require checks for impossible layouts, unintended occlusion and missing capacity warnings. |
+| `strategy-combo` | Offer at least two viable choices at key decisions and two winning strategies after progression. Check for dominant choices crowding out combinations and imperceptible upgrades. |
+| `skill-flow` | Increase difficulty gradually, reward mastery and allow near-miss recovery or post-hit protection. Try about 0.4 seconds for survival action. Check for inevitable early deaths, flat difficulty and skill-independent results. |
+| `progression-rng` | Fast modes can offer noticeable early growth every 20–30 seconds and guaranteed rewards to limit droughts. Unlock new decisions. Check for repeated taps without feedback, overflow and premature level caps. |
+| `sandbox-explore` | Provide landmarks and responsive objects. Check clipping, falling out, sticking and camera obstruction. Base outcomes on exploration, missions or branches. Specify what truly counts as victory when needed. |
 
-## 操作、镜头和空间
+## Controls, camera, and space
 
-- **`discrete-ui`**。为点按、拖拽或回合动作安排清楚的可用状态和失败反馈。卡牌、格子或拖放目标要和桌面分层，部分遮挡保留可读线索。把资源开销、剩余空间和关键威胁放在可扫读的位置。考虑拖放预览、重复提交防护和 HUD 满载。触屏按钮可用 48–56 CSS 像素作为起点。
-- **`realtime-2d`**。先定玩家的动作与画面空间，再定摄像机和碰撞。平台玩法可以从 80–120 ms 悬空容错及约 100 ms 跳跃缓冲起步，明确可变跳高、检查点与出口需求。高速移动、不同帧率、相反方向键、失焦和触控取消都需要有预期结果。
-- **`realtime-3d`**。按角色碰撞体和相机占用空间共同规划门、桥、坡、载具和狭小场景。记录相机避障、缓动、竖屏取景、滑墙和脱困规则。要求坐标和速度有限、地面接触清楚、玩家与主要目标的轮廓一直可辨。
+- **`discrete-ui`**. Show availability and failure for taps, drags and turns. Separate cards, cells and drop targets from the board and preserve clues under partial occlusion. Keep costs, remaining space and threats scannable. Consider drag previews, duplicate submission guards and a full HUD. Start touch controls at 48–56 CSS pixels.
+- **`realtime-2d`**. Define actions and screen space before camera and collision. Platformers can start with 80–120 ms of coyote time and about 100 ms of jump buffering. Specify variable height, checkpoints, exits and expected behavior at speed, across frame rates, with opposing keys, focus loss and touch cancellation.
+- **`realtime-3d`**. Size doors, bridges, slopes, vehicles and tight spaces for both collider and camera. Document camera avoidance, easing, portrait framing, wall sliding and escape rules. Require finite positions and velocities, clear ground contact and recognizable player and target silhouettes throughout.
 
-竞速明确漂移进入／保持／恢复、赛道地标、圈数和名次。恐怖探索明确威胁预警、可见范围和空间线索。叙事游戏明确文本推进、关键状态选择、结局分支和回顾方式。其他类型按核心动词推导对应的识别特征，避免套用统一胜负和难度模型。
+Define drift entry, hold and recovery, landmarks, laps and rank for racing. Specify threat warnings, visibility and spatial cues for horror exploration. Define text advance, state choices, endings and recap for narrative games. Derive other genres' outcomes and difficulty from their core verbs.
 
-## 手感与系统
+## Game feel and systems
 
-- 为主要动作安排动作、画面、声音等至少三种相称的反馈渠道，并区分轻反馈、中等事件和高潮事件。成功、受击和失败各自要有清楚的前因与结果。短停顿场景规划输入缓冲、接收方反应和后续动作衔接。
-- 危险预警要同时体现位置、时间或方向。HUD 使用安全区和相对定位，在信息满载与缩放时仍可读。关键状态结合色彩、形状、动态或音效。
-- 用少量可互相组合的动作形成由安全入门走向组合考验和高潮的教学节奏。进度和奖励要能改变下一轮选择。若有经济系统，明确资源来源、消耗和需要抑制的滚雪球反馈。
-- 检查数值之间的关系，如跳跃距离与缺口、车辆和镜头尺寸与通道、胜利阈值与可达总分。需要交付[配置计划](plan-contract.md#config-planmd)时，在其中列明影响最大的参数。可观察结果按 [验收规则](acceptance.md) 展开。
+- Give major actions at least three proportionate channels such as movement, visuals and sound. Distinguish minor, medium and climactic events. Show causes and consequences of success, hits and failure. For hit stops plan input buffering, target response and follow-through.
+- Warnings should convey location along with timing or direction. Use safe areas and relative HUD positioning. Preserve readability at peak density and zoom. Combine color, shape, motion or audio for key states.
+- Teach a few combinable actions through safe practice, combined tests and a climax. Progress and rewards should change future choices. Document economic sources, sinks and runaway feedback to curb.
+- Check jump range against gaps, vehicle and camera dimensions against passages, and win thresholds against reachable scores. List the most influential parameters in the [configuration plan](plan-contract.md#config-planmd) when required. Expand observable outcomes per [acceptance rules](acceptance.md).

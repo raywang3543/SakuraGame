@@ -1,20 +1,20 @@
-# 研究参考配乐与已有乐谱
+# Study reference music and existing scores
 
-普通原创、写新旋律和游戏原创共用以下流程。分析已有作品时只做所需研究。保留主题改编时先标明用户要求保留的材料，改后逐项复核。只转换时保持原谱。
+Follow this workflow for original music, new melodies and game composition. For analysis do only the required research. For adaptations mark requested material and verify preservation afterward. Preserve scores during conversion alone.
 
-## 从需求到可读的参考谱
+## From requirements to readable scores
 
-1. 把需求拆成可从谱上回答的问题。例如“追逐要有持续推进感，但跳跃提示得听得清”，分别找持续步伐和高声部留白的写法。优先用本次提供或指定的参考。用户限定来源时遵守范围。
-2. 参考不足时，主动用曲名、作曲家或曲式检索。默认用 `--source auto` 先查 The Session，再由 music21 补足。传统舞曲可指定 `session`，研究多声部写作或离线时指定 `corpus`。只发送公开检索词，避免提交项目资料。看过候选后按研究问题取谱，核对曲目与版本，必要时换关键词或来源。优先比较两三首有不同长处的作品，同曲多版本按一首计。
-3. 先检查是否有可读音符和需要的声部。单旋律可研究句法，不能据此断言原作的低音或配器。只有录音时按实际听到的时间点记录，文字描述只作线索。检索失败时尝试其他可用来源。仍无合适谱时说明限制，按已有证据独立创作，不虚构参考。用户要求必须研究某份缺失的谱时说明缺口。
+1. Turn requirements into score questions. For a chase with audible jump cues look for steady propulsion and upper-register gaps separately. Prioritize supplied and named works and respect source restrictions.
+2. If needed search by title, composer or form. Default `--source auto` checks The Session then music21. Use `session` for traditional dances and `corpus` for multipart study or offline work. Submit public search terms only. Inspect candidates and fetch relevant versions, changing terms or sources as needed. Prefer two or three complementary works. Count variants of one piece once.
+3. Check readable notes and required parts first. Single lines show phrasing but cannot establish original bass or orchestration. Timestamp audible evidence in recordings. Use descriptions as leads only. Try alternate sources on failure. Without suitable scores explain limits and compose independently from evidence. Identify missing mandatory references.
 
-在技能目录按 SKILL.md 确认运行环境。以下为一次研究示例，按任务更换检索词、候选序号和文件名。将 `WORK` 设为本次独立的临时工作目录。研究文件、试听草稿与新谱分开保存，均放在交付目录外。
+Verify the environment per SKILL.md in the skill directory. Adapt search terms, indices and filenames below. Set `WORK` to a dedicated temporary directory. Separate research, audition drafts and new scores outside delivery.
 
 ```bash
-# 先看候选，选定后用同样的检索条件取谱，序号从 0 开始
+# List candidates first, then fetch with the same search parameters and a zero-based index
 python3 scripts/fetch_score.py --query "Drowsy Maggie" --source session --list
 python3 scripts/fetch_score.py --query "Drowsy Maggie" --source session --pick 0 --setting 0 \
-  --name ref-a --out-dir "${WORK:?请先设置研究目录}" --json
+  --name ref-a --out-dir "${WORK:?Set the research directory first}" --json
 python3 scripts/study_score.py "$WORK/ref-a/ref-a.source.abc" --start 1 --bars 4
 python3 scripts/fetch_score.py --query "bwv66.6" --source corpus --list
 python3 scripts/fetch_score.py --query "bwv66.6" --source corpus --pick 0 \
@@ -22,37 +22,37 @@ python3 scripts/fetch_score.py --query "bwv66.6" --source corpus --pick 0 \
 python3 scripts/study_score.py "$WORK/ref-b/ref-b.source.musicxml" --bars 4
 ```
 
-`fetch_score.py --json` 返回实际路径和来源。记下 The Session 的版本链接、曲库条目标识或用户文件名。区分取谱脚本推断的拍号、惯用速度与谱面明示信息。直接交付已有曲目才用 `pipeline.py --query`。研究阶段不把参考曲渲染为交付物。
+`fetch_score.py --json` returns paths and sources. Record The Session setting link, corpus ID or user filename. Distinguish inferred meter and typical tempo from explicit notation. Use `pipeline.py --query` only for direct delivery of an existing work. Keep research renders outside deliverables.
 
-## 做一次缩谱
+## Make a reduction
 
-1. 用可读谱面或 music21 读取拍号、速度、各声部、反复和段落。MIDI 缺少可靠小节或演奏有自由速度时，用时间区间标注推断。只有音频时按可听事件记录，不能确认的和弦和乐器注明不确定。
-2. 抽出主题起拍、音程方向、节奏比例、重音、句尾与休止。标注第一次回答、明显变形和回归位置。
-3. 只看旋律与低音，找持续低音、和声节奏和落点。需要时用 chordify 辅助观察同时发音，结合非和弦音复核，避免把瞬时经过音判成换和弦。
-4. 加回伴奏，定位谁在何时接棒、哪一层改变紧张度、哪个空隙让出提示音。找出循环缝、转场和可能对应的玩法条件。
+1. Read meter, tempo, parts, repeats and sections from notation or music21. Mark inferred time ranges for unreliable MIDI bars or rubato. For audio alone record audible events and flag uncertain chords or instruments.
+2. Extract theme onset, interval direction, rhythmic ratios, accents, endings and rests. Mark first response, distinctive variation and return.
+3. Isolate melody and bass to identify pedals, harmonic rhythm and destinations. Use chordify as needed and account for nonchord tones before interpreting passing notes as changes.
+4. Restore accompaniment to locate handoffs, layers changing tension and gaps for cues. Identify loop seams, transitions and possible gameplay conditions.
 
-## 把观察转成决定
+## Turn observations into decisions
 
-用“证据位置 → 机制 → 适用场景 → 新写法”记录。例如“第 5–8 小节主奏停下，低音接续节奏 → 不加新音色也能推进 → 适合解谜等待 → 用新节奏让拨弦接过回答”。
+Record evidence location, mechanism, application and new approach. For example, in bars 5–8 bass continues the resting lead's pulse, maintaining motion without new colors. For a puzzle pause pass the answer to plucked strings with a fresh rhythm.
 
-每首参考写明选用或舍弃的理由。将抽象方法带入新谱，重新设计起拍、音程轮廓、低音、和声落点与具体配器。避免逐句沿用、拼接参考旋律或将同一主题移调后当成新主题。
+Explain each selection or rejection. Transfer principles and redesign onset, contour, bass, harmonic destinations and orchestration. Avoid copying phrases, splicing melodies or presenting transposition as a new theme.
 
-## 比较原创候选
+## Compare original sketches
 
-- 从空谱试写至少两个不同的主题草稿，通常各 4–8 小节，按任务需要试写回答、低音与回接。单旋律保持单声部，短提示乐句按实际长度试写，氛围音乐可比较两种织体发展。候选之间应有可听出的节奏或轮廓差异。
-- 用相同的简洁音色各试听一次，比较辨识度、情绪、留白和衔接。简记取舍，无需给草稿逐项打分。无法试听时注明候选听评缺口，谱面推断不得记作已试听。整套 OST 可共用选定的原创动机。
+- Start from blank scores and write at least two audibly different rhythmic or melodic sketches, usually 4–8 bars each. Add answers, bass and returns as needed. Keep monophonic work single-line and short cues at real length. For ambience compare evolving textures.
+- Audition each once with the same simple sound. Compare identity, emotion, space and continuity. Note decisions without full draft scores. Disclose missing auditions and distinguish notation inferences. An OST may share a chosen original motif.
 
-## 对照成品
+## Compare the finished work
 
-对每首参考检查新作的主题、回答、突出节奏、低音与段落落点。先查草稿，最终渲染后再对照修复后的 MusicXML。可用下例定位可疑片段，声部序号按实际查看结果选取。
+Check theme, responses, distinctive rhythms, bass and section endings against each reference at draft stage and again in repaired MusicXML after final render. Use this example to locate similarities with verified part indices.
 
 ```bash
 python3 scripts/study_score.py "$WORK/ref-b/ref-b.source.musicxml" --part 0 \
-  --compare "${FINAL_SCORE:?请指定新作最终谱}" --compare-part 0
+  --compare "${FINAL_SCORE:?Set the final score path}" --compare-part 0
 ```
 
-工具按谱面顺序比较指定单旋律全长，输出一处最长相同音程串及起音间隔（四分音符单位）。允许整体移调，忽略装饰小音符、连结延音和时值差异，不展开反复。多声部谱要显式指定对应旋律，和弦或交叠声部先另做缩谱。常见短音型可能重合，改动个别音也可能漏检，结果仅作定位。继续听辨并对照实际乐句和节奏，不能用匹配长度证明原创。
+The tool compares full selected monophonic lines in score order and returns one longest shared interval sequence with onset intervals in quarter notes. It allows transposition, ignores grace notes, tied continuations and duration differences and leaves repeats folded. Select corresponding parts explicitly and reduce chords or overlapping voices first. Common patterns can match and small changes can evade detection. Compare actual phrases and rhythms by ear. Match length cannot prove originality.
 
-如果标志性起句、回答或长段落可逐句套回参考，指出相似位置及风险，不得宣称独立原创。按 [08 音乐制作试听与评分](08-quality-review.md) 在原报告中简记来源与证据、采用的机制、新作位置及差异，补上候选取舍和检查范围，不附参考谱或临时文件链接。
+If distinctive openings, responses or extended sections map directly onto references, identify locations and risks without claiming independent originality. Per [08 Listening and scoring](08-quality-review.md) summarize sources, evidence, techniques, new locations, differences, candidate choices and coverage in the existing report. Exclude reference scores and temporary links.
 
-仅要求分析时交付结论、具体位置、可迁移写法和依据局限，不生成文件。
+For analysis only deliver findings, locations, transferable techniques and evidence limits without generating files.

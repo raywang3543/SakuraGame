@@ -1,57 +1,57 @@
-# 设计规格与生产交接
+# Design specifications and production handoff
 
-用一个玩家决策串起规则、画面、数据和验收。先选择品类适用的内容，再确定目录和篇幅。用简短的立项摘要让制作人知道产品面向谁、独特之处、预计规模、最大风险与建议验证顺序。
+Connect rules, visuals, data and acceptance through one player decision. Choose genre-relevant content before structure and length. Give producers a short pitch covering audience, distinction, scale, biggest risk and validation order.
 
-## 1. 从核心选择推导设计
+## 1. Design around the core choice
 
-写清一名新玩家如何首次理解目标、执行操作、承受代价、辨认结果并决定下一步。再写熟练玩家如何改变策略。说明单次游玩的开端、变化、结束和回流动机，标出哪些状态延续，哪些会清空。解释长期内容如何带来新的判断。
+Show how a beginner understands the goal, acts, pays a cost, reads the result and decides again. Explain expert strategy changes. Describe session opening, development, ending, motivation to return, persistent and reset states and how long-term content changes decisions.
 
-| 品类特征 | 优先解答的问题 | 制作所需的证据 |
+| Genre | Priority questions | Production evidence |
 | --- | --- | --- |
-| 即时操作、动作、竞速、节奏 | 何时输入生效，何时允许取消，怎样辨认结果 | 输入与反馈时间轴、镜头和距离尺度、连续关键帧、失败恢复 |
-| 策略、卡牌、回合制 | 选择顺序为什么重要，多个效果怎样结算 | 行动顺序、目标合法性、触发优先级、两种决策的逐步结算 |
-| 经营、建造、养成 | 何时出现瓶颈，投入怎样改变长期收益 | 生产与消耗关系、容量、周期收支、负反馈和极端积压推演 |
-| 解谜、探索、关卡 | 玩家如何找到线索，是否会卡死或跳过关键步骤 | 空间图、线索依赖、解法路径、误操作与重置、可达性检查 |
-| 叙事、角色关系 | 玩家为何选择，之后如何感知后果 | 对话样段、条件与标记、分支汇合、内容量、结局与存读档验证 |
-| 多人或异步协作 | 谁决定状态，冲突、离开和重新加入怎样处理 | 会话状态、信息权限、同步顺序、断线恢复和公平性用例 |
+| Real-time, action, racing, rhythm | When do inputs apply or cancel? How do players read results? | Input and feedback timeline, camera and distance scale, consecutive keyframes, recovery |
+| Strategy, cards, turns | Why does order matter? How do effects resolve? | Turn order, valid targets, trigger priorities, stepwise resolution of two choices |
+| Management, building, growth | When do bottlenecks appear? How does investment change returns? | Production, consumption, capacity, periodic balances, damping and extreme backlog scenarios |
+| Puzzles, exploration, levels | How do players find clues? Can they get stuck or skip steps? | Spatial diagram, clue dependencies, solution, mistakes, resets and reachability |
+| Narrative, relationships | Why choose? How do consequences emerge? | Dialogue samples, conditions, flags, merging branches, volume, endings and save/load tests |
+| Multiplayer or asynchronous | Who owns state? How are conflicts, exits and rejoins handled? | Session state, visibility rights, sync order, reconnection and fairness tests |
 
-混合品类按主要体验组合几行。对独特玩法补充它真正需要的图和表。没有局外成长、付费、战斗或联网的方案无需增设这些系统。
+Combine rows for hybrids. Add charts specific to unique mechanics. Omit absent metagame, payments, combat or networking.
 
-## 2. 规则、内容与数据
+## 2. Rules, content, and data
 
-- 每个核心系统写清目的、进入与退出、前置条件、可用命令、状态转换、时间或顺序、消耗、冲突裁决、成功与失败反馈、中断和恢复。根据具体机制说明取消是否返还资源、重复输入如何处理等边界。
-- 给出首发内容总表。每条列出编号、用途、差异、开放条件、可选策略、制作量、所需资产、依赖和完成度。重复生产的内容要有完整范例、可复用模板、变体规则和逐项参数。说明哪些文本、关卡或资产仍需量产。
-- 让世界观服务玩法和美术。根据需要说明时代、冲突、场景逻辑、角色动机、用语、叙事节奏和实际呈现样例。纯抽象作品保留必要的视觉语义。
-- 为同一实体分配稳定编号。关键配置使用 UTF-8 TSV、CSV 或 JSON 等可编辑格式，配字段字典。记录类型、单位、范围、默认值、空值意义、枚举、外键、来源和版本。正文和图上读数从统一配置推导。
-- 在公式中定义变量、运算顺序、取整、上下限、叠加、随机分布和时间单位。用同一初态推演两条可比较路径，给出中间值、结果和选择代价。检查极值、临界点、不可达状态、循环获利或单一优势解。记录样本与前提，随机模拟给出种子或复算方式。
-- 验证推演时选一个关键结论，用配置独立复算。对非数值玩法验证分支进入与退出条件、可见信息及存档恢复后的结果。
+- Define each core system's purpose, entry, exit, preconditions, commands, transitions, timing, cost, conflict resolution, success and failure feedback, interruption and recovery. Cover edge cases such as refunds on cancellation and repeated inputs.
+- Supply a launch inventory with IDs, roles, differences, unlocks, strategies, volume, assets, dependencies and completion. For repeated content include a full example, template, variant rules and item parameters. Identify outstanding text, levels and asset production.
+- Tie worldbuilding to play and art. Include period, conflict, scene logic, motivation, terminology, narrative pacing and samples as needed. Keep essential visual meaning for abstract games.
+- Give each entity a stable ID. Use editable UTF-8 TSV, CSV or JSON and a dictionary of types, units, ranges, defaults, nulls, enums, foreign keys, sources and versions. Derive text and diagram values from shared configuration.
+- Specify variables, precedence, rounding, caps, stacking, random distributions and time units. Compare two paths from one start with intermediate values, outcomes and opportunity costs. Check extremes, boundaries, unreachable states, infinite profit and dominant solutions. Document samples and assumptions and provide simulation seeds or reproduction steps.
+- Independently recalculate a key result from configuration. For qualitative games verify branch entry and exit, visible information and restored save results.
 
-**示例**　若一款经营游戏允许立即交货或等待加价，先固定订单、库存、仓容和截止日。展示两条路径每天的到账额、新订单占位、溢出和损失。检查恰好截止时按什么顺序处理。让订单页的剩余时间、仓库数字、音效、配置和用例都描述同一刻。新项目应从自己的核心体验寻找类似的可验证问题。
+**Example**. For immediate delivery versus waiting for a premium, fix orders, inventory, capacity and deadline. Show daily revenue, slots taken by new orders, overflow and losses for both paths. Test event ordering at the deadline. Align the order timer, warehouse values, sound, configuration and test case at that instant. Choose a similarly testable question for each project.
 
-## 3. 美术与声音
+## 3. Art and sound
 
-确定目标设备与画幅、视角、镜头范围、主体相对屏幕比例、前中后景、材质、明暗、色板、轮廓和信息层级。说明参考作品中哪些视觉原则可以转化为原创表现。先制作最常见的游玩画面，再展示信息负荷最高的状态。对同一场景的连续画面固定镜头、对象位置和身份，按实际变化更新状态。
+Set target devices and framing, perspective, camera range, subject size, depth layers, materials, values, palette, contours and information hierarchy. Translate visual principles from references into original work. Show typical play followed by peak information load. Keep camera, positions and identities consistent across a sequence except for actual changes.
 
-| 产物 | 图中应能看见或量出什么 |
+| Artifact | Visible or measurable details |
 | --- | --- |
-| 方向稿与目标效果图 | 风格及用色边界、实际显示尺度、主体和交互目标、玩家可见信息 |
-| 场景或关卡制作图 | 构图与空间逻辑、尺寸、通行与交互区域、层级、遮挡和局部细节 |
-| 角色、道具、图标或部件表 | 实际大小下的识别、变体、状态差异、锚点、分层和复用规则 |
-| 操作连续帧与特效 | 操作前、动作发生、结果反馈，标出时长、位置、遮挡和结束条件 |
-| 界面效果图 | 真实文案、实际读数、主要控件、选中和禁用状态、布局与安全区 |
+| Direction and target images | Style and palette boundaries, display scale, subject, targets and visible information |
+| Scene or level drawings | Composition, spatial logic, dimensions, traversal, interaction, layers, occlusion and details |
+| Character, prop, icon or part sheets | Recognition at scale, variants, states, anchors, layers and reuse |
+| Action sequences and effects | Before, action and response with duration, position, occlusion and end conditions |
+| UI mockups | Real copy and values, key controls, selected and disabled states, layout and safe areas |
 
-使用可用绘图工具制作实际图像。让准确文字、数值、线路和状态由可编辑图层承载。图纸保留原尺寸和图号。检查实际设备大小的阅读效果，避免无关装饰挤占游戏区域。明确方向稿、技术图、静帧和量产资产的区别。若某类图无法完成，交付可制作的布局或规格，标为替代件并说明缺口。
+Use available drawing tools for real images. Keep precise text, numbers, routes and states editable. Retain original dimensions and figure IDs. Check readability at device size and keep decoration clear of play. Distinguish concepts, technical drawings, stills and production assets. When blocked provide a usable layout or specification, label the substitute and explain gaps.
 
-按游玩阶段规划音乐情绪、节奏、音色、循环点和转场。为环境、交互、动作和语音定义事件、触发、并发优先级、衰减或混音、静音与必要的视觉替代。方向样段如有制作，标明时长和用途。资产表列出编号、使用位置、数量、尺寸或时长、格式、变体、复用、负责人、制作要求、验收方式和来源使用范围。区分内部参考与可交付资产。
+Plan music mood, tempo, timbre, loop points and transitions by phase. Specify events, triggers, concurrent priorities, attenuation or mixing, mute and visual alternatives for ambience, interaction, action and voice. Label samples by duration and use. List asset IDs, placement, quantity, size or duration, format, variants, reuse, owner, production requirements, acceptance and permitted uses. Separate internal references from deliverables.
 
-## 4. 界面、输入与体验连续性
+## 4. UI, input, and continuity
 
-画出首次启动、进入核心体验、结果、退出和再次进入的路径。对关键界面标明入口、可见信息、交互控件、状态、跳转、返回、空态、禁用和错误恢复。覆盖保存、中断和重新进入时哪些状态必须一致。
+Diagram first launch, core experience, results, exit and return. Show screen entry, visible information, controls, states, transitions, back navigation, empty and disabled states and error recovery. Identify what must survive saves, interruptions and reentry.
 
-操作表以“操作命令、各目标设备输入、适用上下文、触发判定、反馈、取消与冲突”为列。根据平台定义时间、移动阈值和输入优先级。验证同一意图跨设备是否一致，检查误触、遮挡、缩放、可读性和必要的无障碍替代。只列实际支持的设备。
+Tabulate command, device inputs, context, trigger, feedback, cancellation and conflicts. Specify platform timing, movement thresholds and priority. Check intent across supported devices, accidental touches, occlusion, scaling, legibility and accessibility alternatives. List only supported devices.
 
-## 5. 制作与商业评估
+## 5. Production and business assessment
 
-将玩法、图纸、配置和验收用例串到研发任务。每项任务列出岗位、依赖、输入、产出、工作量区间与依据、完成条件。核对资产数量乘单位工作量与总表。区分人日与日历周期，考虑岗位并行、依赖、外包、集成和返工。成本说明币种、费率、计入项和不确定性。
+Link gameplay, drawings, configuration and tests to tasks. List role, dependencies, inputs, outputs, effort range and basis, and completion criteria. Reconcile asset counts times unit effort with totals. Separate person-days from calendar time and account for parallel work, dependencies, outsourcing, integration and rework. State currency, rates, inclusions and uncertainty.
 
-按阶段列出交付物、性能目标、验证方法和停损条件。给出资源紧张时的削减顺序、节约量和体验代价。若涉及发行或收费，写清渠道、定价假设、玩家价值、风险和验证方案。以证据区分市场观察和预测，避免承诺销量、留存或实机性能。
+Give deliverables, performance targets, validation and stop conditions by phase. Prioritize cuts for constrained resources with savings and experience costs. For distribution or sales specify channels, price assumptions, player value, risks and validation. Separate market evidence from forecasts. Avoid guarantees on sales, retention or device performance.

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Publish to GameHub"
+  short_description: "Publish an approved game to GameHub and verify the release"

@@ -1,90 +1,91 @@
-# SakuraGame 项目协作指南
+# SakuraGame contributor guide
 
-## 最高质量工作原则
+## Quality standards
 
-本节仅适用于在 `project/` 目录下开发或修改游戏的操作。
+This section applies only when developing or modifying games under `project/`.
 
-- 在已确认的范围和约束内尽最大努力，追求可实现的最高质量。不得为节省投入而缩减需求、降低标准、跳过验证或隐瞒问题。
-- 功能可运行后继续检查实际体验，主动修复影响质量的问题。每次改进都要复测，提前预留复测时间。效果停滞时查明原因，尝试其他方案，必要时重构或重做资源。达到质量目标并通过适用检查后交付。确有客观阻塞时，推进其余可做事项，说明未完成项、证据和解除条件。
-- **实机美术效果是游戏审查的最高优先级。** 以同类型优秀商业游戏的游玩画面为目标。按[美术评分与否决条件](Books/品质准则.md#美术评分与否决条件)逐场景审查，任一主要场景不达标即阻断。[音频评分与否决条件](Books/品质准则.md#音频评分与否决条件)、玩法、性能及其他必需项仍须全部通过。
-- 依照[有效开发时长](Books/品质准则.md#有效开发时长)统筹实现、打磨和自测。预算用尽时按该节收尾，不降低质量门槛。开发与独立验收分别计时。
+- Aim for the highest quality achievable within the agreed scope and constraints. Never cut requirements, lower standards, skip verification, or hide issues to save effort.
+- Once the features work, keep evaluating the player experience and fix problems proactively. Reserve time to retest every improvement. When progress stalls, diagnose the cause, try alternatives, and refactor or rebuild assets if necessary. Deliver once the quality goals and applicable checks pass. If something genuinely blocks progress, continue all independent work and report what remains, the evidence, and what would unblock it.
+- **In-game visuals take top priority in game reviews.** Aim for the gameplay visuals of leading commercial games in the same genre. Apply the [art scoring and disqualification criteria](Books/品质准则.md#美术评分与否决条件) to each scene. A single major scene below standard blocks acceptance. The [audio scoring and disqualification criteria](Books/品质准则.md#音频评分与否决条件), gameplay, performance, and all other required checks must also pass.
+- Plan implementation, polish, and developer testing around the [active development time budget](Books/品质准则.md#有效开发时长). Follow that section's wrap-up procedure when time runs out. Keep the quality bar unchanged. Track development and independent review time separately.
 
-## 通用约定
+## General conventions
 
-- 从仓库根目录开始工作。修改前查看目标目录的现有代码、文档和适用的 `AGENTS.md`，沿用项目已有的命名、结构和工具。
-- 保留用户已有的改动。将变更限制在当前任务范围内，优先复用现有模板、插件和脚本。
-- 调用项目技能前，先阅读 `Skills/<技能名>/SKILL.md` 及当前步骤引用的说明。使用插件或第三方工具时，查阅 `Books/` 下对应的文档。
-- 新建、重做或单独策划、实现、验收游戏时，先读[游戏品质准则](Books/品质准则.md)。策划把准则落实到场景设计和必需验收项，实现按实机效果打磨并留证，验收逐项复核。缩小玩法范围时保持同等画面品质。
-- 运行或构建前，先查阅仓库根目录的 [Deployment.md 中的环境与工具版本](Deployment.md#环境与工具版本)，确认当前任务所需的工具版本。
-- 根据改动运行相关检查。游戏按 `project/plans/` 中的验收要求验证，游戏库和客户端按各模块的说明验证。交付时说明改动、验证结果和未验证事项。
-- 构建命令和验收细节以各自的技能及其引用的文档为准。
+- Use the language of the user's request for all agent conversations, including questions, options, recommendations, confirmations, progress updates, and final answers. Follow an explicit language preference first. A skill name or code snippet in English does not change the conversation language. Use localized wording for fixed prompts and keep identifiers, commands, paths, and literal interface labels intact. The bundled scripts use English for prompts, diagnostics, and generated interface text.
+- Start at the repository root. Before editing, inspect the target directory's code, documentation, and applicable `AGENTS.md` files. Follow the project's naming, structure, and tooling conventions.
+- Preserve the user's existing changes. Stay within the task's scope and reuse existing templates, plugins, and scripts where possible.
+- Before invoking a project skill, read `Skills/<skill-name>/SKILL.md` and the instructions referenced by the current step. Consult the relevant documentation in `Books/` when using plugins or third-party tools.
+- Read the [game quality standards](Books/品质准则.md) before creating or remaking a game, or undertaking planning, implementation, or review on its own. During planning, incorporate the standards into scene design and required checks. During implementation, polish the running game and collect evidence. During review, verify each requirement. Maintain visual quality even if gameplay scope shrinks.
+- Before running or building anything, confirm the required tool versions against [Environment and tool versions](Books/部署说明.md#环境与工具版本) in the deployment guide.
+- Run checks appropriate to the changes. For games, follow the acceptance criteria in `project/plans/`. For the library and client, follow each module's instructions. Report changes, verification results, and outstanding checks at handoff.
+- Use the relevant skills and their references for build commands and review details.
 
-## 主要目录
+## Main directories
 
-| 路径 | 用途 |
+| Path | Purpose |
 | --- | --- |
-| `Tools/Agent/` | 存放 AI 生成的临时和中间过程文件。正式产物放到对应模块或技能指定的目录。 |
-| `Books/` | 存放游戏品质准则、第三方工具说明（`Books/thirdParty/`）和项目插件说明（`Books/packages/`）。 |
-| `Skills/` | 存放项目技能及其配套脚本和参考资料。 |
-| `GDDs/` | 按项目存放商业游戏开发计划书及配套交付资料。 |
-| `ThirdParty/` | 存放通过 Git 子模块接入的六个第三方工具。 |
-| `GameHub/` | 游戏库网页和已发布 Web 游戏的服务目录。 |
-| `GameClient/` | 客户端工程目录。客户端通过 WebView 打开 `GameHub/` 提供的游戏库网页。 |
-| `Templates/` | 存放创建游戏所需的模板工程和配套资源。 |
-| `Products/` | 存放已发布游戏的工程归档，供重做流程使用。 |
+| `Tools/Agent/` | Temporary and intermediate files generated by AI. Store final deliverables in the module or location specified by the skill. |
+| `Books/` | Game quality standards, third-party tool guides (`Books/thirdParty/`), and project plugin guides (`Books/packages/`). |
+| `Skills/` | Project skills, scripts, and references. |
+| `GDDs/` | Commercial game design documents and supporting deliverables, organized by project. |
+| `ThirdParty/` | Six third-party tools included as Git submodules. |
+| `GameHub/` | The game library website and serving directory for published web games. |
+| `GameClient/` | Client project. The client opens the library served by `GameHub/` in a WebView. |
+| `Templates/` | Template projects and resources for creating games. |
+| `Products/` | Archived projects for remaking published games. |
 
-当前游戏的工作目录为 `project/`，其中 `project/game/` 是游戏应用，`project/plans/` 存放游戏规划文件。
+The active game lives in `project/`. Its application is in `project/game/` and its planning documents are in `project/plans/`.
 
-## 临时目录占用与清理
+## Temporary workspace and cleanup
 
-所有使用 `Tools/Agent/` 的任务共用本规则。验收收尾、发布核验通过和效果演示制作完成分别按所属技能触发全目录清理。
+These rules apply to every task using `Tools/Agent/`. The respective skills require cleanup of the entire directory when wrapping up acceptance, after verifying publication, and after completing an effect demo.
 
-1. **登记占用。** 首次使用前在 `Tools/Agent/.active/<任务标识>.md` 记录任务、占用路径、开始时间和释放条件。有后台服务时补记命令、PID、端口和日志。关联子任务可由主任务统一登记。跨会话续做、等待试玩、排查失败或尚未移交的产物仍算占用。
-2. **移交并释放。** 核对正式产物、待保留证据及其链接，确保不再依赖临时文件。仅结束本任务应关闭的进程，核实已退出后移除自己的登记。自动退出的预览服务可在核实退出且无待保留文件后注销。不得终止其他任务来腾空目录。
-3. **清理前复核。** 检查全部登记、实际目录、后台进程及服务。核对游戏试玩、`brief-search` 的 `preview_server.py`、构建打包、资源制作和待移交材料。清理脚本只自动识别特定的 `http.server` 进程。仍有占用、归属不明或无法确认安全时，保留文件和服务，报告原因，待解除后重试。
-4. **清空并核实。** 确认无人占用后，从仓库根目录运行 `python3 -B Skills/review-game/scripts/clear_agent.py`。脚本删除目录内所有任务的文件、隐藏项和子目录，符号链接只删除链接本身。保留 `Tools/Agent/` 目录，核实为空并单独报告结果。未完成时说明原因与剩余工作。
+1. **Register use.** Before first use, record the task, occupied paths, start time, and release conditions in `Tools/Agent/.active/<task-id>.md`. For background services, add the command, PID, port, and log location. A parent task may register related subtasks together. Work that continues across sessions, pending playtests, failure investigations, and deliverables awaiting handoff still count as active.
+2. **Hand off and release.** Verify final deliverables, evidence to retain, and their links. Ensure they no longer depend on temporary files. Stop only processes this task should close. Confirm they have exited before removing your registration. For a preview service that exits automatically, confirm it has stopped and no files need to be retained before deregistering it. Never stop other tasks to free the directory.
+3. **Check before cleanup.** Inspect all registrations, actual directory contents, background processes, and services. Check game playtests, the `brief-search` service `preview_server.py`, builds, packaging, asset production, and pending handoffs. The cleanup script detects only specific `http.server` processes automatically. If anything is in use, ownership is unclear, or cleanup safety is uncertain, preserve the files and services, report the reason, and retry once resolved.
+4. **Clear and verify.** Once no task is using the directory, run `python3 -B Skills/review-game/scripts/clear_agent.py` from the repository root. It deletes files, hidden entries, and subdirectories for all tasks, removing only the links themselves for symlinks. Keep `Tools/Agent/`, verify it is empty, and report the outcome separately. If incomplete, explain why and list the remaining work.
 
-## 游戏技能启动流程
+## Game skill workflows
 
-### 区分商业游戏开发计划书与工程规划
+### Commercial game design documents and project plans
 
-按用户要求交付或修改的成果选择技能。用户只说“修改计划”时，结合指定文件和最近交付物判断。仍无法确定时，先问清要改哪一份。
+Choose the skill by the deliverable the user wants to create or change. If they ask only to “update the plan,” use the specified files and latest deliverables to identify it. If still unclear, ask which document they mean.
 
-- **商业游戏开发计划书**。用户明确要求制作或修订商业游戏开发计划书（GDD）时，调用 [gdd-make](Skills/gdd-make/SKILL.md)，导出到 `GDDs/<项目名>/`。仅做计划书时，按该技能审查并交付文档后结束，不启动工程问卷、游戏开发或实机验收。
-- **游戏工程规划**。新建、重做游戏的策划阶段，以及单独编写或修改 `project/plans/` 中的规划、调整问卷答案时，调用 [plan-game](Skills/plan-game/SKILL.md)。无需另做商业游戏开发计划书。
-- **按计划书开发游戏**。已有计划书只作需求参考，除非用户明确要求修订。用户同时要求制作计划书和开发游戏时，先交付计划书，再按对应的游戏开发流程推进。新建或重做游戏仍须在实现前单独确认 `project/plans/` 中的工程规划。
+- **Commercial game design document (GDD).** When explicitly asked to create or revise a commercial GDD, use [gdd-make](Skills/gdd-make/SKILL.md) and export to `GDDs/<project-name>/`. For a GDD-only request, review and deliver the documents as the skill directs, then stop. Skip the project questionnaire, development, and in-game review.
+- **Game project plan.** Use [plan-game](Skills/plan-game/SKILL.md) for the planning stage of new games and remakes, standalone work on plans in `project/plans/`, and questionnaire changes. No separate commercial GDD is needed.
+- **Development from a GDD.** Treat an existing GDD as a requirements reference unless the user explicitly requests revisions. If they request both a GDD and a game, deliver the GDD first, then follow the appropriate development workflow. New games and remakes still require separate approval of the project plan in `project/plans/` before implementation.
 
-### 启动范围与工作目录保护
+### Scope and workspace protection
 
-- 用户明确要求新建或重做游戏时，启动对应的完整流程。用户只要求编写或修改工程规划、实现某项功能或验收时，执行对应技能，在该步骤交付后结束。
-- 所有游戏均须遵守[基础插件强制要求](Skills/plan-game/references/plugins.md#基础插件强制要求)，包括已有工程的局部修改和重做。
-- 每轮游戏初验和复验均由主 Agent 按 [review-game 独立审查](Skills/review-game/SKILL.md#独立审查)新建审查子 Agent。开发者自测不能代替独立验收。
-- 初验、复验、补验和专项审查统一按[审查时限](Skills/review-game/SKILL.md#审查时限)核算。预算耗尽后按该节处理，不得用自测或旧版结论放行。
-- `create-game` 和 `remake-game` 都会替换 `project/`，该目录已被 Git 忽略。运行前先检查现有工程是否有需要保留的内容。如有，说明替换的影响，等待用户确认处理方式后再运行。
+- When the user explicitly requests a new game or remake, start the corresponding full workflow. For a standalone request to write or change a project plan, implement a feature, or review a game, use the relevant skill and stop after that step's delivery.
+- All games must meet the [mandatory plugin requirements](Skills/plan-game/references/plugins.md#mandatory-plugins), including remakes and local changes to existing projects.
+- For each initial review and retest, the lead agent must create a fresh review subagent as specified in [Independent review](Skills/review-game/SKILL.md#independent-review). Developer testing cannot substitute for independent acceptance.
+- Initial reviews, retests, supplemental checks, and focused reviews share the [review time limit](Skills/review-game/SKILL.md#review-time-limit). Follow that section when time runs out. Never grant approval based on developer tests or an earlier version's verdict.
+- Both `create-game` and `remake-game` replace the Git-ignored `project/` directory. First check for existing work that needs to be preserved. If any exists, explain the impact of replacement and wait for the user's decision on how to handle it before running either skill.
 
-### 策划前查阅 brief 实现
+### Consult effect demos before planning
 
-工程准备完成后，先按[查阅效果演示](Skills/plan-game/references/art-references.md#查阅效果演示)处理参考并交接结果。仅在未指定效果且需求不足时，可将匹配推迟到问卷或修改范围确认补齐需求后、写计划前。
+Once the project is ready, follow [Consult effect demos](Skills/plan-game/references/art-references.md#consult-effect-demos) and hand off the findings. Only defer matching if no effect is specified and the requirements are insufficient. In that case, match after the questionnaire or scope confirmation supplies the missing details and before writing the plan.
 
-### 新建游戏
+### Create a game
 
-1. 调用 [create-game](Skills/create-game/SKILL.md)，从模板创建游戏工程目录。
-2. 先按[策划前查阅 brief 实现](#策划前查阅-brief-实现)处理效果参考，再调用 [plan-game](Skills/plan-game/SKILL.md) 的创建流程，在 `project/plans/` 编写游戏规划文件。交付规划后暂停，等待用户确认或反馈。
-3. 用户确认继续后，调用 [implement-game](Skills/implement-game/SKILL.md)，按已确认的规划制作游戏。
-4. 实现完成后，调用 [review-game](Skills/review-game/SKILL.md) 检查游戏功能并交付验收结论。暂停并等待用户确认或反馈。
-5. 验收通过且用户确认发布后，调用 [publish-game](Skills/publish-game/SKILL.md) 完成发布。
+1. Use [create-game](Skills/create-game/SKILL.md) to create the project from the template.
+2. [Consult effect demos before planning](#consult-effect-demos-before-planning), then follow the creation workflow in [plan-game](Skills/plan-game/SKILL.md) to write the plan in `project/plans/`. Deliver it and pause for approval or feedback.
+3. Once the user approves, use [implement-game](Skills/implement-game/SKILL.md) to build the game according to the approved plan.
+4. After implementation, use [review-game](Skills/review-game/SKILL.md) to check the game and deliver the verdict. Pause for approval or feedback.
+5. Once the game passes review and the user approves publication, publish with [publish-game](Skills/publish-game/SKILL.md).
 
-### 重做游戏
+### Remake a game
 
-1. 调用 [remake-game](Skills/remake-game/SKILL.md)，按用户提供的原作 `gameId`，将对应已发布游戏的归档工程复制到 `project/`。用户尚未提供 ID 时，先请用户补充。
-2. 先按[策划前查阅 brief 实现](#策划前查阅-brief-实现)处理效果参考，再调用 [plan-game](Skills/plan-game/SKILL.md) 的修改流程，根据用户要求更新原有规划文件。交付修改后的规划后暂停，等待用户确认或反馈。
-3. 用户确认继续后，调用 [implement-game](Skills/implement-game/SKILL.md)，按已确认的规划制作游戏。
-4. 实现完成后，调用 [review-game](Skills/review-game/SKILL.md) 检查游戏功能并交付验收结论。暂停并等待用户确认或反馈。
-5. 验收通过且用户确认发布后，调用 [publish-game](Skills/publish-game/SKILL.md) 完成发布。
+1. Use [remake-game](Skills/remake-game/SKILL.md) and the original `gameId` supplied by the user to copy the published project's archive into `project/`. Ask for the ID first if missing.
+2. [Consult effect demos before planning](#consult-effect-demos-before-planning), then follow the editing workflow in [plan-game](Skills/plan-game/SKILL.md) to update the original plans as requested. Deliver the revised plan and pause for approval or feedback.
+3. Once the user approves, use [implement-game](Skills/implement-game/SKILL.md) to build the game according to the approved plan.
+4. After implementation, use [review-game](Skills/review-game/SKILL.md) to check the game and deliver the verdict. Pause for approval or feedback.
+5. Once the game passes review and the user approves publication, publish with [publish-game](Skills/publish-game/SKILL.md).
 
-### 用户反馈、复验与发布条件
+### Feedback, retesting, and publication
 
-- 新建和重做游戏均须在发布归档、正式入口验证完成后，按 [publish-game 第 5 步](Skills/publish-game/SKILL.md#5-核验发布结果并清空临时目录)再次清空 `Tools/Agent/` 并报告结果。
-- 新建或重做游戏的工程规划交付后，用户提出修改时，按反馈更新规划，再交付并等待确认。收到明确同意后进入实现。
-- 验收交付后，用户提出修改时，回到对应的策划或实现步骤。涉及规划变更时，先重新确认规划。修改完成后在[剩余验收预算](Skills/review-game/SKILL.md#审查时限)内重新验收并交付最新结论，验收通过后再次等待发布确认。
-- 验收结论为「阻断」或「待验证」时，说明具体问题或证据缺口。修复或补验后重新交付结论，待当前版本验收通过且用户确认发布后，再进入发布。
+- For new games and remakes, clear `Tools/Agent/` again after archiving the release and verifying the public entry point. Follow [publish-game step 5](Skills/publish-game/SKILL.md#5-verify-publication-and-clear-temporary-files) and report the outcome.
+- If the user requests changes after plan delivery, revise the plan, deliver it again, and wait for confirmation. Start implementation only with explicit approval.
+- For changes requested after review, return to the relevant planning or implementation step. Reconfirm any plan changes first. After the updates, repeat the review within the [remaining review budget](Skills/review-game/SKILL.md#review-time-limit) and deliver the latest verdict. After a pass, wait again for publication approval.
+- For a **Blocked** or **Pending verification** verdict, explain the specific issues or missing evidence. Deliver a new verdict after fixes or supplemental checks. Publish only after the current version passes and the user approves publication.

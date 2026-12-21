@@ -1,0 +1,3 @@
+interface:
+  display_name: "Review a Game"
+  short_description: "Playtest a game independently and report acceptance results"

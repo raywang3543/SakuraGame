@@ -1,24 +1,24 @@
-# 战斗、追逐和阶段升级
+# Combat, chases, and escalation
 
-先分辨预警、交战、压制与脱险。火山低鸣可以提示地点，交战还需要对手回应与可感知的推进。根据战斗平均时长决定多久出现一次主题，短遭遇不能把核心段落全留到结尾。
+Distinguish warning, engagement, pressure and escape. Volcanic rumble suggests location. Combat needs opposition and momentum. Set theme recurrence by average battle length and bring core material forward in short encounters.
 
-## 主动交战的前五秒
+## The first five seconds of active combat
 
-在开头找出至少两种有效事件，记录出现的拍点，例如主题陈述、威胁回答、低音冲击、换和声、音域跳跃、重音移位、突出的前景进入。按实际速度换算，四分音符 144 BPM 的 4/4 前五秒正好三小节。剧情蓄势、静默伏击和用户指定慢热开场可推迟，从实际交战点检查。
+Identify two or more opening events and note their beats. Consider theme, threat response, bass impact, chord change, register leap, displaced accent or foreground entrance. Convert using actual tempo. At quarter note 144 BPM in 4/4 five seconds spans three bars. For narrative buildup, silent ambush or requested slow starts assess from engagement.
 
-## 用不同机制制造压力
+## Different sources of pressure
 
-| 玩法 | 可试的写法 | 常见修正 |
+| Gameplay | Try | Common adjustment |
 |---|---|---|
-| 短遭遇 | 第 1 小节亮出动机，第 2 小节低声回答，第 3–4 小节加速换和声 | 若敌人消失前还在铺垫，将引子移到遭遇前 |
-| 回合制 | 维持较慢的和声周期，短句与休止交替，确认行动时预留落点 | 长时间思考时减少高频装饰 |
-| 即时动作 | 低音持续运动，上声部错拍切入，空出打击反馈 | 去掉军鼓检查旋律是否仍在推进 |
-| 精英怪 | 复用遭遇主题，加入敌方专属节奏，改变重拍位置 | 保留普通战主题的识别音程 |
-| 最终决战 | 敌方短句压缩主角主题，后段用原节奏扩展回答 | 把合唱或最高音区留给阶段峰值 |
-| 逃亡 | 低声部维持连续细分，截短回答，和声迟迟不解决 | 避免每两小节都强终止造成停步感 |
+| Short encounter | Motif in bar 1, low answer in 2, faster harmony in 3–4 | Move buildup before contact if enemies disappear first |
+| Turn-based | Slower harmonic cycle, alternating phrases and rests, landing for confirmation | Reduce bright ornaments during thought |
+| Real-time action | Moving bass, offbeat upper entries, space for impacts | Remove snare to check melodic drive |
+| Elite | Reuse encounter theme with enemy rhythm and shifted accents | Keep signature intervals |
+| Finale | Enemy phrases compress the hero theme, then expand answers in original rhythm | Reserve choir or highest register for phase peaks |
+| Escape | Steady low subdivisions, short replies and delayed resolution | Avoid stopping with strong cadences every two bars |
 
-## 一个可修改的 16 小节草图
+## An adaptable 16-bar sketch
 
-1–4 小节让铜管上行三度后停顿，低弦以下行半音插入。5–8 小节保留低音步伐，让相同动机提前半拍。9–12 小节撤去厚重和弦，只留两个声部交锋。13–16 小节缩短和声周期，最后半拍为起句留空间。跨阶段时可在第 8 或 16 小节退出，胜利另写短句。
+In bars 1–4 brass rise a third and pause while low strings enter a semitone down. In 5–8 keep bass motion and anticipate the motif by half a beat. In 9–12 strip chords to two opposing voices. In 13–16 accelerate harmony and leave the last half beat for reentry. Exit at 8 or 16 for phase changes. Score victory separately.
 
-分层升级依次尝试低音细分、回答声部、和声加速、音区扩张。不要同时把全部声部推到最大力度。按世界观选择鼓组、手鼓、低弦短奏或无鼓方案。若音乐仍像环境铺底，先改前景句法和低音去向，再考虑增加乐器。
+Escalate with bass subdivisions, responses, harmonic speed and register in turn. Avoid simultaneous maximum dynamics. Choose kit, hand drums, short low strings or no drums to fit the world. If still ambient, revise phrasing and bass direction before adding instruments.

@@ -1,32 +1,32 @@
-# 循环与动态音乐
+# Loops and adaptive music
 
-## 先确定播放方式
+## Choose playback behavior first
 
-区分一次性短句、完整循环、一次引子接循环、同步分层和段落切换。写明速度及拍单位、入口、出口、首尾小节、循环区间（含起点、不含终点）、是否含弱起和尾音。不要把只播放一次的引子或胜利终止反复写入循环体。
+Distinguish one-shots, full loops, intro plus loop, synchronized layers and section changes. Specify tempo and unit, entries, exits, first and last bars, start-inclusive and end-exclusive loop boundaries, pickups and tails. Keep one-time intros and victory cadences outside loops.
 
-## 同步分层
+## Synchronized layers
 
-用名称明确的独立声部共享速度图、拍号、起始位置与总小节数。缺席的段落写休止。转换后复查各层位置，不能仅凭轨道长度推断同步。以四小节为例：
+Use named parts sharing tempo map, meter, origin and bar count. Insert rests for gaps. Verify positions after conversion beyond track lengths. Consider this four-bar example.
 
-| 层 | 探索 | 警戒 | 战斗 | 音乐职责 |
+| Layer | Explore | Alert | Combat | Function |
 |---|---|---|---|---|
-| 底层 | 开 | 开 | 开 | 稳定中心和共同音 |
-| 探索旋律 | 开 | 弱 | 关 | 长句和留白 |
-| 脉冲 | 关 | 开 | 开 | 预示下一重拍 |
-| 对抗主题 | 关 | 关 | 开 | 回应低音标记 |
+| Base | On | On | On | Tonal center and shared notes |
+| Exploration lead | On | Soft | Off | Long phrases and gaps |
+| Pulse | Off | On | On | Anticipate downbeat |
+| Conflict theme | Off | Off | On | Respond to bass signature |
 
-分别检查底层独奏、相邻状态叠加和交叉淡化时同时出现的音。避免依赖只在某一层出现的解决音，避免双旋律冲突。试听总混音前留出叠加余量。用进入与退出不同的强度阈值或最短停留时间减少状态抖动。
+Check solo base, adjacent combinations and simultaneous notes in crossfades. Avoid resolutions present in only one layer and conflicting leads. Reserve mix headroom. Reduce state flutter with distinct entry and exit thresholds or minimum dwell times.
 
-## 段落与事件
+## Sections and events
 
-为每次切换标触发条件、量化单位、最长等待、目标入口和过渡办法。例如探索遇敌时提示音立即播放，下一拍加入脉冲，下一小节进入战斗；脱战等句尾再回探索。不同速度段可以用单次过门或公共长音衔接。对需要立即反馈的事件，音乐调度不能拖慢操作反馈。
+Specify trigger, quantization, maximum delay, destination and transition. On encounter sound a cue immediately, add pulse next beat and enter combat next bar. Return at phrase end. Bridge tempo changes with a fill or shared note. Never delay immediate action feedback for music scheduling.
 
-本管线交付多声部 MusicXML、MIDI 和整曲混音。将状态表与切换计划记入报告，标明哪些已写入乐谱，哪些仅是引擎建议。未另行实施时不承诺独立 WAV 分轨、循环标记或运行时联动。
+This pipeline delivers multipart MusicXML, MIDI and a full mix. Record states and transitions in the report. Distinguish scored changes from engine suggestions. Promise separate WAV stems, loop markers or runtime behavior only if separately implemented.
 
-## 验证循环
+## Verify the loop
 
-1. 恒定速度时，秒数 = 小节数 × 每小节的速度拍数 × 60 / BPM。6/8 以附点四分音符计速时每小节两拍，以四分音符计速时三拍。变速、换拍、弱起和反复按实际展开的各段累计。
-2. 使用 WAV 核对实际样本帧数。可用 Python 标准库，传入真实路径和计算出的目标秒数。
+1. At constant tempo, seconds = bars × tempo beats per bar × 60 / BPM. In 6/8 count two dotted quarters or three quarters per bar according to tempo unit. Sum expanded sections for tempo, meter, pickup and repeat changes.
+2. Verify actual WAV sample frames using the Python standard library with a real path and calculated target seconds.
 
 ```python
 import wave
@@ -37,5 +37,5 @@ def check_length(path, seconds):
                 delta_frames=frames-round(rate*seconds))
 ```
 
-3. 关闭额外尾音后仍要检查末事件、休止、块渲染偏差及延音。需要逐帧对齐时报告偏差，检查源谱和输出，确需裁切时先确认未截断发音。不要仅为吻合秒数硬切长音。
-4. 对照末句与首句的低音、和弦、弱起、重拍和空间尾音。按 [08 音乐制作试听与评分](08-quality-review.md) 用拟采用的音频连续听一次末句接回首句，记录接缝时间，注意断拍、爆音、重复重击和明显的响度跳变。可直接从末句开始回放，无需反复播放整曲。只测时长时将接缝记为「未验证」。
+3. Even without extra tails check final events, rests, render block offsets and sustain. For frame accuracy report offsets and check score and output. Before trimming verify complete sound. Avoid chopping sustains to hit duration.
+4. Compare last and first bass, chords, pickups, accents and ambience tails. Per [08 Listening and scoring](08-quality-review.md) listen through the actual file's final-to-first phrase once. Log the seam and check broken beats, pops, doubled impacts and level jumps. Start near the end if useful. Mark the seam Unverified when measuring duration alone.

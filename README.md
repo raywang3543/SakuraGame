@@ -1,21 +1,21 @@
 # SakuraGame
 
-SakuraGame 是一个用 AI Agent 协作制作游戏的项目。你可以从一句玩法构想开始，做出能在浏览器里游玩的 2D 或 3D 游戏，也可以从游戏库里选一款已发布的作品，在原作的基础上制作新版本。
+[简体中文](README.zh-CN.md)
 
-![GameHub 游戏库首页，尚未发布游戏时的界面](GameHub/docs/game-library.png)
+SakuraGame helps you build games with AI agents. Start with a one-sentence idea and turn it into a 2D or 3D game you can play in a browser. You can also pick a published game from the library and build a new version from a copy of the original.
 
-## 项目能做什么
+## What you can do
 
-- **把创意整理成游戏方案。** Agent 会通过提问和你一起确定玩家要做什么、怎么操作、如何获得反馈，并把美术、声音和验收要求写进方案。只有一个初步想法也可以开始，已有的设定可以直接告诉 Agent。
-- **把方案做成可试玩的游戏。** Agent 按确认过的方案实现玩法、界面和所需资源，并检查玩家能否走通核心玩法。验收结果会说明哪些功能已经通过、哪些需要调整或补验。
-- **在原作基础上重做。** 可以沿用原作的核心玩法，只调整关卡、难度、操作或美术，也可以重新设计玩法。重做从原作的副本开始，新版本作为独立作品发布，原作仍可游玩。
-- **浏览和游玩已发布的作品。** 游戏库集中展示已发布的游戏，可以按名称搜索、按 2D 或 3D 分类，从浏览器或客户端进入游玩。有归档的作品也可以从游戏库发起重做。
+- **Turn an idea into a game plan.** The agent asks what players do, how they control the game, and how the game responds. Together you define the art, sound, and acceptance criteria. Start with a rough idea or bring an existing design.
+- **Build and playtest the game.** The agent implements the approved mechanics, interface, and assets, then checks that players can complete the core gameplay loop. The review tells you what passed, what needs work, and what still needs testing.
+- **Remake a published game.** Keep the core mechanics and change the levels, difficulty, controls, or art, or redesign the gameplay. The remake starts from a copy and publishes as a separate game. The original stays playable.
+- **Browse and play published games.** Search the library by name, filter by 2D or 3D, and play in a browser or client. For games with a project archive, you can start a remake from the library.
 
-## 克隆完整项目
+## Clone the full project
 
-主仓库和六个工具仓库均已公开，可以直接用 HTTPS 克隆。
+The main repository and all six tool repositories are public and available over HTTPS.
 
-### 首次克隆
+### First checkout
 
 ```bash
 git clone --recurse-submodules https://github.com/raywang3543/SakuraGame.git
@@ -23,25 +23,25 @@ cd SakuraGame
 git submodule status --recursive
 ```
 
-这会把 BehaviorTrees、MidiConverter、PlinkFX、VegetationStudio、Material2D 和 DualGridTiles 检出到 `ThirdParty/`，使用主仓库锁定的提交。最后一条命令会列出六个子模块及当前检出的提交。
+This checks out BehaviorTrees, MidiConverter, PlinkFX, VegetationStudio, Material2D, and DualGridTiles under `ThirdParty/` at the commits pinned by the main repository. The last command lists the six submodules and their checked-out commits.
 
-[Material2D](Books/thirdParty/material2d.md) 可从普通图片生成材质贴图并实时预览光照。[DualGridTiles](Books/thirdParty/dualgridtiles.md) 可编辑双网格地形并导出 engine2d 地图资源包。
+[Material2D](Books/thirdParty/material2d.md) generates material maps from ordinary images and previews lighting in real time. [DualGridTiles](Books/thirdParty/dualgridtiles.md) lets you edit dual-grid terrain and export map assets for engine2d.
 
-### 已克隆主仓库
+### Existing checkout
 
-如果已经用普通 `git clone` 下载主仓库，在仓库根目录运行：
+If you used a plain `git clone`, run this from the repository root.
 
 ```bash
 git submodule update --init --recursive
 ```
 
-以后拉取主仓库的新版本后，再运行同一条命令来同步子模块版本。各工具的依赖、启动命令和 MCP 配置见 [配套工具文档](Books/thirdParty/)。
+Run the same command after pulling updates to keep the submodules in sync. See the [tool guides](Books/thirdParty/) for dependencies, startup commands, and MCP configuration.
 
-从已初始化 `Tools/` 子模块的版本升级后，旧检出可能留在 `Tools/`。如果旧版把 Material2D 或 DualGridTiles 作为普通目录管理，请先保存本地修改，再运行 `git pull --no-recurse-submodules`。若拉取后对应目录仍有依赖、配置或构建产物，将残留目录移到仓库外备份，再运行 `git submodule update --init --recursive`。
+If you previously initialized submodules under `Tools/`, old checkouts may remain there after an upgrade. If your version tracked Material2D or DualGridTiles as ordinary directories, save local changes before running `git pull --no-recurse-submodules`. If dependencies, configuration, or build artifacts remain in those directories after the pull, move the remaining directories outside the repository as a backup. Then run `git submodule update --init --recursive`.
 
-### 安装工具依赖
+### Install tool dependencies
 
-建议使用 Node.js 24 和 pnpm 10.30.1。六个工具可以单独克隆、安装和运行。每个仓库保留自己的 `pnpm-lock.yaml` 和 `node_modules`，同一用户在同一磁盘上默认复用 pnpm 存储。只需安装要用的工具，例如 Material2D。
+We recommend Node.js 24 and pnpm 10.30.1. You can clone, install, and run each tool independently. Each repository keeps its own `pnpm-lock.yaml` and `node_modules`. By default, pnpm shares its store across projects on the same disk for the same user. Install only the tools you need. For example, to start Material2D, run the following commands.
 
 ```sh
 cd ThirdParty/Material2D
@@ -50,46 +50,46 @@ pnpm store path
 pnpm start
 ```
 
-从 npm 迁移时，先移走该工具旧的 `node_modules`，再按锁文件安装。更新子模块后，如果锁文件有变化，重新执行安装命令。
+When migrating from npm, move the tool's old `node_modules` aside before installing from the lockfile. Repeat the install if a submodule update changes the lockfile.
 
-[BehaviorTrees](Books/thirdParty/behaviortrees.md) 默认只安装本地 MCP 所需依赖。在 `ThirdParty/BehaviorTrees` 运行 `pnpm run mcp:test` 可检查六个工具。网页和桌面启动脚本会按需安装依赖。需要 CLI 时运行 `pnpm run setup:cli`，需要完整开发环境时运行 `pnpm run setup:dev`。经典编辑器 `apps/editor-classic` 仍按原有 npm 流程单独构建。
+[BehaviorTrees](Books/thirdParty/behaviortrees.md) installs only the dependencies for local MCP use by default. Run `pnpm run mcp:test` in `ThirdParty/BehaviorTrees` to check the six tools. The web and desktop launchers install additional dependencies as needed. Use `pnpm run setup:cli` for the CLI or `pnpm run setup:dev` for the full development environment. Build the classic editor in `apps/editor-classic` separately with its original npm workflow.
 
-### 共享 Electron 运行时
+### Share the Electron runtime
 
-安装依赖后，在任一工具根目录运行 `pnpm run client`，也可使用 `./start-client.sh` 或 Windows 的 `start-client.bat`。首次启动按需下载并校验 Electron。仅使用网页时无需准备 Electron。
+After installing dependencies, run `pnpm run client` from any tool's root directory. You can also use `./start-client.sh` or `start-client.bat` on Windows. The first launch downloads and verifies Electron as needed. Web-only use requires no Electron setup.
 
-六个子模块通过父目录的 `ThirdParty/.shared-electron` 标记共用 `ThirdParty/.electron/<版本>/<平台>-<架构>/`。单独克隆的工具会使用自己仓库的 `.electron/`。这些目录均由 Git 忽略。手动打包的独立应用仍自带运行时。
+The `ThirdParty/.shared-electron` marker tells the six submodules to share `ThirdParty/.electron/<version>/<platform>-<arch>/`. Standalone clones use their own `.electron/` directories. Git ignores these directories. Manually packaged standalone apps still bundle their own runtime.
 
-从旧版本升级后，在各工具中执行 `pnpm install --frozen-lockfile`。如果之前已启动过桌面端，pnpm 可能保留旧的解压目录。关闭桌面客户端后，可移走该工具旧的 `node_modules` 再安装，验证成功后清理备份。检查全部六个客户端前，先安装其他五个工具的依赖，并在 `ThirdParty/BehaviorTrees` 执行 `pnpm run setup:desktop`。然后在 SakuraGame 根目录运行 `node Tools/test-electron-runtime.mjs`，可检查共享路径、实际版本和旧运行时残留。
+When upgrading, run `pnpm install --frozen-lockfile` in each tool directory. If you have launched a desktop client before, pnpm may retain the old extracted runtime. Close the client, move its old `node_modules` aside, reinstall, and remove the backup once you have verified the installation. To check all six clients, install dependencies for the other five tools and run `pnpm run setup:desktop` in `ThirdParty/BehaviorTrees`. Then run `node Tools/test-electron-runtime.mjs` from the SakuraGame root to check the shared path, actual versions, and any leftover runtimes.
 
-升级 Electron 时，同步更新六个仓库的版本、`patches/electron.patch` 和锁文件。每个仓库自带补丁，以便独立安装。
+When upgrading Electron, update the version, `patches/electron.patch`, and lockfile in all six repositories together. Each repository includes its own patch for standalone installation.
 
-## 部署游戏库
+## Deploy the game library
 
-在新机器上启动游戏库、迁移已发布的游戏或连接客户端，请按 [SakuraGame 部署说明](Deployment.md) 操作。
+Follow the [SakuraGame deployment guide](Books/部署说明.md) to start the library on a new machine, migrate published games, or connect a client.
 
-## 如何使用
+## Work with an agent
 
-在 Codex、Claude Code、DeepSeek Harness、WorkBuddy 或其他能打开本地项目的 AI Agent 中，将仓库根目录设为当前项目。新建对话，请 Agent 先阅读项目的协作说明，再根据它的提问逐步推进。
+Open the repository root as your project in Codex, Claude Code, DeepSeek Harness, WorkBuddy, or another AI agent that can work with local files. Start a new conversation, ask the agent to read the [project guidelines](AGENTS.md), and answer its questions as you go.
 
-### 创建新游戏
+### Create a game
 
-直接描述你想做的游戏。可以先说主题、玩家要做的事，以及你已经想好的操作方式或画面风格。
+Describe the theme, what the player does, and any controls or visual style you already have in mind.
 
-> 帮我创建一款 2D 夜市送餐游戏。玩家骑自行车穿过小巷，要赶在餐点变凉前送到顾客手里。先和我一起定玩法。
+> Help me create a 2D food delivery game set in a night market. Players cycle through alleyways to deliver meals before they get cold. Let's work out the gameplay together first.
 
-### 重做已发布的游戏
+### Remake a published game
 
-在游戏库中找到原作，点击「重做」，将复制的提示词粘贴到 Agent 的对话里，再补充你想保留和修改的内容。也可以直接提供原作的游戏 ID。
+Find the original in the library, click **Remake** (重做), and paste the copied prompt into your chat. Tell the agent what to keep and what to change. You can also give it the original game ID directly.
 
-> 帮我重做游戏 `<原作游戏 ID>`。保留送餐玩法，缩短前几关的路线，把夜市改成雨天场景。
+> Help me remake game `<original-game-id>`. Keep the food deliveries, shorten the routes in the first few levels, and make it rain at the night market.
 
-### 确认方案和试玩结果
+### Approve the plan, review the game, and publish
 
-1. **确认方案。** Agent 交付游戏规划后会暂停。你可以指出要修改的内容，或确认继续制作。
-2. **查看验收结果。** 制作完成后，查看 Agent 的检查结果，也可以亲自试玩。需要调整时，告诉 Agent 你在哪一步遇到了什么问题，修改后会重新验收。
-3. **确认发布。** 验收通过后，明确告诉 Agent 可以发布。发布完成后会得到游戏链接和游戏 ID，之后可以用它们游玩或发起下一次重做。
+1. **Approve the plan.** The agent pauses after delivering the plan. Ask for changes or confirm that development can proceed.
+2. **Review the results.** Read the agent's findings and try the game yourself. If something needs work, describe what happened and at which step. The agent will repeat the review after the fix.
+3. **Authorize publication.** Once the game passes review, explicitly tell the agent to publish. You'll get a game link and ID to play the game or start another remake.
 
-## 开源许可
+## License
 
-本项目的原创代码采用 [MIT 许可证](LICENSE)。仓库中的第三方代码和素材保留各自的许可证及版权声明，使用和再分发时请遵循相应条款。
+Original code in this project is available under the [MIT License](LICENSE). Third-party code and assets retain their own licenses and copyright notices. Follow their terms when using or redistributing them.

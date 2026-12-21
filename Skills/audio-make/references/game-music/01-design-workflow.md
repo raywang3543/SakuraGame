@@ -1,28 +1,28 @@
-# 从玩家行为到乐谱
+# From player actions to a score
 
-## 确定音乐任务
+## Define the musical task
 
-从本次提供的关卡、玩法、美术、已有主题和声音需求中提取约束。区分已知条件与推断，服从用户指定的时长、乐器和保留段落。资料不足时用合理假设推进，只有影响交付的关键冲突才询问。
+Extract constraints from levels, gameplay, art, existing themes and audio needs. Separate facts from assumptions. Respect duration, instruments and retained passages. Infer reasonable defaults and ask only about critical conflicts.
 
-用一句话描述玩家在做什么、何时发生变化、音乐要让玩家感觉到什么。例如“玩家在遗迹里停步解谜，成功交互应当比伴奏更醒目”。据此选择稀疏的节奏、延迟回答和给提示音留出的空拍。把地点、镜头远近、动作速度、危险程度和预计停留时间分别考虑。地点相同，追逐与观景也要有清晰差异。
+Describe player action, change and intended feeling in one sentence. “The player pauses to solve a puzzle in ruins, and successful interaction should stand out above the accompaniment.” Try sparse rhythms, delayed answers and gaps for cues. Consider location, camera distance, speed, danger and dwell time separately. Distinguish pursuit from sightseeing even in one place.
 
-## 内部设计卡
+## Internal design brief
 
-原创时先按 [07 乐谱研究](07-score-study.md) 选谱并分析，把具体小节、可借鉴的写法和新作准备如何变化写进设计卡。用户明确不使用参考时直接独立设计。只要求方案时直接交付设计卡和关键乐句示例。
+For original work first select and analyze scores per [07 Score study](07-score-study.md). Record bars, useful techniques and planned departures in the brief. Design independently if references are explicitly excluded. For plans alone deliver the brief and sample phrases.
 
-- 用途、场景、动作、情绪变化、需要避让的声音、单次或循环、预计连续播放时长。
-- 拍号、速度及拍单位、调式与特征音、小节数、理论时长、各段起止位置。若目标秒数和节拍网格冲突，先保留硬约束，再调整可变项，说明误差。
-- 主题的音程与节奏、回答与变形位置、和弦变化速度、低音走向、内声连接、密度峰谷、交接点。
-- 音色库与可用声部、循环回接、可选状态层、保留的原作材料、需要实测的风险。
+- Purpose, scene, action, emotional arc, sounds to accommodate, one-shot or loop and expected continuous play time.
+- Meter, tempo and beat unit, mode and characteristic tones, bars, calculated duration and section boundaries. Preserve hard constraints when duration conflicts with the grid, adjust flexible parameters and explain differences.
+- Theme intervals and rhythm, response and variation points, harmonic rhythm, bass movement, inner voices, density changes and handoffs.
+- SoundFont, available parts, loop seam, optional layers, retained material and risks to test.
 
-例：D 多利亚，4/4，四分音符 88 BPM，32 小节约 87.27 秒。每段 8 小节。A 用 D–F–A–G 的短短长长问句，A′ 把回答交给低音，B 用 G 大三和弦突出 B 自然音，回归段缩短尾句，A 低音引回 D。让交互提示落在主奏休止处。
+Example in D Dorian, 4/4, quarter note at 88 BPM, 32 bars lasting about 87.27 seconds. Use eight-bar sections. A asks D–F–A–G short-short-long-long. A′ gives the answer to bass. B emphasizes B natural with G major. Shorten the final phrase on return and lead from A in the bass to D. Fit interaction cues into lead rests.
 
-## 先试写再配器
+## Sketch before orchestrating
 
-原创时按 07 简短试听候选主题与低音，检查去掉复杂音色后能否认出场景动作，末句能否自然接下一句。选定后用 music21 写完整声部、拍号、速度、休止、力度和乐器，导出 MusicXML。修改已有作品时先标记要保留的音符或节奏，改后对照最终谱。成品按 [08 音乐制作试听与评分](08-quality-review.md) 自评一次。
+For originals audition candidate themes and bass briefly per 07. Test whether simplified sounds still evoke the action and phrases connect naturally. Write complete parts, meter, tempo, rests, dynamics and instruments in music21 and export MusicXML. For revisions mark notes or rhythms to keep and compare the final score. Self-review once per [08 Listening and scoring](08-quality-review.md).
 
-## 整套 OST
+## Full soundtracks
 
-先列曲目表，记录每首的触发场景、时长、主题来源、变化方式及结尾。设计一个能跨速度识别的节奏或音程标记。城镇可延长主题，战斗保留起拍并压缩时值，结局恢复原形并补足曾悬置的终止。不同曲目至少改变一项结构因素，避免仅换乐器。
+List triggers, duration, theme sources, variations and endings by track. Design a rhythmic or interval signature recognizable across tempi. Stretch it in town, keep the onset but compress durations in battle and restore it with a delayed cadence in the ending. Change at least one structural feature across tracks.
 
-沿用本次提供的主题设定，将主题音高和时值、调式、配器及曲目关系简记在各曲报告中。逐曲使用独立名称运行管线，在各曲试听时核对主题亲缘、强弱对比和交接关系，不另做整套重复评分。
+Preserve supplied themes. Record pitches, lengths, mode, orchestration and relationships in each report. Run the pipeline under unique names. Check family resemblance, dynamic contrast and transitions while listening to each track. Avoid redundant suite scoring.

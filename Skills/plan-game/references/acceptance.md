@@ -1,59 +1,59 @@
-# 设计验收与实现交接
+# Acceptance design and implementation handoff
 
-## 硬验收与状态自测
+## Mandatory acceptance and state tests
 
-在 `game-design.md` 的「硬验收」下用「验收」「功能」「门槛」三列表登记 3–5 条硬验收。验收编号用 `AC-01` 一类 ID，功能列填写核心策划和开发模块共用的 `F-xx` 编号。
+In the Mandatory acceptance section of `game-design.md`, list 3–5 rows with columns for check, feature and threshold. Use IDs such as `AC-01` and the `F-xx` feature IDs shared by design and development.
 
-在 `development-plan.md` 的「实现方案」里为相关模块标记功能编号。在「验收方案」里用「验收／功能」「前置环境」「操作或命令」「通过条件」「拟采证据」五列表逐项展开。第一列写 `AC-01／F-01、F-02`，与核心策划的编号对应。注明计划状态为待验证。选择和玩法匹配的检查，阈值注明实际设备、画幅、场景和单位。补充的工程、规则、浏览器与人工体验检查可在硬验收表外分别列出。
+Tag modules with feature IDs in the implementation section of `development-plan.md`. Expand each check into five columns covering check/feature, prerequisites, actions or commands, pass criteria and planned evidence. Use `AC-01/F-01, F-02` in the first column to match the design. Mark the plan Pending verification. Choose relevant tests and specify actual devices, dimensions, scenes and units for thresholds. List additional engineering, rule, browser and hands-on tests separately as needed.
 
-## 必需品质检查
+## Required quality checks
 
-在 `game-design.md` 的「硬验收」表下列出[游戏品质准则](../../../Books/品质准则.md)要求的必需品质检查。它们与上表同为通过条件，不占用 3–5 条玩法和输入验收的名额。已由某条 `AC-xx` 覆盖的内容直接引用该编号，其余用下表的检查名称标识。在 `development-plan.md` 的验收方案中沿用五列表，逐项写出本作的操作、通过条件和证据。
+Below the mandatory table in `game-design.md`, list the checks required by the [game quality standards](../../../Books/品质准则.md). All must pass in addition to the 3–5 gameplay and input checks. Reference existing `AC-xx` IDs where covered and use the names below elsewhere. Use the same five columns in `development-plan.md` to specify actions, criteria and evidence for this game.
 
-| 检查名称 | 策划时要确定的内容 |
+| Check | Planning decisions |
 | --- | --- |
-| 实机质感 | 将美术列为首要审查项。列全主要场景、机位、关键动作和采证时点，引用 `art-plan.md` 的对照要点与可用的效果图编号，指定截图与连续帧或录屏。按[美术评分与否决条件](../../../Books/品质准则.md#美术评分与否决条件)逐场景列出评分与否决项的检查依据。 |
-| 实机音频 | 按[音频验收](audio-planning.md#音频验收)制定各场景录音和回听路线，列出适用维度、评分依据、否决项及静音设计的验证方式。 |
-| 基础插件 | 按[基础插件强制要求](plugins.md#基础插件强制要求)逐包安排清单、工程依赖及运行时验证。 |
-| 画面纯净度 | 按状态列出允许显示的界面及其需求依据，安排检查首屏、游玩和适用的暂停、结算等画面。 |
-| 运行日志 | 从启动到正常退出的操作路径、日志来源和错误检查方法。 |
-| 帧率 | 按[测量要求](../../../Books/品质准则.md#性能与运行日志)选定设备、浏览器、渲染尺寸、垂直同步核实方式、测试路线、时长和帧数采集方式。 |
-| 交付说明 | 安排实现阶段生成[交付说明](../../../Books/品质准则.md#交付说明规范)，验收时对照实际入口、自检参数和操作映射核对。 |
+| In-game visuals | Review art first. List all major scenes, camera angles, key actions and capture times. Reference comparison points and available concept IDs in `art-plan.md`. Specify screenshots and sequences or recordings. Define the basis for each scene's [art scores and disqualifiers](../../../Books/品质准则.md#美术评分与否决条件). |
+| In-game audio | Plan recording and listening routes by scene per [audio acceptance](audio-planning.md#audio-acceptance). List relevant dimensions, scoring criteria, disqualifiers and ways to verify intentional silence. |
+| Mandatory plugins | Check each [required plugin](plugins.md#mandatory-plugins) in the list, project dependencies and runtime. |
+| Visual clarity | List permitted UI and its rationale by state. Inspect the first screen, gameplay, pause and results as applicable. |
+| Runtime logs | Specify actions from startup through normal exit, log sources and error checks. |
+| Frame rate | Select hardware, browser, render size, VSync verification, route, duration and frame counting per [measurement requirements](../../../Books/品质准则.md#性能与运行日志). |
+| Delivery notes | Schedule [delivery notes](../../../Books/品质准则.md#交付说明规范) during implementation. Verify entry points, self-test parameters and controls against actual behavior at review. |
 
-## 按玩法与平台选检查
+## Select checks by gameplay and platform
 
-采用以下任一 2D 工具时，将对应检查列为必需验收项。在 Web 构建中验证资源实际加载，并按计划在最密集场景采集画面和性能证据。
+Require the corresponding checks for any 2D tools below. Verify actual asset loading in the Web build and collect visual and performance evidence in the busiest scenes as planned.
 
-- **Material2D 材质光照**。采用[合并贴图](art-references.md#2d-材质与光照需求)时，指定受光表面、机位和光源变化前后的预期明暗、凹凸方向及高光范围。固定光源可在同一机位对比启停法线效果。检查贴图对齐、过曝和玩法目标可读性。
-- **DualGridTiles 瓦片地图**。采用[地图资源包](art-references.md#2d-瓦片地图需求)时，指定跨越地形接缝、装饰与地图边界的游玩路线，写明可通行与受阻位置。按玩法补充地形修改后的画面和碰撞预期。
-- **界面操作覆盖**。将[界面操作映射](plan-contract.md#界面操作映射)列为硬验收依据。普通界面按第 9 题逐种输入独立试玩，XR 按[各模式的交互组合](#xr-真机验收)分别试玩。每轮从对应入口开始，执行该列全部操作并核对各行预期结果。任一操作不可达、无法激活或依赖约定之外的输入时，记录失败的界面、操作和输入方式，以便复验。
-- **工程与运行基础**。规划检查 Flutter 分析、Web 构建、启动错误、资源 404 和依赖声明，确认模板占位标题、提示词和资源按方案处理。现有证据按实际版本和覆盖范围记录。
-- **规则、平衡与可解性**。规划固定种子或明确初始状态与输入的验证。适用时比较熟练、较弱和无操作路线，三者共用实际游戏规则和玩家可获得的信息。熟练路线应达成真实玩法目标，较弱路线写明确的输入差异并体现难度。若设计要求无操作时失败，可从 `2500` tick 的上界起步，按本工程节拍换算并写明实际通过条件。根据用户锁定的游戏结果处理开放式停留、安全超时或无尽模式的可达里程碑。保证有解的关卡写明生成约束、搜索边界、失败处理和多种子覆盖，覆盖范围可从 20–50 个种子起步。
-- **实时操作与状态**。对适合读取游戏状态的验收项，把自测步骤和可读取的结果（检查项、通过状态、细节）写在对应验收编号下。同一项可包含多个状态断言，按一个验收项计数。所有游戏另列可重复的浏览器操作和画面证据，按场景组织，修正后复测。明确资源就绪、输入、采证时点和预期状态，按本项目适用情况覆盖离焦、触屏取消、重复输入、重开和资源载入失败。实时 3D 规划一次实际移动或战斗的连续截图，可先规划 3–4 帧、间隔约 100 ms，用于检查相机穿模、越界、非有限坐标、动作跳变、贴地和镜头连续性。涉及骨骼角色时记录对应运动指标和通过条件。
-- **视口与可读性**。按所选方向和设备列测试视口。竖屏可用 390×844 作为基线，检查内容密度最高的场景、HUD、安全区、触控目标和关键文字。玩法占据可用视口。轻量游戏可用画面就绪后约 1 秒接受首次输入、约 3 秒看懂目标和操作作为设计目标。重资源游戏规划真实加载进度、就绪前输入隔离、明确的开始操作及开始后移除遮罩。
-- **资源、视听和可访问性**。核对资源路径、授权和失败回退。按项目实际使用的光影、角色动作、材质、视觉反馈和镜头，在实机场景的关键帧上检查对应表现。检查减少动画偏好、高频全屏闪烁、静音下可玩、Web 用户手势启用音频。项目支持重开且使用循环音频时，检查重开后的播放实例是否叠加。区分浏览器自动化证据与需要实机触控、实际听音和人工试玩的结论。
-- **局域网**。写明房间建立与加入、目标人数、房主和来宾观察内容、权威状态、同步方式，验证断线恢复、退出和房主离开。不把同机多标签页作为实际跨设备局域网验证的唯一证据。
+- **Material2D lighting**. For [packed textures](art-references.md#2d-material-and-lighting-requirements), specify lit surfaces, camera, expected shading, relief direction and highlight extent before and after lighting changes. With fixed lights, compare normal mapping on and off from one angle. Check alignment, overexposure and target readability.
+- **DualGridTiles maps**. For [map bundles](art-references.md#2d-tilemap-requirements), specify a route across terrain seams, decorations and boundaries. Identify passable and blocked locations. Include expected visuals and collisions after applicable terrain changes.
+- **UI coverage**. Require the [UI control mapping](plan-contract.md#ui-control-mappings). Play separately with each input from question 9 for standard screens and [each mode's input combination](#on-device-xr-testing) for XR. Start at the corresponding entry, perform every action in its column and check every expected result. Record screen, action and input for retesting whenever an action is unreachable, inactive or needs an unspecified input.
+- **Project and runtime**. Plan Flutter analysis, Web builds, startup error checks, asset 404 checks and dependency checks. Confirm handling of template titles, prompts and assets. Identify the version and coverage of existing evidence.
+- **Rules, balance and solvability**. Specify fixed seeds or starting states and inputs. Where relevant compare skilled, weaker and idle runs using real rules and player-visible information. Require the skilled run to achieve a real goal. Specify how weaker inputs expose difficulty. For required idle failure, consider an upper bound of `2500` ticks, convert to the game's timing and state the actual threshold. Respect locked outcomes for open-ended play, safe timeouts and reachable endless milestones. For guaranteed solutions define generation constraints, search limits, failure handling and seed coverage, initially 20–50 seeds if useful.
+- **Real-time controls and state**. For readable states list test steps and results (check, pass status, details) under the acceptance ID. Count multiple assertions under one ID once. Always provide repeatable browser steps and visual evidence by scene. Retest fixes. Specify readiness, inputs, capture timing and expected state. Cover focus loss, touch cancellation, repeat inputs, restart and load failures as applicable. In real-time 3D capture movement or combat in sequence, initially 3–4 frames about 100 ms apart. Check clipping, bounds, nonfinite coordinates, animation jumps, ground contact and camera continuity. Define motion metrics and thresholds for rigged characters.
+- **Viewport and legibility**. List test sizes for target orientations and devices. A portrait baseline of 390×844 can test peak density, HUD, safe areas, touch targets and key text. Fill the usable viewport with gameplay. Lightweight games can target first input within about one second of visual readiness and comprehension within three seconds. Heavy games need real progress, input isolation until ready, an explicit start and overlay removal on start.
+- **Assets, audiovisuals and accessibility**. Check paths, licenses and fallbacks. Inspect lighting, animation, materials, feedback and camera in relevant gameplay frames. Check reduced motion, rapid full-screen flashes, muted play and Web audio activation by gesture. Check for overlapping loops after restart. Separate browser automation evidence from findings requiring device touch, listening and hands-on play.
+- **LAN**. Define room creation and joining, player count, host and guest views, authority and synchronization. Verify reconnection, exit and host departure. Multiple tabs on one machine alone cannot demonstrate cross-device LAN play.
 
-## XR 真机验收
+## On-device XR testing
 
-选用 [GameXR](../../../Books/packages/GameXR.md#回归与真机检查) 时，将下列适用项列为必需验收。按模式关联功能编号，在开发计划中逐项写明目标设备、浏览器、步骤、阈值和证据。多模式项目分别验证，选中普通 3D 时还需独立走通普通玩法。
+With [GameXR](../../../Books/packages/GameXR.md#回归与真机检查), require the relevant checks below. Map feature IDs by mode and specify target hardware, browser, steps, thresholds and evidence in the development plan. Verify each mode separately, including standard 3D when selected.
 
-- **进入与退出**。从正式网页主动进入，验证不支持、拒绝授权、追踪中断与恢复、重复进出和资源释放。失败或退出后能回到可操作的普通页面。WebXR 跨设备访问使用可信 HTTPS，计划支持 WebView 时单独实测。
-- **空间操作**。按各模式的交互组合完成核心循环和界面操作。手机双目验证横屏左右眼对齐、旋转、回正与暂停恢复。头显验证双目提交、视角跟随和所选输入。AR/MR 验证透视合成，MR 必测真实表面命中，AR 按需测命中。用到锚点时检查放置与稳定性。
-- **性能与证据**。针对每种模式设定有效帧率目标、测量路线和时长，记录实际视图尺寸、提交帧数、耗时和掉帧情况，双眼同一帧只计一次。留存设备记录、日志和实机画面。XR 测量与[通用帧率基准](../../../Books/品质准则.md#性能与运行日志)分别判定。缺少目标设备或有效测量时相应项记为「未验证」，普通浏览器或模拟会话只能证明已覆盖的部分。
+- **Entry and exit**. Enter deliberately from the official page. Test unsupported devices, permission denial, tracking loss and recovery, repeated entry and exit, and resource release. Failure or exit must return to a usable page. Use trusted HTTPS across devices for WebXR and test WebView separately if supported.
+- **Spatial interaction**. Complete the loop and UI operations with each mode's inputs. Check landscape eye alignment, rotation, recentering and pause/resume for mobile stereo. Check stereo submission, view tracking and inputs on headsets. Verify passthrough compositing for AR/MR and real surface hits for MR and applicable AR. Check placement and stability of anchors where used.
+- **Performance and evidence**. Define effective frame rate targets, routes and durations per mode. Record actual view sizes, submitted frames, elapsed time and drops. Count a stereo pair once. Retain device records, logs and on-device visuals. Evaluate XR separately from the [general frame rate baseline](../../../Books/品质准则.md#性能与运行日志). Mark checks Unverified without target devices or valid measurements. Browser or simulated sessions support only what they cover.
 
-## 试玩广告
+## Playable ads
 
-仅在用户明确要求这一形式时规划。默认以竖屏 Web 为基线，在首帧展示可操作的玩法，规划首次触摸的立即反馈。引导手势指向真实目标，在首次操作后退出，空闲时可回到提示。通常规划 3–8 个短关，先让新玩家快速获得第一次成功，再提高压力，最后安排一次机制变化。将设计中实际存在的结束状态接到结果页，行动按钮与重玩行为分开，并给容器的关闭入口预留角落空间。
+Plan only on explicit request. Default to portrait Web. Show playable action on frame one with immediate touch feedback. Point tutorial gestures at real targets, dismiss on first action and optionally restore when idle. Typically use 3–8 short levels with early success, rising pressure and a final mechanic change. Connect actual end states to results, separate the call to action from replay and reserve a corner for the container's close control.
 
-验收清单覆盖首帧、教程、关卡曲线、结果页与行动按钮、音频与运行约束、HUD 与适配。需要沿用评分门槛时，可把每项记为 0–2 分，约定无零分且总分至少 10/12。公开投放、外部链接或额外包装的条件写入后续待办。
+Cover frame one, tutorial, difficulty curve, results and call to action, audio and runtime constraints, and HUD and scaling. If scoring is required, use 0–2 per category with no zero and at least 10/12 overall. List public distribution, external links and extra packaging as follow-ups.
 
-## 交付实现阶段
+## Hand off to implementation
 
-按「规则和界面骨架与资源准备并行 → 集中整合 → 实机画面对照与打磨 → 测试和必要修正」组织里程碑。核心规则或关卡生成有重大不确定性时，可以先安排一个局部灰盒验证。最终用打磨后的版本复查画面和性能。任何授权、素材替代、插件和环境缺口都写成交接项。
+Plan parallel rule/UI scaffolding and asset preparation, then integration, in-game comparisons and polish, tests and fixes. Consider a limited graybox for uncertain rules or generation. Recheck visuals and performance on the polished version. Hand off every permission, asset substitution, plugin and environment gap.
 
-- **开发安排**。按[有效开发时长](../../../Books/品质准则.md#有效开发时长)安排实现里程碑，预留实机视听打磨和回归时间。开发用时不列入硬验收。
-- **问题分级与修正**。P0 影响运行或违反硬验收，包括实机美术、音频或基础插件未达标。P1 影响体验、可读性或难度，P2 是局部打磨。优先关闭 P0 和范围内的 P1。相同问题反复出现时重新评估机制、资源或技术方案，保持原验收门槛，记录余下问题及原因。
-- **交付所需证据**。按[必需品质检查](#必需品质检查)规划证据，另列适用的固定输入记录。计划从实际游玩中截取一张 `1280×720` 的游戏画面作为封面。竖屏方案同时定义裁切或留边，保留关键目标的可见性。已有证据写明版本和覆盖范围。实现后填写真实结果和剩余问题。
+- **Schedule**. Use [active development time](../../../Books/品质准则.md#有效开发时长) for milestones and reserve time for in-game audiovisual polish and regression. Development duration is outside mandatory acceptance.
+- **Severity and fixes**. P0 affects execution or violates mandatory acceptance, including art, audio or plugin requirements. P1 affects experience, legibility or difficulty. P2 covers local polish. Prioritize P0 and in-scope P1. Reassess mechanics, assets or technology for recurring issues. Keep thresholds and document remaining problems and reasons.
+- **Evidence**. Follow the [required quality checks](#required-quality-checks) and separately list applicable fixed-input records. Plan a `1280×720` cover captured during play. Define cropping or padding for portrait while keeping targets visible. Identify versions and coverage for existing evidence. Enter actual results and outstanding issues after implementation.
 
-策划阶段各项均为「待验证」。实现阶段按[开发自测](../../implement-game/references/acceptance.md)记录证据，由 [review-game](../../review-game/SKILL.md#结果判定) 独立判定正式验收结果。
+Mark all planned items Pending verification. Record [developer test evidence](../../implement-game/references/acceptance.md) during implementation. [review-game](../../review-game/SKILL.md#verdicts) independently determines formal acceptance.

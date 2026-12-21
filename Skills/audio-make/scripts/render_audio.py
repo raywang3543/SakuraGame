@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""音频渲染：乐谱 → MIDI（scoreproof 校验转换）→ WAV（tinysoundfont）→ MP3（lameenc）。
+"""Convert a score to checked MIDI via scoreproof, then WAV via tinysoundfont and MP3 via lameenc.
 
-全部在 Python 进程内完成，不调用任何外部命令行程序：
-  * WAV：tinysoundfont 加载技能目录内的 GM 音色库，按 MIDI 事件时间渲染；
-  * MP3：lameenc 直接编码 PCM；lameenc 不可用时回退到 pydub + ffmpeg
-    （ffmpeg 优先用 imageio-ffmpeg 自带的二进制，其次才是系统 PATH）。
+Default rendering and encoding run in Python.
+  * tinysoundfont loads a local GM bank and renders MIDI events on schedule.
+  * lameenc encodes PCM directly. If unavailable, use pydub and ffmpeg,
+    preferring imageio-ffmpeg over the system PATH.
 
-用法：
+Examples
   python3 scripts/render_audio.py --input out/tune.repaired.musicxml --out-dir out --name tune
 """
 from __future__ import annotations
@@ -37,30 +37,30 @@ from manifest_audio import resolve_audio_config  # noqa: E402
 
 
 def add_audio_args(parser: argparse.ArgumentParser) -> None:
-    group = parser.add_argument_group("音频渲染")
-    group.add_argument("--manifest", help="项目 manifest.json 路径；读取 audio 显式配置或按 artStyle/genre 推断音色库")
-    group.add_argument("--soundfont", help="GM 音色库路径/裸文件名（默认技能目录 assets/soundfonts/basic/GeneralUser-GS.sf2，也可用 MSP_SOUNDFONT）")
-    group.add_argument("--sample-rate", type=int, default=44100, help="采样率（默认 44100）")
-    group.add_argument("--gain", type=float, default=0.6, help="合成器增益（默认 0.6）")
+    group = parser.add_argument_group("Audio rendering")
+    group.add_argument("--manifest", help="Project manifest.json with audio settings or artStyle/genre tags for SoundFont selection")
+    group.add_argument("--soundfont", help="GM SoundFont path or filename (default assets/soundfonts/basic/GeneralUser-GS.sf2, or set MSP_SOUNDFONT)")
+    group.add_argument("--sample-rate", type=int, default=44100, help="Sample rate (default 44100)")
+    group.add_argument("--gain", type=float, default=0.6, help="Synthesizer gain (default 0.6)")
     group.add_argument(
         "--normalize-to",
         type=float,
         default=0.0,
-        help="把 WAV 峰值归一化到指定值（0~1，如 0.89；默认 0 不归一化）。用于不同音色库/多曲之间响度一致",
+        help="Normalize WAV peaks across tracks and SoundFonts (0–1, e.g. 0.89, default 0 disables normalization)",
     )
-    group.add_argument("--bitrate", default="192k", help="MP3 码率（默认 192k）")
-    group.add_argument("--fade-out-ms", type=int, default=0, help="结尾淡出毫秒数（默认 0，不淡出）")
-    group.add_argument("--tail-seconds", type=float, default=0.0, help="最后一个音符之后额外渲染的尾音秒数（默认 0，便于 BGM 无缝循环；需要释音衰减时设为 1~2）")
+    group.add_argument("--bitrate", default="192k", help="MP3 bitrate (default 192k)")
+    group.add_argument("--fade-out-ms", type=int, default=0, help="Fade-out in milliseconds (default 0, disabled)")
+    group.add_argument("--tail-seconds", type=float, default=0.0, help="Extra release tail in seconds after the final note (default 0 for loops, use 1–2 for decay)")
     group.add_argument(
         "--mp3-encoder",
         choices=("auto", "lameenc", "ffmpeg"),
         default="auto",
-        help="MP3 编码器：auto 优先 lameenc，失败回退 ffmpeg（默认 auto）",
+        help="MP3 encoder (default auto tries lameenc, then ffmpeg)",
     )
 
 
 def _to_midi(source: Path, midi_path: Path) -> dict:
-    """优先用 scoreproof 做带校验的转换；输入已是 MIDI 时直接复制。"""
+    """Convert with scoreproof validation or copy existing MIDI directly."""
     if source.suffix.lower() in (".mid", ".midi"):
         shutil.copyfile(source, midi_path)
         return {"source_format": "midi", "target_format": "midi", "confidence": "exact", "copied": True}
@@ -82,7 +82,7 @@ def render_wav(
     tail_seconds: float = 0.0,
     normalize_to: float = 0.0,
 ) -> dict:
-    """用 tinysoundfont 在进程内把 MIDI 渲染成 16-bit 立体声 WAV。"""
+    """Render MIDI in process to 16-bit stereo WAV with tinysoundfont."""
     import numpy as np
     import tinysoundfont as ts
 
@@ -94,7 +94,7 @@ def render_wav(
     last_event = max((event.t for event in events), default=0.0)
     sequencer.add(events)
 
-    # 事件全部发出后再渲染一段尾音，让释音自然衰减；上限防止异常 MIDI 死循环
+    # Allow natural release after events. Bound playback to prevent loops on malformed MIDI.
     limit = int((last_event + max(tail_seconds, 0.0) + 5.0) * sample_rate)
     chunks: list = []
     produced = 0
@@ -110,12 +110,12 @@ def render_wav(
         tail_samples -= size
 
     if not chunks:
-        raise RuntimeError(f"tinysoundfont 没有产出音频：{midi_path}")
+        raise RuntimeError(f"tinysoundfont produced no audio: {midi_path}")
 
     data = np.concatenate(chunks).reshape(-1, 2)
     peak_before = float(np.max(np.abs(data))) if data.size else 0.0
-    # 峰值归一化：不同音色库/不同曲目的原始响度差异很大（实测 0.06~0.47），
-    # 统一归一化到同一峰值可避免游戏里各关卡 BGM 忽大忽小。
+    # Raw peaks vary widely by bank and track (observed 0.06–0.47).
+    # Normalize to a shared peak to reduce jumps between levels.
     if normalize_to > 0 and peak_before > 1e-8:
         data = data * (normalize_to / peak_before)
     peak = float(np.max(np.abs(data))) if data.size else 0.0
@@ -130,7 +130,7 @@ def render_wav(
         fh.writeframes(pcm.tobytes())
 
     if not wav_path.exists() or wav_path.stat().st_size == 0:
-        raise RuntimeError(f"WAV 写出失败（文件缺失或为空）：{wav_path}")
+        raise RuntimeError(f"Missing or empty WAV output: {wav_path}")
 
     return {
         "engine": "tinysoundfont",
@@ -152,7 +152,7 @@ def _bitrate_kbps(bitrate: str) -> int:
 
 
 def export_mp3(segment, mp3_path: Path, bitrate: str = "192k", encoder: str = "auto") -> dict:
-    """把 pydub 音频段编码成 MP3；任何路径都要求产出非空文件。"""
+    """Encode a pydub segment to MP3 and require nonempty output from every backend."""
     if mp3_path.exists():
         mp3_path.unlink()
 
@@ -171,26 +171,26 @@ def export_mp3(segment, mp3_path: Path, bitrate: str = "192k", encoder: str = "a
             mp3_path.write_bytes(enc.encode(seg.raw_data) + enc.flush())
             if mp3_path.stat().st_size > 0:
                 return {"encoder": "lameenc", "ffmpeg": None, "ffprobe": None}
-            failures.append("lameenc 产出的 MP3 为空")
-        except Exception as exc:  # noqa: BLE001 - auto 模式下继续尝试 ffmpeg
-            failures.append(f"lameenc：{exc}")
+            failures.append("lameenc produced an empty MP3")
+        except Exception as exc:  # noqa: BLE001 - Try ffmpeg next in auto mode
+            failures.append(f"lameenc: {exc}")
             if encoder == "lameenc":
-                raise RuntimeError(f"MP3 编码失败（{'; '.join(failures)}）") from exc
+                raise RuntimeError(f"MP3 encoding failed ({'; '.join(failures)})") from exc
 
     if encoder in ("auto", "ffmpeg"):
         ffmpeg, ffprobe = patch_pydub_converters()
         if ffmpeg is None:
-            failures.append("找不到可用的 ffmpeg（可 pip install imageio-ffmpeg，或设置 MSP_FFMPEG）")
+            failures.append("No working ffmpeg. Install imageio-ffmpeg with pip or set MSP_FFMPEG")
         else:
             try:
                 segment.export(mp3_path, format="mp3", bitrate=bitrate)
                 if mp3_path.stat().st_size > 0:
                     return {"encoder": "pydub+ffmpeg", "ffmpeg": ffmpeg, "ffprobe": ffprobe}
-                failures.append("pydub+ffmpeg 产出的 MP3 为空")
+                failures.append("pydub+ffmpeg produced an empty MP3")
             except Exception as exc:  # noqa: BLE001
-                failures.append(f"pydub+ffmpeg：{exc}")
+                failures.append(f"pydub+ffmpeg: {exc}")
 
-    raise RuntimeError(f"MP3 编码失败：{'; '.join(failures) or '没有可用编码器'}")
+    raise RuntimeError(f"MP3 encoding failed: {'; '.join(failures) or 'no encoder available'}")
 
 
 def render_audio(
@@ -209,9 +209,9 @@ def render_audio(
 ) -> dict:
     source = Path(source).expanduser().resolve()
     if not source.exists():
-        raise SystemExit(f"找不到输入乐谱：{source}")
+        raise SystemExit(f"Input score not found: {source}")
 
-    # 音色库 / 归一化：CLI 显式 > manifest 显式 > manifest 标签推断 > 环境变量 > 技能默认
+    # SoundFont and normalization precedence runs from CLI to explicit manifest, tags, environment and defaults.
     cfg = resolve_audio_config(manifest, soundfont, normalize_to if normalize_to > 0 else None)
     soundfont = cfg["soundfont"]
     normalize_to = cfg["normalize_to"]
@@ -222,9 +222,9 @@ def render_audio(
     font = find_soundfont(soundfont)
     if font is None:
         raise SystemExit(
-            "未找到 GM 音色库，无法渲染 WAV。\n"
-            "  修复：python3 scripts/setup_env.py   （会把音色库下载到技能目录 assets/soundfonts/basic/）\n"
-            "  或：export MSP_SOUNDFONT=/path/to/your.sf2"
+            "No GM SoundFont found. Cannot render WAV.\n"
+            "  Run python3 scripts/setup_env.py to download a bank to assets/soundfonts/basic/\n"
+            "  Or run: export MSP_SOUNDFONT=/path/to/your.sf2"
         )
 
     wav_path = out_dir / f"{slug}.wav"
@@ -272,7 +272,7 @@ def render_audio(
     }
     if cfg.get("notes"):
         info["notes"] = cfg["notes"]
-    # 落盘用相对路径；返回值保留绝对路径供 pipeline 汇总
+    # Save relative paths and return absolute paths for the pipeline.
     write_json(out_dir / f"{slug}.audio.json", relativize_paths(info, out_dir))
     return info
 
@@ -281,29 +281,29 @@ def audio_markdown(info: dict) -> list[str]:
     audio = info["audio"]
     engine = info["engine"]
     return [
-        "## 音频",
+        "## Audio",
         "",
-        f"- MIDI：`{info['midi']['path']}`（{human_size(info['midi']['bytes'])}，"
-        f"转换置信度 {info['midi']['conversion'].get('confidence', '-')}）",
-        f"- WAV：`{info['wav']['path']}`（{human_size(info['wav']['bytes'])}，{engine['wav_engine']} 渲染）",
-        f"- MP3：`{info['mp3']['path']}`（{human_size(info['mp3']['bytes'])}，码率 {info['mp3']['bitrate']}，"
-        f"{engine['mp3_encoder']} 编码）",
-        f"- 时长 {audio['duration_s']} 秒，{audio['channels']} 声道，{audio['frame_rate']} Hz",
-        f"- 音色库：`{engine['soundfont']}`（来源：{engine['soundfont_source']}，{engine['soundfont_reason']}）",
-        f"- 峰值：{info['wav'].get('peak')}（归一化前 {info['wav'].get('peak_before')}，"
-        f"目标 {engine.get('normalize_to') or '未启用'}，来源：{engine['normalize_source']}）",
-        *([f"- 提示：{n}" for n in info.get("notes", [])]),
+        f"- MIDI: `{info['midi']['path']}` ({human_size(info['midi']['bytes'])}, "
+        f"conversion confidence {info['midi']['conversion'].get('confidence', '-')})",
+        f"- WAV: `{info['wav']['path']}` ({human_size(info['wav']['bytes'])}, rendered by {engine['wav_engine']})",
+        f"- MP3: `{info['mp3']['path']}` ({human_size(info['mp3']['bytes'])}, bitrate {info['mp3']['bitrate']}, "
+        f"encoded by {engine['mp3_encoder']})",
+        f"- Duration {audio['duration_s']} s, {audio['channels']} channels, {audio['frame_rate']} Hz",
+        f"- SoundFont: `{engine['soundfont']}` (source: {engine['soundfont_source']}, {engine['soundfont_reason']})",
+        f"- Peak: {info['wav'].get('peak')} (before normalization {info['wav'].get('peak_before')}, "
+        f"target {engine.get('normalize_to') or 'disabled'}, source: {engine['normalize_source']})",
+        *([f"- Note: {n}" for n in info.get("notes", [])]),
         "",
     ]
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="乐谱 → MIDI → WAV → MP3（纯 Python 库实现）")
-    parser.add_argument("--input", required=True, help="输入乐谱或 MIDI")
+    parser = argparse.ArgumentParser(description="Score → MIDI → WAV → MP3 using Python libraries")
+    parser.add_argument("--input", required=True, help="Input score or MIDI")
     add_audio_args(parser)
     add_out_dir_arg(parser)
-    parser.add_argument("--name", help="输出文件名（不含扩展名）")
-    parser.add_argument("--json", action="store_true", help="输出 JSON")
+    parser.add_argument("--name", help="Output filename without extension")
+    parser.add_argument("--json", action="store_true", help="Print JSON")
     args = parser.parse_args()
 
     ensure_runtime()
@@ -330,11 +330,11 @@ def main() -> int:
 
         print(json.dumps(info, ensure_ascii=False, indent=2))
     else:
-        print(f"MIDI：{info['midi']['path']}")
-        print(f"WAV ：{info['wav']['path']}（{info['audio']['duration_s']} 秒，{info['engine']['wav_engine']}）")
+        print(f"MIDI: {info['midi']['path']}")
+        print(f"WAV: {info['wav']['path']} ({info['audio']['duration_s']} s, {info['engine']['wav_engine']})")
         print(
-            f"MP3 ：{info['mp3']['path']}（{human_size(info['mp3']['bytes'])}，"
-            f"{info['engine']['mp3_encoder']}）"
+            f"MP3: {info['mp3']['path']} ({human_size(info['mp3']['bytes'])}, "
+            f"{info['engine']['mp3_encoder']})"
         )
     return 0
 

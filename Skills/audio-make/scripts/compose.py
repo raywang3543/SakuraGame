@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""二次创作：用 music21 对乐谱做可复现的改编，输出 MusicXML 与创作日志。
+"""Arrange scores reproducibly with music21 and export MusicXML and a change log.
 
-四类操作（可组合，按固定顺序应用，顺序见 ORDER）：
-  基础变换   移调 / 移调号 / 八度 / 速度 / 换拍 / 截取小节 / 换乐器
-  和声编配   旋律分析 → 和弦标记 + 伴奏声部（block/arpeggio/alberti/waltz/bass）
-  旋律变奏   ornament（邻音装饰）/ rhythm（节奏加密）/ motif（主题变形）/ octave（八度叠奏）
-  结构改编   intro / outro / form 段落重排 / append 拼接成组曲
+Combine operations in the order specified by ORDER.
+  Basic transformations include transposition, key, octave, tempo, meter, bars and instrumentation.
+  Harmonization analyzes melody and adds chord symbols and block, arpeggio, Alberti, waltz or bass patterns.
+  Melodic variations include neighbor tones, rhythmic subdivision, motif transformations and octave doubling.
+  Structural operations add introductions and endings, reorder sections or append pieces to form a suite.
 
-用法：
+Examples
   python3 scripts/compose.py --input tune.abc --out-dir out --transpose +2 --harmonize arpeggio
 """
 from __future__ import annotations
@@ -39,7 +39,7 @@ CHORD_QUALITIES = {
     "dominant": (0, 4, 7, 10),
     "minor-seventh": (0, 3, 7, 10),
 }
-# music21 ChordSymbol 的 kind 名称
+# music21 ChordSymbol kinds
 CHORDSYMBOL_KIND = {
     "major": "major",
     "minor": "minor",
@@ -61,14 +61,14 @@ TRIAD_BY_MODE = {
 
 
 # --------------------------------------------------------------------------- #
-# 载入 / 保存 / 通用结构工具
+# Loading, saving and structural helpers
 # --------------------------------------------------------------------------- #
 def load_score(path: str | Path):
     from music21 import converter, stream
 
     src = Path(path).expanduser()
     if not src.exists():
-        raise SystemExit(f"找不到输入乐谱：{src}")
+        raise SystemExit(f"Input score not found: {src}")
     fmt = {
         ".abc": "abc",
         ".musicxml": "musicxml",
@@ -82,7 +82,7 @@ def load_score(path: str | Path):
 
 
 def as_score(obj, stream_mod=None):
-    """把任意 Stream 规范成 Score，保证后续按声部处理。"""
+    """Normalize any Stream to a Score for part-based processing."""
     from music21 import stream
 
     if isinstance(obj, stream.Score):
@@ -106,9 +106,9 @@ def _stream_to_part(src):
 
 
 def save_score(score, path: Path) -> Path:
-    """写出 MusicXML。
+    """Export MusicXML.
 
-    扁平（没有小节）的声部直接导出会让长度在往返后翻倍，因此导出前统一补齐小节。
+    Add measures before export to avoid doubling the length of flat parts on round-trip.
     """
     from music21 import stream
 
@@ -136,15 +136,15 @@ def melody_index(score) -> int:
 
 
 def part_index_map(score) -> dict[int, int]:
-    """按对象身份建立声部序号映射（Stream 的 == 比较代价高且不可靠）。"""
+    """Map object identities to part indices. Stream equality is expensive and unreliable."""
     return {id(part): index for index, part in enumerate(parts_of(score))}
 
 
 def assign_part_identity(new_part, source_part, suffix: str = "") -> None:
-    """复制声部标识。
+    """Copy part identifiers.
 
-    music21 对解析出来的声部常给出纯数字 id，直接复制会触发“可能被误认为内存地址”的警告，
-    因此只在 id 看起来像正常标识时才沿用。
+    Parsed music21 part IDs are often numeric and trigger warnings about possible memory addresses.
+    Reuse only plausible identifiers.
     """
     raw = getattr(source_part, "id", None)
     if raw and not str(raw).isdigit():
@@ -182,7 +182,7 @@ def detect_key(score):
         return explicit[0]
     try:
         return score.analyze("key")
-    except Exception:  # noqa: BLE001 - 分析失败不应阻断流程
+    except Exception:  # noqa: BLE001 - Continue if analysis fails
         return None
 
 
@@ -203,7 +203,7 @@ def pc_pitch(pc: int, octave: int, sharps: bool):
 
 
 def map_parts(score, fn):
-    """对每个声部应用 fn，返回重建后的 Score（保持声部顺序）。"""
+    """Apply fn to each part and rebuild the Score in the original order."""
     from music21 import stream
 
     rebuilt = stream.Score()
@@ -217,10 +217,10 @@ def map_parts(score, fn):
 
 
 def rebuild_part(part, leading=(), trailing=()):
-    """在声部前后拼接小节，返回新声部。
+    """Return a new part with measures added at either end.
 
-    保持原声部的结构风格：原声部有小节就继续用小节，原声部是扁平元素就把新小节拆平，
-    避免产生“小节 + 扁平元素”混合结构（MusicXML 导出会因此出错）。
+    Preserve measured structure or flatten added measures for flat parts.
+    Mixed structures break MusicXML export.
     """
     from music21 import instrument, stream
 
@@ -260,7 +260,7 @@ def rebuild_part(part, leading=(), trailing=()):
 
 
 def pad_stream(target, limit: float, bar: float):
-    """把声部补齐到 limit 长度，风格与原声部一致。"""
+    """Pad the part to limit while preserving its structure."""
     from music21 import note, stream
 
     covered = float(target.duration.quarterLength)
@@ -289,7 +289,7 @@ def rest_measures(count: int, bar: float, start_number: int = 1):
 
 
 def layout_measures(elements, bar: float, start_number: int = 1, label: str | None = None):
-    """把一串音符/休止按小节长度排布，跨小节自动拆分并加连音线。"""
+    """Fit notes and rests to measures, splitting and tying notes across bar lines."""
     from music21 import expressions, note, stream
 
     measures: list = []
@@ -323,7 +323,7 @@ def layout_measures(elements, bar: float, start_number: int = 1, label: str | No
 
 
 def append_content(target, source, limit: float, bar: float, label: str | None = None):
-    """把 source 声部的内容接到 target 末尾，并补齐到 limit 长度。"""
+    """Append source to target and pad to limit."""
     from music21 import expressions, instrument, stream
 
     start = float(target.duration.quarterLength) if len(target) else 0.0
@@ -362,7 +362,7 @@ def _insert_label(part, offset: float, text: str):
 
 
 def insert_into_part(part, offset: float, element):
-    """按绝对偏移插入元素，优先落在对应小节内。"""
+    """Insert at an absolute offset, preferably within the matching measure."""
     from music21 import stream
 
     for measure in part.getElementsByClass(stream.Measure):
@@ -374,25 +374,25 @@ def insert_into_part(part, offset: float, element):
 
 
 # --------------------------------------------------------------------------- #
-# 基础变换
+# Basic transformations
 # --------------------------------------------------------------------------- #
 def parse_range(spec: str, total: int) -> tuple[int, int]:
-    """'1-8' / '5-' / '-16' → (start, end)，均为 1 起始闭区间。"""
+    """Parse '1-8', '5-', or '-16' as a one-based inclusive (start, end) pair."""
     spec = spec.strip()
     match = re.match(r"^(\d*)\s*-\s*(\d*)$", spec)
     if not match:
         if spec.isdigit():
             return int(spec), int(spec)
-        raise SystemExit(f"无法解析小节范围：{spec!r}（示例：1-8、5-、-16）")
+        raise SystemExit(f"Cannot parse bar range {spec!r}. Examples: 1-8, 5-, -16")
     start = int(match.group(1)) if match.group(1) else 1
     end = int(match.group(2)) if match.group(2) else total
     if start < 1 or end > total or start > end:
-        raise SystemExit(f"小节范围 {spec!r} 超出乐曲范围（1-{total}）")
+        raise SystemExit(f"Bar range {spec!r} is outside the score (1-{total})")
     return start, end
 
 
 def op_sections(score, args, entries: list):
-    """按小节区间重排 / 截取 / 重复段落。"""
+    """Reorder, extract or repeat ranges of measures."""
     from music21 import stream
 
     ranges: list[tuple[int, int]] = []
@@ -402,10 +402,10 @@ def op_sections(score, args, entries: list):
             spec = spec.strip()
             if not spec:
                 continue
-            ranges.append(spec)  # 稍后按各自声部小节数解析
+            ranges.append(spec)  # Resolve against each part's measure count later
     elif args.form:
         if not args.section_bars:
-            raise SystemExit("--form 需要同时给出 --section-bars")
+            raise SystemExit("--form requires --section-bars")
         for letter in args.form.strip().upper():
             idx = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".index(letter)
             ranges.append(f"{idx * args.section_bars + 1}-{(idx + 1) * args.section_bars}")
@@ -419,11 +419,11 @@ def op_sections(score, args, entries: list):
     def transform(part):
         measures = list(part.getElementsByClass(stream.Measure))
         if not measures:
-            # 扁平声部（例如 MIDI 或拼接产生的声部）先补出小节，才能按小节重排
+            # Add measures to flat MIDI or joined parts before reordering.
             part.makeMeasures(inPlace=True)
             measures = list(part.getElementsByClass(stream.Measure))
         if not measures:
-            entries.append({"op": "sections", "detail": f"声部 {part.id} 无法建立小节结构，跳过"})
+            entries.append({"op": "sections", "detail": f"Cannot build measures for part {part.id}. Skipping it"})
             return part
         total = len(measures)
         new = stream.Part()
@@ -451,14 +451,14 @@ def op_sections(score, args, entries: list):
     entries.append(
         {
             "op": "sections",
-            "detail": f"段落重排：{', '.join(ranges)}" + (f"（标记 {'/'.join(labels)}）" if labels else ""),
+            "detail": f"Reordered sections: {', '.join(ranges)}" + (f" (labels {'/'.join(labels)})" if labels else ""),
         }
     )
     return rebuilt
 
 
 def op_meter(score, args, entries: list):
-    """换拍：保持音高与时值，只按新拍号重划小节（跨小节自动拆分加连音线）。"""
+    """Rebar in the new meter, splitting and tying notes to preserve pitch and duration."""
     from music21 import clef, instrument, key as key_mod, meter, note, stream
 
     if not args.meter:
@@ -508,7 +508,7 @@ def op_meter(score, args, entries: list):
     entries.append(
         {
             "op": "meter",
-            "detail": f"拍号改为 {args.meter}（音高与时值不变，仅重划小节；节奏型不会被改写）",
+            "detail": f"Rebarred in {args.meter} without changing pitches, durations or rhythm",
         }
     )
     return map_parts(score, transform)
@@ -548,18 +548,18 @@ def transpose_score(score, interval_obj):
 
 
 def parse_key(spec: str):
-    """'G major' / 'Bb' / 'f# minor' → music21 Key（Key 不接受带空格的整串）。"""
+    """Parse 'G major', 'Bb' or 'f# minor' for music21 Key, which rejects embedded spaces."""
     from music21 import key as key_mod
 
     tokens = spec.replace("-", " ").split()
     if not tokens:
-        raise SystemExit("--to-key 不能为空")
+        raise SystemExit("--to-key cannot be empty")
     tonic = tokens[0]
     mode = tokens[1].lower() if len(tokens) > 1 else "major"
     try:
         return key_mod.Key(tonic, mode)
     except Exception as exc:  # noqa: BLE001
-        raise SystemExit(f"无法解析调性 {spec!r}（示例：'G major'、'E minor'、'Bb'）：{exc}")
+        raise SystemExit(f"Cannot parse key {spec!r} (examples: 'G major', 'E minor', 'Bb'): {exc}")
 
 
 def op_transpose(score, args, entries: list):
@@ -570,23 +570,23 @@ def op_transpose(score, args, entries: list):
         try:
             iv = interval.Interval(int(spec)) if re.fullmatch(r"[+-]?\d+", spec) else interval.Interval(spec)
         except Exception as exc:  # noqa: BLE001
-            raise SystemExit(f"无法解析移调量 {spec!r}（示例：+2、-3、M2、P5）：{exc}")
+            raise SystemExit(f"Cannot parse transposition {spec!r} (examples: +2, -3, M2, P5): {exc}")
         score = transpose_score(score, iv)
-        entries.append({"op": "transpose", "detail": f"移调 {iv.name}（{spec}）"})
+        entries.append({"op": "transpose", "detail": f"Transposed by {iv.name} ({spec})"})
 
     if args.octave:
         score = transpose_score(score, interval.Interval(12 * args.octave))
-        entries.append({"op": "octave", "detail": f"整体八度移动 {args.octave:+d}"})
+        entries.append({"op": "octave", "detail": f"Shifted all parts by {args.octave:+d} octaves"})
 
     if args.to_key:
         current = detect_key(score)
         target = parse_key(args.to_key)
         if current is None:
-            raise SystemExit("无法识别原调，请改用 --transpose 指定移调量")
+            raise SystemExit("Could not identify the original key. Specify the interval with --transpose")
         iv = interval.Interval(current.tonic, target.tonic)
         score = transpose_score(score, iv)
         score = set_key(score, target)
-        entries.append({"op": "to-key", "detail": f"移到 {target.name}（原调 {current.name}，{iv.name}）"})
+        entries.append({"op": "to-key", "detail": f"Transposed to {target.name} from {current.name} ({iv.name})"})
     return score
 
 
@@ -613,7 +613,7 @@ def op_tempo(score, args, entries: list):
     first = parts_of(score)[0]
     mark = tempo.MetronomeMark(number=round(bpm))
     insert_into_part(first, 0.0, mark)
-    entries.append({"op": "tempo", "detail": f"速度设为 {round(bpm)} BPM"})
+    entries.append({"op": "tempo", "detail": f"Set tempo to {round(bpm)} BPM"})
     return score
 
 
@@ -626,8 +626,8 @@ def op_instrument(score, args, entries: list):
         inst = instrument.fromString(args.instrument)
     except Exception as exc:  # noqa: BLE001
         raise SystemExit(
-            f"music21 不认识乐器 {args.instrument!r}（{exc}）。"
-            "可用示例：Violin、Flute、Clarinet、Trumpet、Acoustic Guitar、Piano、Violoncello"
+            f"music21 does not recognize instrument {args.instrument!r} ({exc}). "
+            "Examples: Violin, Flute, Clarinet, Trumpet, Acoustic Guitar, Piano, Violoncello"
         )
 
     parts = parts_of(score)
@@ -638,13 +638,13 @@ def op_instrument(score, args, entries: list):
         part.insert(0, copy.deepcopy(inst))
         if inst.partName:
             part.partName = inst.partName
-    scope = "全部声部" if args.instrument_part is None else f"第 {args.instrument_part} 声部"
-    entries.append({"op": "instrument", "detail": f"{scope} 更换为 {inst.partName or args.instrument}"})
+    scope = "All parts" if args.instrument_part is None else f"Part {args.instrument_part}"
+    entries.append({"op": "instrument", "detail": f"{scope} changed to {inst.partName or args.instrument}"})
     return score
 
 
 # --------------------------------------------------------------------------- #
-# 和声编配
+# Harmonization
 # --------------------------------------------------------------------------- #
 def choose_chord(pcs: list[int], scale_pcs: set[int], key_obj, prev_root, is_last: bool) -> dict:
     best = None
@@ -659,13 +659,13 @@ def choose_chord(pcs: list[int], scale_pcs: set[int], key_obj, prev_root, is_las
             if tones <= scale_pcs:
                 score += 0.8
             if pcs and root == pcs[0]:
-                score += 0.6  # 强拍音作根音，听感更稳
+                score += 0.6  # Favor roots on strong beats for stability
             if prev_root is not None and root == prev_root:
                 score += 0.2
             if is_last and key_obj is not None and root == key_obj.tonic.pitchClass:
-                score += 2.0  # 结尾落在主和弦
+                score += 2.0  # Favor a final tonic
             if len(intervals) == 4:
-                score -= 0.4  # 七和弦只在三和弦明显不足时才胜出
+                score -= 0.4  # Prefer triads unless a seventh fits substantially better
             candidate = (score, root, quality)
             if best is None or candidate[0] > best[0]:
                 best = candidate
@@ -694,7 +694,7 @@ def chord_pitch(pc: int, sharps: bool):
 
 
 def _arp_pattern(root, triad):
-    """上行 + 高八度根音 + 下行，用于分解和弦。"""
+    """Ascend to the root an octave above and descend for arpeggios."""
     from music21 import pitch
 
     midis = sorted({root.midi} | {p.midi for p in triad})
@@ -703,7 +703,7 @@ def _arp_pattern(root, triad):
 
 
 def _alberti_pattern(root, triad):
-    """低-高-中-高，用于阿尔贝蒂低音型。"""
+    """Use low–high–middle–high for Alberti bass."""
     from music21 import pitch
 
     midis = sorted({root.midi} | {p.midi for p in triad})
@@ -713,10 +713,10 @@ def _alberti_pattern(root, triad):
 
 
 def accompaniment_events(start: float, duration: float, chord: dict, style: str, sharps: bool, ts):
-    """返回 [(offset, element)]，元素时值已裁剪到区间内。"""
+    """Return (offset, element) pairs with durations clipped to the interval."""
     from music21 import chord as chord_mod, note
 
-    # block / waltz / bass 需要真正的低音区；分解型留在中音区，避免谱面出现大量加线
+    # Keep block, waltz and bass low and broken chords midrange to limit ledger lines.
     uses_bass = style in ("block", "waltz", "bass")
     root = bass_pitch(chord["root"], sharps) if uses_bass else chord_pitch(chord["root"], sharps)
     triad = [chord_pitch(pc, sharps) for pc in chord["tones"][:3]]
@@ -760,10 +760,10 @@ def accompaniment_events(start: float, duration: float, chord: dict, style: str,
         add(0.0, note.Note(root), half)
         fifth = root.transpose(7)
         add(half, note.Note(fifth), duration - half)
-    else:  # pragma: no cover - argparse 已限制取值
-        raise SystemExit(f"未知伴奏型：{style}")
+    else:  # pragma: no cover - argparse limits choices
+        raise SystemExit(f"Unknown accompaniment style: {style}")
 
-    # 补齐剩余时值
+    # Pad remaining time
     covered = sum(float(e.duration.quarterLength) for _, e in events)
     if covered < duration - 1e-6:
         events.append((start + covered, note.Rest(quarterLength=duration - covered)))
@@ -771,19 +771,19 @@ def accompaniment_events(start: float, duration: float, chord: dict, style: str,
 
 
 def copy_repeat_structure(source_part, target_part) -> int:
-    """把源声部的小节线、反复记号与房子复制到目标声部，返回同步的记号数。
+    """Copy bar lines, repeats and endings between parts and return the number synchronized.
 
-    伴奏声部是按和弦事件重建的，`makeMeasures` 只会给出普通小节；
-    不同步反复结构的话，导出 MIDI 时只有旋律被展开，音频后半段就成了没有伴奏的裸旋律。
+    Accompaniment comes from chord events. makeMeasures creates plain measures.
+    Without repeats only the melody expands in MIDI, leaving it unaccompanied later.
 
-    配对按**小节偏移**而不是序号或小节号：旋律有弱起时编号会从 0 开始，
-    而重建的伴奏从 1 开始，按序号配对会把反复记号错位一格。
+    Match by measure offset. A pickup can start melody numbering at zero
+    while rebuilt accompaniment starts at one, shifting repeat marks by a bar.
 
-    music21 的小节线分两处存放：`leftBarline` 在 `_elements` 的偏移 0，
-    `rightBarline` 在 `_endElements`；房子（ending）则是挂在声部上的
-    `spanner.RepeatBracket`。所以这里一律走属性读写，并单独重建 RepeatBracket：
-    只搬元素的话右小节线会在清空环节被抹掉，导出的 MusicXML 里没有 backward repeat，
-    而只补普通反复、不补房子的话伴奏会多奏一遍（旋律 16 小节 vs 伴奏 17 小节）。
+    music21 stores leftBarline in _elements at offset zero and
+    rightBarline in _endElements. Endings use spanner.RepeatBracket
+    on the part. Use properties and rebuild RepeatBracket separately.
+    Copying only elements loses backward repeats when clearing right bar lines.
+    Missing endings can extend accompaniment to 17 bars against 16 of melody.
     """
     from music21 import bar, repeat, spanner, stream
 
@@ -800,9 +800,9 @@ def copy_repeat_structure(source_part, target_part) -> int:
     for source_measure in source_measures:
         target_measure = by_offset.get(round(float(source_measure.offset), 6))
         if target_measure is None:
-            continue  # 伴奏里没有对应小节就不动，避免错位
+            continue  # Skip unmatched measures to preserve alignment
         touched = False
-        # 先清空：置 None 会连带清掉 _endElements 里的右小节线
+        # Assigning None also clears the right bar line in _endElements.
         target_measure.leftBarline = None
         target_measure.rightBarline = None
         for cls in (bar.Barline, repeat.RepeatMark, repeat.RepeatExpression):
@@ -814,7 +814,7 @@ def copy_repeat_structure(source_part, target_part) -> int:
                 continue
             setattr(target_measure, attr, copy.deepcopy(value))
             touched = True
-        # Segno / Coda 之类的反复标记按偏移复制（小节线已由属性处理）
+        # Copy signs such as Segno and Coda by offset. Properties handle bar lines.
         for cls in (repeat.RepeatMark, repeat.RepeatExpression):
             for element in source_measure.getElementsByClass(cls):
                 target_measure.insert(element.offset, copy.deepcopy(element))
@@ -830,7 +830,7 @@ def copy_repeat_structure(source_part, target_part) -> int:
                 break
             match = by_offset.get(round(float(element.offset), 6))
             if match is None:
-                targets = []  # 伴奏缺对应小节就整段跳过，宁可不补也不错位
+                targets = []  # Skip entire endings with missing measures
                 break
             targets.append(match)
         if not targets:
@@ -898,7 +898,7 @@ def op_harmonize(score, args, entries: list):
         chords.append(chosen)
         prev_root = chosen["root"]
 
-    # 和弦标记写回旋律声部
+    # Add chord symbols to the melody
     for (start, _, _), chord in zip(segments, chords):
         symbol = harmony.ChordSymbol(
             root=pc_pitch(chord["root"], 4, sharps).name,
@@ -906,7 +906,7 @@ def op_harmonize(score, args, entries: list):
         )
         insert_into_part(melody, start, symbol)
 
-    # 伴奏声部
+    # Accompaniment
     accompaniment = stream.Part()
     accompaniment.id = "accompaniment"
     try:
@@ -920,20 +920,20 @@ def op_harmonize(score, args, entries: list):
         clef.BassClef() if args.harmonize in ("block", "waltz", "bass") else clef.TrebleClef(),
     )
     if ts is not None:
-        accompaniment.insert(0, copy.deepcopy(ts))  # 否则 makeMeasures 会按 4/4 划分小节
+        accompaniment.insert(0, copy.deepcopy(ts))  # Otherwise makeMeasures assumes 4/4
 
     for (start, duration, _), chord in zip(segments, chords):
         for offset, element in accompaniment_events(start, duration, chord, args.harmonize, sharps, ts):
             accompaniment.insert(offset, element)
 
-    # 伴奏补齐到旋律总长（用扁平休止符，随后统一补小节）
+    # Pad with flat rests to melody length before adding measures.
     covered = float(accompaniment.duration.quarterLength)
     if covered < total - 1e-6:
         accompaniment.insert(covered, note.Rest(quarterLength=total - covered))
     accompaniment.makeMeasures(inPlace=True)
 
-    # 伴奏是按和弦事件重建的，天然没有反复记号；不补上的话 MIDI 只会展开旋律，
-    # 音频后半段就成了没有伴奏的裸旋律。
+    # Chord-derived accompaniment lacks repeats. Copy them so MIDI expands
+    # both parts and the melody stays accompanied.
     repeats = copy_repeat_structure(melody, accompaniment)
 
     score.append(accompaniment)
@@ -942,10 +942,10 @@ def op_harmonize(score, args, entries: list):
         {
             "op": "harmonize",
             "detail": (
-                f"和声编配：{args.harmonize} 伴奏型，每小节 {per_bar} 个和弦，"
-                f"伴奏乐器 {inst.partName or args.accompaniment_instrument}；"
-                f"用到和弦 {', '.join(names)}（启发式规则，非人工校对）"
-                + (f"；伴奏已同步旋律的 {repeats} 处反复/房子记号" if repeats else "")
+                f"Harmonized with {args.harmonize} accompaniment, {per_bar} chords per bar, "
+                f"instrument {inst.partName or args.accompaniment_instrument}. "
+                f"Chords: {', '.join(names)} (heuristic selection without manual verification)"
+                + (f". Synchronized {repeats} repeat or ending marks with the melody" if repeats else "")
             ),
         }
     )
@@ -953,7 +953,7 @@ def op_harmonize(score, args, entries: list):
 
 
 # --------------------------------------------------------------------------- #
-# 旋律变奏
+# Melodic variations
 # --------------------------------------------------------------------------- #
 def scale_pool(key_obj):
     from music21 import pitch
@@ -998,7 +998,7 @@ def _note_containers(part):
 
 
 def apply_ornament(part, density: float, rng: random.Random, key_obj) -> int:
-    """把长音替换为“邻音 + 本音”，在 MIDI 中可听见。"""
+    """Replace long notes with an audible neighbor and the original pitch in MIDI."""
     from music21 import note
 
     changed = 0
@@ -1022,7 +1022,7 @@ def apply_ornament(part, density: float, rng: random.Random, key_obj) -> int:
 
 
 def apply_rhythm(part, density: float, rng: random.Random) -> int:
-    """节奏加密：长音拆成两个同音反复。"""
+    """Subdivide a sustained note into repeated notes of the same pitch."""
     from music21 import chord as chord_mod, note
 
     changed = 0
@@ -1077,7 +1077,7 @@ def transform_motif(elements, transform: str, key_obj, steps: int):
     elif transform == "retrograde":
         out = list(reversed(out))
     else:  # pragma: no cover
-        raise SystemExit(f"未知主题变形：{transform}")
+        raise SystemExit(f"Unknown motif transformation: {transform}")
     return out
 
 
@@ -1094,10 +1094,10 @@ def op_vary(score, args, entries: list):
     for mode in modes:
         if mode == "ornament":
             count = apply_ornament(melody, args.vary_density, rng, key_obj)
-            entries.append({"op": "vary:ornament", "detail": f"邻音装饰 {count} 处（密度 {args.vary_density}）"})
+            entries.append({"op": "vary:ornament", "detail": f"Added {count} neighbor-note ornaments (density {args.vary_density})"})
         elif mode == "rhythm":
             count = apply_rhythm(melody, args.vary_density, rng)
-            entries.append({"op": "vary:rhythm", "detail": f"节奏加密 {count} 处（密度 {args.vary_density}）"})
+            entries.append({"op": "vary:rhythm", "detail": f"Subdivided {count} notes (density {args.vary_density})"})
         elif mode == "octave":
             doubling = copy.deepcopy(melody)
             assign_part_identity(doubling, melody, suffix="-doubling")
@@ -1109,13 +1109,13 @@ def op_vary(score, args, entries: list):
                 doubling.insert(0, inst)
                 doubling.partName = inst.partName or args.doubling_instrument
             except Exception as exc:  # noqa: BLE001
-                entries.append({"op": "vary:octave", "detail": f"叠奏乐器 {args.doubling_instrument!r} 不可用，沿用原乐器（{exc}）"})
+                entries.append({"op": "vary:octave", "detail": f"Doubling instrument {args.doubling_instrument!r} unavailable. Kept the original ({exc})"})
             score.append(doubling)
-            entries.append({"op": "vary:octave", "detail": f"新增八度叠奏声部（{args.doubling_octave:+d} 八度）"})
+            entries.append({"op": "vary:octave", "detail": f"Added a doubling part ({args.doubling_octave:+d} octaves)"})
         elif mode == "motif":
             elements = motif_elements(melody, args.motif_bars)
             if not elements:
-                entries.append({"op": "vary:motif", "detail": f"小节数不足 {args.motif_bars}，跳过主题变形"})
+                entries.append({"op": "vary:motif", "detail": f"Fewer than {args.motif_bars} bars. Skipped motif transformation"})
                 continue
             bar = bar_length(melody)
             transforms = [t.strip() for t in args.motif_transforms.split(",") if t.strip()]
@@ -1137,14 +1137,14 @@ def op_vary(score, args, entries: list):
             entries.append(
                 {
                     "op": "vary:motif",
-                    "detail": f"取前 {args.motif_bars} 小节作动机，追加 {len(transforms)} 段变奏（{', '.join(transforms)}）",
+                    "detail": f"Used the first {args.motif_bars} bars as a motif and appended {len(transforms)} variations ({', '.join(transforms)})",
                 }
             )
     return score
 
 
 # --------------------------------------------------------------------------- #
-# 结构改编
+# Structural changes
 # --------------------------------------------------------------------------- #
 def tonic_triad(key_obj, sharps: bool):
     if key_obj is None:
@@ -1184,7 +1184,7 @@ def op_intro(score, args, entries: list):
         offset += length
         i += 1
     if elements:
-        elements[-1].pitch = chord_pitch(pcs[0], sharps)  # 落在主音上
+        elements[-1].pitch = chord_pitch(pcs[0], sharps)  # Land on the tonic
 
     intro = layout_measures(elements, bar, start_number=1, label="Intro")
     filler = rest_measures(args.intro, bar)
@@ -1194,7 +1194,7 @@ def op_intro(score, args, entries: list):
         score,
         lambda p: rebuild_part(p, leading=intro if index_map[id(p)] == mel_index else filler),
     )
-    entries.append({"op": "intro", "detail": f"新增 {args.intro} 小节前奏（主和弦分解，落在主音）"})
+    entries.append({"op": "intro", "detail": f"Added a {args.intro}-bar introduction (arpeggiated tonic chord resolving to the tonic)"})
     return score
 
 
@@ -1246,7 +1246,7 @@ def op_outro(score, args, entries: list):
         score,
         lambda p: rebuild_part(p, trailing=outro if index_map[id(p)] == mel_index else filler),
     )
-    entries.append({"op": "outro", "detail": f"新增 {args.outro} 小节尾奏（下行分解 + 主和弦延长记号）"})
+    entries.append({"op": "outro", "detail": f"Added a {args.outro}-bar ending (descending arpeggio and tonic chord with fermata)"})
     return score
 
 
@@ -1286,60 +1286,60 @@ def op_append(score, args, entries: list):
     for part in merged:
         rebuilt.insert(0, part)
 
-    entries.append({"op": "append", "detail": f"拼接 {len(pieces)} 首为组曲：{', '.join(t for _, t in pieces)}"})
+    entries.append({"op": "append", "detail": f"Joined {len(pieces)} pieces into a suite: {', '.join(t for _, t in pieces)}"})
     return rebuilt
 
 
 # --------------------------------------------------------------------------- #
-# 参数与调度
+# Arguments and dispatch
 # --------------------------------------------------------------------------- #
 def add_compose_args(parser: argparse.ArgumentParser) -> None:
-    basic = parser.add_argument_group("二次创作 · 基础变换")
-    basic.add_argument("--transpose", help="移调量：半音数（+2/-3）或音程名（M2、P5）")
-    basic.add_argument("--to-key", help="移到指定调，如 'G major'、'E minor'")
-    basic.add_argument("--octave", type=int, help="整体八度移动，如 1 或 -1")
-    basic.add_argument("--tempo", type=float, help="速度（BPM）")
-    basic.add_argument("--tempo-scale", type=float, help="按比例调整速度，如 1.15")
-    basic.add_argument("--meter", help="换拍并重划小节，如 3/4、6/8")
-    basic.add_argument("--bars", help="截取小节，如 1-8、5-、-16")
-    basic.add_argument("--instrument", help="更换乐器，如 Violin、Flute、Acoustic Guitar")
-    basic.add_argument("--instrument-part", type=int, help="只更换指定声部（从 0 开始）")
+    basic = parser.add_argument_group("Arrangement · Basic transformations")
+    basic.add_argument("--transpose", help="Transpose by semitones (+2/-3) or interval name (M2, P5)")
+    basic.add_argument("--to-key", help="Transpose to a key such as 'G major' or 'E minor'")
+    basic.add_argument("--octave", type=int, help="Shift all parts by octaves, e.g. 1 or -1")
+    basic.add_argument("--tempo", type=float, help="Tempo in BPM")
+    basic.add_argument("--tempo-scale", type=float, help="Scale the tempo by a factor such as 1.15")
+    basic.add_argument("--meter", help="Change meter and rebar, e.g. 3/4 or 6/8")
+    basic.add_argument("--bars", help="Extract bars, e.g. 1-8, 5-, -16")
+    basic.add_argument("--instrument", help="Change instrument, e.g. Violin, Flute, Acoustic Guitar")
+    basic.add_argument("--instrument-part", type=int, help="Change only this part (zero-based index)")
 
-    harmony_group = parser.add_argument_group("二次创作 · 和声编配")
+    harmony_group = parser.add_argument_group("Arrangement · Harmony")
     harmony_group.add_argument(
         "--harmonize",
         choices=["block", "arpeggio", "alberti", "waltz", "bass"],
-        help="为旋律配和弦并生成伴奏声部",
+        help="Add chord symbols and generate an accompaniment part",
     )
-    harmony_group.add_argument("--chord-per-bar", type=int, default=1, help="每小节和弦数（默认 1）")
-    harmony_group.add_argument("--accompaniment-instrument", default="Acoustic Guitar", help="伴奏乐器")
+    harmony_group.add_argument("--chord-per-bar", type=int, default=1, help="Chords per bar (default 1)")
+    harmony_group.add_argument("--accompaniment-instrument", default="Acoustic Guitar", help="Accompaniment instrument")
 
-    vary = parser.add_argument_group("二次创作 · 旋律变奏")
+    vary = parser.add_argument_group("Arrangement · Melodic variations")
     vary.add_argument(
         "--vary",
         action="append",
         choices=["ornament", "rhythm", "motif", "octave"],
-        help="可重复：ornament 邻音装饰 / rhythm 节奏加密 / motif 主题变形 / octave 八度叠奏",
+        help="Repeatable: ornament with neighbor notes, subdivide rhythm, transform a motif, or double at the octave",
     )
-    vary.add_argument("--vary-density", type=float, default=0.5, help="变奏密度 0-1（默认 0.5）")
-    vary.add_argument("--seed", type=int, default=42, help="随机种子，保证可复现（默认 42）")
-    vary.add_argument("--motif-bars", type=int, default=2, help="取前几小节作动机（默认 2）")
+    vary.add_argument("--vary-density", type=float, default=0.5, help="Variation density from 0 to 1 (default 0.5)")
+    vary.add_argument("--seed", type=int, default=42, help="Random seed for reproducibility (default 42)")
+    vary.add_argument("--motif-bars", type=int, default=2, help="Opening bars to use as a motif (default 2)")
     vary.add_argument(
         "--motif-transforms",
         default="sequence,inversion",
-        help="主题变形序列，逗号分隔：sequence,inversion,retrograde",
+        help="Comma-separated motif transformations: sequence,inversion,retrograde",
     )
-    vary.add_argument("--doubling-octave", type=int, default=1, help="叠奏八度方向（默认 +1）")
-    vary.add_argument("--doubling-instrument", default="Flute", help="叠奏声部乐器")
+    vary.add_argument("--doubling-octave", type=int, default=1, help="Octave shift for doubling (default +1)")
+    vary.add_argument("--doubling-instrument", default="Flute", help="Doubling instrument")
 
-    structure = parser.add_argument_group("二次创作 · 结构改编")
-    structure.add_argument("--intro", type=int, help="新增前奏小节数")
-    structure.add_argument("--outro", type=int, help="新增尾奏小节数")
-    structure.add_argument("--form", help="按段落重排，如 AABA（需配合 --section-bars）")
-    structure.add_argument("--section-bars", type=int, help="每个段落的小节数")
-    structure.add_argument("--sections", help="直接给段落区间，如 '1-8,9-16,1-8'")
-    structure.add_argument("--append", nargs="+", help="把其它乐谱拼接到末尾，组成组曲")
-    structure.add_argument("--suite-title", help="组曲标题")
+    structure = parser.add_argument_group("Arrangement · Structure")
+    structure.add_argument("--intro", type=int, help="Number of introduction bars to add")
+    structure.add_argument("--outro", type=int, help="Number of ending bars to add")
+    structure.add_argument("--form", help="Reorder sections, e.g. AABA (requires --section-bars)")
+    structure.add_argument("--section-bars", type=int, help="Bars per section")
+    structure.add_argument("--sections", help="Explicit section ranges, e.g. '1-8,9-16,1-8'")
+    structure.add_argument("--append", nargs="+", help="Append other scores to form a suite")
+    structure.add_argument("--suite-title", help="Suite title")
 
 
 ORDER = [
@@ -1357,7 +1357,7 @@ ORDER = [
 
 
 def apply_ops(score, args) -> tuple[object, list[dict]]:
-    """按固定顺序应用全部二次创作操作，返回 (新乐谱, 创作日志)。"""
+    """Run arrangement operations in fixed order and return (new score, change log)."""
     entries: list[dict] = []
     for name, func in ORDER:
         before = len(entries)
@@ -1376,12 +1376,12 @@ def has_compose_ops(args) -> bool:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="对乐谱做二次创作并导出 MusicXML")
-    parser.add_argument("--input", required=True, help="输入乐谱（.abc / .musicxml / .mxl / .mid）")
+    parser = argparse.ArgumentParser(description="Arrange a score and export MusicXML")
+    parser.add_argument("--input", required=True, help="Input score (.abc / .musicxml / .mxl / .mid)")
     add_compose_args(parser)
     add_out_dir_arg(parser)
-    parser.add_argument("--name", help="输出文件名（不含扩展名）")
-    parser.add_argument("--json", action="store_true", help="输出 JSON")
+    parser.add_argument("--name", help="Output filename without extension")
+    parser.add_argument("--json", action="store_true", help="Print JSON")
     args = parser.parse_args()
 
     ensure_runtime()
@@ -1407,14 +1407,14 @@ def main() -> int:
 
         print(json.dumps(summary, ensure_ascii=False, indent=2))
     else:
-        print(f"输出：{path}")
-        print(f"规模：{summary['parts']} 声部 / {summary['notes']} 音符 / {summary['duration_ql']:.1f} 四分音符时值")
+        print(f"Output: {path}")
+        print(f"Size: {summary['parts']} parts / {summary['notes']} notes / {summary['duration_ql']:.1f} quarter notes")
         if entries:
-            print("创作记录：")
+            print("Arrangement log:")
             for entry in entries:
                 print(f"  - [{entry['op']}] {entry['detail']}")
         else:
-            print("未指定任何二次创作操作，仅做格式转换")
+            print("No arrangement requested. Converted format only")
     return 0
 
 

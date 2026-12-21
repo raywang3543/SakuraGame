@@ -1,0 +1,3 @@
+interface:
+  display_name: "Create Sprite Stacks"
+  short_description: "Turn top-down PNGs and heightmaps into Flame sprite stacks"

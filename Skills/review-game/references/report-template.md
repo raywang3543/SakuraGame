@@ -1,137 +1,137 @@
-# 游戏验收审查报告模板
+# Game acceptance report template
 
-按以下结构报告实测结果。单项结果与总体结论按[结果判定](../SKILL.md#结果判定)填写。沿用计划中的验收编号，按品质准则和已确认的更高要求判定。
+Use this structure for measured results. Apply [verdict rules](../SKILL.md#verdicts) to individual and overall findings. Preserve plan IDs and enforce quality standards and confirmed higher requirements.
 
 ```markdown
-# <游戏名称> 验收审查
+# <Game title> acceptance review
 
-## 结论
+## Verdict
 
-<通过 / 阻断 / 待验证>
+<Pass / Blocked / Pending verification>
 
-<先写美术结论，再写音频结论。分别列出最低场景分、未达标维度、否决项或缺失证据。列出本轮亲自游玩和亲自试听结果、其他阻断项和首要待办。>
+<Art verdict first, then audio. For each give minimum scene score, failed dimensions, disqualifiers or missing evidence. Include firsthand play and listening results, other blockers and top actions.>
 
-## 独立审查记录
+## Independent review record
 
-- 审查轮次与版本 <初验或复验、实际工程快照或构建标识>
-- 审查子 Agent <本轮新建的任务名或 ID，未能创建时填写原因>
-- 本轮开始前 <历轮报告链接及各轮实际秒数、累计已用秒数、剩余总秒数，初始预算及历次追加授权与秒数>
-- 本轮计时 <派发时间、预算到期时间、硬截止时间，含日期、秒和时区>
-- 本轮结束 <主 Agent 记录交付或中断时间、本轮实际秒数。超出本轮预算时说明原因，中断时注明最后完成的步骤及待补证据>
-- 验收总时长 <含本轮累计已用秒数 / 当前总预算秒数、剩余秒数，耗尽时注明已停止验收>
-- 子 Agent 原始结论 <通过 / 阻断 / 待验证，未返回时写明缺口及补验方式>
+- Round and version <initial or repeat, actual snapshot or build ID>
+- Reviewer subagent <new task name or ID, or reason unavailable>
+- Before this round <prior report links and seconds per round, total used and remaining seconds, original budget and each authorized extension in seconds>
+- Timing <dispatch, budget expiry and hard deadline with date, seconds and time zone>
+- End <lead records delivery or interruption time, elapsed seconds, overrun cause, last completed step and missing evidence if interrupted>
+- Total review time <cumulative seconds including this round / current budget, seconds remaining, stop if exhausted>
+- Original reviewer verdict <Pass / Blocked / Pending verification, or missing response and follow-up>
 
-## 美术审查
+## Art review
 
-| 主要场景与机位 | 计划与参考依据 | 同机位实机截图及连续帧或录屏 | 场景总分 / 100 | 未达标维度与否决项 | 实机质感 | 画面纯净度 |
+| Scene and camera | Plan and references | Matching screenshot and sequence or recording | Score / 100 | Failed dimensions and disqualifiers | In-game visuals | Visual clarity |
 | --- | --- | --- | --- | --- | --- | --- |
-| <场景、视角和关键动作> | <美术计划或参考编号> | <当前版本证据链接及时间点> | <加权分或未验证> | <具体问题或无> | <通过 / 失败 / 未验证> | <结果与证据> |
+| <Scene, view and action> | <Plan or ID> | <Current links and times> | <Weighted or Unverified> | <Issues or none> | <Pass / Fail / Unverified> | <Result and evidence> |
 
-### <场景名称> 美术评分明细
+### <Scene name> art scores
 
-| 维度 | 权重 | 独立评分 / 100 | 画面位置、实际表现与评分理由 | 改进与复验要求 |
+| Dimension | Weight | Independent score / 100 | Location, observation and rationale | Fix and retest |
 | --- | ---: | --- | --- | --- |
-| <按品质准则的美术评分表逐维度展开> | <对应权重> | <分数或状态> | <证据及理由> | <要求> |
+| <One row per art dimension> | <Weight> | <Score or status> | <Evidence and reason> | <Requirements> |
 
-<逐场景列出加权分之和、适用权重之和、计算结果、否决项证据及结论。不适用注明计划依据，未验证注明缺口。>
+<Per scene give weighted sum, applicable weight sum, result, disqualifier evidence and verdict. Cite plans for exclusions and identify gaps for Unverified.>
 
-## 实际游玩记录
+## Play log
 
-- 游玩者与版本 <本轮审查子 Agent 任务名或 ID、初验或复验、送审构建标识>
-- 实测环境 <游玩起止时间、正式入口、设备、浏览器、视口及输入方式>
-- 本轮目标 <核心玩法、预期结算或里程碑，复验时列出原问题>
+- Player and version <current reviewer task name or ID, initial or repeat, build ID>
+- Environment <start and end, official entry, device, browser, viewport and inputs>
+- Goal <core loop, planned results or milestones, prior issues for retesting>
 
-| 顺序与场景 | 当时看到的状态 | 据此选择的操作与实际输入 | 游戏反馈与状态变化 | 本轮操作和画面证据 |
+| Step and scene | Visible state | Decision and actual input | Feedback and state change | Current input and visual evidence |
 | --- | --- | --- | --- | --- |
-| <按游玩顺序逐步填写> | <玩家可见的目标或提示> | <选择原因及按键、点击或手势等> | <实际响应、数值或画面变化> | <操作记录及对应截图、连续帧或录屏的链接与时间点> |
+| <In order> | <Visible goal or cue> | <Reason and key, click or gesture> | <Response, value or visual change> | <Input log and matching screenshots, frames or video with timestamps> |
 
-- 实际结果 <胜负、结算或达成的里程碑，后续操作与反馈，复验时写明原问题是否重现>
-- 体验评价 <结合具体操作说明目标是否清楚、反馈是否及时、难度与遇到的卡点>
-- 亲自游玩 <通过 / 失败 / 未验证，未完成时写明最后可达步骤、原因、关联验收项及补验方式>
+- Outcome <result or milestone, subsequent actions and feedback, whether prior issues recurred>
+- Experience <specific actions illustrating goal clarity, responsiveness, difficulty and friction>
+- Firsthand play <Pass / Fail / Unverified, last reachable step, cause, related checks and follow-up if incomplete>
 
-## 实际试听记录
+## Listening log
 
-- 试听者与版本 <本轮审查子 Agent 任务名或 ID、初验或复验、送审构建标识>
-- 录制与回听 <设备、浏览器、游戏内音量与静音状态、系统音频采集方式、实际回听方式和环境>
-- 验收范围 <计划依据、曲目、音效事件、场景、循环次数和复验目标>
+- Listener and version <current reviewer task name or ID, initial or repeat, build ID>
+- Recording and playback <device, browser, in-game volume and mute, system capture method, actual listening method and environment>
+- Coverage <plan basis, tracks, events, scenes, loop count and retest goals>
 
-| 片段编号 | 游玩步骤与场景 | 操作及预期声音 | 本轮原始录音链接与起止时间 | 回听时实际听到的内容 |
+| Clip ID | Step and scene | Action and expected sound | Original recording and time range | Actually heard |
 | --- | --- | --- | --- | --- |
-| <编号> | <对应「实际游玩记录」> | <触发操作、曲目或事件> | <可回放链接、分秒范围、切换或接缝时间点> | <声音特征、时机、变化或缺失> |
+| <ID> | <Play log step> | <Trigger, track or event> | <Playable link, minutes and seconds, switch or seam time> | <Character, timing, changes or omissions> |
 
-### <场景名称> 音频评分明细
+### <Scene name> audio scores
 
-| 维度 | 权重 | 独立评分 / 100 | 片段编号、曲目或事件、实际听感与评分理由 | 结果与复验要求 |
+| Dimension | Weight | Independent score / 100 | Clip, track or event, impression and rationale | Result and retest |
 | --- | ---: | --- | --- | --- |
-| <按品质准则的音频评分表逐维度展开> | <对应权重> | <分数或状态> | <录音时间点、操作及理由> | <结果与要求> |
+| <One row per audio dimension> | <Weight> | <Score or status> | <Timestamp, action and reason> | <Result and requirements> |
 
-- 场景总分 <加权分之和 / 适用权重之和，按未舍入值判定。证据缺失时注明未验证，全程静音不计分>
-- 否决项 <无，或复现操作、录音时间点及影响>
-- 实机音频 <通过 / 失败 / 未验证，列出未达标维度、不适用依据和补验方式>
+- Scene total <weighted sum / applicable weight sum, judge before rounding. Mark missing evidence Unverified. Omit score for full silence>
+- Disqualifiers <none or steps, timestamps and impact>
+- In-game audio <Pass / Fail / Unverified, failed dimensions, excluded dimensions with reasons and follow-up>
 
-### 本轮试听结论
+### Listening verdict for this round
 
-- 亲自试听 <通过 / 失败 / 未验证，说明关键发现、缺口及关联验收项。全程静音设计另写录音通道验证依据、全程无声与可玩性结果。>
+- Firsthand listening <Pass / Fail / Unverified, findings, gaps and related checks. For silence document channel verification, continuous silence and playability.>
 
-## 有效开发时长
+## Active development time
 
-- 适用范围与原始记录 <本次开发标识、版本、记录链接，或不适用依据>
-- 开发起止 <含日期、秒和时区>
-- 开发预算 <初始额度、追加授权和额度、累计有效秒数及余额，仅供复盘>
+- Scope and sources <development ID, version, records or grounds for exclusion>
+- Start and end <date, seconds and time zone>
+- Development budget <initial allowance, authorized extensions, total active seconds and balance for retrospective only>
 
-| 参与者及阶段 | 起止时间 | 工作内容及证据链接 | 排除区间与原因 | 有效区间 |
+| Participant and stage | Start and end | Work and evidence | Exclusions and reasons | Active intervals |
 | --- | --- | --- | --- | --- |
-| <执行者、阶段> | <起止> | <产物或日志> | <等待、暂停或无效工作> | <扣除后区间> |
+| <Who and stage> | <Times> | <Output or log> | <Waiting, pauses or ineffective work> | <Remaining intervals> |
 
-<列出并行去重后的可核实区间、合计用时（秒及分秒表示）和记录缺口。仅供复盘，不给出验收判定。>
+<List verifiable intervals after merging overlaps, total seconds and minutes/seconds and gaps. Retrospective only. Omit verdict.>
 
-## 本机试玩
+## Local playtesting
 
-<已在浏览器确认的 Markdown 试玩链接，或无法试玩的具体原因与证据。>
+<Browser-verified Markdown play link or specific cause and evidence of unavailability.>
 
-<每个已启动的试玩实例记录游戏名、试玩地址、PID、server.log 路径及运行状态，供用户确认验收完成时关闭。>
+<For each started instance record title, URL, PID, server.log path and status for shutdown when the user confirms completion.>
 
-## 审查范围
+## Review scope
 
-- 验收依据 <计划文件、游戏品质准则及适用的用户要求>
-- 验证环境 <日期、浏览器、视口、设备和输入方式>
-- 证据来源 <本次实测或复用的实现证据，注明版本与覆盖范围>
+- Basis <plans, quality standards and applicable requirements>
+- Environment <date, browser, viewport, device and inputs>
+- Sources <current tests or reused developer evidence with version and coverage>
 
-## 验收结果
+## Acceptance results
 
-| 验收及功能 | 通过条件 | 环境与操作 | 实测及证据 | 结果 |
+| Check and feature | Pass criteria | Environment and actions | Measurements and evidence | Result |
 | --- | --- | --- | --- | --- |
-| 亲自游玩 | 本轮审查子 Agent 从正式入口完成至少一轮核心循环并留证 | <实测环境及路线> | 见「实际游玩记录」 | <通过 / 失败 / 未验证> |
-| 亲自试听 | 本轮审查子 Agent 录制并回听实际游戏输出，逐项听评且满足必需音频要求 | <录制与回听环境、覆盖范围> | 见「实际试听记录」 | <通过 / 失败 / 未验证> |
-| 实机音频 | 逐场景满足对应评分、否决项及静音设计要求 | <场景与设备> | 见「实际试听记录」 | <通过 / 失败 / 未验证> |
-| 基础插件 | 三个必选插件均已列入并接入 | <清单、依赖与解析路径> | <逐包证据和适用的运行时结果> | <通过 / 失败 / 未验证> |
-| <AC-xx／F-xx、必需品质检查名称或补充检查名称> | <原通过条件> | <环境、命令或关键复现步骤> | <实际值、日志、截图、录像或试听记录> | <通过 / 失败 / 未验证 / 不适用> |
+| Firsthand play | Current reviewer completes and documents at least one loop from official entry | <Environment and route> | See Play log | <Pass / Fail / Unverified> |
+| Firsthand listening | Current reviewer records, listens, evaluates each item and verifies mandatory requirements | <Capture, playback and scope> | See Listening log | <Pass / Fail / Unverified> |
+| In-game audio | Meet scores, disqualifier and silence rules by scene | <Scene and device> | See Listening log | <Pass / Fail / Unverified> |
+| Mandatory plugins | All three listed and integrated | <List, dependencies and resolution> | <Per-plugin evidence and runtime findings> | <Pass / Fail / Unverified> |
+| <AC-xx/F-xx or required or supplementary check> | <Original criteria> | <Environment, command or steps> | <Values, logs, screenshots, recordings or listening notes> | <Pass / Fail / Unverified / Not applicable> |
 
-## 问题与复验
+## Issues and retesting
 
-| 优先级 | 关联验收 | 问题与影响 | 修改建议 | 复验范围 |
+| Priority | Related check | Issue and impact | Suggested change | Retest scope |
 | --- | --- | --- | --- | --- |
-| <P0 / P1 / P2> | <AC-xx／F-xx> | <可复现现象与证据位置> | <交给实现或策划流程的具体修改> | <本项和受影响的流程> |
+| <P0 / P1 / P2> | <AC-xx/F-xx> | <Reproduction and evidence location> | <Concrete implementation or planning change> | <Check and affected flows> |
 
-## 待补证据
+## Missing evidence
 
-| 关联验收 | 缺口 | 需要的环境或证据 | 补验方式 |
+| Related check | Gap | Required environment or evidence | Follow-up |
 | --- | --- | --- | --- |
-| <AC-xx／F-xx> | <缺少真机、输入设备、有效构建或其他前置条件> | <目标设备、环境或记录> | <操作和通过条件> |
+| <AC-xx/F-xx> | <Missing hardware, inputs, build or prerequisite> | <Target device, environment or records> | <Steps and criteria> |
 
-## 交接
+## Handoff
 
-<列出下一轮优先处理的验收项，以及复验所用的版本。>
+<Prioritize next checks and identify retest version.>
 ```
 
-按[审查时限](../SKILL.md#审查时限)核算本轮预算、硬截止和累计上限。同轮补验不重置计时，换版复验沿用剩余总时长。未完成的适用项记「未验证」，列入「待补证据」。
+Compute round budget, hard deadline and cumulative limit per [review limits](../SKILL.md#review-time-limit). Keep the timer for supplementary checks and use remaining time for new versions. Mark unfinished applicable checks Unverified and list under Missing evidence.
 
-按[美术评分与否决条件](../../../Books/品质准则.md#美术评分与否决条件)和[音频评分与否决条件](../../../Books/品质准则.md#音频评分与否决条件)为每个主要场景分别展开两张明细表。按原表逐行列全维度和权重，说明每项评分或不适用依据，分别核对门槛与否决项。审查子 Agent 独立评分，并按[有效开发时长](../../../Books/品质准则.md#有效开发时长)复算实际用时。计时记录缺失时在时长部分注明，无需列入「待补证据」。
+Expand separate [art](../../../Books/品质准则.md#美术评分与否决条件) and [audio](../../../Books/品质准则.md#音频评分与否决条件) tables per major scene with original dimensions and weights. Explain scores or exclusions and check thresholds and disqualifiers separately. The reviewer scores independently and recalculates [active development time](../../../Books/品质准则.md#有效开发时长). Record timing gaps only in the timing section.
 
-[必需品质检查](../../plan-game/references/acceptance.md#必需品质检查)逐项列出结果。已有验收行覆盖时，在该行标明检查名称和对应证据。可直接引用上方的美术和音频明细。日志列出错误与告警统计，帧率附测量条件、实测帧数、时长及平均值，交付说明附文件路径。
+Report every [required quality check](../../plan-game/references/acceptance.md#required-quality-checks). If covered in an existing row add its name and evidence there. Cite detailed art and audio tables directly. Include error and warning counts, frame measurement conditions, actual frames, duration and average, and delivery notes path.
 
-「实际游玩记录」和「实际试听记录」由本轮审查子 Agent 按[亲自游玩](../SKILL.md#亲自游玩)和[亲自试听](../SKILL.md#亲自试听)要求独立填写。不得用「本机试玩」链接、自动化结果或既有证据代填。未游玩、未回听或证据不足时，对应项记「未验证」，总体判「待验证」。已确认的阻断问题仍按「阻断」交付。
+The current reviewer independently fills play and listening logs per [firsthand play](../SKILL.md#firsthand-play) and [firsthand listening](../SKILL.md#firsthand-listening). Never substitute local play links, automation or existing evidence. Missing play, listening or evidence means Unverified for the item and Pending verification overall unless a confirmed blocker requires Blocked.
 
-按[音频专项审查](checklist.md#音频专项审查)逐段登记并填写各维度听评。维度结果用「通过 / 失败 / 未验证 / 不适用」，不适用须注明计划依据。缺少录音或回听时如实列出缺口，不推测听感。
+Log each clip and dimension per [audio review](checklist.md#audio-review). Use Pass / Fail / Unverified / Not applicable with plan justification for exclusions. Report missing capture or playback without guessing.
 
-其他验收项复用既有证据时标明证据出处和对应版本。未验证项说明缺口，选做检查与必需验收分别标明适用范围。不适用项附计划依据。记录实机、模拟与浏览器各自实际覆盖的内容。
+Cite source and version for other reused evidence. Explain gaps for unverified checks. Specify optional and mandatory scope separately and cite plans for exclusions. Report device, simulation and browser coverage separately.

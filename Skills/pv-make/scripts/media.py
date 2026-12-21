@@ -29,7 +29,7 @@ def ffmpeg():
                 return exe
         except (OSError, subprocess.TimeoutExpired):
             continue
-    raise RuntimeError("请设置 PV_FFMPEG 或安装 imageio-ffmpeg")
+    raise RuntimeError("Set PV_FFMPEG or install imageio-ffmpeg")
 
 
 def inspect(path):
@@ -76,13 +76,13 @@ def sheet(path, out, count, start, end):
     """Sample decoded video by timestamp, including variable-rate sources."""
     from PIL import Image, ImageDraw
     if out.exists() or not 1 <= count <= 80:
-        raise ValueError("需要新的输出路径且采样数须为 1–80")
+        raise ValueError("Use a new output path and 1–80 samples")
     with av.open(str(path)) as src:
         v = next(s for s in src.streams.video if not (s.disposition & av.stream.Disposition.attached_pic))
         origin = v.start_time or 0
         end = end if end is not None else (float(v.duration*v.time_base) if v.duration else src.duration / av.time_base)
         if not 0 <= start < end:
-            raise ValueError("时间范围无效")
+            raise ValueError("Invalid time range")
         cols = min(count, 4)
         result = Image.new("RGB", (cols*336, math.ceil(count/cols)*216), "#101318")
         draw = ImageDraw.Draw(result)
@@ -95,7 +95,7 @@ def sheet(path, out, count, start, end):
                 if frame.pts is not None and frame.pts >= seek:
                     break
             else:
-                raise ValueError(f"无法解码 {t:.3f}s")
+                raise ValueError(f"Cannot decode at {t:.3f}s")
             pic = frame.to_image()
             pic.thumbnail((332, 188))
             x, y = i % cols * 336, i // cols * 216
@@ -127,7 +127,7 @@ def audit(path, seconds, fps, width, height):
     info = inspect(path)
     v, a = info.get("video", {}), info.get("audio", {})
     if not v or not a or not (seconds > 0 and fps > 0):
-        raise ValueError("需要有效的音视频流、目标时长和帧率")
+        raise ValueError("Valid video and audio streams, target duration and frame rate are required")
     cmd = [ffmpeg(), "-nostdin", "-hide_banner", "-nostats", "-xerror", "-i", str(path),
            "-map", "0:v:0", "-map", "0:a:0",
            "-vf", "blackdetect=d=0.15:pix_th=0.06,freezedetect=n=-50dB:d=0.4",
@@ -139,7 +139,7 @@ def audit(path, seconds, fps, width, height):
         raise RuntimeError(log[-1200:])
     found = re.search(r'\{\s*"input_i"[^}]+\}', log)
     if not found:
-        raise RuntimeError("未获得音频测量值")
+        raise RuntimeError("No audio measurements obtained")
     mix = json.loads(found.group())
     loud, peak = float(mix["input_i"]), float(mix["input_tp"])
     with av.open(str(path)) as src:
@@ -177,7 +177,7 @@ def main():
     s.add_argument("--count", type=int, default=24)
     s.add_argument("--start", type=float, default=0)
     s.add_argument("--end", type=float)
-    c = subs.add_parser("covers", help="检查首页推荐和个人空间封面的实际像素尺寸")
+    c = subs.add_parser("covers", help="Check pixel dimensions for the home and profile covers")
     c.add_argument("--home", type=Path, required=True)
     c.add_argument("--space", type=Path, required=True)
     q = subs.add_parser("audit")

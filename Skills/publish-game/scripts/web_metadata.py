@@ -47,7 +47,7 @@ def set_web_metadata(html, name, description):
     head.feed(html)
     head.close()
     if head.head_end is None or head.title_start is not None:
-        raise ValueError('Web 入口缺少完整的 <head> 或 <title> 标签。')
+        raise ValueError('The web entry point lacks a complete <head> or <title> tag.')
 
     metadata = {
         'title': f'<title>{escape(name)}</title>',

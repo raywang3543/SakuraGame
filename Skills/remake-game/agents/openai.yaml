@@ -1,0 +1,3 @@
+interface:
+  display_name: "Remake a Game"
+  short_description: "Restore a published game by ID as the basis for a remake"

@@ -1,4 +1,4 @@
-"""在临时工程中为 Runner 的 Release 配置本机已有的 Apple 分发签名。"""
+"""Configure Runner Release signing in a temporary project using local Apple distribution credentials."""
 
 from datetime import datetime, timezone
 import hashlib
@@ -23,8 +23,8 @@ def identities(platform):
         if team:
             matches[fingerprint.upper()] = (label, team[1])
     if not matches:
-        raise ValueError(f'钥匙串中没有匹配的 {prefixes[0][:-1]} 证书和私钥。'
-                         '请导入该项目的分发签名（如 .p12），并核对 SAKURA_APPLE_CERT_SHA1。')
+        raise ValueError(f'No matching {prefixes[0][:-1]} certificate and private key in Keychain. '
+                         'Import the distribution identity (e.g. .p12) and check SAKURA_APPLE_CERT_SHA1.')
     return matches
 
 
@@ -74,16 +74,16 @@ def ios_signing(package, certificates):
                     'manageAppVersionAndBuildNumber': False,
                 })
     if not matches:
-        raise ValueError(f'未找到与 {package} 和分发证书匹配的有效 iOS 描述文件。'
-                         '请在 Xcode 中安装对应的 .mobileprovision，并核对 SAKURA_IOS_PROFILE_UUID。')
+        raise ValueError(f'No valid iOS provisioning profile matches {package} and the distribution certificate. '
+                         'Install the matching .mobileprovision in Xcode and check SAKURA_IOS_PROFILE_UUID.')
     if len(matches) > 1:
-        raise ValueError('存在多个匹配的 iOS 签名组合。请设置 SAKURA_IOS_PROFILE_UUID 和 '
-                         'SAKURA_APPLE_CERT_SHA1 选择描述文件和证书。')
+        raise ValueError('Multiple iOS signing combinations match. Set SAKURA_IOS_PROFILE_UUID and '
+                         'SAKURA_APPLE_CERT_SHA1 to select the profile and certificate.')
     return next(iter(matches.values()))
 
 
 def configure_runner(root, settings):
-    # 只改应用的 Release，保留工程级配置、RunnerTests 和 Flutter Assemble。
+    # Change only the app Release configuration. Preserve project settings, RunnerTests and Flutter Assemble.
     project = root / 'Runner.xcodeproj/project.pbxproj'
     text = project.read_text(encoding='utf-8')
     blocks = re.finditer(r'buildSettings = \{\n(.*?)\n\t\t\t\};\n\t\t\tname = (\w+);',
@@ -91,7 +91,7 @@ def configure_runner(root, settings):
     runner = [block for block in blocks if block[2] == 'Release'
               and 'INFOPLIST_FILE = Runner/Info.plist;' in block[1]]
     if len(runner) != 1:
-        raise ValueError(f'无法定位 {root.name} Runner 的 Release 配置，请检查 Xcode 工程结构。')
+        raise ValueError(f'Cannot locate the {root.name} Runner Release configuration. Check the Xcode project structure.')
     block = runner[0]
     body = block[1]
     for key, value in settings.items():
@@ -113,7 +113,7 @@ def configure_apple(app, platform, package, title):
         options.append(f'--export-options-plist={path}')
     else:
         if len(certificates) != 1:
-            raise ValueError('存在多个 Developer ID Application 签名，请设置 SAKURA_APPLE_CERT_SHA1。')
+            raise ValueError('Multiple Developer ID Application identities found. Set SAKURA_APPLE_CERT_SHA1.')
         label, team = next(iter(certificates.values()))
         settings['ENABLE_HARDENED_RUNTIME'] = 'YES'
     settings.update(DEVELOPMENT_TEAM=team, CODE_SIGN_IDENTITY=label)

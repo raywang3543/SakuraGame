@@ -1,78 +1,78 @@
-# Web 游戏策划工作流
+# Web game design workflow
 
-在完成逐题问卷并按[技能入口](../SKILL.md#定计划并交接)读完 `Books/packages/` 下所有插件说明后，开始编写计划。结合用户确认的条件、现有 Flutter Web 工程和实际参考，把设计决策落到六份主文档和适用的可选计划。工作区写入限于计划文档、美术参考图和参考说明，交付到 `project/plans/`。其他实施事项写作「计划实现」的待办。
+After the question-by-question interview and all `Books/packages/` plugin guides required by the [skill entry point](../SKILL.md#finalize-and-hand-off-the-plan), plan against confirmed constraints, the Flutter Web project and actual references. Document decisions in six main files and applicable supplements. Limit writes to plans, art references and notes under `project/plans/`. Assign remaining work to implementation.
 
-本文适用于新建、全面重做和补全计划。修改已有计划的一项问卷答案时走[单项修改](questionnaire-edit.md)。以本地工作流和产物契约确定交付内容。上游参考资料中的项目分档不适用于本技能。按实际玩法、资源和目标设备查阅下文的专项资料。资料中的工具调用、素材制作、试玩和发布步骤用于规划后续交接。
+Use this workflow for new games, full remakes and incomplete plans. For one existing answer use [single-answer edits](questionnaire-edit.md). Follow the local workflow and artifact contract. Ignore upstream project tiers. Consult relevant resources below for actual gameplay, assets and devices. Use their tool, production, playtest and publishing instructions to plan handoffs.
 
-## 文件生成顺序
+## File creation order
 
-1. **直接写核心文档。** 整理问卷信息后，在 `project/plans/` 编写或更新 `manifest.json` 和 `game-design.md`。记录已确认的答案和方案假设。先确定玩法、操作、镜头、设计方向，以及资产用途、变体和数量。此时可以起草素材清单。
-2. **并行准备美术参考和插件清单。** 参考分支查阅[美术参考](art-references.md)。从 `remake-game` 进入时，按[重做游戏时更新效果图](art-references.md#重做游戏时更新效果图)判断哪些场景需要重新出图。其他情况按[策划效果图流程](art-references.md#生成策划效果图)为主要场景分别准备目标游玩画面和参考索引。插件分支按 [选包规则](plugins.md#选包规则) 结合问卷与核心策划，写出 `plugin-plan.md`。
-3. **满足各自前置条件后，并行编写专项计划。** 各分支按下表准备内容。美术参考结果和插件选择确定后，按实际格式、范围在核心策划中定稿 `asset-scope` 的文件名，再以这些文件名定稿专项条目。
+1. **Write core files directly.** After organizing answers, create or update `manifest.json` and `game-design.md` in `project/plans/`. Record confirmations and assumptions. Define gameplay, controls, camera, direction and asset purposes, variants and counts. Draft the inventory now if useful.
+2. **Prepare art references and plugin lists in parallel.** Consult [art references](art-references.md). From `remake-game`, follow [remake concept updates](art-references.md#update-concept-art-for-a-remake) to identify scenes needing new images. Otherwise follow the [concept art workflow](art-references.md#generate-concept-art) for target gameplay views and a reference index by major scene. Apply [package selection](plugins.md#package-selection) to answers and design to write `plugin-plan.md`.
+3. **Write supplementary plans in parallel once prerequisites are met.** Use the table below. After art references and plugins are settled, finalize `asset-scope` filenames in the design based on actual formats and scope. Use them in detailed entries.
 
-   | 专项计划 | 前置条件与交付规则 |
+   | Plan | Prerequisites and delivery |
    | --- | --- |
-   | `development-plan.md` | 核心策划和 `plugin-plan.md` 已写好。开发计划直接链接插件清单。 |
-   | `art-plan.md` | 核心策划已定，已完成上一步的美术参考准备。 |
-   | `audio-plan.md` | `game-design.md` 已确定相关玩法和场景，即可与插件清单及美术参考的准备工作并行。 |
-   | 配置计划、行为树 AI 计划 | 核心策划和插件清单已写好。按[可选专项计划](plugins.md#可选专项计划)确定需要编写的文件。 |
+   | `development-plan.md` | Finish core design and `plugin-plan.md`. Link directly to the plugin list. |
+   | `art-plan.md` | Finalize design and complete art reference preparation. |
+   | `audio-plan.md` | Once `game-design.md` defines gameplay and scenes, proceed alongside plugins and art references. |
+   | Configuration and behavior tree AI | Finish design and plugins. Determine files per [optional supplementary plans](plugins.md#optional-supplementary-plans). |
 
-4. **写完即交付。** 在 `manifest.json` 登记实际采用的参考，在 `game-design.md` 链接适用的专项计划。编写硬验收时沿用统一的功能编号。已停用的专项按[文件交付](plan-contract.md#文件交付)处理，未决事项写入计划。
+4. **Deliver on completion.** Register adopted references in `manifest.json` and link applicable supplements from `game-design.md`. Use shared feature IDs for mandatory checks. Follow [file delivery](plan-contract.md#file-delivery) for retired sections and record open questions.
 
-## 0. 确定策划起点
+## 0. Establish the starting point
 
-完成逐题收集后，用工程现状、用户明确选择和附件判断以下路线。保留确认的输入，样稿和占位验证只作现状资料。
+After the interview choose a route based on project state, explicit choices and attachments. Preserve confirmed inputs. Use prototypes and placeholder tests only as evidence of current state.
 
-| 路线 | 策划动作 |
+| Route | Planning action |
 | --- | --- |
-| 新建、自有工程续做 | 先看实际工程、已有策划和附件。新建从用户简报定方案，已有工程从可确认的玩法、视角、素材和验证结果起步。 |
-| 新建、重做或指定效果演示 | 按[查阅效果演示](art-references.md#查阅效果演示)复用查阅结果，写计划前完成待匹配项，记录采用的效果及实现要点。 |
-| 点名作品并要求参考其玩法 | 按[定向调研流程](#2-定稿前按需查参考)核对作品，提炼适用于本项目的玩法。角色、名称、故事、美术和代码采用原创设计。 |
+| New or continuing an owned project | Inspect project, plans and attachments. Start new work from the brief and existing work from verified gameplay, perspective, assets and test results. |
+| New game, remake or specified demo | Reuse [effect demo findings](art-references.md#consult-effect-demos). Complete pending matches before writing. Record selected effects and implementation details. |
+| Named gameplay reference | Verify the title through [targeted research](#2-research-before-finalizing) and extract applicable mechanics. Design original characters, names, stories, art and code. |
 
-按条件查阅 [Co-op 3D 起步策划示例](../../../Templates/style/examples/coop-3d/design/plan.md) 和 [待执行验收示例](../../../Templates/style/examples/coop-3d/design/verification.md)，用于理解对应工程的策划与交接样式。示例中的设定、配置数值和验收表仅供编写本项目计划时参考。
+Consult the [Co-op 3D starter plan](../../../Templates/style/examples/coop-3d/design/plan.md) and [pending acceptance example](../../../Templates/style/examples/coop-3d/design/verification.md) where relevant for format and handoff. Their settings, values and tables are illustrative.
 
-## 1. 归纳 Brief 并选设计路线
+## 1. Summarize the brief and choose a design approach
 
-按[游戏品质准则](../../../Books/品质准则.md)从代表核心循环的游玩场景入手，再覆盖其他主要场景。先描述实际镜头中玩家要看清什么、操作后画面怎样变化、允许出现哪些界面，再决定实现手段。不得因 Agent 自身时间、Token 消耗或工作量删减已确认的场景、玩法变体或美术细节。遇到用户预算或目标设备限制时，先寻找能保持品质的方案，涉及已确认范围变化时交用户决定。
+Follow [game quality standards](../../../Books/品质准则.md). Start with a representative gameplay scene, then cover other major scenes. Define visibility, changes after input and permitted UI before implementation choices. Never cut confirmed scenes, variants or art details for agent time, tokens or effort. For budget or device limits seek quality-preserving options first and refer scope changes to the user.
 
-先读 [游戏简报规范](../../../Templates/style/docs/game/references/game-brief.md)，再按下表查阅对应文件并应用适用条款。把用户明确要求标为 `[locked]`，体验和验收目标标为 `[target]`，主动补全的方案标为 `[assumption]`。优先满足已确认的权利、平台、预算和用户约束，再处理类型可辨识度、交互可读性、玩法验收和开放创意。发现锁定项与已确认的能力冲突时，按[手动答案处理规则](intake.md#手动答案处理)直接问用户如何取舍，其余已明确的部分继续编写。用户决定暂缓的冲突、证据和可行调整记入 `handoffBlockers`。决定明确后，更新受影响的策划、专项和验收。
+Read the [game brief specification](../../../Templates/style/docs/game/references/game-brief.md), then apply relevant sources below. Mark explicit requirements `[locked]`, experience and acceptance goals `[target]` and inferred solutions `[assumption]`. Prioritize rights, platform, budget and user constraints before genre identity, legibility, acceptance and creative freedom. When locked choices conflict with verified capabilities, ask the user per [manual answers](intake.md#handle-manual-answers) and continue clear work. Log deferred conflicts, evidence and alternatives in `handoffBlockers`. Update affected design, supplements and checks after decisions.
 
-在 `game-design.md` 开头明确下面每项及其依据：
+Explain each decision and its basis at the start of `game-design.md`.
 
-| 决定 | 规则 |
+| Decision | Rules |
 | --- | --- |
-| 3C | 读 [交互与空间](../../../Templates/style/docs/game/references/game-3c-modules.md) 和 [手感与可读性](../../../Templates/style/docs/game/references/game-feel-craft.md)。按实际操作与镜头选择 `discrete-ui`、`realtime-2d` 或 `realtime-3d` 后应用匹配条款。记录玩家动作、操控、相机、主辅输入，以及本局结果或可持续游玩的目标。 |
-| 主核心循环 | 读 [核心循环与玩法类型](../../../Templates/style/docs/game/references/game-genres.md)。选一个 `puzzle-pressure`、`strategy-combo`、`skill-flow`、`progression-rng` 或 `sandbox-explore`，至多加一个互补的次循环，并运用匹配的类型细则。保留用户填写的玩法类型。若 `genre` 为 `custom`，以 `genreNotes` 中的原文确定核心循环。 |
-| 实现与验证路线 | 读 [游戏工程与验证路线](../../../Templates/style/docs/game/references/game-flow.md)。规则密集的游戏规划可重复的规则验证，实时游戏规划自动化状态检查与浏览器试玩，混合玩法可同时规划。按 Flutter Web 工程和现有本地包的能力制定验证步骤。 |
-| 调研触发 | 记录要解决的参考问题，或者说明为何现有资料足以定稿。 |
+| 3Cs | Read [interaction and space](../../../Templates/style/docs/game/references/game-3c-modules.md) and [feel and legibility](../../../Templates/style/docs/game/references/game-feel-craft.md). Apply `discrete-ui`, `realtime-2d` or `realtime-3d` according to controls and camera. Record player actions, controls, camera, primary and secondary inputs, and outcomes or ongoing goals. |
+| Primary loop | Read [core loops and genres](../../../Templates/style/docs/game/references/game-genres.md). Choose `puzzle-pressure`, `strategy-combo`, `skill-flow`, `progression-rng` or `sandbox-explore` and at most one complementary loop. Apply matching rules. Preserve the user's genre. When `genre` is `custom` derive the loop from the original `genreNotes`. |
+| Implementation and testing | Read [engineering and verification](../../../Templates/style/docs/game/references/game-flow.md). Plan repeatable rules tests for rule-heavy games, automated state checks and browser play for real-time games, or both for hybrids. Match Flutter Web and existing local packages. |
+| Research trigger | Identify the question or explain why existing evidence suffices. |
 
-使用问卷约定的横屏或竖屏 Web、单机或局域网和输入方式。用户明确要求试玩广告时，读 [试玩广告规范](../../../Templates/style/docs/game/references/game-playable-ad.md)，应用 [试玩广告验收](acceptance.md#试玩广告) 分支。如果策划需要深入处理经济、系统反馈或玩家感知，再查 [游戏设计原则](../../../Templates/style/docs/game/references/game-design-system.md)。
+Use questionnaire choices for Web orientation, solo or LAN play and inputs. For explicitly requested playable ads read the [ad specification](../../../Templates/style/docs/game/references/game-playable-ad.md) and apply [ad acceptance](acceptance.md#playable-ads). Consult [game design principles](../../../Templates/style/docs/game/references/game-design-system.md) for deeper economics, feedback or perception work.
 
-选择 XR 时，按[清单中的各模式](plan-contract.md#manifestjson)分别规划玩家视点、场景尺度、可触及范围、移动与回正、操作反馈和[界面操作映射](plan-contract.md#界面操作映射)。横竖屏用于普通网页，手机双目另核对横屏分屏布局，头显按设备视图取景。在美术计划中标明双眼可读性、空间界面距离和适用的透视背景要求。开发计划写明目标设备与浏览器、所需权限、模式切换与失败回退，按 [XR 真机验收](acceptance.md#xr-真机验收)安排性能预算和证据。
+For [each XR mode](plan-contract.md#manifestjson) plan viewpoint, scale, reach, movement, recentering, feedback and [UI mapping](plan-contract.md#ui-control-mappings). Specify standard page orientation, check mobile stereo landscape split and frame headsets by device views. Document stereo legibility, spatial UI distance and passthrough backgrounds in the art plan. Define devices, browsers, permissions, switching and fallback in development. Use [on-device XR testing](acceptance.md#on-device-xr-testing) for performance budgets and evidence.
 
-## 2. 定稿前按需查参考
+## 2. Research before finalizing
 
-以 Brief 的画风和题材为输入，按 [参考选择规则](art-references.md#按-brief-选参考) 查阅美术规范及适用的专项材料。优先查看用户指定的参考和当前工程的现有内容。新建和重做时沿用前面的效果演示查阅结果。实际采纳的资料登记到 `references/art/index.md`。
+Use brief style and theme with [reference selection](art-references.md#choose-references-from-the-brief) to consult art and specialist guidance. Prioritize requested references and project materials. Reuse demo findings for new games and remakes. Register adopted sources in `references/art/index.md`.
 
-点名参考作品、采用有典型布局的类型、涉及复杂物理或操作手感、保证谜题有解，或者使用待确认的引擎特性时，先读 [游戏调研规则](../../../Templates/style/docs/game/references/game-lookup.md)，再确定要验证的问题。搜索工具可用时做一到两次定向只读查询，用户点名作品时先查该作品。先核对工程中已有的可用能力，再提炼案例与参数基线，再查看同引擎的最小示例，最后制定原创实现方案。没有可用搜索时保留可解释的近似和可调参数，写明未核实的基线与后续验证项。
+For named references, typical layouts, complex physics or controls, guaranteed puzzle solutions or uncertain engine features, read [research rules](../../../Templates/style/docs/game/references/game-lookup.md) and define the question. When search is available make one or two targeted read-only queries, starting with the named work. Verify existing capabilities, extract examples and baselines, inspect minimal same-engine examples, then design an original solution. Without search document reasoned approximations, tunable parameters, unverified baselines and later tests.
 
-用 `project/plans/references/research/` 保存实际调研和来源说明，需要视觉参考时按 [美术参考规则](art-references.md) 登记。对采用的参考在策划中用约五到八行交代来源、空间或视觉语法、机制、初始参数和本项目的适配方式。区分已查证的参数和设计初值。简单且自包含的需求可以直接定稿。
+Save actual findings and sources under `project/plans/references/research/`. Register visuals per [art references](art-references.md). Summarize each adopted source, spatial or visual conventions, mechanics, initial parameters and adaptation in about five to eight lines. Distinguish verified parameters from design defaults. Finalize simple self-contained requests directly.
 
-## 3. 写核心策划
+## 3. Write the core game design
 
-按 [九节简报结构](plan-contract.md#game-designmd) 落笔。结合已查阅的玩法类型、3C 和手感资料，再用 [玩法与交互规则](mechanics.md) 把适用条款转换成当前项目的操作、场景和 Web 验收。画风开放时，从实际玩法推导绘制媒介、光影和配色，同时指出要避开的类型惯例。画风锁定时继续落实视角、轮廓和画面层级。
+Use the [nine-section brief](plan-contract.md#game-designmd). Combine genre, 3Cs and feel with [gameplay and interaction](mechanics.md) to define specific actions, scenes and Web tests. For open styles derive medium, lighting and palette from gameplay and name conventions to avoid. For locked styles define perspective, silhouette and hierarchy.
 
-按[硬验收规则](acceptance.md#硬验收与状态自测)确定验收项，写出场景、阈值及依据。有调参需求时，按[核心策划的参数数量要求](plan-contract.md#game-designmd)列出关键参数，写明单位、初值或阈值。规划后续迭代的调整顺序。参数偏差先调整对应数值，设计手段失效则修订目标或方案假设并记录，核心循环连续两轮未通过则重新审视核心动作。
+Apply [mandatory checks](acceptance.md#mandatory-acceptance-and-state-tests) to scenes, thresholds and rationale. For tuning follow [core parameter counts](plan-contract.md#game-designmd) and give units, initial values or thresholds. Plan iteration order. Correct value deviations first. Revise and log targets or assumptions if the approach fails. Revisit the core action after two consecutive loop failures.
 
-## 4. 形成实现、资源和验收计划
+## 4. Plan implementation, assets, and review
 
-- **插件**。按 [选包规则](plugins.md#选包规则) 依据问卷和玩法确定所需包，再只读核对实际工程和模板包，在 `plugin-plan.md` 列全当前方案所需的本地包、用途和依赖。
-- **开发与验收**。为每款游戏安排实机画面对照和打磨，按[视效评审规范](../../../Templates/style/docs/game/references/review-rubric.md)选择与本作匹配的画面检查项。将[验收规则](acceptance.md)对应到当前 Flutter Web 工程、功能编号、待执行步骤与证据。规则型游戏规划可复现的路线和边界场景，实时游戏优先规划可观察状态、关键画面和输入场景。所有实施验收在本阶段标为待验证。
-- **美术与媒体**。按 [美术与素材规则](art-references.md) 固定统一视觉方向，再按用途拆分资源。2D 按 [资产文件与截图规则](art-references.md#资产文件与截图) 选择文件格式及对应截图。3D 按 [模型资产规则](art-references.md#3d-游戏) 列独立模型的 GLB 文件和制作规格，另写供地图编辑器使用的 [场景环境需求](art-references.md#3d-场景环境需求)，有已生成的策划效果图时按场景直接嵌入该节。在 `game-design.md` 的美术方向小节补上对 `art-plan.md` 中统一美术方向的引用。按 [媒体交接规则](media-planning.md) 规划媒体制作顺序和候选验收，来源、授权、费用和接入待办记录在开发计划。
-- **音频**。按 [音频计划规则](audio-planning.md)，为背景音乐和音效写使用场景、预期效果和最终文件名。复用素材记录源文件路径，新制配乐写成可直接交给 [audio-make](../../audio-make/SKILL.md) 的游戏音乐创作任务，说明音乐如何配合玩法和场景变化。新制音效单独写制作提示词。需要语音时，在核心策划的素材清单中记录其用途。静音或无配乐项目照常交付 `audio-plan.md`，写明无需的声音类别。
+- **Plugins**. Apply [package selection](plugins.md#package-selection) to answers and gameplay, inspect project and templates read-only and list all required local packages, purposes and dependencies in `plugin-plan.md`.
+- **Development and acceptance**. Schedule in-game comparisons and polish for every game. Select relevant [visual review checks](../../../Templates/style/docs/game/references/review-rubric.md). Map [acceptance rules](acceptance.md) to Flutter Web, feature IDs, steps and evidence. Plan reproducible routes and boundaries for rules games and observable states, key frames and inputs for real-time games. Mark implementation checks Pending verification.
+- **Art and media**. Set a shared direction per [art and assets](art-references.md), then split by purpose. For 2D use [file and screenshot rules](art-references.md#asset-files-and-screenshots). For 3D list GLB files and specifications per [model rules](art-references.md#3d-games) and separately define [map editor environment requirements](art-references.md#3d-environment-requirements). Embed available concept art there by scene. Link the shared direction in `art-plan.md` from the art section of `game-design.md`. Follow [media handoff](media-planning.md) for production order and candidate acceptance. Record sources, permissions, costs and integration tasks in development.
+- **Audio**. Per [audio planning](audio-planning.md) specify uses, intended effects and final filenames for music and sounds. Cite source paths for reuse. Write new music as an [audio-make](../../audio-make/SKILL.md) brief explaining gameplay and scene changes. Give new effects separate prompts. List speech purposes in the core inventory. Deliver `audio-plan.md` even for silent or music-free projects and identify unused sound categories.
 
-## 5. 保存计划文档
+## 5. Save the plans
 
-按 [产物契约](plan-contract.md) 写清单、策划、插件、开发、美术和音频计划，并交付适用的配置计划和 AI 计划。玩法、难度和硬验收进入策划，开发计划链接插件清单并记录实施步骤与验收方式。视觉说明和视觉素材需求写进美术计划，背景音乐和音效的使用场景、预期效果及复用或制作规格写进音频计划。
+Follow the [artifact contract](plan-contract.md) for manifest, design, plugin, development, art, audio and applicable configuration and AI plans. Put gameplay, difficulty and mandatory checks in design. Link plugins from development and detail implementation and testing there. Put visual requirements in art and music/effect usage, intent and reuse or production specifications in audio.
 
-在各文件写入对应的锁定项、兼容性说明、功能引用、素材与配置路径、专项内容和逐关数据。交付 `project/plans/` 和实际采用的参考资料。
+Include locks, compatibility notes, feature references, asset and configuration paths, specialist details and level data in their files. Deliver `project/plans/` and adopted references.

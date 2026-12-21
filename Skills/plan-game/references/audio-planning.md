@@ -1,27 +1,27 @@
-# 游戏音频计划
+# Game audio planning
 
-在 `audio-plan.md` 中，按目标文件名列出每个背景音乐和音效文件，并写「使用场景与预期效果」。可分为「背景音乐」和「音效」两节，简短计划也可直接列文件。将相同的最终文件名登记到 `asset-scope.audio`。
+In `audio-plan.md`, list every music and effect file by target filename with “Use and expected effect.” Separate music and effects or list files directly for short plans. Register identical final filenames in `asset-scope.audio`.
 
-有配乐时，在一首适合循环、能代表游戏的曲目旁标注「游戏库主背景音乐」，将它在 GameAsset 的 `assets/shared/audio/` 下的相对路径写入 `manifest.json` 的 `mainBgm`，例如 `music/island-run.mp3` 或 `orchard.mp3`。路径应与最终打包位置一致，支持 MP3、WAV 和 OGG。修改文件名、目录或曲目时同步清单，无配乐时省略字段。
+For games with music, mark one representative loopable track as library background music. Write its path relative to GameAsset's `assets/shared/audio/` into `mainBgm` in `manifest.json`, e.g. `music/island-run.mp3` or `orchard.mp3`. Match the final package location. MP3, WAV, and OGG are supported. Synchronize track, filename, and directory changes. Omit the field without music.
 
-逐项确定来源和格式。
+Choose a source and format for each item.
 
-1. **复用已有素材。** 优先采用用户为游戏提供的 WAV、MP3 或 OGG 配乐和音效。可直接播放时沿用原格式，填「沿用已有」并写明可读取的源文件路径。`references/…` 相对于计划目录，其他相对路径从工作区根解析。需要转换时保留源文件，写明转换原因和最终格式，并在开发计划记录转换与接入要求。
-2. **需要新制时。** 按用户已确认的制作方式与目标格式规划。未指定时，默认由实现阶段调用 [audio-make](../../audio-make/SKILL.md) 为游戏创作原创旋律并完成编曲，背景音乐导出为 `.mp3`，音效用同一技能制作并导出为 `.wav`，扩展名均用小写。新制条目写「给生成 Agent 的提示词」，每项提示词应能独立复制提交，正文须描述希望听到的声音。文件名、路径和标题只用于标识资产。用到自定义画风或题材时，以 `artStyleNotes` 或 `themeNotes` 中的用户原文为依据描述听感。涉及目标格式或制作方式的兼容性冲突时，先明确可行的接入路线。
+1. **Reuse existing assets.** Prefer user-supplied WAV, MP3, or OGG music and effects. For playable files retain the format, mark as reused, and give a readable source path. Resolve `references/…` from the plan directory and other relative paths from the workspace root. If conversion is needed, keep originals, explain why and specify final format. Document conversion and integration in the development plan.
+2. **New production.** Follow approved methods and target formats. Otherwise plan to use [audio-make](../../audio-make/SKILL.md) during implementation for original melodies and arrangements exported as `.mp3` and effects exported as `.wav`, both lowercase. Include a standalone, ready-to-submit generation prompt describing the intended sound for each new file. Names, paths, and titles only identify assets. Use the original wording in `artStyleNotes` or `themeNotes` to describe custom style or theme. Resolve method and format compatibility before proceeding.
 
-- **使用场景与预期效果**。用玩家能感知的画面或行为说明何时需要声音，以及它要营造的氛围或传达的反馈。
-- **背景音乐提示词**。默认要求用 `audio-make` 为具体游戏场景创作配乐。写清玩家正在做什么、音乐应传达什么、何时推进或留白，以及哪些音效需要听清。按需补充风格、速度、配器、人声、时长、段落和循环要求。多首曲目可说明哪些场景共享主题，哪些地方需要变奏。
+- **Use and expected effect.** Identify when the player needs the sound through observable action or visuals. Describe the mood or feedback.
+- **Music prompts.** By default request a scene-specific score from `audio-make`. Describe player actions, intended feeling, where to build or leave space, and effects that must remain audible. Specify style, tempo, instrumentation, vocals, length, sections, and loops as needed. Identify shared themes and variations across tracks.
 
-  示例：“请用 `audio-make` 为浮空城追逐关卡创作一首约 60 秒的原创游戏配乐。玩家连续跳跃、闪避，开场用短促的弦乐主题带出速度感，中段减少高音声部，让跳跃提示音清晰可辨。末句接回开头，保持奔跑节奏。”
+  Example — “Use `audio-make` to write about 60 seconds of original chase music for a floating city. The player jumps and dodges repeatedly. Open with a short string motif to convey speed. Thin out high parts in the middle to keep jump cues clear. Loop back to the opening without losing the running pulse.”
 
-- **音效提示词**。描述对应事件、声音的辨识特征、音高或力度变化、时长和尾音。提示词写到生成结果应该听起来怎样。
+- **Effect prompts.** Describe the event, recognizable timbre, pitch or intensity changes, duration, tail, and intended sound.
 
-使用 `audio-make` 规划音效时，可按事件补充音色和节奏建议，供实现阶段编写短谱。例如，确认音可用两个快速上行的木琴音，第二个音稍强，尾音自然衰减。
+For `audio-make` include timbre and rhythm suggestions by event to guide short scores. A confirmation could use two quick ascending xylophone notes with a slightly stronger second note and natural decay.
 
-可玩游戏默认规划一首循环配乐，并按玩法选取确实需要反馈的音效。明确要求静音或无配乐时，在相应部分写明无需该类声音。
+For playable games, default to one looping track and effects where gameplay needs feedback. Explicitly note intentional silence or excluded music in the relevant section.
 
-## 音频验收
+## Audio acceptance
 
-在 `audio-plan.md` 中逐场景关联曲目、音效事件、切换和循环点，明确静音或不使用某类声音的设计依据。在 `development-plan.md` 的「验收方案」中，按[音频评分与否决条件](../../../Books/品质准则.md#音频评分与否决条件)安排实录、回听、分项评分和否决项检查。覆盖最密集的混音、自然循环接缝和重开。全程静音方案须验证录音通道、无声表现与可玩性。
+In `audio-plan.md` link tracks, events, transitions, and loop points per scene. Explain intentional silence and omitted categories. In the acceptance section of `development-plan.md` plan recording, playback, scoring by dimension, and disqualifier checks under the [audio criteria](../../../Books/品质准则.md#音频评分与否决条件). Cover peak mix density, natural loop seams, and restart. Silent games require a working recording channel, confirmed silence, and playability.
 
-能听见配乐、辨认音效仅说明基础播放正常。提示词中的节奏、时长和尾音用于指导制作，用户指定或玩法依赖的精度另列硬验收。
+Audible music and recognizable effects establish basic playback only. Rhythm, duration, and tails in prompts guide production. Add any user-specified or gameplay-critical precision as mandatory checks.

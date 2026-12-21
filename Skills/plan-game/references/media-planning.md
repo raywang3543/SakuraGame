@@ -1,28 +1,28 @@
-# 媒体来源与制作交接
+# Media sources and production handoff
 
-本规则用于整理图像、视频和音频的制作交接资料和待办。先判断每项媒体在游戏里起什么作用，再确定来源、制作方式和验收。后续「计划实现」处理正式素材的授权、获取和生成。计划阶段的参考图按 [策划效果图流程](art-references.md#生成策划效果图) 处理。3D 模型按 [GLB 资产规则](art-references.md#3d-游戏) 编写规格。
+Prepare image, video and audio handoffs and tasks. Establish each item's role before source, method and acceptance. Implementation handles licensing, acquisition and production. For planning references follow the [concept art workflow](art-references.md#generate-concept-art). Specify 3D models per [GLB asset rules](art-references.md#3d-games).
 
-先看 [媒体工作流](../../../Templates/style/docs/media/workflow.md) 中的准备分支，并读 [媒体来源和命名规范](../../../Templates/style/docs/media/references/materials.md)。需要规划新素材时读 [素材规划](../../../Templates/style/docs/media/references/planning.md)，按模态确定规格、参考和依赖。按 [2D 美术规则](art-references.md#2d-游戏)选用 `svg-make` 时，按本地绘制安排，无需为该项查找生图供应商。涉及供应商生成时先读 [供应商发现](../../../Templates/style/docs/media/references/setup.md) 与 [任务准备和追踪](../../../Templates/style/docs/media/references/jobs.md) 中的准备规则，再查后者链接的相应供应商说明，核对请求规格。计划采用媒体候选时，按 [检查与采用](../../../Templates/style/docs/media/references/inspection.md) 写候选验收和版本记录要求。
+Read preparation in the [media workflow](../../../Templates/style/docs/media/workflow.md) and [source and naming conventions](../../../Templates/style/docs/media/references/materials.md). For new assets use [asset planning](../../../Templates/style/docs/media/references/planning.md) to define specifications, references and dependencies by medium. When [2D art rules](art-references.md#2d-games) call for `svg-make`, plan local drawing and skip provider discovery for that item. For provider generation read [provider discovery](../../../Templates/style/docs/media/references/setup.md) and preparation in [task setup and tracking](../../../Templates/style/docs/media/references/jobs.md), then consult the linked provider documentation for request specifications. For candidates plan acceptance and version records per [inspection and adoption](../../../Templates/style/docs/media/references/inspection.md).
 
-## 从用途选来源
+## Choose sources by purpose
 
-1. 优先复用用户批准或项目已有、确实适用的版本。涉及真实事件、人物、品牌或已知作品时，记录可信的原始资料和许可。案例图只说明布局、氛围或技术依据时，标记为参考。
-2. UI、文字、标识、数值、字幕和简单几何规划为游戏内可编辑内容。环境和主体的轻微变化先考虑静图分层、视差、镜头和原生动画。确实需要连续物体运动时，再规划动画制作或视频，并写出静图无法承担的表现。
-3. 缺少合适的现有资源时，默认优先为原创焦点角色、关键美术、复杂材质、配乐和标志音效规划生成或合适的原创制作。小提示音、背景几何和即时特效优先考虑轻量方案。用户约定纯代码或静音时按约束规划，照常明确背景、反馈或无声验证规则。
-4. 查已有素材时，按对象、风格、用途和许可过滤。瓦片图和精灵图集核对配套配置、贴图和动画引用。候选清单写出处、格式、许可、适配点和仍缺的文件。查找现成资源和新制资源在交接清单里分开标记。
+1. Reuse suitable approved or existing project versions first. For real events, people, brands or known works record trustworthy primary sources and permissions. Mark examples used only for layout, mood or technical guidance as references.
+2. Keep UI, text, logos, values, subtitles and simple geometry editable in-game. Consider layered stills, parallax, camera work and native animation for subtle changes. Plan animation or video for necessary continuous motion and specify what stills cannot convey.
+3. Without suitable assets, favor original production or generation for focal characters, key art, complex materials, music and signature sounds. Favor lightweight cues, background geometry and live effects. Respect code-only or silent constraints and still specify backgrounds, feedback and silence checks.
+4. Filter existing assets by subject, style, purpose and license. Check tile and sprite sheets against configuration, textures and animation references. List sources, formats, licenses, fit and missing files. Distinguish sourcing tasks from new production.
 
-## 明确需求与先后顺序
+## Define requirements and order
 
-- 使用稳定素材 ID、可识别的名称和用途。保留已有素材名称，变体可附场景、状态、角度或转换方式。新名称先用用户指定语言，其次用工程记录的命名语言或简报主语言，再用界面语言。每项关联功能、使用场景、数量、格式、目标规格和验收。计划复用已有素材时，记录已知的文件路径或固定版本，以及后续派生关系。
-- 视觉请求写主体与辨识特征、动作、参考、构图、光色、预计画幅及预留区。跨画面主体先定统一的基准图，记录同机位连续动作时从上一镜头选接续帧、切机位时从基准图派生的首帧。把首帧、起始动作、四周留量和画幅列入同一资源计划。优先安排核心画面，预算再分给次要装饰。
-- 分别标出依赖顺序和可并行的批次。已经存在的关键资源先登记来源。新素材可按基准参考 → 资产候选 → 验收与固定版本 → 游戏内接入安排。素材候选制作与互不依赖的规则骨架可在实现时并行。多批素材需要一起接入游戏时，写明整合里程碑。
+- Use stable IDs, recognizable names and explicit purposes. Preserve names and suffix variants by scene, state, angle or transformation. For new names prefer the user's language choice, then project naming language or brief language, then UI language. Link features, scenes, quantity, format, specifications and acceptance. Record known paths or pinned versions and derivations for reuse.
+- Specify subject, identifying features, action, references, composition, light, color, aspect and reserved space. Establish a master reference for recurring subjects. For continuous action at the same angle select a matching frame from the preceding shot. For cuts derive the first frame from the master. Plan first frame, starting action, margins and aspect together. Budget core visuals first, then decoration.
+- Mark dependencies and parallel batches. Register existing key sources first. Sequence new work from master reference to candidates, acceptance, version pinning and integration. During implementation, produce candidates alongside independent rule scaffolding. Define integration milestones for combined batches.
 
-## 能力、预算与失败分支
+## Capabilities, budget, and failure handling
 
-- 为需要生成的素材形成批次前，按计划中的图像、视频和音频查当次可见的只读能力目录。优先核实专门能力，如去背景、音乐、音效或语音。音频按[音频计划规则](audio-planning.md)确定制作方式及默认工具。采用其他生成方式、用户未指定供应商时，考虑已配置的供应商。只使用实际返回的能力／模型 ID，区分「目录可见」「账号可用」「执行与费用待核实」。工具不可用时写待核实，继续完成素材计划。
-- 若需要付费，交接一张批次表，至少包含用途、模态、数量或时长、参考版本和首帧等派生资产、已核实的供应商和模型、费用或待核实项、批准和重试范围。实现阶段在已有授权范围内制作，需要新增授权时按整批向用户确认。已计划、已授权、已生成和候选已验收分别记录。
-- 能力、许可或账号权限不清楚时，把它列为实现前置条件，并给出经用户选择后才可启用的替代方案。已存在的制作任务记录能核实的任务或请求 ID。任务超时或结果不明时，交接按原请求标识和参数查询或续接，保留可用版本，另行消耗费用的重做按授权范围处理。
+- Before batching generated media check the currently visible read-only capability catalog for each medium, particularly background removal, music, effects and speech. Follow [audio planning rules](audio-planning.md) for methods and defaults. For other generation consider configured providers unless specified. Use only returned capability/model IDs. Distinguish listed capabilities, account access and unresolved execution or cost. Mark unavailable checks pending and finish planning.
+- For paid work provide a batch table covering purpose, medium, count or duration, reference versions and derivatives such as first frames, verified provider and model, cost or uncertainties, approvals and retry limits. Produce within existing authorization and confirm additional permissions by batch. Track planning, authorization, generation and candidate acceptance separately.
+- Make unclear capabilities, licenses and account access prerequisites. Offer alternatives requiring user selection. Record verifiable job or request IDs. On timeout or uncertain results hand off original IDs and parameters for lookup or resumption. Preserve usable versions and respect authorization for paid repeats.
 
-## 候选采用与证据
+## Candidate selection and evidence
 
-为素材分别预设「可用候选」与「已接入」检查。图片按目标裁切、比例、清边、读图和共用风格查验。动画比较起始、中段及结尾，核对身份、对齐、循环和多余音轨。音频候选可在制作阶段预听。选定版本后记录其 ID 或保存路径及输出规格，接入对应场景或事件，再按[音频计划规则](audio-planning.md)在游戏中试听并记录开发自测结果。未获取、未授权和待验收状态在计划中如实标记。
+Plan separate candidate and integration checks. Check image cropping, proportions, edges, legibility and shared style. Compare animation start, middle and end for identity, alignment, looping and extra tracks. Preview audio candidates during production. Record selected IDs or paths and specifications. Connect scenes or events, listen in-game per [audio planning rules](audio-planning.md) and log developer tests. Mark missing, unauthorized and unreviewed assets accurately.

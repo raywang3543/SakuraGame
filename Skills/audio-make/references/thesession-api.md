@@ -1,17 +1,17 @@
-# thesession.org API 与 ABC 头合成
+# thesession.org API and ABC header generation
 
-The Session 提供只读 API，无需鉴权。文档：<https://thesession.org/api/>
+The Session offers an unauthenticated read-only API. See <https://thesession.org/api/>.
 
-## 端点
+## Endpoints
 
-| 用途 | 请求 |
+| Purpose | Request |
 | --- | --- |
-| 检索曲目 | `GET https://thesession.org/tunes/search?q=<关键词>&format=json&perpage=50&page=1` |
-| 曲目详情（含所有 setting） | `GET https://thesession.org/tunes/<id>?format=json` |
+| Search tunes | `GET https://thesession.org/tunes/search?q=<keyword>&format=json&perpage=50&page=1` |
+| Tune details including settings | `GET https://thesession.org/tunes/<id>?format=json` |
 
-`perpage` 最大 50；`page` 翻页。脚本一次取一页并按 `--limit` 截断。
+`perpage` is capped at 50. Use `page` for pagination. The script fetches one page and trims to `--limit`.
 
-## 检索响应
+## Search response
 
 ```json
 {
@@ -24,10 +24,10 @@ The Session 提供只读 API，无需鉴权。文档：<https://thesession.org/a
 }
 ```
 
-`type` 是曲式（`reel`、`jig`、`hornpipe`、`waltz`、`slip jig`、`polka`、`air` …）。
-`--type` 过滤在客户端完成（API 的检索参数不稳定，客户端过滤更可靠）。
+`type` identifies the form (`reel`, `jig`, `hornpipe`, `waltz`, `slip jig`, `polka`, `air` and others).
+Apply `--type` client-side for reliability when API search parameters vary.
 
-## 详情响应
+## Detail response
 
 ```json
 {
@@ -42,23 +42,23 @@ The Session 提供只读 API，无需鉴权。文档：<https://thesession.org/a
 }
 ```
 
-**关键点：`abc` 只有正文**，没有 `X:/T:/M:/L:/K:` 头。脚本按下面的规则合成头后再交给 music21。
+**`abc` contains the body only** without `X:/T:/M:/L:/K:` headers. The script constructs headers before passing notation to music21.
 
-## ABC 头合成规则
+## ABC header rules
 
 ```
 X:1
 T:<name>
-M:<由 type 推断>
+M:<inferred from type>
 L:1/8
-Q:<由 type 推断>
-K:<由 settings[].key 转写>
+Q:<inferred from type>
+K:<converted from settings[].key>
 ```
 
-### 速度（type → Q:）
+### Tempo (type → Q:)
 
-API 不给速度，而谱面没有 `MetronomeMark` 时 music21/scoreproof 会按 120 BPM 渲染，
-对 6/8、9/8 曲目明显偏慢，因此按曲式补一个惯用速度：
+The API omits tempo. Without `MetronomeMark`, music21/scoreproof renders at 120 BPM,
+often slow for 6/8 and 9/8. Supply conventional tempi by form.
 
 | type | Q: | type | Q: |
 | --- | --- | --- | --- |
@@ -67,63 +67,62 @@ API 不给速度，而谱面没有 `MetronomeMark` 时 music21/scoreproof 会按
 | strathspey | `1/4=96` | air | `1/4=72` |
 | highland | `1/4=112` | slow air | `1/4=66` |
 | carol | `1/4=96` | song / ballad | `1/4=76` |
-| 其它未知 | `1/4=120` | | |
+| Unknown | `1/4=120` | | |
 
-实测 `Q:3/8=116` 会被 music21 解析为「附点四分 = 116」，导出 MIDI 时换算成四分 = 174。
-需要其它速度时用 `--tempo` 覆盖。music21 曲库与本地谱不补速度，报告会在未标注时提示。
+music21 interprets `Q:3/8=116` as dotted quarter = 116, equivalent to quarter = 174 in MIDI.
+Override with `--tempo`. Local scores and music21 corpus entries retain existing tempo information. Reports flag missing markings.
 
-### 拍号（type → M:）
+### Meter (type → M:)
 
 | type | M: | type | M: |
 | --- | --- | --- | --- |
 | reel / hornpipe / strathspey / march / barndance / highland / fling / set dance / country dance / air / slow air / song / ballad / swing / carol / tune | `4/4` | jig / slide / quadrille | `6/8` |
 | polka | `2/4` | slip jig | `9/8` |
-| waltz / mazurka | `3/4` | 其它未知 | `4/4`（并给出警告） |
+| waltz / mazurka | `3/4` | Unknown | `4/4` with warning |
 
-### 调性（key → K:）
+### Key (key → K:)
 
-`key` 形如 `Edorian`、`Dmajor`、`Amixolydian`、`Gminor`、`Bb`。
-用正则 `^([A-G][b#]?)(.*)$` 拆成主音与调式，再映射：
+Examples of `key` include `Edorian`, `Dmajor`, `Amixolydian`, `Gminor` and `Bb`.
+Split tonic and mode with `^([A-G][b#]?)(.*)$` and apply the mappings below.
 
-`major/maj` → `major`，`minor/min/m` → `minor`，`dorian`、`mixolydian`、`phrygian`、`lydian`、
-`locrian`、`aeolian`、`ionian` 原样保留，空串按 `major`；未知调式按 `major` 并给出警告。
-例如 `Edorian` → `K:E dorian`。
+Map `major/maj` to `major` and `minor/min/m` to `minor`. Preserve `dorian`, `mixolydian`, `phrygian`, `lydian`, `locrian`, `aeolian` and `ionian`. Default empty modes to `major`. Unknown modes use `major` with a warning.
+For example `Edorian` becomes `K:E dorian`.
 
-### 正文里的 `!`
+### Handling `!` in the body
 
-API 返回的正文用 `!` 作换行标记（如 `...:|! d2fd ...`）。music21 的 ABC 解析器能容忍它，
-实测 `Drowsy Maggie`（87 音符、12 小节）解析正常，无需清洗。
+The API marks line breaks with `!` as in `...:|! d2fd ...`. The music21 ABC parser tolerates these.
+`Drowsy Maggie` parsed correctly with 87 notes in 12 bars without cleanup.
 
-### 正文自带的字段行（重要）
+### Important field lines in the body
 
-有些 setting 的正文**开头就带字段行**，而且因为整段被 `!` 连成一行，它会和合成的头挤在一起，例如
-`Cooley's` 的某个 setting：
+Some settings **begin with field lines** joined by `!` to the rest of the body. These can collide with generated headers,
+as in one setting of `Cooley's`.
 
 ```
 K:Cmin! |:F|CGGC G2 CG|...
 ```
 
-如果直接拼在合成的 `K:E minor` 后面，music21 会把第二个 `K:` 之后的**全部内容**当成调性字段吞掉，
-解析出 **0 个音符却不报错**——谱面、音频都变成空的，报告却显示 `clean` / `exact`。
+Appending directly after `K:E minor` causes music21 to consume **everything** after the second `K:` as key data,
+producing **zero notes without an error** and blank output despite `clean` / `exact` reports.
 
-`fetch_score.py` 的 `split_leading_fields()` 处理这一点：
+`fetch_score.py` handles this in `split_leading_fields()`.
 
-1. 按 `!` 切段，取出开头形如 `X:`/`T:`/`M:`/`L:`/`Q:`/`K:` 的字段段；
-2. 与合成头同名的字段**以正文为准**（正文是贡献者实际写的记谱，接口的 `key` 字段有时不一致），
-   并在报告的注意事项里写明，例如「正文自带 K:Cmin，以正文为准（接口字段为 E minor）」；
-3. 其它字段（`C:`、`R:`、`N:` 等）插到 `K:` 之前保留；`X:` 一律用合成的 `X:1`；
-4. 剩余正文原样拼接（**不**把 `!` 换成换行，避免破坏 `!trill!` 这类装饰记号）。
+1. Split on `!` and extract initial fields such as `X:`, `T:`, `M:`, `L:`, `Q:` and `K:`.
+2. **Prefer body values** over generated equivalents because contributor notation can differ from API `key`.
+   Record discrepancies in report notes, for example that body K:Cmin overrides E minor.
+3. Preserve additional fields (`C:`, `R:`, `N:`) before `K:`. Always replace `X:` with `X:1`.
+4. Rejoin the remaining body unchanged. Keep `!` intact to protect decorations such as `!trill!`.
 
-另外 `materialise()` 增加了零音符保护：解析后一个音符都没有时直接报错，
-不再让空谱静默走完整个管线。本地输入同理，`pipeline.py` 在读入后会检查音符数。
+`materialise()` fails when parsing yields zero notes so empty scores cannot complete the pipeline.
+For local inputs `pipeline.py` also checks note count after loading.
 
-## 礼仪与权利
+## Etiquette and rights
 
-- 脚本带 `User-Agent`、30 秒超时，取完详情后 `sleep 0.4s`；不要并发刷接口。
-- 需要全量数据时用官方 GitHub 数据转储，而不是遍历 API。
-- 曲目由社区贡献，**版权各自独立**。公开发布或再分发前必须确认权利状况，报告里会带这条提示。
+- Scripts send a `User-Agent`, use a 30-second timeout and `sleep 0.4s` after detail requests. Avoid concurrent bursts.
+- For bulk use the official GitHub dump instead of crawling the API.
+- Community tunes have **individual rights**. Check permissions before publication or redistribution as the report reminds you.
 
-## 检索策略
+## Search strategy
 
-`--source auto`（默认）先查 thesession.org，再补 music21 曲库：民间曲目更贴近「找一首曲子」的诉求，
-而 music21 曲库偏古典与文献。候选列表里带 `source` 字段，`--pick` 在合并后的列表里按序号选择。
+Default `--source auto` starts with thesession.org for folk repertoire and supplements with the music21 corpus
+for classical and scholarly works. Candidates include `source`. Use `--pick` to select an index in the combined list.

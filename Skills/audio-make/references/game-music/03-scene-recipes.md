@@ -1,27 +1,27 @@
-# 从场景选择音乐材料
+# Choose musical material by scene
 
-以下速度以四分音符为单位，仅供起稿。先选玩家行为，再叠加地点特征。用节奏、音域、和声或句法中的至少两类线索区分相邻场景。镜头拉远时可延长句子、拉开音区，近距离操作时给细节反馈让位。
+Quarter-note tempi are starting points. Choose player behavior before setting. Differentiate adjacent scenes through at least two of rhythm, register, harmony and phrasing. Extend lines and spread registers for wide shots. Leave room for detailed feedback up close.
 
-| 场景与任务 | BPM 参考 | 乐句、和声与声部 | 回接与风险 |
+| Scene and task | BPM | Phrase, harmony and parts | Return and risks |
 |---|---|---|---|
-| 主菜单，建立身份 | 60–110 | 短主题留呼吸，低音锚定主音，第二遍换音区回答 | 避免每轮重复开场标志 |
-| 新手村，引导熟悉 | 80–115 | 级进问答、稳定低音、弱拍拨弦 | 句尾给教程语音留空 |
-| 森林，走走停停 | 75–110 | 不等长呼应，分解和弦藏在木管空隙，经过音带出转弯 | 收起高声部再回到脚步 |
-| 草原，持续前进 | 90–125 | 宽跳长线、开放五度、稳定行进低音 | 以弱起跨过回接点 |
-| 沙漠，跋涉 | 75–115 | 低音踏步配 3+3+2 八分分组，短装饰后留长空隙 | 交替疏密，避免只靠异域音色 |
-| 雪原，远望 | 55–90 | 高低声部拉开，慢换低音，共同音跨和弦 | 保留方向感，检查长尾截断 |
-| 海岸，轻快移动 | 95–130 | 弱拍短和弦，切分低音，主奏松弛地越过拍点 | 轮换装饰，避免打击乐持续填满 |
-| 地下城，未知危险 | 55–105 | 窄音程、迟到的回答、低音长踏板 | 让悬念回到起音，保留战斗升级空间 |
-| 城镇，探索与对话 | 85–130 | 步行低音，分句交换主奏，偶尔借用小调色彩 | 对话段降低中频活动 |
-| 解谜或三消，集中注意 | 65–105 | 小音域短动机，错开重音，低密度周期变化 | 留出连击空拍，避开奖励式强终止 |
-| 潜行，等待时机 | 70–115 | 低音脉冲断续出现，上声部邻音逐渐靠近 | 危险信号由音效优先表达 |
-| 追逐，保持速度 | 135–190 | 不停的细分，低音移位，短句抢答 | 交接时保持脉冲 |
-| 战斗，主动对抗 | 125–180 | 动机冲突、快速和声与低音反向运动 | 每轮加入一次减法 |
-| Boss，辨识对手 | 110–190 | 敌方标记反复侵入主角主题，阶段间改变重音 | 留出下一阶段与胜利出口 |
-| 商店，短暂停留 | 85–125 | 短小回文式乐句，温和低音，轻拍和声 | 避开购买提示的节奏与音区 |
-| 胜利或失败，反馈 | 随事件 | 胜利可补完悬置主题，失败可截断或下行收束 | 通常一次播放，给返回菜单留尾音 |
-| 剧情，承托对白 | 随镜头 | 事件点改变和声，台词空隙再出现旋律 | 对齐画面落点，不强制循环 |
-| 工厂或自动化，体现进度 | 随生产节拍 | 不同周期的机械短音共享低音网格 | 每隔数轮撤去最抢耳的一层 |
-| 恐怖，等待或逃跑 | 随行为 | 等待时以不规则空白和半音摩擦制造不安，逃跑时恢复明确推进 | 勿用持续噪声覆盖脚步 |
+| Main menu, identity | 60–110 | Short breathing theme, tonic bass, second answer in another register | Avoid repeating the opening sting every loop |
+| Starter village, familiarity | 80–115 | Stepwise dialogue, stable bass, offbeat plucks | Leave phrase endings for tutorial speech |
+| Forest, intermittent movement | 75–110 | Unequal exchanges, arpeggios between winds, passing notes for turns | Drop upper parts before returning to footsteps |
+| Plains, forward travel | 90–125 | Leaping lines, open fifths, steady walking bass | Cross the seam with a pickup |
+| Desert trek | 75–115 | Stepping bass, 3+3+2 eighths, short ornaments and long gaps | Vary density beyond exotic timbres |
+| Snowfield vista | 55–90 | Wide registers, slow bass changes, common tones | Keep direction and check clipped tails |
+| Coast, light movement | 95–130 | Offbeat chords, syncopated bass, relaxed lead across beats | Rotate ornaments and leave percussion gaps |
+| Dungeon, uncertainty | 55–105 | Narrow intervals, delayed responses, low pedal | Return tension to the opening and reserve battle intensity |
+| Town, exploration and dialogue | 85–130 | Walking bass, alternating leads, occasional minor borrowing | Reduce midrange under dialogue |
+| Puzzle or match-three, focus | 65–105 | Narrow motifs, displaced accents, sparse cycles | Leave combo gaps and avoid reward cadences |
+| Stealth, timing | 70–115 | Intermittent low pulse, converging upper neighbors | Give danger cues priority |
+| Chase, momentum | 135–190 | Continuous subdivisions, shifting bass, quick replies | Maintain pulse through transitions |
+| Battle, opposition | 125–180 | Conflicting motifs, rapid harmony, contrary bass | Thin once per loop |
+| Boss identity | 110–190 | Enemy signature invades hero theme, shifting accents by phase | Leave exits for next phase and victory |
+| Shop, brief visit | 85–125 | Short mirrored phrases, gentle bass, light chords | Avoid purchase cue rhythm and register |
+| Victory or defeat | Event-led | Resolve suspended theme for victory, truncate or descend for defeat | Usually one-shot with tail for menu return |
+| Story, dialogue | Shot-led | Change harmony at events and place melody between lines | Align visual beats without forcing loops |
+| Factory, progress | Production pulse | Mechanical notes of different periods share a bass grid | Remove the most conspicuous layer every few cycles |
+| Horror, wait or flee | Action-led | Uneven gaps and semitone friction in waiting, clear drive in flight | Keep noise clear of footsteps |
 
-自查时隐藏标题，听前景动作和低音能否区分雪原与静止菜单、火山探索与正在交战、城镇与商店。若两首仅乐器名不同，可建议调整步伐、句长或和声目标。谱面推断只作创作参考，听感以 08 的实际试听为准。
+Hide titles and test whether foreground and bass distinguish snowfield from idle menu, volcano exploration from combat and town from shop. If only instruments differ, revisit pulse, phrasing or harmonic goals. Use score analysis for ideas and actual listening per 08 for judgment.

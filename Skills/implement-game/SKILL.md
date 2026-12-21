@@ -1,47 +1,47 @@
 ---
 name: implement-game
-description: 按 SakuraGame 已确认的规划完整开发或继续实现 Flutter Web 游戏，也用于局部功能修改和验收问题返修。完成开发自测并交接原始证据，正式验收由 review-game 独立执行。
+description: Build or resume a Flutter web game from approved SakuraGame plans, change individual features, or fix review findings. Complete developer tests and hand off raw evidence. The review-game skill handles independent acceptance.
 ---
 
-# 实现游戏
+# Implement a game
 
-在 SakuraGame 工作区执行。先读[游戏品质准则](../../Books/品质准则.md)，按本次范围选择步骤，确认每步产物可接入后再推进。保留已确认的需求和验收门槛。新增的复制、生成、转换和校验脚本一律用 Python，可直接调用 Flutter、Dart 和 MCP 工具。游戏运行时逻辑和动效按工程约定使用 Dart，实时渲染特效可用 Shader。
+Work in the SakuraGame workspace. Read the [game quality standards](../../Books/品质准则.md) first. Choose applicable steps for the current scope and verify that each output is ready to integrate before proceeding. Preserve approved requirements and thresholds. Write all new copy, generation, conversion, and validation scripts in Python. You may call Flutter, Dart, and MCP tools directly. Follow project conventions for runtime logic and animation in Dart. Shaders may handle real-time rendering effects.
 
-下文的计划文件统一从 `project/plans/` 读取。
+Read all plans below from `project/plans/`.
 
-## 选择实现范围
+## Choose the implementation scope
 
-| 任务 | 执行范围 |
+| Task | Scope |
 | --- | --- |
-| 完整开发 | 执行全部适用步骤，覆盖所有主要场景、必需品质检查和玩法硬验收。 |
-| 独立局部修改 | 定位受影响的功能、资源和依赖，执行对应步骤，复测修改点、相邻流程和共用模块。无需重建无关配置或资源。完成自测后交付本次修改。 |
-| 验收返修 | 以问题编号和复现路径为起点，修复后重走原路径并做关联回归，交接新版本和证据供独立复验。涉及规划变更时先交回策划并重新确认。 |
-| 继续开发 | 核对上次进度、变更、未验证项、证据版本和剩余预算，从未完成或已失效的步骤继续，沿用原任务的交付范围。 |
+| Full development | Complete every applicable step across all major scenes, required quality checks, and mandatory gameplay criteria. |
+| Standalone local change | Identify affected features, assets, and dependencies. Run relevant steps and retest changed behavior, adjacent flows, and shared modules. Skip unrelated configuration and asset rebuilds. Deliver after developer testing. |
+| Review fixes | Start from issue IDs and reproduction paths. After fixing, repeat the original steps and related regression checks. Hand off the new version and evidence for independent retesting. Return plan changes to planning for renewed approval first. |
+| Continued development | Check previous progress, changes, outstanding checks, evidence versions, and remaining budget. Resume incomplete or invalidated steps within the original delivery scope. |
 
-所有分支均须核对基础插件。局部和返修任务按影响范围执行下文的配置、资源、打磨与自测步骤。改动涉及公共加载、输入、混音或渲染时，扩展回归到所有受影响场景。重做和同次开发中的返修沿用完整开发的预算与正式验收要求。
+Check mandatory plugins in every branch. For local work and fixes, apply configuration, asset, polish, and testing steps according to impact. Extend regression coverage to all affected scenes when shared loading, input, mixing, or rendering changes. Remakes and fixes within the same development effort retain the full development budget rules and formal review requirements.
 
-按[有效开发时长](../../Books/品质准则.md#有效开发时长)核对预算适用范围。计时适用时，从正式进入实现起按[开发时长记录](references/acceptance.md#开发时长记录)登记，续做或返修时追加。预留验证时间，预算耗尽按品质准则收尾。
+Check whether the [active development time budget](../../Books/品质准则.md#有效开发时长) applies. If so, start the [development time log](references/acceptance.md#development-time-log) upon entering implementation and append when resuming or fixing issues. Reserve time for verification. Follow the quality standards when the budget runs out.
 
-按已确认范围尽最大努力达到最高质量。功能跑通后优先打磨实机美术，再复核操作反馈、边界状态、性能和兼容性。旧计划中的建议轮数只用于安排复盘。遇到瓶颈时更换实现方法，必要时重构或重做资产，不得因已经投入的时间或 Token 降低要求。
+Aim for the highest possible quality within the approved scope. Once functional, prioritize in-game visuals, then recheck control feedback, edge cases, performance, and compatibility. Use iteration counts suggested in older plans only to schedule reviews. When progress stalls, change methods and refactor or rebuild assets as necessary. Never lower standards because of time or tokens already spent.
 
-先读取 `project/plans/plugin-plan.md`，按[基础插件强制要求](../plan-game/references/plugins.md#基础插件强制要求)逐包核对，缺项先补齐。按成品需要创建 `project/audios/` 和 `project/arts/`，列有 `game_config` 时才创建 `project/configs/`，列有 `game_ai` 时才创建 `project/AIs/`。按[资源目录约定](references/assets.md#资源目录约定)将中间产物统一放到 `Tools/Agent/`。`audios/`、`arts/` 只保留最终导出结果。更新时将确认的成品同步到对应插件，按插件副本登记和加载。配置和行为树仍保留工程内的源文件。
+Read `project/plans/plugin-plan.md` first. Check [mandatory plugins](../plan-game/references/plugins.md#mandatory-plugins) individually and resolve omissions. Create `project/audios/` and `project/arts/` as needed for final deliverables. Create `project/configs/` only for `game_config` and `project/AIs/` only for `game_ai`. Follow the [asset directory conventions](references/assets.md#asset-directories) and put intermediates in `Tools/Agent/`. Keep only final exports in `audios/` and `arts/`. Sync approved updates to the corresponding plugins, registering and loading the plugin copies. Retain configuration and behavior tree source files in the project.
 
-计划包含 XR 时，核对[模式与交互字段](../plan-game/references/plan-contract.md#manifestjson)和插件清单，按 [GameXR 接入说明](../../Books/packages/GameXR.md)配置 `engine3d` 与 `GameXR`。按模式实现 `xrInputs` 和普通入口的 `inputMethods`。手机双目使用 `XRMobileVR` 和 `XRSceneHost`。WebXR 通过 `XRWebSession.supported` 检测，在用户操作中启动对应的 `XRMode.vr`、`XRMode.ar` 或 `XRMode.mr` 会话，按实际能力处理扩展和权限。避免与普通视图同时驱动同一场景，失败和退出时释放资源并恢复入口。
+For XR, check [mode and input fields](../plan-game/references/plan-contract.md#manifestjson) and the plugin list. Configure `engine3d` and `GameXR` using the [GameXR guide](../../Books/packages/GameXR.md). Implement `xrInputs` per mode and `inputMethods` for the standard entry. Use `XRMobileVR` and `XRSceneHost` for mobile stereo VR. Detect WebXR with `XRWebSession.supported` and start `XRMode.vr`, `XRMode.ar`, or `XRMode.mr` from a user action. Handle extensions and permissions according to available capabilities. Prevent simultaneous updates to the same scene from the standard view. Release resources and restore the entry screen on failure or exit.
 
-## 执行顺序
+## Implementation order
 
-1. **读取计划并开始实现。** 直接读 `project/plans/game-design.md`、`project/plans/manifest.json`、适用的专项计划与本地引用，按计划中的游戏维度、平台、玩法、输入、锁定需求和验收编号推进。以 `project/game/pubspec.yaml` 和应用入口为工程接入点。局域网按计划中的传输方式、信令和目标人数实现，采用替代路线时使用计划内的能力依据。读取未决事项，先推进已有明确设计的部分。
-2. **补齐所需插件。** 按[插件接入](references/packages.md)核对依赖，缺包时运行复制脚本。脚本按 `project/plans/plugin-plan.md` 将本地缺失的插件从 `Templates/project/packages/` 复制到 `project/packages/`，跳过已存在的目标包，保留清单外的本地包。随后配置应用与各包的依赖和适用的 Dart workspace。按[游戏与框架的修改范围](references/packages.md#游戏与框架的修改范围)区分游戏代码、生成文件和通用插件修复。
-3. **制作配置表。** 采用 `game_config` 时，按 `config-plan.md` 在 `project/configs/` 生成配置。完整开发覆盖全部配置和关卡，局部调整只更新受影响的文件。逐关核对 ID 和数据，检查字段、类型、单位、边界、主键和引用。按[配置接入规则](references/config.md)复制到 `project/packages/GameConfig/assets/configs/`，运行 `python3 Skills/implement-game/scripts/prepare_config.py --project project` 校验 JSON 并更新资产登记。未选用 `game_config` 时跳过。
-4. **接入或制作背景音乐。** 按 `audio-plan.md` 和[配乐和音效](references/assets.md#配乐和音效)复用或创作配乐，登记后在实际场景试听。已确认无配乐时跳过配乐制作。
-5. **接入或制作音效。** 按 `audio-plan.md` 和[配乐和音效](references/assets.md#配乐和音效)复用或制作音效，登记后逐事件触发试听。已确认无音效时跳过音效制作。
-6. **制作美术资产。** 按 `art-plan.md` 和[美术资产规则](references/assets.md#美术资产)制作或复用资产。2D 像素游戏逐项复核适用性，对适合堆叠的新制素材调用 [sprite-stack-make](../sprite-stack-make/SKILL.md)，按[精灵堆叠流程](references/assets.md#2d-像素游戏的精灵堆叠)导出、同步和加载。普通 2D 图像及堆叠俯视原图缺少生图工具或可读效果图时，默认调用 [svg-make](../svg-make/SKILL.md) 绘制并导出 PNG。源稿、生成脚本与预览保存在 `Tools/Agent/`，将最终导出结果保存到 `project/arts/`，再复制到 `project/packages/GameAsset/assets/`，确认资源键可用。无独立美术文件时按计划实现并检查程序绘制效果。
-7. **制作 2D 瓦片地图。** 2D 游戏需要新建或编辑瓦片地图时，按 `art-plan.md` 和[瓦片地图流程](references/assets.md#2d-瓦片地图)使用 DualGridTiles 制作、校验并导出游戏资源包 ZIP，通过 GameAsset 加载。直接复用成品时核对接入。
-8. **制作 2D 材质并接入光照。** 2D 游戏按场景需要，依照[材质与光照流程](references/assets.md#2d-材质与光照)优先用 Material2D 从定稿底图生成合并贴图，通过 GameAsset 加载，在 engine2d 中布置光源并验证实际受光效果。
-9. **接入 3D 场景。** `manifest.json` 的 `dimension` 为 `3d` 时，按 `art-plan.md` 和 [3D 场景接入](references/assets.md#3d-场景)组织场景。新建时优先用 [Vegetation Studio](../../Books/thirdParty/foliage-mass-prototype.md) 生成适用的模型和光照。检测到 [Flutter Scene Editor](../../Books/thirdParty/flutter-scene-editor.md) 时，可在其中继续编辑并导出。将最终场景和所需依赖先保存到 `project/arts/`，再复制到 `project/packages/GameAsset/` 并验证游戏实际加载。2D 游戏跳过本步。
-10. **制作 AI 行为树。** 清单列有 `game_ai` 时，按 `ai-plan.md` 使用 Behavior Trees MCP 制作、校验和导出 Behavior3 JSON。将行为树及计划所需的 AI 资源文件先保存到 `project/AIs/`，再按[行为树接入](references/assets.md#行为树)复制到 `project/packages/GameAI/assets/AI/`，登记应用资源与运行时节点。未选用 `game_ai` 时跳过。
-11. **开发游戏。** 按 `development-plan.md` 的模块、实现顺序和入口，在 Flutter 应用目录 `project/game/` 完成开发。让真实游戏流程调用前面生成的配置、配乐、音效、美术、场景和 AI 产物中适用的部分。用实际运行验证加载与生命周期，按项目计划处理失败、暂停、重开、离焦及联机同步。
-12. **实机视听检查与打磨。** 从正式入口进入范围内的主要场景，优先按[实机画面对照](references/acceptance.md#实机画面对照)采证和自评，再按[实机音频自测](references/acceptance.md#实机音频自测)录制、回听和评分。修正后在相同条件下复测。程序绘制和全程静音也须按设计验证。
-13. **开发自测与交接。** 对照计划完成[集成验证与交付](references/acceptance.md#集成验证与交付)，生成或更新 `project/交付说明.md`，核对本次范围、证据和未完成项。全部适用自测达标后交接原始证据。受阻时说明未完成项、尝试、原因及解除条件，不得宣称通过。自测结果仅用于开发交接，正式验收由 [review-game](../review-game/SKILL.md) 独立执行。
+1. **Read plans and begin.** Read `project/plans/game-design.md`, `project/plans/manifest.json`, applicable supplementary plans, and local references. Follow the specified dimension, platform, gameplay, inputs, locked requirements, and acceptance IDs. Integrate through `project/game/pubspec.yaml` and the app entry point. Implement the planned LAN transport, signaling, and player count. Base alternatives on documented capability evidence. Review open questions and proceed with settled work first.
+2. **Complete plugin setup.** [Check dependencies](references/packages.md) and run the copy script for missing packages. It reads `project/plans/plugin-plan.md`, copies missing plugins from `Templates/project/packages/` to `project/packages/`, skips existing targets, and preserves unlisted local packages. Configure app and package dependencies and any Dart workspace. [Distinguish game and framework changes](references/packages.md#game-and-framework-changes) when handling game code, generated files, and general plugin fixes.
+3. **Build configuration tables.** For `game_config`, generate configuration under `project/configs/` from `config-plan.md`. Full development covers every configuration and level. Local changes update affected files only. Verify IDs and data per level, checking fields, types, units, bounds, primary keys, and references. [Copy configuration](references/config.md) to `project/packages/GameConfig/assets/configs/`. Run `python3 Skills/implement-game/scripts/prepare_config.py --project project` to validate JSON and update asset registration. Skip without `game_config`.
+4. **Integrate or compose background music.** Reuse or create music according to `audio-plan.md` and [music and sound effects](references/assets.md#music-and-sound-effects). Register it and listen in the actual scenes. Skip production if the design explicitly excludes music.
+5. **Integrate or create sound effects.** Follow `audio-plan.md` and [music and sound effects](references/assets.md#music-and-sound-effects). Register reused or new effects, trigger each event, and listen. Skip production if effects are explicitly excluded.
+6. **Produce art assets.** Follow `art-plan.md` and [art asset rules](references/assets.md#art-assets) for production or reuse. For 2D pixel art, reassess each asset. Use [sprite-stack-make](../sprite-stack-make/SKILL.md) for suitable new assets and follow the [stacking workflow](references/assets.md#sprite-stacking-in-2d-pixel-art-games) for export, sync, and loading. For ordinary 2D images and top-down stack sources, default to [svg-make](../svg-make/SKILL.md) and PNG export when an image generator or readable concept art is missing. Keep sources, generation scripts, and previews in `Tools/Agent/`. Save final exports to `project/arts/`, copy to `project/packages/GameAsset/assets/`, and verify asset keys. Where no standalone files are planned, implement and check procedural drawing.
+7. **Create 2D tilemaps.** For new or edited 2D maps, follow `art-plan.md` and the [tilemap workflow](references/assets.md#2d-tilemaps). Use DualGridTiles to create, validate, and export a game asset ZIP. Load through GameAsset. Verify integration when reusing completed assets.
+8. **Create 2D materials and lighting.** As required per scene, follow the [materials and lighting workflow](references/assets.md#2d-materials-and-lighting). Prefer Material2D to generate combined maps from final base images. Load through GameAsset, place lights in engine2d, and verify lighting in the game.
+9. **Integrate 3D scenes.** When `dimension` is `3d` in `manifest.json`, follow `art-plan.md` and [3D scene integration](references/assets.md#3d-scenes). For new scenes, prefer [Vegetation Studio](../../Books/thirdParty/foliage-mass-prototype.md) for applicable models and lighting. If available, [Flutter Scene Editor](../../Books/thirdParty/flutter-scene-editor.md) can handle further editing and export. Save final scenes and dependencies to `project/arts/`, copy to `project/packages/GameAsset/`, and verify live loading. Skip for 2D.
+10. **Build AI behavior trees.** For `game_ai`, follow `ai-plan.md`. Use Behavior Trees MCP to author, validate, and export Behavior3 JSON. Save trees and required AI resources to `project/AIs/`, then [copy them](references/assets.md#behavior-trees) to `project/packages/GameAI/assets/AI/`. Register application assets and runtime nodes. Skip without `game_ai`.
+11. **Develop the game.** Follow modules, order, and entry points from `development-plan.md` in the Flutter app at `project/game/`. Use the applicable configuration, music, effects, art, scenes, and AI in actual gameplay. Verify loading and lifecycle behavior at runtime. Handle failure, pause, restart, focus loss, and multiplayer synchronization as planned.
+12. **Check and polish visuals and audio.** Enter the major scenes in scope through the normal entry point. First [capture and evaluate visuals](references/acceptance.md#compare-in-game-visuals), then [record, listen to, and score audio](references/acceptance.md#in-game-audio-tests). Retest under identical conditions after fixes. Verify procedural drawing and intentional silence against the design too.
+13. **Test and hand off.** Complete [integration testing and delivery](references/acceptance.md#integration-testing-and-delivery) against the plans. Create or update `project/交付说明.md` and confirm scope, evidence, and outstanding items. Hand off raw evidence once all applicable developer tests pass. For blockers, report unfinished items, attempts, causes, and conditions for resolution. Never claim a pass while blocked. Developer tests support handoff only. [review-game](../review-game/SKILL.md) performs formal acceptance independently.
 
-专项步骤按本次实现范围、插件清单和对应计划执行。插件接入后，按计划制作或接入所需的配置、行为树及资源。有产出要求的步骤遇到 MCP 或输入缺失时，先恢复连接或补足已有上下文能确定的信息，再记录仍然存在的阻塞。
+Apply specialized steps according to scope, plugin list, and relevant plans. After plugin integration, produce or connect the required configuration, behavior trees, and assets. For required outputs blocked by missing MCP access or inputs, first restore connectivity or fill in what existing context establishes, then record remaining blockers.

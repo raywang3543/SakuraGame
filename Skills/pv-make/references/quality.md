@@ -1,63 +1,63 @@
-# 成片质量标准
+# Trailer quality standards
 
-适用于实机宣传片的内部自检。先按素材确定这支片想让观众看懂什么，再评估最终导出。分数反映审片人能指出的证据，不能预测播放表现，也不能替代用户审核。
+Use for internal gameplay trailer review. Set comprehension goals from available footage and assess the final export. Scores describe evidence. They cannot predict audience results or replace user approval.
 
-## 一、先写本片的验收目标
+## 1. Define acceptance goals
 
-选镜前用四句话填清「第一眼看见什么」「看完知道怎么做」「做对会有什么独特反馈」「看完还想试哪一步」。每句配一个候选源时间码及失败时的改法。输出尺寸、时长、帧率和音频目标以本片约定为准。
+Before selection describe first impression, learned action, unique reward and desired next move in four sentences. Pair each with a source timestamp and fallback edit. Use agreed dimensions, duration, frame rate and audio targets.
 
-示例　目标是让人理解换轨时机。若观众只看到两辆车分开，就先检查岔口、指针与车头是否同框。补回原速操作前后的几帧，再看能否指出点击发生在两车之间。单凭结算满分无法证明玩法讲清了。
+For track switching, if viewers only see trains separating, check whether junction, pointer and trains share the frame. Restore normal-speed frames around the action and see if the click between trains is evident. A perfect score alone proves little.
 
-## 二、四轮审片
+## 2. Four review rounds
 
-| 轮次 | 实际做什么 | 留下什么证据 |
+| Round | Action | Evidence |
 |---|---|---|
-| 策划 | 比较候选开场和最终回报，核对主张能否由同版本的真实素材支持。把最有说服力的操作一镜先排进分镜。 | 选择和舍弃的理由、关键源片与局号、预期理解、缺口。 |
-| 粗剪 | 暂停在开头约 3 秒、10 秒和 20 秒。先静音说出关注点，再复述目标、操作和反馈。完整看一次，标出重复和不明跳跃。 | 第一次看懂的位置、能否看清原速动作、误解和拟修改的剪点。短片合并检查，慢节奏片按实际转折注明理由。 |
-| 精剪 | 原尺寸逐帧过切点、放大及回放，缩到手机宽度重看。单听声音再合画面，检查重音、停顿与关键反馈。 | 遮挡、看不清的字、声音冲突、失去参照的帧号，以及调整前后的差异。 |
-| 终审 | 用本次导出的 MP4 从头播放到尾，核对实录、片名和最后一帧，执行全长技术检查。逐条回看静音、黑场、停帧提示。 | 本版文件校验值、各项时间码、技术告警解释、返修复测、设备和未覆盖范围。 |
+| Planning | Compare openings and final payoff. Verify claims with same-version recordings. Storyboard the strongest action first. | Choices and rejections, sources and runs, expected understanding, gaps. |
+| Rough cut | Pause around 3, 10 and 20 seconds. Identify focus muted, then recount goal, action and feedback. Watch through for repetition and confusing jumps. | First comprehension, normal-speed clarity, misunderstandings and proposed cuts. Merge checks for shorts and explain adjusted beats for slower work. |
+| Fine cut | Step through cuts, zooms and replays at full size. Rewatch at phone width. Listen alone then with visuals for accents, pauses and cues. | Frames with occlusion, illegible text, sound conflicts or lost context. Compare revisions. |
+| Final review | Play the exported MP4 through, check footage, title and last frame, run full technical checks and revisit each silence, black or freeze warning. | File checksum, timestamps, warnings explained, repairs, retests, devices and gaps. |
 
-这是四次工作检查，制作过程中自行完成。修改后从受影响的最早一轮复查。重导后必须重新核对成片帧号、完整播放、技术检查和评分。发现错误就回到对应镜头修正，不用补写好评的办法加分。
+Perform four internal reviews during production. Restart at the earliest affected round after edits. After export recheck frame numbers, full playback, technical results and scores. Repair actual shots before raising scores.
 
-## 三、一票否决
+## 3. Disqualifiers
 
-发现任一项，先处理再复测，即便总分够高也不能以合格片交付。缺材料或缺实际验证时保留待核，标明可完成的部分和所缺证据。
+Resolve and retest any issue below before passing regardless of score. Mark missing material or verification pending and state completed work and evidence gaps.
 
-- **开头无有效内容**。只有长标、读条、无关镜头或无法辨认的特效，找不到真实场景或问题。
-- **玩法看不懂**。无法从片中说出目标、玩家的动作、动作带来的改变。
-- **误导性实录**。伪造输入、战果或功能。跨局拼接、变速、倒放、回放或后期图形让人误判实际玩法。
-- **关键信息缺失**。关键操作、反馈或结果被裁掉、遮住、切断或快到不可辨。
-- **明显技术缺陷**。非设计性的黑帧、卡顿、异常失真、音画错位，或不满足本片技术规格。
-- **身份错误**。游戏名写错、混入其他作品素材或把旧版本效果当成本版结果。
-- **素材越界**。未经允许使用素材、将仅供学习的参考片混入成片，或露出需遮蔽的私人信息。
+- **Empty opening**. Only branding, loading, unrelated shots or unreadable effects without a scene or problem.
+- **Unclear gameplay**. The goal, action or consequence cannot be explained.
+- **Misleading footage**. Invented inputs, outcomes or features, or deceptive splicing, speed changes, reversal, replay or graphics.
+- **Missing information**. Essential actions, feedback or results cropped, hidden, truncated or too fast.
+- **Technical defects**. Unintended black frames, stutter, distortion, desynchronization or missed specifications.
+- **Wrong identity**. Incorrect title, foreign footage or old results presented as current.
+- **Asset misuse**. Unauthorized content, study-only footage or exposed private information.
 
-## 四、100 分逐点检查
+## 4. Score out of 100
 
-表中每个编号各 5 分。按顺序记 1 达到、0 未达到、? 缺证据。每行给成片定位帧及观察，说明实际画面、声音和扣分原因。多处证据在文字中补时间码。不要只写「流畅」「好看」「已通过」。
+Each numbered checkpoint earns five points. Record 1 for met, 0 for missed and ? for missing evidence in order. Give output frame, audiovisual observations and deductions per row. Add timestamps for other evidence. Avoid generic praise.
 
-| 分项 | 分值 | 按顺序逐点判断 |
+| Category | Points | Ordered criteria |
 |---|---:|---|
-| 开场 | 15 | ① 第一眼有可辨的真实焦点。② 观众有理由继续看，如选择、反常结果或感官变化。③ 开头提出的问题及时得到实机回应，约 10 秒内有证据。 |
-| 玩法 | 15 | ① 说得出目标。② 能指出玩家实际做了什么。③ 至少一次原速连续呈现动作和可归因的反馈，看得清结果。 |
-| 卖点 | 10 | ① 能用具体动作或体验说出这款游戏的独特乐趣。② 有对应实机变化、对比或收获支撑。 |
-| 分镜 | 10 | ① 方向、视线、空间参照连贯，跨局或跨时间交代清楚。② 每段提供新信息、必要的情绪或判断时间。 |
-| 画面 | 15 | ① 主体和重要界面层次明确。② 构图和运动服务于注意力，该固定时固定。③ 边缘与细节稳定，无跳变、闪切、拉伸或穿帮。 |
-| 节奏 | 10 | ① 给出手、反馈和读结果留够时间。② 有强弱、快慢或疏密变化，转换符合游戏气质。 |
-| 声音 | 10 | ① 关键反馈与画面同步。② 音乐、环境和实机声主次清楚，进出自然。没有额外配乐也可得满分。 |
-| 可读性 | 5 | ① 手机宽度静音观看仍能读懂关键动作和必要文字，字幕不遮挡。无需字幕时按画面判断。 |
-| 高潮与收尾 | 5 | ① 回答开场疑问，最后的回报、余韵或下一步选择让人记得这款游戏。 |
-| 技术与真实 | 5 | ① 逐项核对素材来源、版本与片名，技术检查通过，异常提示已逐条查明。 |
+| Opening | 15 | ① Clear real focus. ② Choice, surprise or sensory change motivates watching. ③ Gameplay addresses the opening promptly with evidence within about ten seconds. |
+| Gameplay | 15 | ① Identifiable goal. ② Visible player action. ③ At least one continuous normal-speed action with attributable feedback and legible outcome. |
+| Selling point | 10 | ① Concrete distinctive pleasure. ② Visible change, comparison or reward supports it. |
+| Storyboard | 10 | ① Continuous direction, gaze and space with clear time and run changes. ② Every section adds information, emotion or decision time. |
+| Visuals | 15 | ① Clear subject and UI hierarchy. ② Purposeful framing and movement including stillness. ③ Stable edges and details without jumps, flashes, stretching or continuity errors. |
+| Pacing | 10 | ① Time to act, see feedback and read outcomes. ② Varied intensity, speed or density with fitting transitions. |
+| Sound | 10 | ① Synchronized key responses. ② Clear music, ambience and gameplay balance with natural transitions. Added music optional. |
+| Readability | 5 | ① Actions and necessary text remain clear muted at phone width. Captions stay clear. Judge visuals alone where appropriate. |
+| Climax and ending | 5 | ① Resolve the opening with a memorable payoff, lingering impression or next choice. |
+| Technical quality and authenticity | 5 | ① Verify sources, versions and title. Pass technical checks and investigate every flag. |
 
-**判定顺序**　先查否决项与技术结果，再查证据是否齐全，最后看总分。95–100 优秀，90–94 达到质量标准，85–89 继续打磨，低于 85 重新选镜或调整结构。90 分为内部交付线。已知不合格记退修，未完成自检记待复核。已核得分不代表最终分数。
+**Decision order**. Check disqualifiers and technical results, then evidence, then score. 95–100 excellent, 90–94 meets standards, 85–89 polish further, below 85 reselect or restructure. Internal delivery requires 90. Return known failures for revision. Mark incomplete checks pending. Verified points remain provisional.
 
-## 五、用具体误解指导返修
+## 5. Revise based on specific misunderstandings
 
-有真实、获准的陌生观众测试条件时，可找 5 位没玩过的人单独看，不预告机制、不给选项。先记原话再判断。三项分别以至少 4 人答对为试行目标。人少就记人数和原话，不能外推。自检与真人反馈分开记录，无人参与写「未做真人测试」，不虚构结果，也不因此阻断本地制作。
+With authorization and actual participants ask five newcomers to watch individually without prompts or options. Record exact words before judging. Aim for four correct answers per question. With fewer participants record count and words without extrapolating. Separate self-review from viewer feedback. Record “No audience test” when absent. Never invent results or halt local production for this.
 
-| 停止位置 | 中性提问 | 未理解时先改 |
+| Pause | Neutral question | First adjustment |
 |---|---|---|
-| 首个有效镜头，约 3 秒 | 刚才你先注意到什么？接下来想看什么？ | 删引导视线离开主体的字、标志和抢眼背景。 |
-| 静音看至约 10 秒 | 刚才发生了什么变化？ | 加回动作前的参照，保留同一关键物和第一次反馈。 |
-| 正常速度至首个完整操作，约 20 秒 | 换你来玩，要做什么？怎么做？做对会怎样？ | 三件事缺哪一项就补哪一镜。先恢复原速、调整裁切与停留，最后才考虑短字幕。 |
+| First meaningful shot, about 3 s | What caught your eye? What do you want to see next? | Remove distracting text, logos and backgrounds. |
+| Muted to about 10 s | What changed? | Restore context, the key object and first response. |
+| Normal speed through first full action, about 20 s | What would you do, how and what happens if successful? | Restore the missing beat. Try normal speed, crop and holds before brief captions. |
 
-收尾再听观众能否讲出想尝试的具体动作。若两人以上在同一处误判，回查对应镜头和评分。修改后需要新观众才能重测首次理解。无人可用时标记未重测，保留实际自检结果。
+At the end ask what action viewers want to try. If two or more misread the same point revisit shot and score. Retest first impressions with fresh viewers only. If unavailable mark untested and retain actual self-review.

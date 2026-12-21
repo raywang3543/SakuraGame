@@ -1,0 +1,93 @@
+# SakuraGame
+
+SakuraGame 是一个用 AI Agent 协作制作游戏的项目。你可以从一句玩法构想开始，做出能在浏览器里游玩的 2D 或 3D 游戏，也可以从游戏库里选一款已发布的作品，在原作的基础上制作新版本。
+
+## 项目能做什么
+
+- **把创意整理成游戏方案。** Agent 会通过提问和你一起确定玩家要做什么、怎么操作、如何获得反馈，并把美术、声音和验收要求写进方案。只有一个初步想法也可以开始，已有的设定可以直接告诉 Agent。
+- **把方案做成可试玩的游戏。** Agent 按确认过的方案实现玩法、界面和所需资源，并检查玩家能否走通核心玩法。验收结果会说明哪些功能已经通过、哪些需要调整或补验。
+- **在原作基础上重做。** 可以沿用原作的核心玩法，只调整关卡、难度、操作或美术，也可以重新设计玩法。重做从原作的副本开始，新版本作为独立作品发布，原作仍可游玩。
+- **浏览和游玩已发布的作品。** 游戏库集中展示已发布的游戏，可以按名称搜索、按 2D 或 3D 分类，从浏览器或客户端进入游玩。有归档的作品也可以从游戏库发起重做。
+
+## 克隆完整项目
+
+主仓库和六个工具仓库均已公开，可以直接用 HTTPS 克隆。
+
+### 首次克隆
+
+```bash
+git clone --recurse-submodules https://github.com/raywang3543/SakuraGame.git
+cd SakuraGame
+git submodule status --recursive
+```
+
+这会把 BehaviorTrees、MidiConverter、PlinkFX、VegetationStudio、Material2D 和 DualGridTiles 检出到 `ThirdParty/`，使用主仓库锁定的提交。最后一条命令会列出六个子模块及当前检出的提交。
+
+[Material2D](Books/thirdParty/material2d.md) 可从普通图片生成材质贴图并实时预览光照。[DualGridTiles](Books/thirdParty/dualgridtiles.md) 可编辑双网格地形并导出 engine2d 地图资源包。
+
+### 已克隆主仓库
+
+如果已经用普通 `git clone` 下载主仓库，在仓库根目录运行：
+
+```bash
+git submodule update --init --recursive
+```
+
+以后拉取主仓库的新版本后，再运行同一条命令来同步子模块版本。各工具的依赖、启动命令和 MCP 配置见 [配套工具文档](Books/thirdParty/)。
+
+从已初始化 `Tools/` 子模块的版本升级后，旧检出可能留在 `Tools/`。如果旧版把 Material2D 或 DualGridTiles 作为普通目录管理，请先保存本地修改，再运行 `git pull --no-recurse-submodules`。若拉取后对应目录仍有依赖、配置或构建产物，将残留目录移到仓库外备份，再运行 `git submodule update --init --recursive`。
+
+### 安装工具依赖
+
+建议使用 Node.js 24 和 pnpm 10.30.1。六个工具可以单独克隆、安装和运行。每个仓库保留自己的 `pnpm-lock.yaml` 和 `node_modules`，同一用户在同一磁盘上默认复用 pnpm 存储。只需安装要用的工具，例如 Material2D。
+
+```sh
+cd ThirdParty/Material2D
+pnpm install --frozen-lockfile
+pnpm store path
+pnpm start
+```
+
+从 npm 迁移时，先移走该工具旧的 `node_modules`，再按锁文件安装。更新子模块后，如果锁文件有变化，重新执行安装命令。
+
+[BehaviorTrees](Books/thirdParty/behaviortrees.md) 默认只安装本地 MCP 所需依赖。在 `ThirdParty/BehaviorTrees` 运行 `pnpm run mcp:test` 可检查六个工具。网页和桌面启动脚本会按需安装依赖。需要 CLI 时运行 `pnpm run setup:cli`，需要完整开发环境时运行 `pnpm run setup:dev`。经典编辑器 `apps/editor-classic` 仍按原有 npm 流程单独构建。
+
+### 共享 Electron 运行时
+
+安装依赖后，在任一工具根目录运行 `pnpm run client`，也可使用 `./start-client.sh` 或 Windows 的 `start-client.bat`。首次启动按需下载并校验 Electron。仅使用网页时无需准备 Electron。
+
+六个子模块通过父目录的 `ThirdParty/.shared-electron` 标记共用 `ThirdParty/.electron/<版本>/<平台>-<架构>/`。单独克隆的工具会使用自己仓库的 `.electron/`。这些目录均由 Git 忽略。手动打包的独立应用仍自带运行时。
+
+从旧版本升级后，在各工具中执行 `pnpm install --frozen-lockfile`。如果之前已启动过桌面端，pnpm 可能保留旧的解压目录。关闭桌面客户端后，可移走该工具旧的 `node_modules` 再安装，验证成功后清理备份。检查全部六个客户端前，先安装其他五个工具的依赖，并在 `ThirdParty/BehaviorTrees` 执行 `pnpm run setup:desktop`。然后在 SakuraGame 根目录运行 `node Tools/test-electron-runtime.mjs`，可检查共享路径、实际版本和旧运行时残留。
+
+升级 Electron 时，同步更新六个仓库的版本、`patches/electron.patch` 和锁文件。每个仓库自带补丁，以便独立安装。
+
+## 部署游戏库
+
+在新机器上启动游戏库、迁移已发布的游戏或连接客户端，请按 [SakuraGame 部署说明](Books/部署说明.md) 操作。
+
+## 如何使用
+
+在 Codex、Claude Code、DeepSeek Harness、WorkBuddy 或其他能打开本地项目的 AI Agent 中，将仓库根目录设为当前项目。新建对话，请 Agent 先阅读项目的协作说明，再根据它的提问逐步推进。
+
+### 创建新游戏
+
+直接描述你想做的游戏。可以先说主题、玩家要做的事，以及你已经想好的操作方式或画面风格。
+
+> 帮我创建一款 2D 夜市送餐游戏。玩家骑自行车穿过小巷，要赶在餐点变凉前送到顾客手里。先和我一起定玩法。
+
+### 重做已发布的游戏
+
+在游戏库中找到原作，点击「重做」，将复制的提示词粘贴到 Agent 的对话里，再补充你想保留和修改的内容。也可以直接提供原作的游戏 ID。
+
+> 帮我重做游戏 `<原作游戏 ID>`。保留送餐玩法，缩短前几关的路线，把夜市改成雨天场景。
+
+### 确认方案和试玩结果
+
+1. **确认方案。** Agent 交付游戏规划后会暂停。你可以指出要修改的内容，或确认继续制作。
+2. **查看验收结果。** 制作完成后，查看 Agent 的检查结果，也可以亲自试玩。需要调整时，告诉 Agent 你在哪一步遇到了什么问题，修改后会重新验收。
+3. **确认发布。** 验收通过后，明确告诉 Agent 可以发布。发布完成后会得到游戏链接和游戏 ID，之后可以用它们游玩或发起下一次重做。
+
+## 开源许可
+
+本项目的原创代码采用 [MIT 许可证](LICENSE)。仓库中的第三方代码和素材保留各自的许可证及版权声明，使用和再分发时请遵循相应条款。

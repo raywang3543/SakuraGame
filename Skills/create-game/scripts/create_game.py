@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""重建工作区的 project 目录，并复制 game 模板。"""
+"""Recreate the project directory in the workspace and copy the game template."""
 
 import argparse
 from pathlib import Path
@@ -14,7 +14,7 @@ def main():
     project = workspace / "project"
 
     if not source.is_dir():
-        parser.error(f"找不到模板目录：{source}")
+        parser.error(f"Template directory not found: {source}")
     if project.is_symlink():
         project.unlink()
     elif project.exists():

@@ -1,41 +1,41 @@
 ---
 name: brief-search
-description: 当用户询问当前有哪些演示效果、有没有某种演示效果，或要求查看某个或全部演示效果时使用。查询 SakuraGame 的 API Demo 演示库，按意图返回中文名称和描述，或可直接打开的演示链接。
+description: Search the SakuraGame API Demo catalog when users ask which effects are available, whether a particular effect exists, or to view one or all demos. Return catalog names with localized descriptions or direct preview links as requested.
 ---
 
-# 查询与查看演示效果
+# Find and preview effect demos
 
-读取仓库中的 [briefs.json](../../Templates/style/catalog/briefs/briefs.json) 和 [catalog.dart](../../Templates/style/catalog/briefs/apidemo/lib/catalog.dart)。按效果键关联清单中的 `description` 与 `scenes` 中的中文名称。沿用清单顺序，按名称、效果键和描述语义匹配，也可结合上下文确定「刚才那个」所指的演示。
+Read [briefs.json](../../Templates/style/catalog/briefs/briefs.json) and [catalog.dart](../../Templates/style/catalog/briefs/apidemo/lib/catalog.dart). Use the effect key to pair each `description` with its Chinese name in `scenes`. Preserve catalog order. Match by name, key, and meaning of the description. Use context for references such as “the one we just saw.”
 
-## 按用户意图回答
+## Match the response to the request
 
-| 用户意图 | 回复 |
+| Intent | Response |
 | --- | --- |
-| 「当前有哪些演示效果」「列出全部演示效果」 | 用纯文本逐项给出**名称和描述**。 |
-| 「有没有某种演示效果」「有没有纸片折叠的演示」 | 只列匹配项的**名称和描述**。没有匹配时说明当前演示库未收录。 |
-| 「查看纸片信使」「给我看看水面演示」 | 给出直达对应场景的可点击 URL，链接文字用演示中文名称。 |
-| 「查看全部演示效果」「打开 API Demo 演示库」 | 只给一个指向 API Demo 入口列表的可点击 URL。 |
+| “Which effects are available?” or “List all demos.” | Give each **name and description** in plain text. |
+| “Is there a paper-folding demo?” or another availability question | Give only matching **names and descriptions**. If none match, say the catalog has no such demo yet. |
+| “Show Paper Courier” or “Let me see the water demo.” | Link directly to the scene, using the Chinese demo name as link text. |
+| “Show all demos” or “Open the API Demo catalog.” | Give a single clickable link to the API Demo index. |
 
-文字查询不构建、不启动服务、不附链接。描述可精简，保留可见效果和主要交互。用户同时要求介绍和查看时，附上相应链接。查看请求有多个可能的匹配项时，先列出候选名称和简述请用户选择。明确点名多项时，分别给出直达链接。
+Keep original catalog names and write descriptions in the user's language. For text-only queries, skip builds, services, and links. You may shorten descriptions while retaining visible effects and key interactions. Include links when users request both descriptions and previews. If a preview request is ambiguous, give candidate names and short descriptions and ask the user to choose. Link each explicitly named demo separately.
 
-## 生成查看链接
+## Generate preview links
 
-从仓库根目录按 [Deployment.md](../../Deployment.md#环境与工具版本) 核对 Flutter 与 Python。按需运行 [preview.py](scripts/preview.py)，单项示例中的 `paperCourier` 替换为实际效果键，多个键用空格分隔。
+From the repository root, verify Flutter and Python against the [deployment guide](../../Books/部署说明.md#环境与工具版本). Run [preview.py](scripts/preview.py) as needed. Replace `paperCourier` with the actual effect key or separate multiple keys with spaces.
 
 ```sh
-# 查看指定演示
+# Preview specific demos
 python3 -B Skills/brief-search/scripts/preview.py --demo paperCourier
 
-# 查看全部演示的入口列表
+# Open the full index
 python3 -B Skills/brief-search/scripts/preview.py --all
 ```
 
-按[临时目录占用与清理](../../AGENTS.md#临时目录占用与清理)登记预览占用。每次查看都运行脚本获取当前链接。列表和单项演示共用同一个本机服务。脚本核对工程、资源、本地 engine2d 依赖和服务状态，复用已有服务时直接返回地址，跳过构建和清理。
+[Register the preview](../../AGENTS.md#temporary-workspace-and-cleanup). Run the script for each viewing request to get a current link. The index and individual demos share a local service. The script checks the project, assets, local engine2d dependency, and service status. When reusing a service it returns the address directly, skipping build and cleanup.
 
-需要构建时，脚本直接在原 `apidemo/` 中编译 `lib/main.dart`，用 `--output` 将 Web 产物写到 `Tools/Agent/brief-search/preview-*/web/`。构建成功并核对清单和预览图后，立即调用 [clean_apidemo.py](../brief-make/scripts/clean_apidemo.py) 清理原工程的构建缓存、平台临时文件和生成材质，再从独立的 Web 产物目录启动服务。构建或资源核对失败时保留原工程缓存供排查。清理失败时报告错误并停止启动服务。
+For a new build, the script compiles `lib/main.dart` in the original `apidemo/`, directing web output to `Tools/Agent/brief-search/preview-*/web/` with `--output`. Once the build succeeds and the catalog and previews check out, it immediately calls [clean_apidemo.py](../brief-make/scripts/clean_apidemo.py) to clear build caches, temporary platform files, and generated materials from the source project. It then serves the separate web output. Build or asset failures leave caches intact for diagnosis. If cleanup fails, report the error and stop before starting the service.
 
-`pubspec.yaml` 直接声明上级目录的 `../briefs.json` 和各张 `../<效果键>.webp`。无需复制工程、创建资源副本或软链接。若提示预览图未打包，核对清单文件名和资源声明。根路径加载演示库，`?demo=效果键` 调用 [场景注册表](../../Templates/style/catalog/briefs/apidemo/lib/catalog.dart) 中对应的 `launch`。页面内的 `#/demo/...` 只用于导航记录。
+`pubspec.yaml` declares `../briefs.json` and each `../<effectKey>.webp` directly. No project copy, asset duplicates, or symlinks are needed. For missing packaged previews, check filenames and declarations. The root URL opens the catalog. `?demo=<effectKey>` calls the corresponding `launch` in the [scene registry](../../Templates/style/catalog/briefs/apidemo/lib/catalog.dart). The in-page `#/demo/...` route records navigation only.
 
-使用脚本实际输出的地址，确认页面能独立打开并显示目标场景或列表，再用 Markdown 链接回复。若入口缺失或加载失败，说明具体原因，避免发送无效地址或用源码、截图代替演示。
+Open the actual URL printed by the script independently. Verify that the target scene or index loads before returning a Markdown link. If an entry is missing or fails to load, explain why. Never send a broken link or substitute source code or a screenshot.
 
-发出链接后保留服务和占用登记供用户查看，复用服务时沿用对应实例的登记。核实实例退出、临时构建已清理后再注销。请求链接、加载页面或资源、点击、拖动、滚动、按键以及切回标签页都会重新计时。所有页面连续 **10 分钟** 没有访问或操作时，服务自动退出并清理本次临时构建。仅保持页面打开不会续期。旧链接失效时重新运行脚本获取新链接。
+Leave the service and its registration active for viewing. Reuse the existing registration for a shared instance. Deregister only after verifying that the instance exited and the temporary build was removed. Requests, page or asset loads, clicks, drags, scrolling, keystrokes, and switching back to a tab reset the timer. After **10 minutes** without requests or interaction across all pages, the service exits automatically and removes its temporary build. An idle open page does not extend the timer. Rerun the script for a fresh link when an old one expires.

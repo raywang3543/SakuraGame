@@ -1,336 +1,310 @@
 ---
 name: audio-make
-description: 新制游戏或界面音效时，默认先搜索 PlinkFX 参考音效，再独立写短谱并导出 WAV。创作音乐或旋律时，默认先选取并研究参考曲谱，再独立写谱。音乐制作须逐曲实际试听、评分并报告，未达标不自动返工。支持游戏 BGM、整套 OST、探索与 Boss 战配乐、循环与动态分层设计及评审。也可从 music21 或 thesession.org 检索曲谱、配伴奏、移调改编，或将 ABC、MusicXML、MIDI 转为音频和五线谱。
+description: Create game and UI effects by researching PlinkFX, writing original short scores, and exporting WAV. Study reference scores before composing original music unless instructed otherwise. Listen to, score, and report on each track without automatically reworking low scores. Supports game BGM, full soundtracks, exploration and boss music, looping, adaptive layers, reviews, music21 and thesession.org searches, accompaniment, transposition, and conversion of ABC, MusicXML, or MIDI to audio and notation.
 ---
 
-# 乐谱管线（audio-make）
+# Score pipeline (audio-make)
 
-把「一段音乐描述或一份乐谱」变成 6 类交付文件：**最终 MusicXML 乐谱 + SVG 五线谱 + WAV + MIDI + MP3 + Report.md**。
-中间产物（原始谱、编曲谱、修复谱、各步 JSON 报告）在管线结束前自动清理，交付目录不留冗余。
+Turn a description or score into six deliverable types — **final MusicXML, SVG sheet music, WAV, MIDI, MP3, and Report.md**. By default, the pipeline removes source, arranged, and repaired intermediates and per-step JSON reports before completion.
 
-## 任务选择与游戏音乐知识
+## Choose the task and music guides
 
-**音乐制作必须试听并评分。** 原创、配伴奏、改编、重新编曲和音乐优化都按 [08 音乐制作试听与评分](references/game-music/08-quality-review.md) 逐曲自评一次。交付当前版本和结论，不因分数自动返工。无法完成试听时如实标明缺口，不得估分。仅检索、纯格式转换、机械参数处理和事件音效不套用单曲评分。
+**Music production requires listening and scoring.** For composition, accompaniment, adaptation, rearrangement, and music refinement, [listen to and score each track](references/game-music/08-quality-review.md) once. Deliver the current version and verdict. A low score does not trigger automatic rework. If listening is impossible, disclose the gap without estimating a score. Exclude search alone, format-only conversion, mechanical parameter changes, and event effects from track scoring.
 
-**本技能独立使用。** 制作标准和操作说明均在技能目录内。根据用户或调用方传入的需求、素材和参数开展工作，不主动查找或改写其他项目文件。
+**Use this skill independently.** The skill directory contains its standards and instructions. Work from requirements, assets, and parameters supplied by the user or caller. Avoid searching or rewriting unrelated project files.
 
-**原创作曲默认先研究参考曲谱。** 普通作曲、写新旋律、游戏 BGM 和整套 OST 都执行下方[原创流程](#从描述创作原创乐谱)，无需用户另提搜索要求。游戏配乐另读对应的游戏指南。用户明确不要参考时直接独立写谱，要求离线时只用本地资料。
+**Study references before original composition by default.** For regular compositions, new melodies, game music, or full soundtracks, follow [original composition](#compose-an-original-score-from-a-description) without waiting for a separate search request. Read the relevant game guides for game music. Skip references if explicitly requested and use only local sources for offline work.
 
-**新制事件音效默认先搜索 PlinkFX。** 点击、拾取、跳跃、碰撞等按[创作事件音效](#创作事件音效)逐项执行，无需用户另提搜索要求。音效不走参考曲谱检索。直接复用或转换已有音频时跳过创作步骤。
+**Search PlinkFX first for new event sounds by default.** Follow [event sound creation](#create-event-sounds) separately for clicks, pickups, jumps, collisions, and similar effects without waiting for a search request. Skip reference score searches for effects. Skip composition for direct reuse or conversion of existing audio.
 
-只检索、给已有旋律配伴奏、保留主题改编、转换和指定参数处理沿用各自的直接路径。只要方案、分析、评审或候选时按需回答，不主动生成或改写作品。仅评审音乐时按 08 在回复中给出结论。仅实际出谱与渲染时要求六类交付。
+Use the direct workflows for search alone, accompanying an existing melody, theme-preserving adaptations, conversion, and specified parameter changes. For plans, analysis, reviews, or candidates alone, answer without generating or modifying works. For music review alone, follow guide 08 and give the verdict in the reply. Require all six deliverables only for actual score production and rendering.
 
-按需阅读下表，专项任务可组合。所有路径相对本技能目录。
+Combine guides as needed. All paths are relative to this skill.
 
-| 任务 | 阅读与动作 |
-|---|---|
-| 游戏原创、重新编曲、按项目配乐、整套 OST | 用 [01 创作工作流](references/game-music/01-design-workflow.md) 提炼场景，原创先按 07 研究参考，再按 [02 作曲理论](references/game-music/02-composition-theory.md) 和 [05 配器](references/game-music/05-orchestration.md) 写谱，最后用 08 复核 |
-| 城镇、探索、潜行、解谜等场景 | 加读 [03 场景](references/game-music/03-scene-recipes.md)，按玩家动作挑选相应条目 |
-| 遭遇、Boss、追逐、战斗阶段 | 加读 [04 战斗](references/game-music/04-battle-music.md)，检查主动交战的前五秒 |
-| 循环、同步分层、状态切换 | 加读 [06 循环与动态音乐](references/game-music/06-adaptive-music.md)，区分谱内实现和引擎建议 |
-| 所有原创作曲、研究参考曲、保留原主题改编 | 读 [07 乐谱研究](references/game-music/07-score-study.md)，区分独立写谱和保留原作材料 |
-| 制作、评审或交付音乐 | 读 [08 音乐制作试听与评分](references/game-music/08-quality-review.md)，按问题补读相关指南 |
+| Task | Guides and actions |
+| --- | --- |
+| Original game music, rearrangement, project scoring, full OST | Extract scene requirements with [01 Workflow](references/game-music/01-design-workflow.md). For original work, study references with 07. Write using [02 Composition](references/game-music/02-composition-theory.md) and [05 Orchestration](references/game-music/05-orchestration.md), then review with 08. |
+| Town, exploration, stealth, puzzles, and similar scenes | Read [03 Scenes](references/game-music/03-scene-recipes.md) and select by player action. |
+| Encounters, bosses, chases, battle phases | Read [04 Battle](references/game-music/04-battle-music.md). Check the first five seconds of active combat. |
+| Loops, synchronized layers, state changes | Read [06 Adaptive music](references/game-music/06-adaptive-music.md). Distinguish scored behavior from engine recommendations. |
+| Original compositions, reference study, adaptations retaining a theme | Read [07 Score study](references/game-music/07-score-study.md). Distinguish independent writing from retaining original material. |
+| Producing, reviewing, or delivering music | Read [08 Listening and scoring](references/game-music/08-quality-review.md), consulting other guides for specific issues. |
 
-游戏创作时，Agent 结合收到的场景描述和研究结果完善内部设计卡。自然语言即可启动，不强制提供配置或逐步确认。`--manifest` 只负责音色库与峰值目标。整套 OST 可共享研究结果，先统一原创主题，再逐曲创作、渲染和复核。
+For game music, complete an internal design brief using scene descriptions and research. Natural language is sufficient. No mandatory configuration or step-by-step approval is needed. `--manifest` controls only SoundFont selection and peak targets. For a full OST, share research, establish an original theme, then write, render, and review each track.
 
-已有完整配器的源谱默认直接用 `pipeline.py --input`，避免重复叠加 `--harmonize`、`--vary`、前尾奏或改写指定保留声部。音乐制作的试听和评分由 Agent 在渲染后执行，按 08 补写现有 `Report.md`，保留技术结果和六类交付。多声部乐谱可用于分层设计，当前管线输出整曲混音，未自动导出独立 WAV 分轨或实现游戏引擎切换。
+For fully orchestrated sources, default to `pipeline.py --input`. Avoid duplicate `--harmonize`, `--vary`, introductions, endings, or rewriting protected parts. After rendering, listen and score according to 08. Append to the existing `Report.md`, preserving technical results and all six deliverable types. Multipart scores can support layering designs. The current pipeline renders a full mix without automatic WAV stem export or in-engine switching.
 
-## 管线
+## Pipeline
 
-原创时 Agent 在管线外完成选谱、研究和候选比较，只有独立写出的新谱进入 `pipeline.py --input`。直接处理已有作品时用 `--input` 读取本地文件，或用 `--query` 取得曲库原谱。管线本身不会根据文件名猜测创作意图。
+For original work, select and study references and compare candidates outside the pipeline. Pass only the independently written score to `pipeline.py --input`. For existing works, use `--input` for local files or `--query` to retrieve the source score. The pipeline never infers intent from filenames.
 
-```
-                本地乐谱
-                    │
-                    ▼
-             compose.py（二次创作，music21）
-                    │  .arranged.musicxml
-                    ▼
-        repair_render.py（scoreproof：修复 + 报告 + SVG）
-                    │  .repaired.musicxml + .svg + 报告
-                    ▼
-        render_audio.py（MIDI → tinysoundfont → WAV → lameenc → MP3）
-                    │
-                    ▼
-        pipeline.py 收尾规整（finalize_output）：
-          修复谱定名 <name>.musicxml、报告定名 Report.md、清理中间产物、校验 6 类文件
+```text
+Local score
+    ↓
+compose.py (arrange with music21)
+    ↓ .arranged.musicxml
+repair_render.py (scoreproof repair, report and SVG)
+    ↓ .repaired.musicxml + .svg + report
+render_audio.py (MIDI → tinysoundfont → WAV → lameenc → MP3)
+    ↓
+pipeline.py (finalize_output)
+    Rename the repaired score to <name>.musicxml and the report to Report.md.
+    Remove intermediates and validate the six deliverable types.
 ```
 
-音频始终基于**修复后**的乐谱渲染，因此听到的内容与谱面一致；交付目录里这份谱就是 `<name>.musicxml`。
+Render audio from the **repaired** score so playback matches the notation. Deliver that score as `<name>.musicxml`.
 
-## 可移植性
+## Portability
 
-乐谱渲染管线**只依赖 Python 解释器与 pip 包**。音效创作前的 PlinkFX 检索在管线外执行。渲染不调用 fluidsynth、ffmpeg、brew 等命令行程序，
-也不读取 `~/Library`、`~/.fluidsynth`、`/usr/share/sounds` 之类的本机路径（音色库只认技能目录或 `MSP_SOUNDFONT`）：
+The score rendering pipeline requires **only Python and pip packages**. PlinkFX research runs separately before composing effects. Normal rendering requires no system fluidsynth, ffmpeg, or brew commands. It avoids machine-specific paths like `~/Library`, `~/.fluidsynth`, and `/usr/share/sounds`. Use skill-local SoundFonts or `MSP_SOUNDFONT`.
 
-| 环节 | 实现 | 说明 |
+| Stage | Implementation | Details |
 | --- | --- | --- |
-| WAV | `tinysoundfont` | 进程内加载 SoundFont 并按 MIDI 事件时间渲染 |
-| MP3 | `lameenc` | 进程内把 PCM 编码成 MP3；不可用时回退 `pydub` + `imageio-ffmpeg` 自带二进制 |
-| 音色库 | `assets/soundfonts/basic/GeneralUser-GS.sf2` | 技能默认库，随技能目录迁移；缺失时 `setup_env.py` 自动下载；进阶库放 `assets/soundfonts/advanced/` 按需指定 |
+| WAV | `tinysoundfont` | Load the SoundFont in process and render by MIDI event timing. |
+| MP3 | `lameenc` | Encode PCM in process. Fall back to `pydub` and the binary bundled with `imageio-ffmpeg`. |
+| SoundFont | `assets/soundfonts/basic/GeneralUser-GS.sf2` | Default bank travels with the skill directory. If missing, `setup_env.py` downloads it. Put optional banks in `assets/soundfonts/advanced/`. |
 
-换到另一台机器只需要：拷贝技能目录 → `python3 scripts/setup_env.py` → `python3 scripts/env_check.py`。
-`scripts/.venv` 含绝对路径，拷贝技能时跳过该目录，让 `setup_env.py` 在新机器上重建。
+To move machines, copy the skill directory, run `python3 scripts/setup_env.py`, then `python3 scripts/env_check.py`. Exclude `scripts/.venv` from the copy because it contains absolute paths. Let setup recreate it.
 
-## 运行前先确认虚拟环境（每次执行脚本前）
+## Check the virtual environment before every script
 
-运行脚本时，`ensure_runtime()` 会在当前解释器版本过低或缺少依赖时自动切换到 `scripts/.venv`。
-如果此时虚拟环境不存在，脚本会以退出码 2 结束，不会自动重建。运行前先在技能根目录执行以下检查。
+`ensure_runtime()` switches to `scripts/.venv` when the current interpreter is too old or dependencies are missing. If the environment is absent, the script exits with code 2 without recreating it. Run this check in the skill root first.
 
 ```bash
 test -x scripts/.venv/bin/python || python3 scripts/setup_env.py
-python3 scripts/env_check.py   # 可选，确认解释器、依赖、引擎、音色库都就绪
+python3 scripts/env_check.py   # Optional check of interpreter, dependencies, engines and bank
 ```
 
-看到 `运行环境不满足要求 … 请先执行一次环境准备` 就是这个情况：先跑 `setup_env.py`，再重跑原来的脚本。
-如果技能路径变了且保留了旧环境，执行 `python3 scripts/setup_env.py --force-venv` 重建 `scripts/.venv`。
-默认音色库在 `assets/soundfonts/basic/GeneralUser-GS.sf2`（进阶库在 `assets/soundfonts/advanced/`），重建环境时会自动检测并跳过已有音色库的下载。
+For `Runtime requirements not met`, run `setup_env.py` before retrying the original script. If the skill moved with an old environment, run `python3 scripts/setup_env.py --force-venv`. Setup detects existing SoundFonts and skips unnecessary downloads.
 
-## 首次使用
+## First use
 
 ```bash
-python3 scripts/setup_env.py     # 建 scripts/.venv（Python 3.12）+ 装 pip 依赖 + 下载音色库到 assets/soundfonts/basic/
-python3 scripts/env_check.py --full   # 自检：解释器、依赖、WAV 引擎、音色库、MP3 编码器、曲库、API
+python3 scripts/setup_env.py          # Create a Python 3.12 venv, install dependencies and download the default bank
+python3 scripts/env_check.py --full   # Check Python, packages, WAV, SoundFont, MP3, corpus and API
 ```
 
-所有脚本都可以直接用 `python3 scripts/xxx.py` 调用。要直接导入 `music21` 时，使用 `scripts/.venv/bin/python`。scoreproof 与 music21 ≥10 都需要 Python ≥3.12。
+Use `python3 scripts/xxx.py` for scripts and `scripts/.venv/bin/python` for direct `music21` imports. Both scoreproof and music21 ≥10 require Python ≥3.12.
 
-默认用 Python 3.12 建环境（`setup_env.py --python 3.13` 可改）。虚拟环境**一律用 Python 标准库 `venv` 在技能目录内创建、依赖用 `pip` 安装**，不需要 `uv`。
-3.13/3.14 也能跑，但 pydub 0.25.1 在 3.13+ 上需要 `audioop` 垫片，`requirements.txt` 已按版本声明 `audioop-lts`，无需额外处理。
+Setup defaults to Python 3.12. Override with `setup_env.py --python 3.13`. Always create the local environment with the standard library's `venv` and install with `pip`. No `uv` is needed. Python 3.13 and 3.14 also work. The version-specific `audioop-lts` dependency in `requirements.txt` supplies the `audioop` shim required by pydub 0.25.1 on 3.13+.
 
-## 检索来源约定
+## Search sources
 
-用户说“从技能的曲库中寻找乐谱”时，一律按 **music21 内置曲库**处理，检索时显式传 `--source corpus`。
-这是调用方的约定，脚本本身不会识别这句话，仍需要这个参数才生效。
+Treat requests to search the skill's music library as searches of the **built-in music21 corpus**. Explicitly pass `--source corpus`. This is a caller convention. The script needs the flag.
 
-## 创作事件音效
+## Create event sounds
 
-1. **搜索对应音效。** 根据触发动作、材质和预期反馈，通过可用的 PlinkFX MCP 工具 `list_sounds`（`category`、`query`）或已安装的 CLI 按分类和英文关键词搜索。没有同名效果时，换近义词、扩大分类，按起音、主体或尾音分别找相近参考。
-2. **提取参考特征。** 选择最贴近事件的候选，用 `show_sound(name="coin-soft")` 和 `measure_sound(sound="coin-soft")` 或对应 CLI 查看配方和测量值。将示例名换成所选音效名，结合触发频率决定借鉴哪些特征。例如连续拾取金币时可借鉴快速上行的双音，缩短尾音以减少叠响。只看名称或描述不算完成参考研究。
-3. **独立创作。** 按目标设计新的音色、音高走向、节奏、力度和衰减，编写短谱。在技能目录运行 `python3 scripts/pipeline.py --input <源谱路径> --name <音效名>`，音效名不含扩展名。需要自然衰减时用 `--tail-seconds` 指定额外尾音秒数。PlinkFX 仅供参考，不直接交付预设或其渲染文件。
-4. **复核成品。** 检查 WAV 的实际时长、起音和尾音，按事件触发节奏试听。可用 PlinkFX 的 `measure <成品.wav> --like <参考名>` 对比时长与响度，用 `check <成品.wav> --cat <分类>` 排查爆音和截尾。发现问题时调整短谱或渲染参数，重新渲染并复测。最后在已有 `Report.md` 补记 PlinkFX 音效名、借鉴的特征、原创调整与复核结果。未试听时注明。
+1. **Search for a matching effect.** Use the trigger, material, and desired feedback to search by category and English keywords with PlinkFX MCP `list_sounds` (`category`, `query`) or the installed CLI. If no exact match exists, broaden categories, try synonyms, or seek separate attack, body, and tail references.
+2. **Extract useful characteristics.** Inspect the closest candidate's recipe and measurements with `show_sound(name="coin-soft")` and `measure_sound(sound="coin-soft")` or CLI equivalents. Substitute the chosen name. Account for trigger frequency. For repeated coin pickups, for example, study a quick rising pair of notes and shorten the tail to reduce overlap. Names or descriptions alone are insufficient.
+3. **Compose independently.** Design new timbre, pitch contour, rhythm, dynamics, and decay. Write a short score. Run `python3 scripts/pipeline.py --input <source-score> --name <effect-name>` from the skill directory without a filename extension in the name. Set extra decay with `--tail-seconds`. Use PlinkFX only for reference. Never deliver its presets or renders directly.
+4. **Review the result.** Check WAV duration, attack, and tail. Listen at the event cadence. Compare duration and loudness with PlinkFX `measure <output.wav> --like <reference>` and check clipping or cut tails with `check <output.wav> --cat <category>`. Adjust the score or rendering, rerender, and retest as needed. Append the PlinkFX name, characteristics studied, original changes, and findings to `Report.md`. Disclose missing listening checks.
 
-例如为轻柔的金币拾取声查找参考，可调用 `list_sounds(category="pickup", query="coin")`，再按候选名称查看配方和测量值。CLI 可依次使用 `list pickup`、`show coin-soft`、`measure coin-soft --json`。工具不可用或仍无合适参考时，记录尝试和限制，依据需求独立创作，不虚构参考。用户明确不要参考或限定来源时遵从其要求。
+For a soft coin pickup, try `list_sounds(category="pickup", query="coin")`, then inspect a chosen recipe and measurements. CLI equivalents include `list pickup`, `show coin-soft`, and `measure coin-soft --json`. If tools or suitable references are unavailable, document attempts and limitations and compose from requirements without inventing references. Respect explicit source restrictions or requests to avoid references.
 
-## 从描述创作原创乐谱
+## Compose an original score from a description
 
-1. **定目标、找谱。** 从用途、情绪、时长和演奏限制确定研究问题。按 [07 乐谱研究](references/game-music/07-score-study.md) 优先读用户指定材料，缺少时主动用 `fetch_score.py` 搜索、筛选并实际取谱。只看标题不算研究。
-2. **提炼写法、选主题。** 用 `study_score.py` 或可读谱面提取具体小节证据，比较多首作品的节奏、和声、声部与结构。把适用的方法写入设计卡，独立试写不同主题，按 07 试听比较后再展开低音、段落与配器。
-3. **独立写谱、渲染。** 用 `music21` 从空谱逐声部写出新 MusicXML，单旋律可写新 ABC。将新谱交给 `pipeline.py --input`，仅在新谱需要补伴奏等处理时加相应参数。禁止用检索谱直接变奏、移调、拼接或换乐器后当作原创。
-4. **对照、试听与评分。** 按 07 对照最终谱与参考，按 08 实际试听、逐项打分并写入 `Report.md`。未能取谱时注明限制。与参考过近时标明相似片段和风险，不得把可逐句套回参考的曲目当作独立原创交付。
+1. **Set goals and find scores.** Define research questions from purpose, mood, duration, and performance limits. Follow [07 Score study](references/game-music/07-score-study.md) and read supplied materials first. Otherwise search, filter, and fetch scores with `fetch_score.py`. Titles alone are insufficient.
+2. **Study techniques and select a theme.** Use `study_score.py` or readable notation to cite specific bars. Compare rhythm, harmony, parts, and form across pieces. Record applicable techniques in the design brief. Independently draft different themes and compare by listening under 07 before expanding bass, sections, and orchestration.
+3. **Write and render independently.** Start with an empty `music21` score and write new MusicXML part by part. New ABC is suitable for a single melody. Use `pipeline.py --input` and add parameters only if the new score needs accompaniment or other processing. Never pass off variations, transpositions, splices, or reinstrumentation of retrieved scores as original.
+4. **Compare, listen, and score.** Compare the final score with references under 07. Listen, score each criterion, and update `Report.md` under 08. Note retrieval limits. Flag overly similar passages and risks. Never deliver a work that maps phrase by phrase to a reference as independently original.
 
-在技能目录执行，例如将已写好的多声部源谱交给管线处理。
+Run from the skill directory with the completed multipart source.
 
 ```bash
 python3 scripts/pipeline.py --input original.musicxml --name original
 ```
 
-## 直接处理已有乐谱的三种用法
+## Three ways to work with an existing score
 
 ```bash
-# 1) 本地乐谱（.abc / .musicxml / .mxl / .mid）
+# 1) Local score (.abc / .musicxml / .mxl / .mid)
 python3 scripts/pipeline.py --input tune.abc --name my-tune
 
-# 2) 关键词检索（默认先 thesession.org，再 music21 曲库）
+# 2) Search by keyword (default order is thesession.org, then the music21 corpus)
 python3 scripts/pipeline.py --query "drowsy maggie" --source session
 python3 scripts/pipeline.py --query "bach" --source corpus --limit 5 --pick 0
 
-# 3) 先看候选再决定（不写任何文件）
+# 3) List candidates without writing files
 python3 scripts/pipeline.py --query "cooley's" --list
 
-# 换输出根目录（子目录规则不变）：--out-dir ~/Music/scores
-# 排查问题时保留中间产物：--keep-intermediates（默认清理）
+# Change the output root while keeping subdirectories with --out-dir ~/Music/scores
+# Keep intermediates for debugging with --keep-intermediates
 ```
 
-常用组合：
+Common combinations include the following.
 
 ```bash
-# 移到 A 大调 + 分解和弦伴奏 + 前奏尾奏，并额外导出 PNG 便于目视检查
+# Transpose to A major, add arpeggios, introduction and ending, and request a PNG
 python3 scripts/pipeline.py --input tune.abc \
   --to-key "A major" --harmonize arpeggio --intro 1 --outro 1 --png
 
-# 截取 1-8 小节、换成小提琴、加快速度
+# Extract bars 1–8, switch to violin and increase tempo
 python3 scripts/pipeline.py --input tune.abc \
   --bars 1-8 --instrument Violin --tempo 132
 
-# 两首拼成组曲
+# Join two pieces into a suite
 python3 scripts/pipeline.py --input a.abc --append b.abc --suite-title "Set"
 ```
 
-分步执行时用单步脚本：`fetch_score.py`（取谱）、`compose.py`（二次创作）、`repair_render.py`（修复 + SVG + 报告）、`render_audio.py`（MIDI/WAV/MP3）。每个脚本都支持 `--json` 便于程序化处理，`--help` 查看全部参数。
-**单步脚本的产物是中间态，规整只由 `pipeline.py` 保证**：调试时把它们的 `--out-dir` 指到临时目录，
-不要指向交付目录，否则会重新引入中间文件。
+Individual scripts include `fetch_score.py` for retrieval, `compose.py` for arrangement, `repair_render.py` for repair, SVG, and reporting, and `render_audio.py` for MIDI/WAV/MP3. Each supports `--json` and `--help`. **Only `pipeline.py` finalizes outputs.** Set individual scripts' `--out-dir` to a temporary location when debugging to keep intermediates out of final delivery.
 
-## 游戏 BGM：音色库选型与峰值对齐
+## Game music SoundFonts and peak alignment
 
-制作游戏背景音乐时，音色库决定听感与风格，且不同库的原始响度差异很大，按项目需要对齐峰值，并单独复核听感响度。
+Banks affect style, timbre, and raw loudness. Align peaks as needed and check perceived loudness separately.
 
-### 按游戏类型选音色库
+### Select a SoundFont by genre
 
-| 游戏类型 / 场景 | 推荐音色库 | 理由 |
+| Game or scene | Recommended bank | Reason |
 | --- | --- | --- |
-| 通用、多风格、不知道选哪个 | `FluidR3 GM`（~148 MB，MIT） | 钢琴温暖、弦乐丰富、各乐器平衡，最全能 |
-| 复古 / 像素 / 8-16bit 怀旧 | `TimGM6mb`（6 MB）、SC-55 类 SF2 | 体积小、老式音源质感 |
-| 日系 JRPG / 动漫 / J-POP | `SGM_V2_01.sf2`（~97 MB） | 日系流行与游戏音色调校 |
-| 摇滚 / 动作 / 射击 | `Arachno SoundFont - Version 1.0.sf2`（~148 MB） | 动态硬朗，源自经典游戏 MIDI 音源 |
-| 史诗 / 奇幻 / 管弦大编制 | `Timbres of Heaven`（~430 MB）、`MuseScore General` | 细节最丰富，弦乐与管弦乐突出 |
-| 资源紧张 / 快速迭代 | `GeneralUser-GS.sf2`（~31 MB，技能默认） | 加载快、GS 布局变奏多 |
+| General, mixed styles, undecided | `FluidR3 GM` (~148 MB, MIT) | Warm piano, rich strings, balanced instruments |
+| Retro, pixel art, 8–16 bit | `TimGM6mb` (6 MB), SC-55-style SF2 | Compact vintage sound |
+| JRPG, anime, J-pop | `SGM_V2_01.sf2` (~97 MB) | Tuned for Japanese pop and game timbres |
+| Rock, action, shooter | `Arachno SoundFont - Version 1.0.sf2` (~148 MB) | Punchy dynamics from classic game MIDI sounds |
+| Epic, fantasy, full orchestra | `Timbres of Heaven` (~430 MB), `MuseScore General` | Detailed strings and orchestral textures |
+| Limited resources or fast iteration | `GeneralUser-GS.sf2` (~31 MB, default) | Fast loading, many GS variations |
 
-音色库放在 `assets/soundfonts/`，分两级目录：
+Under `assets/soundfonts/`, keep only the default `GeneralUser-GS.sf2` in `basic/`. Put additional banks like `FluidR3_GM_GS`, `TimGM6mb`, `SGM_V2_01`, and `Arachno` in `advanced/`.
 
-- `assets/soundfonts/basic/` —— 基础版，只放技能默认库 `GeneralUser-GS.sf2`（**不传参数时的默认选择**）
-- `assets/soundfonts/advanced/` —— 进阶版，放 `FluidR3_GM_GS`、`TimGM6mb`、`SGM_V2_01`、`Arachno` 等进阶库，**不会自动启用**
+Specify `--soundfont "assets/soundfonts/advanced/<filename>.sf2"`, quoting spaces, or use a bare filename such as `--soundfont TimGM6mb.sf2` to search advanced before basic. Use `MSP_SOUNDFONT` across runs. **Adding files to advanced alone never switches banks.** Select explicitly or through manifest inference. Only `.sf2` and `.sf3` are supported. Kontakt and SFZ are unsupported.
 
-用 `--soundfont "assets/soundfonts/advanced/<文件名>.sf2"` 指定；文件名含空格要加引号，也可只传裸文件名（如 `--soundfont TimGM6mb.sf2`，按进阶版→基础版顺序查找）。也可用 `MSP_SOUNDFONT` 环境变量批量切换。**注意：把文件放进 `advanced/` 不会自动切换**——默认始终用 `basic/` 下的 `GeneralUser-GS.sf2`，必须显式传参或走下面的 manifest 推断。切换范围仅限 `.sf2` / `.sf3`；Kontakt、SFZ 等专有格式不支持。
+### Optional manifest inference
 
-### 用可选的 manifest 推断音色库
-
-调用方提供配置时，可用 `--manifest` 传入，由管线推断音色库和归一化目标。未提供时无需查找配置文件。
+If the caller provides configuration, pass it via `--manifest` to infer bank and normalization. Otherwise skip configuration discovery.
 
 ```bash
 python3 scripts/pipeline.py --input level1.mid --name level1 \
   --manifest manifest.json
 ```
 
-manifest 里可写显式字段（最高优先级，供人工或上游 Agent 定稿）：
+Explicit audio settings take precedence within the manifest.
 
 ```json
-"audio": {
-  "soundfont": "TimGM6mb.sf2",
-  "normalizeTo": 0.89
+{
+  "audio": {
+    "soundfont": "TimGM6mb.sf2",
+    "normalizeTo": 0.89
+  }
 }
 ```
 
-未写 `audio` 字段时按项目标签自动推断：`artStyle` 优先于 `genre`，例如 `pixel` → `TimGM6mb`、`anime` → `SGM_V2_01`、`action`/`shooter` → `Arachno`、`rpg` → `SGM_V2_01`、`casual`/`puzzle` → `GeneralUser-GS`；命中标签即套用归一化 `0.89`。标签推断出的音色库文件必须在 `assets/soundfonts/` 的某一级目录中存在，否则回退到默认库。
+Without explicit audio settings, infer from project tags, preferring `artStyle` over `genre`. Examples include `pixel` → `TimGM6mb`, `anime` → `SGM_V2_01`, `action`/`shooter` → `Arachno`, `rpg` → `SGM_V2_01`, and `casual`/`puzzle` → `GeneralUser-GS`. Matching tags select normalization at `0.89`. If the inferred file is absent from both SoundFont directories, fall back to the default bank.
 
-**优先级（高 → 低）**：命令行 `--soundfont` / `--normalize-to` > manifest `audio` 显式字段 > manifest 标签推断 > `MSP_SOUNDFONT` 环境变量 > 技能默认库 `basic/GeneralUser-GS.sf2`。报告 `audio.engine.soundfont_source` / `normalize_source` 记录本次的值来自哪一层，便于核对。
+**Priority from highest to lowest** is CLI `--soundfont` / `--normalize-to`, explicit manifest `audio`, tag inference, `MSP_SOUNDFONT`, then `basic/GeneralUser-GS.sf2`. Verify origins in `audio.engine.soundfont_source` and `normalize_source`.
 
-### 峰值归一化
+### Peak normalization
 
-不同音色库原始峰值差异可达 7 倍（实测 SGM_V2_01 峰值 0.067、Arachno 0.468）。直接用会导致游戏里不同关卡的 BGM 忽大忽小。用 `--normalize-to` 把 WAV 峰值统一到同一水平：
+Raw peaks can vary sevenfold (measured SGM_V2_01 at 0.067 and Arachno at 0.468), causing abrupt volume changes across levels. Use `--normalize-to` for consistent WAV peaks.
 
 ```bash
-# 所有 BGM 统一归一化到 0.89（留 11% headroom 防削波）
+# Normalize BGM to 0.89, leaving 11% headroom
 python3 scripts/pipeline.py --input level1.mid --name level1 \
   --soundfont "assets/soundfonts/advanced/SGM_V2_01.sf2" \
   --normalize-to 0.89 --tail-seconds 0
 ```
 
-- 取值 `0~1`，推荐 `0.89`；默认 `0` 表示不归一化，保持原行为。
-- 报告 `audio.wav.peak_before` / `peak` 记录归一化前后峰值，`audio.engine.normalize_to` 记录目标值。
-- 归一化在 WAV 写出前完成，MP3 由该 WAV 编码，编码后峰值可能变化。峰值对齐不能保证听感响度一致，当前管线不执行 LUFS 匹配。
-- `--gain` 是合成器增益（影响整体音量与动态），`--normalize-to` 是输出峰值对齐（只缩放最终波形），两者可同时使用；对齐峰值用后者，不要靠手动调 gain。
-- 若曲子含 `--fade-out-ms`，淡出在归一化之后作用于 MP3，不影响已写出的 WAV 峰值。
-- BGM 循环用 `--tail-seconds 0`（技能默认已关），只关闭额外尾音。按 06 核对 WAV 帧数并试听回接，未经验证不宣称无缝。
+- Range 0–1. Recommended `0.89`. Default `0` disables normalization.
+- Check `audio.wav.peak_before`, `peak`, and target `audio.engine.normalize_to`.
+- Normalize before writing the WAV. MP3 encoding from it may shift peaks. Aligned peaks do not guarantee equal perceived loudness. The pipeline performs no LUFS matching.
+- `--gain` controls synthesizer volume and dynamics. `--normalize-to` scales the final waveform. Both can be used together. Use the latter to align peaks.
+- `--fade-out-ms` affects MP3 after normalization and leaves WAV peaks unchanged.
+- Use `--tail-seconds 0` (default) for loops. This only disables the extra tail. Check WAV frame counts and listen across the seam under 06 before claiming seamless playback.
 
-## 二次创作参数（速查）
+## Arrangement options
 
-| 类别 | 参数 | 说明 |
+| Category | Parameters | Effect |
 | --- | --- | --- |
-| 基础 | `--transpose +2` / `--to-key "G major"` / `--octave -1` | 移调（半音、音程名或目标调） |
-| 基础 | `--tempo 132` / `--tempo-scale 1.15` | 设定或按比例调整速度 |
-| 基础 | `--meter 3/4` | 换拍并重划小节（音高时值不变） |
-| 基础 | `--bars 1-8` | 截取小节（`5-`、`-16` 亦可） |
-| 基础 | `--instrument Violin` | 更换乐器（`--instrument-part N` 只改一个声部） |
-| 和声 | `--harmonize block\|arpeggio\|alberti\|waltz\|bass` | 配和弦标记 + 伴奏声部 |
-| 和声 | `--chord-per-bar 2` / `--accompaniment-instrument "Acoustic Guitar"` | 和弦密度与伴奏乐器 |
-| 变奏 | `--vary ornament\|rhythm\|motif\|octave`（可重复） | 邻音装饰 / 节奏加密 / 主题变形 / 八度叠奏 |
-| 变奏 | `--vary-density 0.4` / `--seed 42` | 密度与随机种子（同种子结果可复现） |
-| 变奏 | `--motif-bars 2` / `--motif-transforms sequence,inversion,retrograde` | 动机长度与变形序列 |
-| 结构 | `--intro N` / `--outro N` | 前奏 / 尾奏小节数 |
-| 结构 | `--form AABA --section-bars 4` / `--sections "1-8,9-16"` | 段落重排与重复 |
-| 结构 | `--append b.abc c.abc --suite-title "Set"` | 拼接成组曲 |
+| Basic | `--transpose +2` / `--to-key "G major"` / `--octave -1` | Transpose by semitones, interval, key, or octave |
+| Basic | `--tempo 132` / `--tempo-scale 1.15` | Set or scale tempo |
+| Basic | `--meter 3/4` | Rebar without changing pitch or duration |
+| Basic | `--bars 1-8` | Extract bars, also `5-` or `-16` |
+| Basic | `--instrument Violin` | Change instrument, optionally for one part with `--instrument-part N` |
+| Harmony | `--harmonize block\|arpeggio\|alberti\|waltz\|bass` | Add chord symbols and accompaniment |
+| Harmony | `--chord-per-bar 2` / `--accompaniment-instrument "Acoustic Guitar"` | Chord density and instrument |
+| Variation | `--vary ornament\|rhythm\|motif\|octave` (repeatable) | Neighbor notes, subdivision, motif transformations, octave doubling |
+| Variation | `--vary-density 0.4` / `--seed 42` | Density and reproducible seed |
+| Variation | `--motif-bars 2` / `--motif-transforms sequence,inversion,retrograde` | Motif length and transformation sequence |
+| Structure | `--intro N` / `--outro N` | Intro and ending length in bars |
+| Structure | `--form AABA --section-bars 4` / `--sections "1-8,9-16"` | Reorder and repeat sections |
+| Structure | `--append b.abc c.abc --suite-title "Set"` | Assemble a suite |
 
-操作按固定顺序应用：`append → sections → meter → transpose → tempo → instrument → vary → harmonize → intro → outro`。顺序影响结果（例如先截取再移调，和先移调再截取得到的日志不同）。完整语义、限制与例子见 `references/compose-ops.md`。
+The fixed order is `append → sections → meter → transpose → tempo → instrument → vary → harmonize → intro → outro`. Order matters. Extracting before transposing, for instance, changes the log. See [arrangement options](references/compose-ops.md) for semantics, limits, and examples.
 
-## 产物（交付目录只保留 6 类文件）
+## Six deliverable types
 
-每首曲目输出到独立的 `<name>/` 子目录。可用 `--out-dir` 指定输出根目录，相对路径以运行命令时的工作目录为准。未指定时以脚本实际返回的路径为准。成品的选用与接入由调用方处理。
+Each piece goes in its own `<name>/` directory. Set the root with `--out-dir`, resolving relative paths from the command's working directory. Otherwise use the returned path. The caller selects and integrates deliverables.
 
-管线结束前会做一次「规整」：
-把修复后的乐谱定名为 `<name>.musicxml`、报告定名为 `Report.md`，**清理全部中间产物**。
-单页谱面时目录里恰好是下面 6 个文件：
+Finalization renames the repaired score and report and **removes all intermediates**. A single-page score leaves exactly six files.
 
-| 文件 | 内容 |
+| File | Contents |
 | --- | --- |
-| `<name>.musicxml` | 最终乐谱（scoreproof 修复后；音频与谱面的共同来源） |
-| `<name>.svg` | 五线谱（Verovio 雕刻；多页时每页一个 SVG，见下方说明） |
-| `<name>.wav` | tinysoundfont 渲染的音频（16-bit 立体声，默认无额外尾音，便于 BGM 无缝循环） |
-| `<name>.mid` | MIDI（由最终乐谱经 scoreproof 校验转换） |
-| `<name>.mp3` | lameenc 编码的 MP3（默认 192k；`--mp3-encoder ffmpeg` 可改走 pydub + ffmpeg） |
-| `Report.md` | 完整报告：来源、创作记录、修复项、置信度、音频参数、产物清单 |
+| `<name>.musicxml` | Final score after scoreproof repair, shared by audio and notation |
+| `<name>.svg` | Sheet music engraved by Verovio, one SVG per page |
+| `<name>.wav` | tinysoundfont 16-bit stereo audio without an extra tail by default |
+| `<name>.mid` | MIDI converted from the validated final score by scoreproof |
+| `<name>.mp3` | lameenc MP3 at 192k by default. Select pydub + ffmpeg with `--mp3-encoder ffmpeg`. |
+| `Report.md` | Sources, arrangement, repairs, confidence, audio settings, and deliverables |
 
-**多页谱面是唯一例外**：SVG 按页拆成多个文件（`<name>.svg`、`<name>-2.svg` …），其余 5 类各 1 个，
-报告「产物清单」会逐页列出。这是谱面完整性的要求，不视为多余产物。
+**Multipage scores** require `<name>.svg`, `<name>-2.svg`, and so on. Each other type has one file. The report lists every page. Keep all pages for complete notation.
 
-**被清理的中间产物**：`<name>.source.abc/.musicxml`（原始谱）、`<name>.arranged.musicxml`（编曲谱）、
-`<name>.repaired.musicxml`（修复谱，已定名为 `<name>.musicxml`）、`<name>.repair.json` / `.audio.json` /
-`.report.json` / `.repair.md` / `.compose.json`（各步报告）、`--png` 生成的 PNG 预览。
-需要排查问题时加 `--keep-intermediates` 保留它们（此时仍会额外生成 `<name>.musicxml` 与 `Report.md`）。
+Cleanup removes `<name>.source.abc/.musicxml`, `<name>.arranged.musicxml`, the intermediate `<name>.repaired.musicxml`, per-step `<name>.repair.json`, `.audio.json`, `.report.json`, `.repair.md`, `.compose.json`, and `--png` previews. Use `--keep-intermediates` for diagnostics. Final MusicXML and Report.md are still produced.
 
-**报告中的路径相对报告文件所在目录。** 同目录产物只写文件名。移动交付目录后，原始输入谱和音色库的相对路径可能失效。
-终端摘要与 `--json` 仍打印绝对路径，便于直接打开。
+Report paths are relative to the report directory. Sibling files use filenames alone. Moving the directory can break links to external inputs and SoundFonts. Terminal summaries and `--json` use absolute paths.
 
-## 交付前必须确认
+## Before delivery
 
-1. **6 类交付文件齐全**：`pipeline.py` 结束时会自检（清理中间产物后逐个校验存在且非空），缺文件会直接报错；不要在它报错后仍然声称完成。单页谱面时目录里恰好 6 个文件；多页谱面时 SVG 会多出几页，见「产物」章节。
-2. **SVG 是真谱面**：`Report.md` 的「五线谱（SVG）」章节必须显示"谱面内容校验：通过"。想亲眼确认就加 `--png --keep-intermediates` 导出 PNG 预览并打开查看（这两个参数会临时打破"只留 6 个文件"的规范，检查完删掉 PNG 即可）。
-3. **报告里的置信度与复检**：关注 `Report.md`（或 `--json` 输出）里的 `repair.confidence`（`exact`/`high`/`medium`/`low`）、`note_recall`，
-   以及 `repair.summary.issues`（修复前）与 `issues_after`（修复后复检）。置信度低于 `high`、
-   或复检后仍有问题时，要在回复里说明。
-4. **音频时长可能长于谱面时值**：MIDI 导出会**展开反复记号**，所以带 `|:` `:|` 的曲子音频会按反复次数变长，
-   这是正确行为，不要当成错误。
-5. **速度**：检索得到的谱会按曲式补一个惯用速度（`Q:`）；本地谱若没标速度，音频按 120 BPM 渲染，
-   报告会提示，可用 `--tempo` 覆盖。
-6. **和声编配**。使用 `--harmonize` 时说明和弦由启发式规则选取，试听中核对和声与旋律是否协调。
-7. **来源与权利**：thesession.org 与 music21 曲库的曲目版权各自独立，公开发布前提醒用户确认权利状况。
-8. **音频引擎**：`Report.md` 的「音频」章节（或 `--json` 的 `audio.engine`）记录实际使用的 WAV 引擎（tinysoundfont）、MP3 编码器（lameenc 或 pydub+ffmpeg）与音色库路径；若 MP3 回退到了 ffmpeg，要在回复里说明。
-9. **报告路径**。核对 `Report.md` 中六类产物的相对路径，确认能从报告所在目录打开文件。
-10. **音乐自评**。制作音乐时按 08 核对每首成品的试听范围、分数、依据和结论。缺失的证据须明示。技术检查通过不能代替音乐试听。
+1. **Completeness.** `pipeline.py` checks each file exists and is nonempty after cleanup. Never claim completion after failure. Check the six files and any extra SVG pages.
+2. **Real notation.** Require `Score content validation: Passed` under Sheet music (SVG) in `Report.md`. For a visual check use `--png --keep-intermediates`, open the previews, then remove diagnostic files before delivery.
+3. **Confidence and revalidation.** Check `repair.confidence` (`exact`, `high`, `medium`, `low`), `note_recall`, `repair.summary.issues`, and `issues_after` in the report or JSON. Disclose confidence below `high` or outstanding issues.
+4. **Duration.** MIDI export expands repeats. Audio can legitimately be longer than written notation with `|:` and `:|`.
+5. **Tempo.** Retrieved scores get a typical `Q:` by form. Local scores with no tempo render at 120 BPM with a report note. Override with `--tempo`.
+6. **Harmony.** When using `--harmonize`, disclose heuristic chord selection and listen for compatibility with the melody.
+7. **Rights.** Rights vary by piece in thesession.org and music21. Remind users to verify them before publication.
+8. **Engine.** The Audio section or `audio.engine` lists the actual WAV engine (tinysoundfont), MP3 encoder (lameenc or pydub+ffmpeg), and SoundFont path. Disclose any ffmpeg fallback.
+9. **Paths.** Open all six deliverable types relative to `Report.md`.
+10. **Music review.** Under 08 check listening coverage, scores, evidence, and verdict for each track. State evidence gaps. Technical checks cannot replace listening.
 
-## 已知限制与排错
+## Known limits and troubleshooting
 
-- **音色库再分发条款未确认**：GeneralUser GS 仓库里没有 LICENSE 文件，所以技能不随仓库分发该文件，而是由 `setup_env.py` 按需下载到 `assets/soundfonts/basic/`。要把音色库一起打包给别人时，先自行确认授权。
-- **MP3 编码有回退链**：默认 `lameenc`（纯库、无子进程）；它不可用时自动改用 `pydub` + ffmpeg，ffmpeg 优先取 `imageio-ffmpeg` 自带二进制，其次才是系统 PATH。任何一条路径都要求产出非空文件，否则直接报错，不会静默失败。
-- **系统 ffmpeg 可能损坏**：本机就出现过 `libx265.215.dylib` 缺失导致 ffmpeg 崩溃。脚本会实际执行 `-version` 探测；因为默认走 lameenc，这条路径平时用不到。
-- **尾音**：默认不渲染额外尾音（`--tail-seconds 0`），实际 WAV 长度仍受 MIDI 事件和渲染块影响。需要释音自然衰减时显式加 `--tail-seconds 1~2`，此时 WAV 会比乐谱时值略长。
-- **扁平声部导出 MusicXML 会让长度翻倍**：所有合成声部（伴奏等）在导出前统一 `makeMeasures`；重建声部时保持原有结构风格，避免“小节 + 扁平元素”混合。
-- **thesession 的 ABC 只有正文**：拍号由曲式推断、调性字段（`Edorian`、`Dmajor`）需要转成 ABC 的 `K:` 写法，
-  速度按曲式补 `Q:`（如 jig 用 `Q:3/8=116`），规则见 `references/thesession-api.md`。推断不出时会在报告里给出警告。
-- **修复后会再校验一次**：报告里同时给出修复前后的校验问题数；复检仍有问题时不要声称“已修好”。
-- **music21 曲库首次检索较慢**：要建立索引，第一次可能要几十秒。
-- **music21 曲库条目不能一律 `corpus.parse(path)`**：部分条目要用检索结果自带的 `parse()`，脚本已按此处理。
+- **SoundFont redistribution.** Redistribution terms for GeneralUser GS have not been confirmed. The upstream repository lacks a LICENSE file according to the skill notes. Setup can download the bank to `assets/soundfonts/basic/` as needed. Check authorization before bundling it for others.
+- **MP3 fallback.** Default `lameenc` runs in process. If unavailable, use `pydub` with ffmpeg from `imageio-ffmpeg`, then PATH. Every path requires nonempty output or raises an error.
+- **Broken system ffmpeg.** A missing `libx265.215.dylib` previously caused a local crash. The script probes with `-version`. Default lameenc normally avoids this path.
+- **Tail.** With `--tail-seconds 0`, WAV length still depends on MIDI events and rendering blocks. Set 1–2 extra seconds for natural decay and expect a slightly longer file.
+- **Flat parts.** MusicXML round trips can double their duration. Run `makeMeasures` on synthesized parts before export. Preserve structure when rebuilding and avoid mixing measures with flat elements.
+- **ABC body only.** Infer meter from tune type, convert keys such as `Edorian` and `Dmajor` to ABC `K:`, and add `Q:` by form (e.g. `Q:3/8=116` for jigs). See [The Session rules](references/thesession-api.md). Failed inference produces a warning.
+- **Revalidation.** Reports include issue counts before and after repair. Do not claim a complete fix if issues remain.
+- **Indexing.** Initial music21 corpus search can take tens of seconds to build an index.
+- **Parsing.** Some entries require the result's own `parse()` instead of `corpus.parse(path)`. The script handles this.
 
-排错细节见 `references/troubleshooting.md`；scoreproof 的接口与报告字段见 `references/scoreproof.md`。
+See [troubleshooting](references/troubleshooting.md) and the [scoreproof API and report fields](references/scoreproof.md).
 
-## 目录
+## Directory layout
 
-```
+```text
 audio-make/
 ├── SKILL.md
 ├── requirements.txt
 ├── scripts/
-│   ├── .venv/             # 本地虚拟环境，由 setup_env.py 创建，Git 忽略
-│   ├── msp_common.py      # 运行时自举、scoreproof 调用、音色库/编码器解析
-│   ├── setup_env.py       # 一次性环境准备（建 venv + 装依赖 + 下载音色库）
-│   ├── env_check.py       # 依赖自检
-│   ├── fetch_score.py     # 检索与取谱
-│   ├── study_score.py     # 只读查看小节、对照单旋律
-│   ├── compose.py         # 二次创作
-│   ├── repair_render.py   # scoreproof 修复 + 报告 + SVG
-│   ├── render_audio.py    # MIDI → WAV（tinysoundfont）→ MP3（lameenc）
-│   └── pipeline.py        # 一键编排（主入口）
+│   ├── .venv/             # Local environment created by setup_env.py, ignored by Git
+│   ├── msp_common.py      # Runtime, scoreproof, SoundFont and encoder selection
+│   ├── setup_env.py       # Environment setup, dependencies and bank download
+│   ├── env_check.py       # Dependency checks
+│   ├── fetch_score.py     # Score search and retrieval
+│   ├── study_score.py     # Read-only bar inspection and melody comparison
+│   ├── compose.py         # Arrangement
+│   ├── repair_render.py   # scoreproof repair, report and SVG
+│   ├── render_audio.py    # MIDI → WAV (tinysoundfont) → MP3 (lameenc)
+│   └── pipeline.py        # Main entry point
 ├── assets/
 │   └── soundfonts/
 │       ├── basic/
-│       │   └── GeneralUser-GS.sf2 # 技能默认库，setup_env.py 按需下载，不随仓库分发
-│       └── advanced/              # 进阶库：FluidR3_GM_GS / TimGM6mb / SGM_V2_01 / Arachno，按需指定
+│       │   └── GeneralUser-GS.sf2 # Default bank, downloaded as needed
+│       └── advanced/              # Optional FluidR3_GM_GS, TimGM6mb, SGM_V2_01, Arachno
 ├── references/
-│   ├── game-music/        # 8 份按需读取的中文指南与 ATTRIBUTION.md
-│   ├── compose-ops.md     # 二次创作参数完整说明
-│   ├── scoreproof.md      # scoreproof 接口与报告字段
-│   ├── thesession-api.md  # API 结构与 ABC 头合成规则
-│   └── troubleshooting.md # 环境与常见故障
+│   ├── game-music/        # Eight guides and ATTRIBUTION.md
+│   ├── compose-ops.md     # Arrangement parameters
+│   ├── scoreproof.md      # API and report fields
+│   ├── thesession-api.md  # API and ABC header construction
+│   └── troubleshooting.md # Environment and common issues
 └── examples/
-    └── drowsy-maggie.abc  # 可直接用于自测的示例
+    └── drowsy-maggie.abc  # Example for local checks
 ```

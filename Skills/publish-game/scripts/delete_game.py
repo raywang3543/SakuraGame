@@ -23,20 +23,20 @@ class DeleteConflict(Exception):
 
 def game_directory(root, slug):
     if root.resolve() != root:
-        raise DeleteConflict('游戏目录的上级路径已被替换，请检查后重试。')
+        raise DeleteConflict('The parent path of the game directory changed. Check it and retry.')
     candidate = root / slug
     if candidate.is_symlink():
-        raise DeleteConflict('游戏目录是符号链接，请检查后重试。')
+        raise DeleteConflict('The game directory is a symlink. Check it and retry.')
     if not candidate.exists():
         return None
     if not candidate.is_dir() or not any(entry.name == slug for entry in root.iterdir()):
-        raise DeleteConflict('游戏目录与发布名称不匹配，请检查后重试。')
+        raise DeleteConflict('The game directory does not match the release name. Check it and retry.')
     return candidate
 
 
 def delete_game(workspace, slug, game_id, index_page):
     if not slug or slug.startswith('.') or any(char in slug for char in ('/', '\\', '\0')):
-        raise GameMissing('找不到该游戏。')
+        raise GameMissing('Game not found.')
 
     apps = workspace / 'GameHub/apps'
     product = workspace / 'Products'
@@ -46,25 +46,25 @@ def delete_game(workspace, slug, game_id, index_page):
     with publication_lock(workspace):
         app = game_directory(apps, slug)
         if app is None:
-            raise GameMissing('该游戏已移除，请刷新页面。')
+            raise GameMissing('This game was removed. Refresh the page.')
         entry = app / index_page
         if entry.is_symlink() or not entry.is_file():
-            raise GameMissing('该游戏已移除，请刷新页面。')
+            raise GameMissing('This game was removed. Refresh the page.')
 
         marker = app / MARKER
         if marker.is_symlink():
-            raise DeleteConflict('发布记录是符号链接，请检查后重试。')
+            raise DeleteConflict('The release record is a symlink. Check it and retry.')
         current_id = read_metadata(marker).get('gameId', '') if marker.exists() else ''
         if not isinstance(current_id, str) or not re.fullmatch(r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}', current_id, re.I):
             current_id = ''
         if current_id != game_id:
-            raise DeleteConflict('该游戏的发布记录已更新，请刷新页面再试。')
+            raise DeleteConflict('The release record changed. Refresh the page and retry.')
 
         archive = game_directory(product, slug)
         index = read_product_index(index_path)
         registered = index.get(game_id) if game_id else None
         if registered is not None and registered != slug:
-            raise DeleteConflict('该游戏的索引记录与目录不一致，请检查后重试。')
+            raise DeleteConflict('The index entry does not match the game directory. Check both and retry.')
         remaining = {key: value for key, value in index.items() if value != slug}
 
         with ExitStack() as rollback:
@@ -86,7 +86,7 @@ def delete_game(workspace, slug, game_id, index_page):
         try:
             shutil.rmtree(holding)
         except OSError as error:
-            print(f'无法清理已移出的游戏文件：{error}', file=sys.stderr)
+            print(f'Could not clean up the removed game files: {error}', file=sys.stderr)
             cleanup_pending = True
     return {'cleanupPending': cleanup_pending}
 
@@ -106,10 +106,10 @@ def main():
         result = {'status': 409, 'error': str(error)}
     except RuntimeError as error:
         print(error, file=sys.stderr)
-        result = {'status': 409, 'error': '游戏库正在发布或归档，请稍后重试。'}
+        result = {'status': 409, 'error': 'The library is publishing or archiving a game. Try again later.'}
     except (OSError, ValueError) as error:
         print(error, file=sys.stderr)
-        result = {'status': 500, 'error': '删除未完成，请检查游戏目录和索引后重试。'}
+        result = {'status': 500, 'error': 'Deletion incomplete. Check the game directory and index, then retry.'}
     print(json.dumps(result, ensure_ascii=False))
 
 

@@ -1,47 +1,47 @@
-# 音乐制作试听与评分
+# Listen to and score music
 
-原创、配伴奏、改编、重新编曲和音乐优化均须逐曲试听、打分并记录依据。整套 OST 逐曲给出结论，不跨曲平均。**评分描述当前版本的制作质量，不触发自动返工，也不以达标作为交付文件的前提。** 仅评审时保留原作，直接在回复里给出听评。只做谱面分析时可指出写作问题，不给听感分。
+Listen, score and document each original, accompaniment, adaptation, rearrangement or improvement. Give separate OST verdicts without averaging tracks. **Scores describe current production quality. They trigger no automatic rework and impose no delivery threshold.** For review alone preserve originals and reply directly. For notation analysis discuss writing without listening scores.
 
-## 试听当前版本
+## Listen to the current version
 
-1. 写明用途、预期听感、时长、播放方式和需保留的材料。区分明确要求与创作假设。原创候选依照 [07 乐谱研究](07-score-study.md) 试听比较，正式评分针对成品。
-2. 每首成品做一轮自评。制作者须用能实际听到音频的工具，完整试听拟采用的版本一次。未指定格式时听 WAV，明确使用 MP3 时直接听 MP3。可分段连续听完，记录文件名和覆盖范围。一次听完后统一评分，不逐项重播，也无需重复听另一种编码。
-3. 循环曲按 [06 循环与动态音乐](06-adaptive-music.md) 补听一次首尾接缝。已制作转场音频时，补听关键过渡片段。只评曲目本身能听到的表现。音乐与画面、操作、音效的实际搭配及长时间游玩的听感留给游戏内测试。本步骤不启动游戏、不另做混音测试。
-4. 谱面、MIDI、波形、峰值、播放进度及 scoreproof 检查只能辅助定位。无法听到音频、试听不完整或缺少必要片段时，记录原因和缺失范围。不得用技术结果估分、沿用旧版分数或声称已听完。
+1. Document purpose, intended sound, duration, playback and retained material. Separate requirements from assumptions. Compare original candidates per [07 Score study](07-score-study.md) and formally score finished work.
+2. Perform one self-review per finished track. Use a tool that delivers audible output and listen through the chosen version once. Default to WAV or listen directly to MP3 when specified. Consecutive segments are fine. Record filename and coverage. Score afterward without replaying per dimension or repeating another encoding.
+3. For loops listen across the seam once per [06 Adaptive music](06-adaptive-music.md). Hear key produced transitions too. Judge only audible musical qualities. Leave gameplay, visual and effect interaction and long sessions for in-game tests. Skip game launch and separate mix tests here.
+4. Scores, MIDI, waveforms, peaks, progress and scoreproof help locate issues only. Report causes and gaps for missing or partial playback. Never infer scores from technical results, reuse old ratings or claim unheard coverage.
 
-## 单曲评分
+## Score each track
 
-按下表逐项记录，每个适用维度按 0–100 分给分，每项用一行写明时间点和听感依据。按作品目标评判极简、蓄势、纯打击乐和环境音乐。
+Score applicable dimensions from 0 to 100 with a line of timestamped listening evidence each. Judge minimalism, buildup, percussion and ambience against intent.
 
-| 维度 | 试听与判断依据 |
+| Dimension | Listening criteria |
 | --- | --- |
-| 用途与情绪 | 隐去标题后，开头与关键段落能否传达目标动作、节奏和情绪变化？ |
-| 主题辨识 | 前 10–20 秒能否听出可辨认的节奏、轮廓或音色标记？短曲听完整句，氛围曲听纹理变化。 |
-| 曲式与发展 | 重复、回答、对比、高潮和收束是否自然？短句的起落和终止是否明确？ |
-| 低音、和声与织体 | 低音走向、内声连接及和声张力是否清楚？有无声部拥挤或机械堆叠？ |
-| 配器与音源 | 实际音色、音区、力度、奏法和层次是否合适？有无生硬起音、刺耳、失真或意外截尾？ |
-| 循环衔接 | 节拍、余响和响度能否自然回接？有无重复重击、空拍或截尾？仅循环曲适用。 |
-| 音效与对白空间 | 有避让需求时，关键时刻是否留出音区、力度和节奏空间？标出可能争抢注意力的声部。 |
-| 状态切换 | 已制作的关键过渡中，入口、出口与叠加是否自然？仅提供切换设计建议时不计此项。 |
+| Purpose and mood | With title hidden, do opening and key passages convey action, pacing and emotional changes? |
+| Theme identity | Is rhythm, contour or timbre identifiable within 10–20 seconds? Hear complete short phrases or ambient texture changes. |
+| Form and development | Are repetition, response, contrast, climax and closure natural? Are short arcs and cadences clear? |
+| Bass, harmony and texture | Are bass direction, voice leading and tension clear? Are parts crowded or mechanically stacked? |
+| Orchestration and sound | Do timbre, register, dynamics, articulation and balance fit? Any stiff attacks, harshness, distortion or clipped tails? |
+| Loop seam | Do pulse, decay and volume connect naturally without double hits, gaps or truncation? Loops only. |
+| Effects and dialogue space | Where needed, is there register, dynamic and rhythmic space at key moments? Identify competing parts. |
+| State transitions | Are actual entries, exits and overlaps natural? Exclude unimplemented suggestions. |
 
-- **95–100 分**。目标在关键片段中稳定实现，细节自然，层次清晰协调。
-- **90 至不足 95 分**。目标基本实现，仔细对照能听出局部生硬或轻微失衡。
-- **80 至不足 90 分**。正常试听就能听到反复出现的问题，影响辨识、发展或连贯性。
-- **低于 80 分**。关键内容明显缺失、偏离目标或严重影响聆听。完全缺失或无法发挥预期作用时给 0 分。
+- **95–100**. Key sections consistently meet goals with natural detail and balanced layers.
+- **90 to under 95**. Mostly successful with localized stiffness or slight imbalance under scrutiny.
+- **80 to under 90**. Recurring audible issues affect identity, development or continuity during normal listening.
+- **Below 80**. Significant omissions, deviation or listening problems. Score zero for absent or entirely ineffective material.
 
-## 判定与交付
+## Verdict and delivery
 
-- 各适用维度等权，单曲总分为各适用分数之和除以适用项数。按未舍入值判定。**总分 ≥95，且每个适用维度 ≥90，才记「达标」**。任一条件不满足记「未达标」。
-- 仅当曲目设计明确不涉及某项时，记「不适用」并说明依据，不计入平均分。缺少必要试听证据的项记「未验证」，不打分。必听内容不全时不计算总分，结论记「未验证」。已有单项明确低于 90 分时仍记「未达标」，同时列出未验证项。
-- 未达标时列出具体片段、影响和改进建议。未验证时列出还需听的内容。两种情况均如实交付已有产物和结论，不能宣称达标。不得因评分自行改谱、重渲染或反复尝试提分。用户要求修改并产生新版后，对新版重新试听和评分。
+- Weight applicable dimensions equally and divide their sum by their count. Judge unrounded values. **Meets standard requires overall ≥95 and every applicable score ≥90.** Otherwise mark Below standard.
+- Exclude only demonstrably irrelevant dimensions as Not applicable with reasons. Mark missing listening evidence Unverified and leave unscored. Incomplete required listening prevents a total and means Unverified. Any known score below 90 still means Below standard. List outstanding gaps too.
+- Identify passages, effects and suggestions for failures. List remaining listening for unverified items. Deliver available results honestly in either case. Never revise, render or retry autonomously to raise scores. For requested revisions listen and score the new version afresh.
 
-## 报告写法
+## Write the report
 
-管线成功后，由 Agent 在本曲现有的 `Report.md` 中补写「音乐设计与试听评分」，保留技术报告和产物清单。重新运行管线会重写报告，按当前版本重新填写。仅评审时沿用以下结构，不另建文件。
+After successful processing append Music design and listening scores to the track's existing `Report.md`, retaining technical results and inventory. Reruns overwrite reports. Refill for the current version. For review only use this structure without new files.
 
-1. **曲目与目标**。用途、关键假设、主题与段落、速度及拍单位、调式、配器和实际音色库。原创按 07 记录参考来源、小节证据、采用的写法、候选试听取舍及最终谱对照。改编注明保留和改写的材料。
-2. **试听记录**。文件名、版本、试听方式和覆盖时间。循环曲加上区间、目标与实测时长、帧差和接缝听感。动态音乐注明实际听到的过渡。
-3. **评分明细**。按上表逐项列出「维度｜分数或状态｜文件与时间段｜听感及理由」。列明适用项数、总分算式或无法计算的原因、最低适用分和结论。
-4. **主要发现**。简记最重要的问题、建议和证据缺口。交付回复逐曲摘要分数、结论和主要问题，附报告位置，不重复展开评分表。
+1. **Track and goals**. Purpose, assumptions, theme, sections, tempo and unit, mode, orchestration and actual SoundFont. For originals record sources, bars, techniques, candidate listening decisions and final comparison per 07. Identify retained and changed material in adaptations.
+2. **Listening record**. Filename, version, playback method and coverage. For loops include range, target and actual length, frame difference and seam impression. Identify actual adaptive transitions heard.
+3. **Scores**. List dimension, score or status, file and time, impression and reason. Include applicable count, total calculation or reason unavailable, lowest applicable score and verdict.
+4. **Findings**. Summarize issues, suggestions and evidence gaps. Reply with each track's score, verdict, main issues and report location without repeating tables.
 
-只引用保留的成品文件，使用相对路径。不要增加单曲交付类别或链接已清理的临时文件。
+Cite retained files only with relative paths. Keep existing delivery categories and exclude temporary links.

@@ -1,17 +1,17 @@
-# 游戏音乐知识来源
+# Game music sources
 
-本目录八篇中文指南根据 [Sora 的 Codex Game Music Skill](https://github.com/sora16bit/codex-game-music-skill/tree/f4e58aff8ced7fca49b644288a08364fa5f3d5fc/skills/compose-game-music) 的 SKILL.md 和 references 改写，补充了 audio-make 的写谱、试听、报告及项目工作流。未引入其 MIDI 脚本或示例曲。
+These eight guides adapt SKILL.md and references from [Sora's Codex Game Music Skill](https://github.com/sora16bit/codex-game-music-skill/tree/f4e58aff8ced7fca49b644288a08364fa5f3d5fc/skills/compose-game-music) with audio-make notation, listening, report and project workflows. The adaptation excludes its MIDI scripts and examples.
 
-| 指南 | 主要来源（省略 .md） |
+| Guide | Main sources (.md omitted) |
 |---|---|
-| 01 | composition-design-gates、output-contracts |
-| 02 | composition-theory-core、game-score-study-patterns |
-| 03 | scene-recipes、scene-recognition-and-failures |
+| 01 | composition-design-gates, output-contracts |
+| 02 | composition-theory-core, game-score-study-patterns |
+| 03 | scene-recipes, scene-recognition-and-failures |
 | 04 | battle-music-design |
-| 05 | instrumentation-and-texture、musical-surface |
-| 06 | industry-concepts、deliverable-formats |
-| 07 | score-study-workflow、game-score-study-patterns |
-| 08 | review-checklist、scene-recognition-and-failures |
+| 05 | instrumentation-and-texture, musical-surface |
+| 06 | industry-concepts, deliverable-formats |
+| 07 | score-study-workflow, game-score-study-patterns |
+| 08 | review-checklist, scene-recognition-and-failures |
 
 MIT License
 

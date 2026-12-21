@@ -1,68 +1,68 @@
 ---
 name: svg-make
-description: 规划插画风格与构图，创建、编辑、修复或优化可编辑 SVG 插画和图标，或把位图、Logo、线稿忠实转换为 SVG。适用于只需美术方向或 scene.json 的规划、参考图创作、图片矢量化、SVG 渲染核验和视觉修正。调用时自动检查 scripts/.venv，缺失时创建虚拟环境并安装依赖。
+description: Plan illustration style and composition, create or refine editable SVG illustrations and icons, or faithfully convert bitmaps, logos, and line art. Use for art direction, scene.json planning, reference-based creation, vectorization, render checks, and visual fixes. Check scripts/.venv automatically on invocation and create it and install missing dependencies as needed.
 ---
 
-# SVG 插画制作
+# Create SVG illustrations
 
-## 调用时初始化环境
+## Initialize the environment on invocation
 
-每次调用先将 `SKILL_DIR` 设为本文件所在目录的绝对路径，执行以下命令。脚本使用 Python 3.10+ 在技能的 `scripts/.venv` 中自动创建或复用虚拟环境，缺少 CairoSVG 或 Pillow 时自动安装。无需手动激活环境。
+Each time, set `SKILL_DIR` to the absolute directory containing this file and run the command below. The script uses Python 3.10+ to create or reuse `scripts/.venv` under the skill directory. It installs CairoSVG and Pillow if missing. No manual activation is needed.
 
 ```bash
 PYTHON="$(sh "$SKILL_DIR/scripts/ensure_env.sh")" || exit 1
 ```
 
-Windows PowerShell 使用同目录的批处理入口。后续用 `& $PYTHON` 调用解释器。
+On Windows PowerShell, use the batch entry point in the same directory. Invoke the interpreter with `& $PYTHON` afterward.
 
 ```powershell
 $PYTHON = & "$SKILL_DIR\scripts\ensure_env.bat"
-if ($LASTEXITCODE -ne 0) { throw "SVG 环境初始化失败" }
+if ($LASTEXITCODE -ne 0) { throw "SVG environment initialization failed" }
 ```
 
-后续命令使用返回的解释器路径。切换终端会话后重新执行初始化命令。若初始化失败，说明原因，继续不依赖脚本的工作。原生 Cairo 库等系统依赖见[工具说明](references/tooling.md)。
+Use the returned interpreter path for subsequent commands. Repeat initialization after switching terminal sessions. If it fails, explain why and continue work independent of the scripts. See [tooling](references/tooling.md) for system dependencies such as native Cairo.
 
-## 按交付目标选择流程
+## Choose a workflow by deliverable
 
-为 SakuraGame 制作游戏资源时，SVG 源稿、场景映射、脚本及预览统一放在 `Tools/Agent/svg-make/<资产名>/`。按[资源目录约定](../implement-game/references/assets.md#资源目录约定)只把确认用于游戏的最终导出结果复制到 `project/arts/`。
+For SakuraGame assets, keep SVG sources, scene mappings, scripts, and previews in `Tools/Agent/svg-make/<asset-name>/`. Follow the [asset directory conventions](../implement-game/references/assets.md#asset-directories). Copy only final exports approved for game use to `project/arts/`.
 
-| 用户目标 | 从哪里开始 | 停止条件 |
+| User goal | Starting point | When to stop |
 | --- | --- | --- |
-| 探索风格、规划构图或拆分部件 | 见下方「规划」 | 只要选项就给出选项。需要方案时交付方向或已校验的计划，不继续出图 |
-| 从文字创作，或借鉴参考图 | 查看参考图，复用已确认的计划，缺少计划时先规划 | 完成绘制和复核 |
-| 把原图转成 SVG、描摹或矢量化 | 先读[原图转换](references/conversion.md)，打开原图，以原图确定方向 | 复核时与原图对照，说明保真限制 |
-| 修改、修复或精简已有 SVG | 先读源码，尽可能校验并渲染基线，定位受影响的 ID | 只修改目标部分，复核未改部分 |
+| Explore style, plan composition, or break down parts | See Planning below | For options alone, give options. For a proposal, deliver the direction or validated plan and stop before drawing. |
+| Create from text or take inspiration from an image | Inspect references and reuse an approved plan, or plan first if missing | Finish drawing and review. |
+| Convert, trace, or vectorize an image | Read [source conversion](references/conversion.md), open the source, and let it guide the work | Compare with the source and disclose fidelity limits. |
+| Edit, repair, or simplify an SVG | Read the source, validate and render a baseline where possible, and identify affected IDs | Change only targeted parts and verify the rest. |
 
-区分参考图是风格灵感还是需要还原的目标。若这会改变交付结果且无法从上下文判断，再询问用户。输入已经是 SVG 时直接处理源码。保留原文件和已确认版本，候选 SVG、场景与预览另存。用户只要求检查时报告发现即可。
+Determine whether a reference is stylistic inspiration or a fidelity target. Ask only when context cannot resolve a difference that affects delivery. Edit SVG input directly at source level. Preserve originals and approved versions. Save candidate SVGs, scenes, and previews separately. For inspection-only requests, report findings.
 
-## 规划
+## Planning
 
-明确主体、用途、展示尺寸、比例、背景、必留文字与品牌特征。需要探索风格或评估可行性时读[美术方向](references/art-direction.md)，分别考虑情绪、表现手法和材质。沿用既有图标体系和目标渲染器，说明影响结果的假设。内置工具支持渐变和透明度，不支持模糊等滤镜，重要效果需要近似时先说明取舍。
+Establish the subject, purpose, display size, proportions, background, required text, and brand features. For style exploration or feasibility, read [art direction](references/art-direction.md) and consider mood, technique, and material separately. Follow the existing icon system and target renderer. State assumptions affecting the result. Built-in tools support gradients and opacity but lack filters such as blur. Explain tradeoffs before approximating important effects.
 
-新构图或需要交接时按[场景规范](references/scene-model.md)编写简短的 `scene.json`。新场景用 v2 的 `phase: "plan"`，记录意图、画布、`art_direction.description`、稳定的部件 ID 和角色。用文字描述遮挡与连接关系，暂不填写 `tag`、`parent` 或路径坐标。用下方命令校验计划。简单转换和局部修改可省略场景文件，已有 v1 映射可直接沿用。
+For a new composition or handoff, write a concise `scene.json` following the [scene model](references/scene-model.md). Start new v2 scenes with `phase: "plan"`. Record intent, canvas, `art_direction.description`, stable part IDs, and roles. Describe overlaps and connections in words. Defer `tag`, `parent`, and path coordinates. Validate the plan with the command below. Simple conversions and local edits may omit the scene file. Existing v1 mappings remain usable.
 
-## 绘制与编辑
+## Draw and edit
 
-按[绘制规范](references/svg-authoring.md)创建独立 SVG，使用 SVG 命名空间和宽高为正的有限 `viewBox`。按绘制顺序组织语义分组，优先用基础图元和简洁的贝塞尔路径。保留负空间、孔洞和有意的不对称。使用显式表现属性、本地资源引用和有意义的 `title`，按需添加 `desc`。禁止用嵌入或外链位图、逐像素矩形冒充矢量图。
+Follow the [authoring guide](references/svg-authoring.md) to create a standalone SVG with the SVG namespace and a finite `viewBox` of positive width and height. Organize semantic groups in paint order. Prefer basic shapes and concise Bézier paths. Preserve negative space, holes, and intentional asymmetry. Use explicit presentation attributes, local resource references, a meaningful `title`, and a `desc` where useful. Never pass off embedded or linked bitmaps or per-pixel rectangles as vector art.
 
-有 v2 场景时，绘制后根据实际 SVG 为每项补齐标签和直接父级，按绘制顺序排列，更新为 `phase: "bound"`。修改时同步维护场景、ID 与引用，不把已绑定场景退回计划。
+For a v2 scene, fill in each tag and direct parent from the finished SVG, sort in paint order, and set `phase: "bound"`. Keep the scene, IDs, and references synchronized during edits. Never revert a bound scene to planning.
 
-## 校验与视觉复核
+## Validate and review visually
 
-在作品目录按任务选择命令。已绑定场景时给 SVG 校验命令加上 `--scene scene.json`。
+Run applicable commands in the artwork directory. Add `--scene scene.json` to SVG validation for a bound scene.
 
 ```bash
-# 仅检查场景结构
+# Check scene structure only
 "$PYTHON" "$SKILL_DIR/scripts/validate_scene.py" scene.json
 "$PYTHON" "$SKILL_DIR/scripts/validate_svg.py" art.svg
 "$PYTHON" "$SKILL_DIR/scripts/render_svg.py" art.svg --output preview.png --width 1024
 ```
 
-先修复校验错误。用户文件超出支持范围时保留原特性，说明限制，能安全处理时用合适的现有渲染器。打开预览，按照[视觉复核](references/visual-review.md)检查整体和实际显示尺寸，小图标另按目标宽度渲染，透明图检查深浅背景。先处理缺失部件、轮廓、比例和遮挡，再修细节。对照原图或最佳版本，记录问题所在 ID 和可见差异，每次针对性修改后重新校验、渲染并查看。
+Fix validation errors first. Preserve unsupported features in user files, disclose limitations, and use a suitable existing renderer when safe. Open the preview and follow the [visual review guide](references/visual-review.md) at full and actual display sizes. Render small icons separately at target width and check transparency on light and dark backgrounds. Resolve missing parts, silhouette, proportions, and occlusion before details. Compare against the original or best version, noting affected IDs and visible differences. Validate, render, and inspect after every targeted revision.
 
-不设打磨轮数上限。连续修改无改善时保留最佳版本，重新判断问题来自造型、分层还是渲染方式，改用其他方法或重绘受影响的部件，再以相同尺寸对照。达到目标后交付。确有客观阻塞时说明已尝试的办法、遗留差异及所需条件，不得将未达标的版本标记为通过。
+There is no fixed iteration cap. When improvements stall, preserve the best version, reassess shape, layering, and rendering, then change approach or redraw affected parts. Compare again at the same size. Deliver when the target is met. For genuine blockers, report attempts, remaining differences, and prerequisites. Never mark substandard work as passed.
 
-- 精简或优化时读[进阶修整](references/advanced-refinement.md)。测量复杂度后再清理，XML 规范化不会简化几何。清理后重新渲染，同尺寸、同后端的像素比较只辅助判断回归。
-- 只有具体的轮廓或材质问题需要额外图像参考时才读[图像辅助](references/image-guidance.md)。从选定图片局部重建时按[候选稿约定](references/vector-handoff.md)保留基线。默认直接编辑，不自动生成新图、上传素材或安装额外的图像工具。
+- For simplification or optimization, read [advanced refinement](references/advanced-refinement.md). Measure complexity before cleanup. XML normalization leaves geometry unchanged. Render again after cleanup. Pixel comparisons at identical sizes with the same backend only help diagnose regressions.
+- Consult [image guidance](references/image-guidance.md) only when a specific silhouette or material problem needs extra references. For partial reconstruction from a selected image, preserve a baseline under the [candidate handoff rules](references/vector-handoff.md). Edit directly by default. Do not automatically generate images, upload assets, or install extra imaging tools.
 
-交付最终 SVG 和可用的预览，多部件作品附场景文件。简述检查结果、近似处理和未验证项。未实际打开渲染图时明确说明，不能声称已完成视觉复核。
+Deliver the final SVG and available preview. Include the scene file for multipart works. Summarize checks, approximations, and unverified items. If you did not open the render, say so and leave visual review incomplete.

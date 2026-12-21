@@ -1,58 +1,60 @@
 ---
 name: plan-game
-description: 在 SakuraGame 的 Web 游戏工程中通过问卷新建或全面重做游戏计划，也可按修改范围或具体需求更新已有计划。可按题号、题名或自然语言修改已有计划的一项问卷答案。按需输出配置和行为树 AI 计划。
+description: Use a questionnaire to plan a new SakuraGame web game or a complete remake, or update an existing plan based on scope or specific requirements. Edit individual answers by question number, title, or natural language. Produce configuration and behavior tree AI plans as needed.
 ---
 
-# 制作游戏计划
+# Plan a game
 
-新建或重做游戏时，先核对[效果演示查阅结果](references/art-references.md#查阅效果演示)。遗漏的步骤按该节补齐，复用已完成的查阅结果。
+Use the user's language for questions, options, recommendations, explanations, and replies unless they specify another language. For Chinese, use the [Chinese questionnaire strings](references/zh-CN.json) verbatim, including option labels. For English, use the wording in the intake guide and options table. Keep the same question numbers and manifest IDs in every language.
 
-以 `project/game/` 为 Flutter Web 应用的目标目录，在 `project/plans/` 创建或更新计划文档，目录缺失时创建。已有工程时用实际文件补充现状，新建工程时按目标目录规划。工作区改动限于计划文档、参考说明和策划效果图。插件接入、开发和运行验证交给后续的「计划实现」技能。
+For new games and remakes, check the [effect demo findings](references/art-references.md#consult-effect-demos) first. Complete any missing steps and reuse existing findings.
 
-选择流程前先读[游戏品质准则](../../Books/品质准则.md)。新建、重做和补全计划时，按[必需品质检查](references/acceptance.md#必需品质检查)将目标画面、操作反馈和验收方式写进核心策划、美术计划、音频计划与开发计划。局部修改只同步受影响的设计和检查项，保留其余已确认内容。
+Target `project/game/` for the Flutter web app. Create or update the planning documents in `project/plans/`, creating the directory if missing. For an existing project, inspect actual files to establish its state. For a new one, plan around the target directory. Limit workspace changes to plans, reference notes, and concept art. Leave plugin integration, development, and runtime verification to implementation.
 
-## 选择工作流
+Read the [game quality standards](../../Books/品质准则.md) before choosing a workflow. For new, remade, or incomplete plans, apply the [required quality checks](references/acceptance.md#required-quality-checks) to document visual targets, control feedback, and verification methods in the core design, art, audio, and development plans. For local changes, update only affected designs and checks and retain other approvals.
 
-所有分支都须核对并落实[基础插件强制要求](references/plugins.md#基础插件强制要求)。新建或修改计划时，`manifest.json` 的 `inputMethods` 中每一种输入方式都必须能独立完成普通界面提供的全部操作。XR 模式另按 `xrInputs` 组合覆盖该模式全部操作。按[界面操作映射](references/plan-contract.md#界面操作映射)写明操作路径，并将逐种验证列入硬验收。
+## Choose a workflow
 
-先根据用户的请求选择流程。
+Check and apply the [mandatory plugin requirements](references/plugins.md#mandatory-plugins) in every branch. For new and revised plans, each input in `manifest.json` under `inputMethods` must independently support every action in the standard interface. Each XR mode must cover all its actions through its `xrInputs` combinations. Document the [UI control mappings](references/plan-contract.md#ui-control-mappings) and require separate verification of every method for acceptance.
 
-- 新建、全面重做或补全计划时，执行下文的「逐题收集」和「定计划并交接」。
-- 能按题号、题名或描述定位到一项已有问卷答案时，直接进入[单项修改](references/questionnaire-edit.md#确认是哪一项)。明确要求单项修改但目标题目、新答案或原计划有缺失时，在该分支内补齐必要信息。
-- 用户想修改当前游戏但未说明范围时，先问[修改范围多选题](references/questionnaire-edit.md#选择修改范围)。已经说明要改哪些方面或已给出具体要求时，带入已有信息，只补问必要的细节，再修改受影响的计划内容。
+Choose the workflow based on the request.
 
-从 `remake-game` 进入时，所有分支都按本次修改对美术资产的实际影响决定是否出图。涉及美术资产时，交付前按[重做游戏时更新效果图](references/art-references.md#重做游戏时更新效果图)只为受影响的主要场景重新出图。其余场景沿用已有参考。
+- For new plans, complete remakes, or filling gaps in a plan, follow both sections below.
+- If a number, name, or description identifies one existing questionnaire answer, go straight to [editing one answer](references/questionnaire-edit.md#identify-the-question). For explicit single-answer requests, resolve missing question details, replacement answers, or missing original plans within that branch.
+- If the user wants to change the current game without specifying scope, first ask the [multiple-choice scope question](references/questionnaire-edit.md#choose-the-scope). For stated areas or specific requirements, reuse the information provided, ask only for necessary details, and update affected plan sections.
 
-## 逐题收集
+When entering from `remake-game`, decide whether to create images in every branch based on the actual impact on art assets. If affected, [regenerate concept art](references/art-references.md#update-concept-art-for-a-remake) only for affected major scenes before delivery. Reuse existing references elsewhere.
 
-1. 读取 [问卷题干与答案归一](references/intake.md) 及 [选项表](references/options.json)。已有计划时读取 `manifest.json` 和受影响的文档，继承仍成立的答案与手工内容。
-2. 带入用户已经给出的答案，覆盖九道基础题。第 3 题选 3D 时先问显示模式（3A），选中任一 XR 模式再问空间交互（3B），按 [3D 条件题](references/intake.md#3d-条件题)处理，再继续第 4 题。问到未答题时按顺序逐字使用固定题干，列全适用选项，标出推荐项并提供「其他（手动输入）」。第 9 题按[输入方式多选规则](references/intake.md#输入方式多选)提问。明确无法满足用户需求时，当场按[手动答案处理规则](references/intake.md#手动答案处理)说明限制和可行选项，询问用户如何取舍。记录用户原意、方案假设和需要在实现阶段落实的事项。
-3. 固定目标平台为 Web。视角、核心循环和局域网具体玩法由已有需求推导。用户没指定时作出合理取舍并记录为方案假设，不把它们加成固定问卷。
+## Collect answers in order
 
-## 定计划并交接
+1. Read the [questionnaire and normalization rules](references/intake.md) and [options](references/options.json). If plans exist, read `manifest.json` and affected documents. Retain applicable answers and hand-written content.
+2. Carry forward answers already supplied and cover all nine core questions. For 3D in question 3, ask about display modes (3A), then spatial interactions (3B) if any XR mode is selected. Follow the [conditional 3D questions](references/intake.md#conditional-3d-questions) before question 4. For unanswered questions use the fixed wording for the user’s language verbatim in order, list all applicable options, mark a recommendation, and offer “Other (manual entry).” Apply the [multiple-input rules](references/intake.md#select-multiple-input-methods) to question 9. When a requirement clearly cannot be met, immediately [explain limitations and alternatives](references/intake.md#handle-manual-answers) and ask the user to choose. Record original intent, assumptions, and implementation obligations.
+3. The target platform is always web. Infer perspective, core loop, and LAN gameplay from existing requirements. When unspecified, make reasonable choices and record them as assumptions. Keep these out of the fixed questionnaire.
 
-在本节的完整策划流程中，写计划文件前先逐份阅读 [`Books/packages/`](../../Books/packages/) 下所有插件的说明文档。以这些说明作为选包、确定复用接口和写明主应用接入职责的依据。
+## Finalize and hand off the plan
 
-开发计划优先复用插件已提供的能力。只有现有接口满足不了具体需求时，才在主应用规划补充实现，并写明缺口和补充范围。按[开发计划契约](references/plan-contract.md#development-planmd)记录分工。
+For this full planning workflow, read every plugin guide under [`Books/packages/`](../../Books/packages/) before writing plan files. Use them to select packages, identify reusable interfaces, and define the host app's integration responsibilities.
 
-按 [2D 美术规则](references/art-references.md#2d-游戏)为新制图像选择制作方式。2D 像素游戏先[逐项判断是否适合精灵堆叠](references/art-references.md#2d-像素游戏的精灵堆叠)，适合的资产默认规划由实现阶段调用 [sprite-stack-make](../sprite-stack-make/SKILL.md)。普通图像和堆叠所需的俯视原图缺少生图工具或可读策划效果图时，默认规划用 [svg-make](../svg-make/SKILL.md) 绘制并导出 PNG。动效由运行时代码驱动。策划阶段只写制作规格与验收要求。
+Prioritize existing plugin capabilities. Plan additional implementation in the main app only where existing APIs fall short. Document the gap and scope of that work. Record responsibilities in the [development plan](references/plan-contract.md#development-planmd).
 
-按[音频计划规则](references/audio-planning.md)确定复用来源、新制方式、格式及场景听评要求。
+Use the [2D art rules](references/art-references.md#2d-games) to choose production methods for new images. For 2D pixel art, [assess each asset for sprite stacking](references/art-references.md#sprite-stacking-in-2d-pixel-art-games). Plan to use [sprite-stack-make](../sprite-stack-make/SKILL.md) by default during implementation for suitable assets. For ordinary images and stack source images viewed from above, default to [svg-make](../svg-make/SKILL.md) and PNG export when an image generator or readable concept art is missing. Drive animation with runtime code. Limit planning to production specifications and acceptance criteria.
 
-需要制作下列资产时，从 [`Books/thirdParty/`](../../Books/thirdParty/) 阅读对应工具说明，核对本机工具和可用的 MCP 能力，按实际支持的产出格式制定计划。
+Use the [audio planning rules](references/audio-planning.md) to specify reuse sources, production methods, formats, and listening requirements by scene.
 
-| 创建的产物 | 工具使用规则 |
+For the following assets, read the corresponding guide under [`Books/thirdParty/`](../../Books/thirdParty/), check local tools and available MCP capabilities, and plan around supported output formats.
+
+| Deliverable | Tool guidance |
 | --- | --- |
-| 2D 材质与光照 | 逐场景评估受光需求。需要凹凸或镜面高光时，按[材质与光照需求](references/art-references.md#2d-材质与光照需求)优先用 Material2D 生成合并贴图，另行规划游戏内光源。 |
-| 2D 瓦片地图 | 需要新建或编辑瓦片地图时，按[瓦片地图需求](references/art-references.md#2d-瓦片地图需求)规划地形、图集和装饰，由实现阶段使用 DualGridTiles 制作并导出游戏资源包 ZIP。 |
-| 3D 场景环境 | 新建时按[场景环境需求](references/art-references.md#3d-场景环境需求)优先用 Vegetation Studio 生成适用的模型和光照。检测到 [Flutter Scene Editor](../../Books/thirdParty/flutter-scene-editor.md) 时，可规划在其中继续搭建、编辑并导出场景资源。 |
-| AI 行为树文件 | 使用 [Behavior Trees MCP](../../Books/thirdParty/behaviortrees.md)。 |
+| 2D materials and lighting | Assess lighting per scene. For relief or specular highlights, follow the [material and lighting requirements](references/art-references.md#2d-material-and-lighting-requirements). Prefer Material2D for combined maps and plan in-game lights separately. |
+| 2D tilemaps | For new or edited maps, plan terrain, atlases, and decorations under the [tilemap requirements](references/art-references.md#2d-tilemap-requirements). Use DualGridTiles during implementation to produce and export the game asset ZIP. |
+| 3D environments | For new environments, follow the [scene requirements](references/art-references.md#3d-environment-requirements). Prefer Vegetation Studio for applicable models and lighting. If [Flutter Scene Editor](../../Books/thirdParty/flutter-scene-editor.md) is present, it can handle further assembly, editing, and export. |
+| AI behavior tree files | Use [Behavior Trees MCP](../../Books/thirdParty/behaviortrees.md). |
 
-当次无法确认 MCP 的连接状态或某项能力时，依据本地说明继续写计划，并把对应事项标为待核实。正式素材制作、行为树导出和场景搭建在实现阶段执行。
+When MCP connectivity or capabilities cannot be confirmed, continue planning from local guides and mark the items for verification. Leave final assets, tree exports, and scene assembly to implementation.
 
-1. 执行 [策划工作流](references/design-workflow.md)，按 [文件生成顺序](references/design-workflow.md#文件生成顺序) 安排前置文档和可并行任务。先锁定 Brief，再确定操作与镜头、核心循环、调研和验收需求。按游戏需要使用本技能的玩法、美术、音频和验收规则。
-2. 按 [产物契约](references/plan-contract.md) 把上述决定写入清单和策划。用稳定的功能编号关联玩法、模块、配置、资源和验收。美术参考按 [美术参考流程](references/art-references.md) 登记，需求有变更时同步更新受影响的文档。
-3. 按 [插件清单规则](references/plugins.md) 只读检查模板包和现有游戏依赖，在 `plugin-plan.md` 列全当前游戏需要的本地包，包括工程中已有的包。开发计划直接链接该清单，记录接入步骤和待核实的 Web 能力。
-4. 直接写入 `manifest.json`、`game-design.md`、`plugin-plan.md`、`development-plan.md`、`art-plan.md`、`audio-plan.md` 及[适用的专项计划](references/plugins.md#可选专项计划)。以目标文件为索引写全[专项计划](references/plan-contract.md#专项计划的完整性)。更新时按[文件交付](references/plan-contract.md#文件交付)修改受影响的文件，保留仍适用的手工内容。
+1. Follow the [design workflow](references/design-workflow.md) and [file creation order](references/design-workflow.md#file-creation-order) for prerequisites and parallel work. Lock the brief first, then define controls, camera, core loop, research, and acceptance needs. Apply gameplay, art, audio, and review rules as needed.
+2. Record decisions in the manifest and plans under the [deliverable contract](references/plan-contract.md). Use stable feature IDs to connect gameplay, modules, configuration, assets, and checks. [Register art references](references/art-references.md) and update affected documents together as requirements change.
+3. Inspect template packages and game dependencies read-only under the [plugin rules](references/plugins.md). List every required local package in `plugin-plan.md`, including those already present. Link the list from the development plan and document integration steps and web capabilities to verify.
+4. Write `manifest.json`, `game-design.md`, `plugin-plan.md`, `development-plan.md`, `art-plan.md`, `audio-plan.md`, and [applicable supplementary plans](references/plugins.md#optional-supplementary-plans) directly. [Complete supplementary plans](references/plan-contract.md#supplementary-plan-completeness) by target file. For revisions, follow [file delivery](references/plan-contract.md#file-delivery), updating affected files while preserving applicable manual content.
 
-交付计划目录、关键假设、引用来源及待接入和待核实的事项。插件复制、依赖配置修改、依赖解析、业务代码、正式素材、运行配置和音乐制作均由后续流程执行。
+Deliver the plan directory, key assumptions, references, and pending integration and verification tasks. Defer plugin copying, dependency changes and resolution, application code, final assets, runtime configuration, and music production to later stages.

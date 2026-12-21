@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""scoreproof 修复 + 校验报告 + SVG 五线谱导出。
+"""Repair scores, report validation and export SVG notation with scoreproof.
 
-用法：
+Examples
   python3 scripts/repair_render.py --input tune.abc --out-dir out --name my-tune --png
 """
 from __future__ import annotations
@@ -30,18 +30,18 @@ SVG_MARKERS = ("<svg", "<path", "<g")
 
 
 def add_repair_args(parser: argparse.ArgumentParser) -> None:
-    group = parser.add_argument_group("修复与出谱（scoreproof）")
-    group.add_argument("--page-size", choices=["a4", "letter"], default="a4", help="谱面尺寸（默认 a4）")
-    group.add_argument("--png", action="store_true", help="额外导出 PNG 预览（便于快速目视检查）")
+    group = parser.add_argument_group("Repair and engraving (scoreproof)")
+    group.add_argument("--page-size", choices=["a4", "letter"], default="a4", help="Page size (default a4)")
+    group.add_argument("--png", action="store_true", help="Also export a PNG preview for visual checks")
 
 
 def _convert_to_musicxml(source: Path, destination: Path) -> dict:
-    """用 scoreproof 的 Python API 转成 MusicXML，同时拿到逐音符校验结果。"""
+    """Convert to MusicXML with the scoreproof Python API and collect note-level checks."""
     import scoreproof
 
     destination.parent.mkdir(parents=True, exist_ok=True)
     if destination.exists():
-        destination.unlink()  # 明确给出输出路径，但仍先清掉旧文件避免歧义
+        destination.unlink()  # Clear stale output even when the path is explicit
     result = scoreproof.convert(str(source), str(destination))
     return result.to_dict()
 
@@ -77,12 +77,12 @@ def repair_and_render(
 ) -> dict:
     source = Path(source).expanduser().resolve()
     if not source.exists():
-        raise SystemExit(f"找不到输入乐谱：{source}")
+        raise SystemExit(f"Input score not found: {source}")
 
     repaired = out_dir / f"{slug}.repaired.musicxml"
     validate = run_scoreproof_json(["validate", str(source)])
     repair = _convert_to_musicxml(source, repaired)
-    # 修复后再校验一次，确认问题确实减少而不是被转换掩盖
+    # Revalidate after repair to check for unresolved issues.
     validate_after = run_scoreproof_json(["validate", str(repaired)])
 
     svg_target = out_dir / f"{slug}.svg"
@@ -95,7 +95,7 @@ def repair_and_render(
         "valid": all(_svg_is_real(f) for f in svg_files) and bool(svg_files),
     }
     if not svg_info["valid"]:
-        raise RuntimeError(f"SVG 导出结果异常（未检测到有效谱面内容）：{svg_target}")
+        raise RuntimeError(f"SVG export did not contain valid sheet music: {svg_target}")
 
     png_info = None
     if want_png:
@@ -127,7 +127,7 @@ def repair_and_render(
             "warnings": len(repair.get("warnings") or []),
         },
     }
-    # 落盘的报告用相对路径（相对报告文件所在目录），返回值仍保留绝对路径供调用方使用
+    # Write report-relative paths and return absolute paths to callers.
     write_json(out_dir / f"{slug}.repair.json", relativize_paths(report, out_dir))
     return report
 
@@ -145,78 +145,78 @@ def repair_markdown(report: dict) -> list[str]:
     repair = report["repair"]
     svg = report["render"]["svg"]
     lines = [
-        "## scoreproof 修复与校验",
+        "## scoreproof repair and validation",
         "",
-        f"- 输入：`{report['input']['path']}`（{report['input']['format']}）",
-        f"- 修复后：`{report['repaired_score']}`",
-        f"- 修复前校验：{validate.get('status', '未知')}；问题 {len(validate.get('issues') or [])} 项",
-        f"- 修复后复检：{validate_after.get('status', '未知')}；问题 {len(validate_after.get('issues') or [])} 项",
-        f"- 转换置信度：{repair.get('confidence')}；音符召回 {repair.get('note_recall')}，精确 {repair.get('note_precision')}",
+        f"- Input: `{report['input']['path']}` ({report['input']['format']})",
+        f"- Repaired score: `{report['repaired_score']}`",
+        f"- Before repair: {validate.get('status', 'unknown')}, {len(validate.get('issues') or [])} issues",
+        f"- After repair: {validate_after.get('status', 'unknown')}, {len(validate_after.get('issues') or [])} issues",
+        f"- Conversion confidence: {repair.get('confidence')}, note recall {repair.get('note_recall')}, precision {repair.get('note_precision')}",
         "",
     ]
 
     issues = validate.get("issues") or []
     if issues:
-        lines += ["### 校验发现的问题", ""]
+        lines += ["### Validation issues", ""]
         lines += _md_table(
             [[i.get("severity", "-"), i.get("check", "-"), i.get("detail", ""), i.get("count", "")] for i in issues],
-            ["级别", "检查项", "说明", "次数"],
+            ["Severity", "Check", "Description", "Count"],
         )
         lines.append("")
 
     fixes = repair.get("fixes") or []
     if fixes:
-        lines += ["### 已应用的修复规则", ""]
+        lines += ["### Applied repair rules", ""]
         lines += _md_table(
             [[f.get("rule", "-"), f.get("count", ""), f.get("description", "")] for f in fixes],
-            ["规则", "次数", "说明"],
+            ["Rule", "Count", "Description"],
         )
         lines.append("")
 
     losses = repair.get("expected_losses") or []
     if losses:
-        lines += ["### 预期损失", "", "以下内容在目标格式中无法承载，属于格式限制而非错误：", ""]
+        lines += ["### Expected losses", "", "The target format cannot represent the following content.", ""]
         lines += [f"- {item}" for item in losses]
         lines.append("")
 
     irregular = repair.get("irregular_bars") or []
     if irregular:
-        lines += ["### 不规则小节", ""]
+        lines += ["### Irregular measures", ""]
         lines += [f"- {item}" for item in irregular]
         lines.append("")
 
     warnings = repair.get("warnings") or []
     if warnings:
-        lines += ["### 警告", ""]
+        lines += ["### Warnings", ""]
         lines += [f"- {item}" for item in warnings]
         lines.append("")
 
     source, result = repair.get("source") or {}, repair.get("result") or {}
     if source or result:
-        lines += ["### 规模对比", ""]
+        lines += ["### Score size comparison", ""]
         keys = ["parts", "measures", "notes", "duration", "tempos", "chord_symbols", "lyrics"]
-        lines += _md_table([[k, source.get(k, "-"), result.get(k, "-")] for k in keys], ["指标", "源", "结果"])
+        lines += _md_table([[k, source.get(k, "-"), result.get(k, "-")] for k in keys], ["Metric", "Source", "Result"])
         lines.append("")
 
-    lines += ["### 五线谱（SVG）", ""]
+    lines += ["### Sheet music (SVG)", ""]
     for path, size in zip(svg["files"], svg["sizes"]):
-        lines.append(f"- `{path}`（{human_size(size)}）")
-    lines.append(f"- 页数：{svg['pages']}；谱面内容校验：{'通过' if svg['valid'] else '未通过'}")
+        lines.append(f"- `{path}` ({human_size(size)})")
+    lines.append(f"- Pages: {svg['pages']} · Score content validation: {'Passed' if svg['valid'] else 'Failed'}")
     png = report["render"].get("png")
     if png:
         for path, size in zip(png["files"], png["sizes"]):
-            lines.append(f"- 预览 `{path}`（{human_size(size)}）")
+            lines.append(f"- Preview `{path}` ({human_size(size)})")
     lines.append("")
     return lines
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="scoreproof 修复、生成报告并导出 SVG 五线谱")
-    parser.add_argument("--input", required=True, help="输入乐谱（.abc / .musicxml / .mxl / .mid）")
+    parser = argparse.ArgumentParser(description="Repair a score with scoreproof, generate a report and export SVG sheet music")
+    parser.add_argument("--input", required=True, help="Input score (.abc / .musicxml / .mxl / .mid)")
     add_repair_args(parser)
     add_out_dir_arg(parser)
-    parser.add_argument("--name", help="输出文件名（不含扩展名）")
-    parser.add_argument("--json", action="store_true", help="输出 JSON")
+    parser.add_argument("--name", help="Output filename without extension")
+    parser.add_argument("--json", action="store_true", help="Print JSON")
     args = parser.parse_args()
 
     ensure_runtime()
@@ -226,7 +226,7 @@ def main() -> int:
     report = repair_and_render(Path(args.input), out_dir, slug, args.page_size, args.png)
     md_path = out_dir / f"{slug}.repair.md"
     md_path.write_text(
-        f"# 修复与出谱报告：{slug}\n\n生成时间：{report['generated_at']}\n\n"
+        f"# Repair and engraving report for {slug}\n\nGenerated {report['generated_at']}\n\n"
         + "\n".join(repair_markdown(relativize_paths(report, out_dir))),
         encoding="utf-8",
     )
@@ -237,14 +237,14 @@ def main() -> int:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
         summary = report["summary"]
-        print(f"修复后乐谱：{report['repaired_score']}")
+        print(f"Repaired score: {report['repaired_score']}")
         print(
-            f"校验：{summary['validate_status']}，问题 {summary['issues']} 项；"
-            f"置信度 {summary['confidence']}，音符召回 {summary['note_recall']}"
+            f"Validation: {summary['validate_status']}, {summary['issues']} issues, "
+            f"confidence {summary['confidence']}, note recall {summary['note_recall']}"
         )
         for path in report["render"]["svg"]["files"]:
-            print(f"SVG：{path}")
-        print(f"报告：{md_path}")
+            print(f"SVG: {path}")
+        print(f"Report: {md_path}")
     return 0
 
 

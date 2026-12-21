@@ -1,0 +1,3 @@
+interface:
+  display_name: "Create an Effect Demo"
+  short_description: "Build, capture, and register a Flutter effect demo"

@@ -1,18 +1,18 @@
 ---
 name: create-game
-description: 从工作区的 Templates/project/game 模板创建或重建 project/game 游戏工程。
+description: Create or rebuild project/game from the Templates/project/game template in the workspace.
 ---
 
-# 创建游戏工程
+# Create a game project
 
-先按[工作目录保护](../../AGENTS.md#启动范围与工作目录保护)检查 `project/`。有需保留的内容时说明替换影响，等待用户确认处理方式。确认可替换后在仓库根目录运行以下命令。
+First check `project/` under the [workspace protection rules](../../AGENTS.md#scope-and-workspace-protection). If anything needs preserving, explain what replacement affects and wait for the user to decide how to handle it. Once replacement is safe, run this command from the repository root.
 
 ```sh
 python3 Skills/create-game/scripts/create_game.py
 ```
 
-脚本删除已有的 `project/`，创建新的 `project/`，然后将 `Templates/project/game/` 整个目录复制为 `project/game/`。
+The script deletes the existing `project/`, creates a new one, and copies the entire `Templates/project/game/` directory to `project/game/`.
 
-脚本成功后按[效果演示查阅规则](../plan-game/references/art-references.md#查阅效果演示)准备参考，交给 [plan-game](../plan-game/SKILL.md) 创建规划。
+On success, [consult the effect demos](../plan-game/references/art-references.md#consult-effect-demos) and pass the references to [plan-game](../plan-game/SKILL.md) for planning.
 
-脚本失败时，报告具体错误。
+If the script fails, report the specific error.

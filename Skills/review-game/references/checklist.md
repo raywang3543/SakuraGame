@@ -1,93 +1,93 @@
-# 项目验收检查清单
+# Game acceptance checklist
 
-以 `project/plans/game-design.md` 和 `project/plans/development-plan.md` 的验收项为主表。亲自游玩、亲自试听和下列粗体标明的[游戏品质准则](../../../Books/品质准则.md)检查均为必需项。每次检查记录计划依据、环境、复现步骤和证据。按[结果判定](../SKILL.md#结果判定)填写通过、失败、未验证或不适用。
+Start with checks in `project/plans/game-design.md` and `project/plans/development-plan.md`. Require firsthand play, listening and bold [game quality checks](../../../Books/品质准则.md) below. Record plan basis, environment, steps and evidence each time. Apply [verdict rules](../SKILL.md#verdicts) for Pass, Fail, Unverified or Not applicable.
 
-## 独立审查与交接
+## Independent review and handoff
 
-- [ ] 主 Agent 核实本轮已按[独立审查](../SKILL.md#独立审查)新建审查子 Agent，记录实际任务名或 ID、初验或复验及送审版本。
-- [ ] 主 Agent 按[审查时限](../SKILL.md#审查时限)核对历轮累计耗时、用户明确追加的额度和剩余时间。无余额时停止派发和续跑。
-- [ ] 委派时写明累计已用、剩余总时长、开始时间、预算到期时间和硬截止时间。按时停止新增测试并收尾，记录本轮实际耗时、累计用时、剩余时间及超出预算或中断的原因。
-- [ ] 审查子 Agent 确认版本和运行入口，在亲自游玩时优先完成下方美术专项审查，记录亲自观察到的差异和证据位置。
-- [ ] 主 Agent 核对本轮任务、版本、必需验收项及游玩和试听记录。逐项核对关键输入、画面反馈和可回放的原始录音。所有补验沿用本轮截止时间，收尾时将未完成项列入「待补证据」。缺少本轮独立结论、游玩或试听证据时不得填写「通过」。
+- [ ] The lead confirms a fresh reviewer subagent per [independent review](../SKILL.md#independent-review), recording actual task name or ID, initial review or retest and version.
+- [ ] The lead checks cumulative time, explicit extensions and remaining time per [review limits](../SKILL.md#review-time-limit). Stop assigning and resuming when exhausted.
+- [ ] At delegation specify elapsed and remaining totals, start, budget expiry and hard deadline. Stop new tests and close on time. Record round, cumulative and remaining time and reasons for overruns or interruptions.
+- [ ] The reviewer confirms version and entry point, prioritizes art during play and records observed differences and evidence locations.
+- [ ] The lead checks this task, version, mandatory items and play and listening logs. Verify key inputs, visual responses and replayable originals individually. Retain the same deadline for supplementary checks and list unfinished work under Missing evidence. Never pass without this round's independent verdict, play and listening evidence.
 
-## 实际游玩
+## Firsthand play
 
-- [ ] **亲自游玩**。初验和复验均由当轮审查子 Agent 按[亲自游玩要求](../SKILL.md#亲自游玩)从正式入口实际操作，根据实时画面作出选择。核实操作由本轮审查者发出，排除脚本代玩、重放、跳关、改状态和复用他人或上轮记录。
-- [ ] 走完至少一轮核心循环，核对胜负、结算或开放式与无尽玩法的里程碑、活动结果及后续操作。复验另核对原问题的复现步骤及结果。
-- [ ] 在「实际游玩记录」中关联本轮操作、画面证据与体验评价。未能完成时记录停在哪一步、原因和补验方式。未亲自游玩或证据不足时记「未验证」，已证实游戏缺陷导致核心循环无法完成时将对应必需项记「失败」并阻断。
+- [ ] **Firsthand play**. For initial and repeat checks the current reviewer plays from the official entry and decides from live visuals per [play requirements](../SKILL.md#firsthand-play). Verify reviewer-issued actions. Exclude automation, replay, skips, state edits and reused records.
+- [ ] Complete at least one loop and check win/loss, results or open-ended and endless milestones, activity outcomes and next actions. Repeat original reproduction steps on retest.
+- [ ] Link actions, visuals and impressions in the play log. Record stopping point, cause and further checks if incomplete. Mark missing play or inadequate evidence Unverified. Confirmed defects preventing completion fail the relevant mandatory check and block acceptance.
 
-## 美术专项审查
+## Art review
 
-- [ ] 将 `art-plan.md`、核心策划及已确认参考中的主要场景与实机证据逐一对应。直接打开同机位实机截图和动作连续帧或录屏，覆盖关键动作与最高信息密度。记录构建、机位、视口和时间点。缺少必要画面时补采，仍有缺口时标记「未验证」。
-- [ ] **实机质感**。按[美术评分与否决条件](../../../Books/品质准则.md#美术评分与否决条件)先检查占位物、明显原型感、严重曝光或画面破损等否决项。按游戏维度复核 2D 轮廓、纹理、拼接、锚点或 3D 材质、光影、接地、遮挡。
-- [ ] 逐场景检查整体完成度、风格、素材精度、构图与环境、光影与材质、动画与反馈、UI 与 HUD、镜头稳定性。用连续画面确认起势、非线性响应、收尾和镜头运动。每个维度独立给分并附可定位的画面依据，不能沿用开发者自评。
-- [ ] 核对不适用维度的计划依据，按适用权重复算每个场景总分。逐项核对场景和维度门槛及否决项，禁止四舍五入过线或跨场景平均。列出所有不达标项及复验所需场景。
-- [ ] **画面纯净度**。按状态核对[允许显示的界面](../../../Books/品质准则.md#纯净无污染画面)与实际截图，检查首屏、游玩、弹窗和结算等适用画面，标出任何未经要求的叠加内容。
+- [ ] Match major scenes from `art-plan.md`, design and confirmed references to in-game evidence. Open matching screenshots and action sequences or recordings covering key actions and peak density. Record build, camera, viewport and timestamps. Recapture missing views and mark remaining gaps Unverified.
+- [ ] **In-game visuals**. Check [art scores and disqualifiers](../../../Books/品质准则.md#美术评分与否决条件) first for placeholders, prototype appearance, severe exposure errors or broken visuals. Inspect 2D contours, texture, seams and anchors or 3D materials, light, contact and occlusion.
+- [ ] Inspect finish, style, asset detail, composition and environment, lighting and materials, animation and feedback, UI and HUD and camera stability by scene. Verify anticipation, nonlinear response, recovery and camera motion over time. Score each dimension independently from locatable evidence without reusing developer scores.
+- [ ] Justify exclusions from plans and recalculate each total with applicable weights. Check scene and dimension thresholds and disqualifiers individually. Never round up to pass or average scenes. List failures and retest scenes.
+- [ ] **Visual clarity**. Compare [permitted UI](../../../Books/品质准则.md#纯净无污染画面) against screenshots by state, including first screen, play, dialogs and results. Flag unrequested overlays.
 
-## 音频专项审查
+## Audio review
 
-- [ ] **亲自试听**。本轮审查子 Agent 按[亲自试听要求](../SKILL.md#亲自试听)录制并回听送审构建的实际输出。对照 `audio-plan.md`、`development-plan.md` 和用户要求列出曲目、事件、切场与循环点。按计划覆盖设备、次数和复验路径，静音项目也须实录回听。
-- [ ] 在触发操作前开始录音，保留事件前后和尾音。按实际玩法覆盖常规游玩、声音最密集的时段、结算及适用的静音与恢复、重开。分段录制时让每个待查接缝或切换完整落在同一段内。若整段无声，先验证同一录音通道能采到已知有声信号，避免把采集故障当作游戏表现。
-- [ ] 按轮次在 `Tools/Agent/review-game/` 下分别保存原始录音或带系统音轨的录屏。用能将声音传给审查者的工具回听。使用 Codex 电脑操作工具时，可在操作前后调用 `cua.computer.start_audio_recording` 和 `cua.computer.stop_audio_recording`，用 `nodeRepl.emitAudio` 回听返回的音频。仅有播放器进度、生成的文件或录制成功提示不能证明已听过。
-- [ ] **实机音频**。按[音频评分与否决条件](../../../Books/品质准则.md#音频评分与否决条件)逐场景回听，每个维度关联游玩步骤、曲目或事件、录音片段和评分理由。独立核算适用权重、未舍入总分及各维度门槛，逐项检查否决条件。缺少必要录音、接缝或听评依据时补录补听，仍有缺口记「未验证」。确认失败时优先阻断。
-- [ ] 不适用维度注明设计依据。全程静音时核实通道有效、全程无声且可玩，不计算空项总分。单列非阻断的打磨建议。
+- [ ] **Firsthand listening**. The reviewer records and listens to actual build output per [listening requirements](../SKILL.md#firsthand-listening). List tracks, events, transitions and loops against `audio-plan.md`, `development-plan.md` and user requests. Cover planned devices, counts and retest paths. Record and listen even for silent games.
+- [ ] Start recording before triggers and retain context and tails. Cover ordinary play, peak density, results and applicable mute, resume and restart. Keep each seam or switch within one continuous clip. Verify an entirely silent channel with a known audible signal on the same path to rule out capture failure.
+- [ ] Save original audio or recordings with system audio by round in `Tools/Agent/review-game/`. Use tools that deliver sound to the reviewer. In Codex computer use, call `cua.computer.start_audio_recording` and `cua.computer.stop_audio_recording` around actions and play the audio with `nodeRepl.emitAudio`. Playback progress, files or success messages alone cannot establish listening.
+- [ ] **In-game audio**. Listen by scene per [audio scores and disqualifiers](../../../Books/品质准则.md#音频评分与否决条件). Link each dimension to steps, tracks or events, clips and rationale. Independently verify weights, unrounded totals, thresholds and disqualifiers. Rerecord and listen for missing clips, seams or grounds. Mark remaining gaps Unverified. Confirmed failures block first.
+- [ ] Justify exclusions. For intentional silence verify capture, continuous silence and playability without scoring empty dimensions. Separate optional polish.
 
-## 有效开发时长
+## Active development time
 
-- [ ] 对照[适用范围与计算方法](../../../Books/品质准则.md#有效开发时长)，确认本次完整开发的范围、版本和[原始记录](../../implement-game/references/acceptance.md#开发时长记录)。独立局部任务无需单独计时。独立审查单独计时，不计入有效开发时长。
-- [ ] 以实际产物、构建和测试日志交叉核对各阶段的起止时间与工作内容。按参与者扣除等待、暂停及无效工作，合并其余时间区间，去除并行重叠，独立复算总秒数。
-- [ ] 将实际用时和无法核实的时段写入报告供复盘。开发用时及记录缺口均不参与验收判定。
+- [ ] Verify full development scope, version and [timing rules](../../../Books/品质准则.md#有效开发时长) against [original records](../../implement-game/references/acceptance.md#development-time-log). Standalone local work needs no separate timer. Track independent review outside development time.
+- [ ] Cross-check stage times and activities against outputs, builds and test logs. Exclude waiting, pauses and ineffective work by participant, merge overlapping intervals and independently recompute seconds.
+- [ ] Report actual time and unverifiable periods for retrospective use. Neither duration nor missing records affects acceptance.
 
-## A. 工程、构建与入口
+## A. Project, build, and entry point
 
-- [ ] 当前工作工程或构建产物可识别，复用的证据对应本次版本和验收范围。
-- [ ] 根据[开发自测](../../implement-game/references/acceptance.md)核对 Flutter 依赖解析、静态分析、已有测试和 Web 构建的实测结果。
-- [ ] 从实际 Web 构建入口进入游戏，排查模板空白页、占位文案、启动错误和程序依赖的资源 404。计划要求子路径时，从对应的 `base-href` 验证脚本、资源和页面加载。
-- [ ] 按计划验证资源就绪时间、开始入口和加载失败处理。使用加载遮罩时，检查进度、输入隔离及就绪后的输入交接。
-- [ ] **运行日志**。打开从启动、正常游玩到退出的日志，复核游戏与浏览器控制台的 Error 和 Warning 记录、来源和影响。只有启动日志时补验后续过程。
+- [ ] Identify current project or build. Match reused evidence to version and scope.
+- [ ] Verify measured Flutter dependency resolution, analysis, existing tests and Web build per [developer testing](../../implement-game/references/acceptance.md).
+- [ ] Open the actual Web entry. Check for blank template pages, placeholder text, startup errors and required asset 404s. Verify scripts, assets and page loading under planned `base-href`.
+- [ ] Check readiness timing, entry and failure handling. Inspect progress, input isolation and transfer after readiness for loading overlays.
+- [ ] **Runtime logs**. Inspect launch through play and exit. Check game and browser errors and warnings, sources and impact. Extend startup-only evidence through exit.
 
-## B. 规则与状态
+## B. Rules and state
 
-- [ ] 采用实际游戏规则复跑计划中指定的种子、路线和边界状态，记录初始条件、输入、预期门槛和实际结果。
-- [ ] 根据策划状态图验证实际存在的胜负、里程碑、暂停恢复、保存退出、继续、重开和异常回退。无输入路线按计划检查失败、正常停留或超时。
-- [ ] 在支持重开的项目中验证分数、状态、定时器和监听器按预期重置。涉及后台、离焦或反复进出场景时，按计划检查恢复行为。
+- [ ] Rerun planned seeds, routes and boundaries under actual rules. Record starting state, inputs, thresholds and outcomes.
+- [ ] Verify designed outcomes, milestones, pause/resume, save/exit, continue, restart and recovery against state diagrams. Check expected failure, waiting or timeout when idle.
+- [ ] Check reset of scores, state, timers and listeners on restart. Test recovery from backgrounding, focus loss and repeated scene transitions as planned.
 
-## C. 输入、布局与性能
+## C. Controls, layout, and performance
 
-- [ ] 按 `manifest.json` 和开发计划覆盖所选的键盘、鼠标、触屏和手柄，验证核心操作，以及适用的焦点切换、触屏取消和手柄断连。
-- [ ] 使用计划指定的方向、浏览器和视口，在信息密度最高的状态检查 HUD、文字、安全区和触控目标，按项目要求记录 CSS 尺寸。
-- [ ] **帧率**。对照[帧率测量要求](../../../Books/品质准则.md#性能与运行日志)核实环境、实际渲染尺寸和垂直同步状态。检查路线覆盖，按完整帧记录和实测时长复算平均值，注明证据缺口。
-- [ ] 按项目预算和目标设备检查首载和包体。3D 项目按计划加查穿模、地形或碰撞边界。
-- [ ] 按计划核对减少动画偏好、高频闪烁或其他适用的可访问性要求。
+- [ ] Cover keyboard, mouse, touch and controllers selected in `manifest.json` and development plans. Check core actions and applicable focus changes, touch cancellation and controller loss.
+- [ ] At planned orientations, browsers and sizes inspect HUD, text, safe areas and touch targets at peak density. Record CSS sizes where required.
+- [ ] **Frame rate**. Verify environment, actual rendering dimensions and VSync per [frame rate requirements](../../../Books/品质准则.md#性能与运行日志). Check route coverage, recompute averages from complete frames and elapsed time and identify gaps.
+- [ ] Check initial load and package size against budget and hardware. For 3D check clipping, terrain and collision boundaries.
+- [ ] Verify reduced motion, rapid flashes and other planned accessibility checks.
 
-## D. 插件和资源
+## D. Plugins and assets
 
-- [ ] **基础插件**。按[基础插件强制要求](../../plan-game/references/plugins.md#基础插件强制要求)逐包比对 `plugin-plan.md`、应用 `pubspec.yaml`、本地副本和解析路径，确认必选项齐全。验证适用的运行时用途，按下表记录。
+- [ ] **Mandatory plugins**. Compare each [required plugin](../../plan-game/references/plugins.md#mandatory-plugins) across `plugin-plan.md`, app `pubspec.yaml`, local copies and resolved paths. Confirm completeness and runtime use per table.
 
-对照 `plugin-plan.md`、`asset-scope` 与适用的专项计划。依据[实现阶段的资源接入规则](../../implement-game/references/assets.md)核对项目资源副本、插件和应用的资产登记以及真实加载结果。
+Compare `plugin-plan.md`, `asset-scope` and applicable supplements. Per [asset integration rules](../../implement-game/references/assets.md) check project copies, plugin and app declarations and actual loading.
 
-- [ ] `project/audios/`、`project/arts/` 只含最终导出结果及随附许可。对照本次打包资源检查文件内容，制作源稿、分轨、预览与调试脚本均在 `Tools/Agent/`。确认构建、运行、计划和交付说明不依赖临时目录或 `project/review/`。
+- [ ] `project/audios/` and `project/arts/` contain only final exports and licenses. Compare contents with packaged assets. Keep sources, stems, previews and debug scripts in `Tools/Agent/`. Verify builds, execution, plans and delivery notes work independently of temporary files or `project/review/`.
 
-| 适用范围 | 核对实际接入 |
+| Scope | Integration checks |
 | --- | --- |
-| `GameInput` | 对照输入映射核对实际接入，逐种验证普通界面全部操作及适用的切换、断连和恢复。 |
-| `GameAsset` | 按计划核对图片、精灵、字体、模型、场景等交付件的包内位置、资源键和声明，检查实际加载与失败回退。 |
-| [Material2D](../../../Books/thirdParty/material2d.md) 材质光照 | 核对 Web 构建加载的底图、`_engine2d.png` 与受光区域。亲自观察光源变化或同机位法线开关对照，检查贴图对齐、凹凸方向、明暗、高光、过曝及密集场景性能。工具预览不能代替游戏画面。 |
-| [DualGridTiles](../../../Books/thirdParty/dualgridtiles.md) 瓦片地图 | 确认游戏从 ZIP 加载计划中的地形、图集与装饰。亲自走过接缝、通路和边界，检查图层顺序、碰撞、可达性与滚动性能。支持地形修改时复核相邻瓦片和通行规则同步变化。 |
-| 经 [Flutter Scene Editor](../../../Books/thirdParty/flutter-scene-editor.md) 编辑的 3D 场景 | 核对 Web 构建实际加载编辑后的场景及其依赖。按计划选取修改过的地标或机位，在游戏中确认布局、材质和光照生效，无遗漏或重复打光。构建与运行均不依赖本机编辑器或临时目录。 |
-| `svg-make` 制作的 2D 图像 | 对照资产表在 `Tools/Agent/` 检查本轮制作的 SVG 源稿、适用的场景映射、校验与渲染结果。核对 PNG 尺寸、透明边缘和插件副本，确认游戏实际加载成品。用连续帧检查程序驱动的动作、切帧锚点和循环衔接。 |
-| `GameXR` | 核对 `engine3d` 和 `GameXR` 的实际接入。按 [XR 真机验收](../../plan-game/references/acceptance.md#xr-真机验收)复核各模式的进入、空间交互、回退和性能。缺少必需的实机证据时按「未验证」处理。 |
-| `GameConfig` | 核对配置和关卡 JSON、关卡数、ID、关键字段和引用。验证应用加载插件内的配置并使用计划指定的值。 |
-| `GameAI` | 核对插件中的行为树和应用资产登记，验证实际加载、自定义节点注册和计划中的可观察行为。 |
-| `GameAudio` | 静音设计按音频专项核实。使用声音时分别核对配乐和音效的真实用户手势解锁、场景触发、静音及加载失败回退。有循环配乐且支持重开时，核对播放实例是否叠加。听感按[音频专项审查](#音频专项审查)独立留证。 |
-| `GameNet` 或计划确认的联机方案 | 按目标人数和指定环境核对信令、建房、加入、同步、断线恢复和退出。分别记录同机演练与实际跨设备证据。 |
+| `GameInput` | Compare mappings and test every standard UI operation, switching, disconnection and recovery by input. |
+| `GameAsset` | Verify packaged images, sprites, fonts, models and scenes, keys, declarations, loading and fallback. |
+| [Material2D](../../../Books/thirdParty/material2d.md) lighting | Check Web base, `_engine2d.png` and lit areas. Observe moving lights or compare normals on/off from one camera. Inspect alignment, relief, shading, highlights, overexposure and dense-scene performance in-game beyond tool previews. |
+| [DualGridTiles](../../../Books/thirdParty/dualgridtiles.md) maps | Verify ZIP terrain, atlases and decorations. Cross seams, routes and boundaries. Check order, collision, reachability and scrolling. Verify neighboring tiles and traversal after terrain updates. |
+| [Flutter Scene Editor](../../../Books/thirdParty/flutter-scene-editor.md) scenes | Check edited scenes and dependencies in the Web build. Visit changed landmarks or angles. Verify layout, materials and lighting without missing or duplicated lights. Build and run independently of editor and temporary files. |
+| `svg-make` images | In `Tools/Agent/` compare current SVGs, applicable scene mappings, validation and renders with inventory. Check PNG size, edges, plugin copies and live loading. Inspect driven motion, frame anchors and seams over time. |
+| `GameXR` | Verify `engine3d` and `GameXR` integration. Check entry, spatial interaction, fallback and performance per mode against [on-device XR requirements](../../plan-game/references/acceptance.md#on-device-xr-testing). Mark missing device evidence Unverified. |
+| `GameConfig` | Verify configuration and level JSON, counts, IDs, fields and references. Confirm actual loading and use of planned values. |
+| `GameAI` | Verify behavior trees, app declarations, loading, node registration and planned observable behavior. |
+| `GameAudio` | Check silence per audio review. For music and effects check real gesture unlock, triggers, mute and load fallback separately. Check overlapping loops after restart. Independently document [listening evidence](#audio-review). |
+| `GameNet` or confirmed multiplayer solution | Verify signaling, creation, joining, sync, reconnection and exit at target count and environment. Separate local drills and cross-device evidence. |
 
-- [ ] 按实际采用的第三方代码、模型、字体、音频和其他资源核对来源与许可，保留许可要求的文件。
-- [ ] 涉及登录、支付、用户生成内容、外链、第三方 SDK 或个人数据时，记录实际使用情况和影响。
+- [ ] Check sources and licenses for used third-party code, models, fonts, audio and other assets. Keep required license files.
+- [ ] Document use and impact of sign-in, payments, user content, external links, third-party SDKs and personal data where applicable.
 
-## E. 元数据和说明
+## E. Metadata and instructions
 
-- [ ] 游戏名称、说明和 2D 或 3D 类型与 `manifest.json` 中的 `title`、`originalDescription`、`dimension` 一致。
-- [ ] **交付说明**。打开 `project/交付说明.md`，按[交付说明规范](../../../Books/品质准则.md#交付说明规范)核对内容范围、运行方式、自检参数、操作和实际未完成事项。
-- [ ] 玩法和操作说明符合实际输入；封面按策划中的参考画面、尺寸和裁切检查。
-- [ ] 计划要求多语言时，在代表视口检查关键文案能否完整显示。
+- [ ] Match name, description and 2D/3D type to `manifest.json` fields `title`, `originalDescription` and `dimension`.
+- [ ] **Delivery notes**. Open `project/交付说明.md` and verify scope, launch, self-test arguments, controls and unfinished work per [delivery requirements](../../../Books/品质准则.md#交付说明规范).
+- [ ] Check gameplay and controls against actual input. Verify cover reference, dimensions and crop.
+- [ ] For multilingual plans check key text fits representative viewports.

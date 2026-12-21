@@ -1,4 +1,4 @@
 interface:
-  display_name: "游戏实机宣传片"
-  short_description: "将录屏或素材目录剪成游戏宣传片，可选投稿哔哩哔哩并关联 Toy"
-  default_prompt: "请用 $pv-make 从这些素材制作游戏实机宣传片，先问我是否投稿并关联哔哩哔哩 Toy。成片交我审核，通过后再上传。填好 B 站投稿信息后再让我审核，通过后才能发布。"
+  display_name: "Gameplay Trailer"
+  short_description: "Edit gameplay trailers and optionally submit to Bilibili"
+  default_prompt: "Use $pv-make to make a gameplay trailer from these materials. First ask whether to submit it to Bilibili and link it to Toy. Upload only after I approve the final cut. Once the submission details are filled in, ask me to review them and wait for my approval before publishing."

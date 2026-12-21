@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""曲谱获取：按关键词检索 music21 内置曲库与 thesession.org，落地为 .abc / .musicxml。
+"""Search music21 and thesession.org by keyword and save ABC or MusicXML.
 
-用法：
-  # 只列出候选
+Examples
+  # List candidates only
   python3 scripts/fetch_score.py --query "cooley's" --list
-  # 取第 1 个候选（默认第 0 个）的第 0 个 setting
+  # Fetch candidate 1 (default 0), setting 0
   python3 scripts/fetch_score.py --query "drowsy maggie" --source session --pick 0 --setting 0
-  # music21 曲库（作曲家/曲名关键词）
+  # Search the music21 corpus by composer or title
   python3 scripts/fetch_score.py --query "bach" --source corpus --pick 0
 """
 from __future__ import annotations
@@ -30,7 +30,7 @@ from msp_common import (  # noqa: E402
 SESSION_BASE = "https://thesession.org"
 USER_AGENT = "audio-make/1.0 (+https://thesession.org/api/)"
 
-# thesession 的曲式 → ABC 拍号。API 只给 ABC 正文，不给 M:，必须自行推断。
+# Infer ABC meter from tune type because the API omits M: headers.
 TYPE_METER = {
     "reel": "4/4",
     "hornpipe": "4/4",
@@ -58,8 +58,8 @@ TYPE_METER = {
 }
 DEFAULT_METER = "4/4"
 
-# 曲式 → ABC 速度标记（referent, BPM）。API 不给速度，而 music21/scoreproof 在谱面没有
-# MetronomeMark 时按 120 BPM 渲染，对 6/8、9/8 曲目会明显偏慢，因此这里按曲式给一个惯用速度。
+# Map form to ABC tempo (referent, BPM). Without a MetronomeMark,
+# the 120 BPM fallback often sounds slow for 6/8 and 9/8 tunes.
 TYPE_TEMPO = {
     "reel": ("1/4", 120),
     "hornpipe": ("1/4", 108),
@@ -105,7 +105,7 @@ MODE_WORDS = {
 
 
 # --------------------------------------------------------------------------- #
-# 检索
+# Search
 # --------------------------------------------------------------------------- #
 def search_session(query: str, limit: int = 10, type_filter: str | None = None) -> list[dict]:
     import requests
@@ -140,7 +140,7 @@ def search_session(query: str, limit: int = 10, type_filter: str | None = None) 
     return candidates
 
 
-# 检索到的 MetadataEntry 不能放进候选字典（要保持 JSON 可序列化），用缓存按路径回查
+# Cache MetadataEntry by path to keep candidates JSON-serializable.
 _CORPUS_ENTRIES: dict[str, object] = {}
 
 
@@ -173,41 +173,41 @@ def search(query: str, source: str, limit: int, type_filter: str | None) -> list
         return search_session(query, limit, type_filter)
     if source == "corpus":
         return search_corpus(query, limit)
-    # auto：thesession 优先（民间曲目更贴近“找一首曲子”的需求），再补 music21 曲库
+    # In auto mode prefer folk tunes from The Session, then supplement from music21.
     merged: list[dict] = []
     try:
         merged += search_session(query, limit, type_filter)
     except Exception as exc:  # noqa: BLE001
-        log(f"thesession.org 检索失败，改用 music21 曲库：{exc}")
+        log(f"thesession.org search failed. Trying the music21 corpus: {exc}")
     if len(merged) < limit:
         try:
             merged += search_corpus(query, limit - len(merged))
         except Exception as exc:  # noqa: BLE001
-            log(f"music21 曲库检索失败：{exc}")
+            log(f"music21 corpus search failed: {exc}")
     return merged
 
 
 # --------------------------------------------------------------------------- #
-# 取谱
+# Fetch scores
 # --------------------------------------------------------------------------- #
 def abc_key_field(raw_key: str) -> tuple[str, str | None]:
-    """thesession 的 key 形如 'Edorian' / 'Dmajor' / 'Bb'，转成 ABC 的 K: 写法。"""
+    """Convert keys such as 'Edorian', 'Dmajor' and 'Bb' to ABC K: notation."""
     match = re.match(r"^([A-G][b#]?)(.*)$", (raw_key or "").strip())
     if not match:
-        return "C major", f"无法解析调性字段 {raw_key!r}，回退到 C major"
+        return "C major", f"Cannot parse key {raw_key!r}. Using C major"
     tonic, rest = match.group(1), match.group(2).strip().lower()
     mode = MODE_WORDS.get(rest)
     if mode is None:
-        return f"{tonic} major", f"未知调式 {rest!r}，按 major 处理"
+        return f"{tonic} major", f"Unknown mode {rest!r}. Assuming major"
     return f"{tonic} {mode}", None
 
 
 def split_leading_fields(body: str) -> tuple[dict[str, str], str]:
-    """取出 abc 正文开头自带的字段行，返回 (字段字典, 剩余正文)。
+    """Extract leading ABC fields and return (field dictionary, remaining body).
 
-    thesession 的 abc 正文用 `!` 把换行连成一行，有些 setting 会在正文开头自带
-    `K:Cmin` 之类的字段行。若直接拼在合成头后面，music21 会把第二行 `K:` 之后的
-    全部内容当成调性字段吞掉，解析出 0 个音符却不会报错。
+    The Session joins lines with ! and some settings begin with fields
+    such as K:Cmin. Appending these directly after generated headers can
+    cause music21 to consume the tune as key data and silently return zero notes.
     """
     parts = body.split("!")
     fields: dict[str, str] = {}
@@ -234,16 +234,16 @@ def fetch_session_tune(tune_id: int, setting_index: int = 0) -> dict:
     payload = resp.json()
     settings = payload.get("settings") or []
     if not settings:
-        raise RuntimeError(f"thesession 曲目 {tune_id} 没有可用 setting")
+        raise RuntimeError(f"No usable setting for The Session tune {tune_id}")
     if not 0 <= setting_index < len(settings):
-        raise RuntimeError(f"--setting 超出范围：该曲目共有 {len(settings)} 个 setting")
+        raise RuntimeError(f"--setting out of range. This tune has {len(settings)} settings")
 
     setting = settings[setting_index]
     kind = (payload.get("type") or "").lower()
     meter = TYPE_METER.get(kind, DEFAULT_METER)
     warnings = []
     if kind not in TYPE_METER:
-        warnings.append(f"未知曲式 {kind!r}，拍号按 {DEFAULT_METER} 推断，建议人工确认")
+        warnings.append(f"Unknown tune type {kind!r}. Assuming meter {DEFAULT_METER}. Verify manually")
     key_field, key_warning = abc_key_field(setting.get("key") or "")
     if key_warning:
         warnings.append(key_warning)
@@ -261,7 +261,7 @@ def fetch_session_tune(tune_id: int, setting_index: int = 0) -> dict:
             continue
         if letter in fields:
             if fields[letter] != value:
-                warnings.append(f"正文自带 {letter}:{value}，以正文为准（接口字段为 {fields[letter]}）")
+                warnings.append(f"Using {letter}:{value} from the body instead of API value {fields[letter]}")
             fields[letter] = value
     extras = [letter for letter in body_fields if letter not in fields]
 
@@ -284,7 +284,7 @@ def fetch_session_tune(tune_id: int, setting_index: int = 0) -> dict:
         "abc_header": header,
         "abc": abc_text,
         "warnings": warnings,
-        "license_note": "thesession.org 曲目由社区贡献，公开再分发前请确认权利状况",
+        "license_note": "Tunes on thesession.org are community contributions. Check rights before public redistribution",
     }
 
 
@@ -294,7 +294,7 @@ def fetch_corpus_entry(corpus_path: str) -> dict:
     entry = _CORPUS_ENTRIES.get(str(corpus_path))
     score = None
     errors = []
-    # 优先用检索条目的 parse()：部分条目的 corpusPath 不能直接交给 corpus.parse()
+    # Prefer entry.parse() because corpus.parse() rejects some corpusPath values.
     for loader in (
         (lambda: entry.parse()) if entry is not None else None,
         lambda: corpus.parse(corpus_path),
@@ -307,7 +307,7 @@ def fetch_corpus_entry(corpus_path: str) -> dict:
         except Exception as exc:  # noqa: BLE001
             errors.append(str(exc))
     if score is None:
-        raise RuntimeError(f"music21 曲库条目 {corpus_path} 解析失败：{'；'.join(errors)[:300]}")
+        raise RuntimeError(f"Cannot parse music21 corpus entry {corpus_path}: {', '.join(errors)[:300]}")
 
     meta = score.metadata
     return {
@@ -320,12 +320,12 @@ def fetch_corpus_entry(corpus_path: str) -> dict:
         "url": f"music21-corpus:{corpus_path}",
         "score": score,
         "warnings": [],
-        "license_note": "music21 曲库各作品版权独立，公开再分发前请确认权利状况",
+        "license_note": "Rights vary by work in the music21 corpus. Check before public redistribution",
     }
 
 
 def materialise(info: dict, out_root: Path, name: str | None) -> dict:
-    """把取到的谱写进曲目子目录，并用 music21 解析一次以确认可用。"""
+    """Save a score under its track directory and verify parsing with music21."""
     from music21 import converter
 
     slug = slugify(name or info["title"])
@@ -342,8 +342,8 @@ def materialise(info: dict, out_root: Path, name: str | None) -> dict:
     note_count = len(score.recurse().notes)
     if note_count == 0:
         raise RuntimeError(
-            f"解析到的乐谱没有任何音符：{path}\n"
-            "  源谱可能含无法识别的字段行或格式异常；换一个 setting，或检查源文件后再试。"
+            f"No notes in the parsed score: {path}\n"
+            "  Check for unsupported fields or malformed input. Try another setting or inspect the source and retry."
         )
 
     info = {k: v for k, v in info.items() if k not in ("abc", "score")}
@@ -365,40 +365,40 @@ def materialise(info: dict, out_root: Path, name: str | None) -> dict:
 # CLI
 # --------------------------------------------------------------------------- #
 def add_fetch_args(parser: argparse.ArgumentParser) -> None:
-    group = parser.add_argument_group("曲谱获取")
-    group.add_argument("--query", help="检索关键词（曲名 / 作曲家 / 风格）")
+    group = parser.add_argument_group("Score retrieval")
+    group.add_argument("--query", help="Search by title, composer or style")
     group.add_argument(
         "--source",
         choices=["auto", "session", "corpus"],
         default="auto",
-        help="检索来源：thesession.org / music21 内置曲库 / 两者（默认 auto）",
+        help="Search thesession.org, the music21 corpus or both (default auto)",
     )
-    group.add_argument("--type", dest="type_filter", help="thesession 曲式过滤，如 reel / jig / waltz")
-    group.add_argument("--limit", type=int, default=10, help="候选数量（默认 10）")
-    group.add_argument("--pick", type=int, default=0, help="选用第几个候选（从 0 开始）")
-    group.add_argument("--setting", type=int, default=0, help="thesession：选用第几个 setting（从 0 开始）")
-    group.add_argument("--list", action="store_true", help="只列出候选，不取谱")
+    group.add_argument("--type", dest="type_filter", help="Filter The Session by tune type, e.g. reel, jig or waltz")
+    group.add_argument("--limit", type=int, default=10, help="Number of candidates (default 10)")
+    group.add_argument("--pick", type=int, default=0, help="Candidate index (zero-based)")
+    group.add_argument("--setting", type=int, default=0, help="The Session setting index (zero-based)")
+    group.add_argument("--list", action="store_true", help="List candidates without fetching a score")
 
 
 def fetch(args) -> dict:
-    """执行检索与取谱，返回可供下游使用的 info 字典。"""
+    """Search and fetch a score and return metadata for downstream processing."""
     if not args.query:
-        raise SystemExit("需要 --query 关键词，或用 --input 指定本地乐谱")
+        raise SystemExit("Specify --query for search or --input for a local score")
 
     candidates = search(args.query, args.source, args.limit, args.type_filter)
     if not candidates:
-        raise SystemExit(f"未检索到与 {args.query!r} 相关的曲目（source={args.source}）")
+        raise SystemExit(f"No tunes found for {args.query!r} (source={args.source})")
 
     if args.list:
         return {"candidates": candidates, "listed": True}
 
     if not 0 <= args.pick < len(candidates):
-        raise SystemExit(f"--pick 超出范围：共 {len(candidates)} 个候选")
+        raise SystemExit(f"--pick out of range. Found {len(candidates)} candidates")
     chosen = candidates[args.pick]
 
     if chosen["source"] == "session":
         info = fetch_session_tune(int(chosen["ref"]), args.setting)
-        time.sleep(0.4)  # 对公开 API 保持克制
+        time.sleep(0.4)  # Pace requests to the public API
     else:
         info = fetch_corpus_entry(chosen["ref"])
 
@@ -409,20 +409,20 @@ def fetch(args) -> dict:
 
 
 def _print_candidates(candidates: list[dict]) -> None:
-    print(f"共 {len(candidates)} 个候选：")
+    print(f"Found {len(candidates)} candidates:")
     for i, c in enumerate(candidates):
-        alias = f"（别名：{c['alias']}）" if c.get("alias") else ""
+        alias = f" (alias: {c['alias']})" if c.get("alias") else ""
         who = f" | {c['member']}" if c.get("member") else ""
         print(f"  [{i}] {c['source']:<7} {c['title']}{alias} | {c.get('kind') or '-'}{who}")
         print(f"      {c['url']}")
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="按关键词检索并获取曲谱")
+    parser = argparse.ArgumentParser(description="Search for and fetch a score by keyword")
     add_fetch_args(parser)
     add_out_dir_arg(parser)
-    parser.add_argument("--name", help="输出文件名（不含扩展名）")
-    parser.add_argument("--json", action="store_true", help="输出 JSON")
+    parser.add_argument("--name", help="Output filename without extension")
+    parser.add_argument("--json", action="store_true", help="Print JSON")
     args = parser.parse_args()
 
     ensure_runtime()
@@ -443,12 +443,12 @@ def main() -> int:
 
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
-        print(f"来源：{result['source']}  {result['url']}")
-        print(f"曲名：{result['title']}  曲式：{result.get('kind') or '-'}  调性：{result.get('key') or '-'}")
-        print(f"文件：{result['path']}")
-        print(f"规模：{result['parts']} 声部 / {result['measures']} 小节 / {result['notes']} 音符")
+        print(f"Source: {result['source']}  {result['url']}")
+        print(f"Title: {result['title']}  Type: {result.get('kind') or '-'}  Key: {result.get('key') or '-'}")
+        print(f"File: {result['path']}")
+        print(f"Size: {result['parts']} parts / {result['measures']} bars / {result['notes']} notes")
         for w in result.get("warnings", []):
-            print(f"注意：{w}")
+            print(f"Note: {w}")
     return 0
 
 

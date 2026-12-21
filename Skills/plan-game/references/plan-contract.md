@@ -1,22 +1,22 @@
-# 项目计划文件契约
+# Project plan contract
 
-目标目录固定为 `project/plans/`。六份主文件和按[可选专项计划](plugins.md#可选专项计划)确定的文件直接放在此目录。参考资料用 `references/art/` 或 `references/research/`，引用路径相对 `plans/`。前置文档、并行条件和定稿步骤见 [文件生成顺序](design-workflow.md#文件生成顺序)。
+Use `project/plans/`. Place the six main files and any [optional supplementary plans](plugins.md#optional-supplementary-plans) directly there. Keep references in `references/art/` or `references/research/` with paths relative to `plans/`. See [file creation order](design-workflow.md#file-creation-order) for prerequisites, parallel work, and finalization.
 
 ## manifest.json
 
-- 必填 `schemaVersion: 1`、`projectSlug`、`title`、`originalDescription`、`gameplaySummary`、`dimension`、`genre`、`artStyle`、`theme`、`orientation`、`targetPlatform: "web"`、`playMode`、`inputMethods` 和 `camera`。
-- 3D 新计划增加 `displayModes`，填第 3A 题选中的非空、去重 ID 数组。选了 XR 时增加 `xrInputs` 对象，键恰好是已选的各 XR 模式 ID，值为对应 3B 答案的非空、去重 ID 数组。只选普通 3D 时省略 `xrInputs`，2D 省略两个字段。ID 取自[选项表](options.json)，按 [3D 条件题](intake.md#3d-条件题)核对组合。
-- 旧版 3D 计划缺少 `displayModes` 时，先核对已有策划和插件清单。无 XR 需求按普通 3D 处理，有明确 XR 需求则沿用已有模式与交互，信息有歧义时只补问影响本次任务的部分。无关的局部修改无需迁移。
-- 有背景音乐时按[音频计划](audio-planning.md)填写 `mainBgm`，指定游戏库聚焦该游戏时循环播放的曲目。无配乐时省略该字段。
-- `projectSlug` 使用小写字母、数字和连字符。新工程取唯一标识。重做沿用原值，按[发布归档规则](../../publish-game/SKILL.md#4-清理并归档)同步本次发布的 slug。
-- 保留 `genreNotes`、`artStyleNotes`、`themeNotes` 中的用户细节。自定义主要玩法类型填 `genre: "custom"`，并在 `genreNotes` 中保存非空的用户原文。
-- `artStyle` 和 `theme` 必须填写最终采用的选项 ID。自定义画风填 `artStyle: "custom"`，并在 `artStyleNotes` 中保存非空的用户原文。自定义题材填 `theme: "custom"`，原文写入必填的 `themeNotes`。`artStyleSelection` 和 `themeSelection` 均为可选字段。记录来源时，用户交给 Agent 决定的填 `auto`，用户直接选定的填对应的最终 ID。
-- `constraints` 记录确认的约束，`assumptions` 记录 Agent 推导的决策，均为字符串数组。不要把推断标成用户已确认。
-- `references` 保存实际使用的参考数组，条目至少有 `id`、`purpose`、`path` 或 `url`。本地路径指向真实存在的计划内文件。引用仓库内的选项图、文字规范或案例设计时，各用自己的参考 ID，`path` 指向 `references/art/index.md` 或单项说明。说明中记录原件的仓库相对路径，文字资料注明采用的章节。每张生成的策划效果图各填一条 `"kind": "concept-art"`，沿用索引中对应的参考 ID，`path` 直接指向 `references/art/` 内各自的图文件。网络资料也可用描述文件加原始 URL。
-- `handoffBlockers` 为可选字符串数组，随计划交付，记录仍需解决的锁定需求冲突或使核心方案无法实施的前置条件。一项写清受影响的需求、证据与待决事项。完成调整后更新关联文档，再清除对应条目。
-- 选择局域网时追加 `network`，填写 `maxPlayers`、`relationship`、`joinFlow`、`disconnectPolicy`、`syncMode`、`transport` 和 `signaling`。`signaling` 说明部署、浏览器访问和建房发现路径。仓库自带路线填 `transport: "webrtc"`，人数取 2–4，`syncMode` 取 `frame` 或 `state`。已确认的替代路线填 `transport: "custom"`，用 `transportDetails` 说明传输方式及与 GameNet 的边界，用 `capabilityReference` 引用 `references` 中有本地文件的 ID，依据需覆盖选定浏览器和目标人数。
+- Require `schemaVersion: 1`, `projectSlug`, `title`, `originalDescription`, `gameplaySummary`, `dimension`, `genre`, `artStyle`, `theme`, `orientation`, `targetPlatform: "web"`, `playMode`, `inputMethods`, and `camera`.
+- New 3D plans require `displayModes` as a nonempty array of unique IDs from 3A. For XR add `xrInputs` keyed by exactly the selected XR mode IDs. Each value is a nonempty array of unique 3B IDs for that mode. Omit `xrInputs` for standard 3D alone and both fields for 2D. Use [option IDs](options.json) and check [conditional 3D questions](intake.md#conditional-3d-questions).
+- If an older 3D plan lacks `displayModes`, inspect its design and plugin list. Assume standard 3D absent XR requirements. Retain explicit XR modes and interactions. Clarify only ambiguities affecting this task. Unrelated changes need no migration.
+- For music, follow the [audio plan](audio-planning.md) and set `mainBgm` to the track that loops when the library focuses this game. Omit without music.
+- Use lowercase letters, digits, and hyphens for `projectSlug`. Choose a unique value for new projects. Remakes retain the original until [archiving the release](../../publish-game/SKILL.md#4-clean-up-and-archive) synchronizes its slug.
+- Keep user details in `genreNotes`, `artStyleNotes`, and `themeNotes`. For a custom genre set `genre: "custom"` and store nonempty verbatim input in `genreNotes`.
+- Set `artStyle` and `theme` to final selected IDs. For custom art use `artStyle: "custom"` and preserve nonempty original text in `artStyleNotes`. For a custom theme use `theme: "custom"` and require the original text in `themeNotes`. Optional fields `artStyleSelection` and `themeSelection` record the source. Use `auto` when the agent chose, or the final ID for direct user choices.
+- Store confirmed constraints in `constraints` and agent decisions in `assumptions`, both string arrays. Never present inferences as user approvals.
+- Store only sources actually used in `references`. Each entry needs `id`, `purpose`, and `path` or `url`. Local paths must point to existing plan files. Give repository option images, written standards, and case studies separate IDs. Point `path` to `references/art/index.md` or individual notes. Record the original repository-relative path and relevant sections for text. Give each generated concept image its own `"kind": "concept-art"` entry using the index ID. Point `path` directly to its image in `references/art/`. Online sources may combine a description file with the original URL.
+- Deliver `handoffBlockers` as an optional string array for unresolved conflicts with locked requirements or prerequisites preventing the core design. Identify the requirement, evidence, and pending decision per entry. Update related documents before clearing resolved items.
+- For LAN add `network` with `maxPlayers`, `relationship`, `joinFlow`, `disconnectPolicy`, `syncMode`, `transport`, and `signaling`. Describe deployment, browser access, and room creation and discovery in `signaling`. For the repository route use `transport: "webrtc"`, 2–4 players, and `syncMode` of `frame` or `state`. For confirmed alternatives set `transport: "custom"`. Explain transport and boundaries with GameNet in `transportDetails`. Use `capabilityReference` to cite an ID with a local file in `references`. Evidence must cover the chosen browser and player count.
 
-普通 3D、手机双目和头显 VR 共存的清单片段如下。
+This fragment combines standard 3D, mobile stereo VR, and headset VR.
 
 ```json
 {
@@ -31,102 +31,102 @@
 
 ## game-design.md
 
-开头写路由（3C、主核心循环、实现与验证路线、调研触发项）和类型辨识（三句话说明玩家两秒内认出什么、哪项动作最有乐趣、玩法怎样持续或收束）。标注 `[locked]`、`[target]` 和 `[assumption]`。正文按下表的九节顺序编写，详案与派生计划用同一套功能、素材、配置和验收编号。
+Start with the approach (3Cs, primary loop, implementation and verification paths, research triggers). In three sentences explain what players recognize in two seconds, which action is most fun, and how play continues or ends. Use `[locked]`, `[target]`, and `[assumption]`. Write the following nine sections in order. Share feature, asset, configuration, and acceptance IDs across detailed and derived plans.
 
-| 顺序 | 小节 | 应写内容 |
+| Order | Section | Contents |
 | --- | --- | --- |
-| 1 | 概念与特色机制 | 两句话介绍游戏，写目标玩家、Web、单局节奏和一个能改变玩家决策的特色机制。 |
-| 2 | 体验目标与高潮 | 用玩家反复做的事解释目标体验，指定一个有画面或声音的可验证高潮。 |
-| 3 | 核心循环 | 写约 30 秒的操作、反馈、回报和首次有意义的操作。用 Mermaid 画出从进入游戏到核心操作、反馈及后续去向的实际状态转换。有胜败的玩法画出对应结果，无尽生存可画里程碑与失败重开，沙盒可画建造、保存退出与继续。局域网补上房间、断线与离开流程。 |
-| 4 | 留存与探索 | 列与当局核心循环相关的 2–3 个动机，说明玩家在哪个场景遇到。 |
-| 5 | 操作手感 | 按[手感与系统](mechanics.md#手感与系统)为核心动作安排反馈，写明触发时机、动效节奏、停顿、容错和危险提示。按状态列出[允许显示的界面元素](../../../Books/品质准则.md#纯净无污染画面)及显示时机，无界面时注明。另列[界面操作映射](#界面操作映射)。 |
-| 6 | 分享与画面取景 | 说明从实际游玩捕获哪一帧作为封面，以及适用的结算或里程碑画面。 |
-| 7 | 美术方向 | 以代表场景描述实际镜头下的目标画面和环境、角色、信号之间的对比，引用 `art-plan.md` 中唯一的英文方向。 |
-| 8 | 范围与预算 | 列首版纳入和暂缓项、所需媒体、[帧率目标与测试条件](../../../Books/品质准则.md#性能与运行日志)及代表设备上的首载、包体等适用预算。大型世界从一块足以代表玩法的区域开始。 |
-| 9 | 素材清单 | 记录视觉、音效、语音、配乐和模型等适用资源的用途和替代路线。视觉素材关联资产表，背景音乐和音效关联音频计划。 |
+| 1 | Concept and distinctive mechanic | Introduce the game in two sentences. Include target players, web, session pacing, and a distinctive mechanic that changes decisions. |
+| 2 | Experience and climax | Explain the desired experience through repeated actions. Specify one verifiable visual or audible climax. |
+| 3 | Core loop | Describe approximately 30 seconds of actions, feedback, rewards, and the first meaningful input. Diagram actual transitions in Mermaid from entry through core actions and feedback to subsequent states. Include victory and defeat where applicable, milestones and restart for endless survival, or building, save and exit, and continue for sandboxes. Add LAN rooms, disconnection, and departure. |
+| 4 | Retention and exploration | Give 2–3 motivations tied to this session's loop and where players encounter them. |
+| 5 | Game feel | Use [game feel and systems](mechanics.md#game-feel-and-systems) to define triggers, animation rhythm, pauses, error tolerance, and danger cues. Specify [permitted UI](../../../Books/品质准则.md#纯净无污染画面) by state and timing, including UI-free states. Add separate [UI control mappings](#ui-control-mappings). |
+| 6 | Sharing and framing | Identify the gameplay frame for the cover and relevant results or milestone images. |
+| 7 | Art direction | Describe representative scenes at actual camera angles, with contrast among environments, characters, and signals. Cite the single English direction in `art-plan.md`. |
+| 8 | Scope and budget | Record initial inclusions and deferrals, media needs, [frame rate targets and test conditions](../../../Books/品质准则.md#性能与运行日志), and relevant budgets for initial load and package size on representative hardware. Start large worlds with one area representative of gameplay. |
+| 9 | Asset list | Identify purposes and alternatives for visuals, sound effects, speech, music, and models as applicable. Link visuals to the asset table and music and effects to the audio plan. |
 
-在「范围与预算」内单列一行 `固定关卡数：N`，N 取已确定的非负整数。只有无尽玩法、没有预设关卡的程序生成玩法或其他无固定关卡的游戏填 0。若既有固定关卡又有无尽模式，只计固定关卡。正数还须在核心策划中写下文的 [逐关配置规格](#逐关配置规格)。
+In Scope and budget, include a separate line `Fixed level count: N` with a confirmed nonnegative integer. Use 0 only for endless, procedural, or other games without fixed levels. For mixed games count only fixed levels. Positive counts require the [per-level configuration](#per-level-configuration) below.
 
-各节篇幅按实际玩法和交接需要确定。按[硬验收规则](acceptance.md#硬验收与状态自测)列出带编号的验收项。有调参需求时再列 4–6 个关键可调参数。以 `F-xx` 一类稳定编号对应功能、配置和资源。记录采用的参考资料、受其影响的设计决定和未核实假设。保留「难度计划」「需求变更」「后续机会」。
+Size each section to gameplay and handoff needs. Number checks under [mandatory acceptance rules](acceptance.md#mandatory-acceptance-and-state-tests). Include 4–6 key adjustable parameters when tuning is needed. Use stable IDs like `F-xx` to connect features, configuration, and assets. Record references used, decisions they influenced, and unverified assumptions. Retain difficulty planning, requirement changes, and future opportunities.
 
-### 界面操作映射
+### UI control mappings
 
-XR 游戏按模式拆表。普通界面（含网页入口、回退界面和普通 3D 玩法）按下方逐输入规则分列。设备特有的会话启动和授权动作写在对应 XR 表的入口行。各 XR 模式按 `xrInputs` 写明视角与移动、指向、选择、取消和退出等操作的组合路径，以及追踪中断后的恢复方式。每套承诺独立可用的组合都要覆盖该模式的全部操作。若只选了追踪能力，补齐实际触发方式并标明依据，无法完成必要操作时向用户确认取舍。
+Use separate tables per XR mode. For standard interfaces including web entry, fallback, and standard 3D gameplay, follow the input columns below. Record device-specific session startup and permissions in each XR entry row. For each mode use `xrInputs` to specify combined paths for view, movement, pointing, selection, cancellation, exit, and recovery from lost tracking. Every independently promised combination must cover all actions. For tracking-only selections supply actual triggers and their basis. If essential actions remain impossible, confirm tradeoffs with the user.
 
-在 `game-design.md` 的「操作手感」中，按普通界面的状态列出玩家可执行的每项操作。普通界面表每行写「界面状态、操作、预期结果」，再为 `inputMethods` 中的每一项单列一栏。盘点本作实际提供的主菜单、游玩 HUD、设置、弹窗、结算和异常恢复界面；静音与恢复声音、确认与取消、失败后重试等操作均计入。仅供阅读的文字和装饰不需要映射。
+In Game feel in `game-design.md`, list every player action by standard UI state. Use columns for state, action, expected outcome, and each item in `inputMethods`. Cover actual menus, HUD, settings, dialogs, results, and error recovery. Include muting and unmuting, confirm and cancel, and retry after failure. Exclude passive text and decoration.
 
-每格写出只用该输入方式即可完成操作的具体路径。可以直接绑定按键，也可以通过焦点导航到控件再激活；采用导航时写清入口、移动焦点及激活方式。例如，若本作采用此方案，静音与恢复声音可映射为键盘按 `M`、鼠标点击声音按钮、触屏轻点声音按钮、手柄用十字键选中声音按钮后按南键。两个切换方向都要能操作，并能识别当前状态。
+Give a concrete single-method path in each cell. Bind directly or describe entry, focus movement, and activation. For example, toggle sound with `M` on keyboard, a pointer click, a tap, or D-pad selection followed by the south gamepad button. Both toggle directions must work and the current state must be apparent.
 
-定稿前逐行核对界面操作、逐列核对所选输入。某格仍需借用另一种设备时，补上该输入方式自己的操作路径。确有平台限制时，按[手动答案处理](intake.md#手动答案处理)与用户确认取舍，并记录受影响的操作和输入方式。
+Before finalizing, check actions row by row and inputs column by column. Replace dependencies on other devices with independent paths. For actual platform restrictions [confirm tradeoffs](intake.md#handle-manual-answers) and record affected actions and methods.
 
 ## plugin-plan.md
 
-按 [插件清单规则](plugins.md) 用一张表列全本游戏实际需要的本地插件及本地间接依赖。每个包一行，首栏写包名和模板目录，后两栏写用途和依赖。
+Follow [plugin list rules](plugins.md). Use one table covering all required local plugins and transitive local dependencies. Give each one row with name and template directory in the first column, then purpose and dependencies.
 
 ## development-plan.md
 
-必须有「设计方案」「实现方案」「验收方案」。
+Include Design, Implementation, and Acceptance sections.
 
-- 设计方案直接用相对链接引用同目录的 `plugin-plan.md`。写明影响开发的接入步骤、已有依赖、待核实的 Web 能力及其验收条件。
-- 实现方案列功能模块、交互和数据边界、先后依赖、入口和文件名。在 `project/game/` 下规划 `lib/`、`test/` 等目录，优先复用现有模块。
-- 对依赖本地插件的功能，列出复用的包名、公开接口和主应用负责的接入或游戏业务。插件已提供的能力直接复用。只有现有接口满足不了具体需求时，才在主应用规划补充实现，并写明现有接口的缺口和补充范围。
-- 验收方案按[硬验收规则](acceptance.md#硬验收与状态自测)逐项对应策划的验收和功能编号，列全[必需品质检查](acceptance.md#必需品质检查)。根据路由规划规则验证、关键状态自动检查与浏览器试玩，覆盖所选输入以及相应游戏状态。联机写清信令启动和连接方式，安排目标人数下的同步、重连和退出验收。
+- In Design link directly to the neighboring `plugin-plan.md` with a relative path. Document integration steps, existing dependencies, web capabilities to verify, and acceptance conditions.
+- In Implementation list modules, interaction and data boundaries, dependencies and order, entry points, and filenames. Plan `lib/`, `test/`, and other directories under `project/game/`. Prefer existing modules.
+- For features using local plugins, identify reused packages, public interfaces, and host integration or game logic. Reuse existing capabilities directly. Plan additional app work only for concrete gaps and document their scope.
+- In Acceptance map [mandatory checks](acceptance.md#mandatory-acceptance-and-state-tests) to design acceptance and feature IDs and include every [required quality check](acceptance.md#required-quality-checks). Plan rules verification, automated state checks, and browser playtests for chosen inputs and states. For multiplayer specify signaling startup and connections. Test synchronization, reconnection, and departure at target capacity.
 
-## 专项计划的完整性
+## Supplementary plan completeness
 
-配置、美术、音频和 AI 计划以目标文件为索引。每个文件只列一条，以文件名标识。不同目录有同名文件时用目标相对路径区分。条目写全该文件所含的数据或制作规格，用途、使用场景和触发事件写在该文件的说明中。例如 `pickup.wav` 只列一次，使用场景写“拾取金币、拾取宝石”。
+Index configuration, art, audio, and AI plans by target file. Use one entry per filename, disambiguating with relative paths. Give full data or production specs, purpose, scenes, and triggers per file. For example, list `pickup.wav` once with both coin and gem pickup events.
 
-所有项目均须列全本次交付范围内的文件和文件内的数据项。样例仅用于说明格式，每条实际内容都须写全，避免用省略号或“其余同理”跳过条目。
+List every in-scope file and data item in full. Examples illustrate format only. Never skip entries with ellipses or “and so on.”
 
-在 `game-design.md` 的「素材清单」内用一个 `asset-scope` 块登记已确认的交付范围，作为专项计划的对照依据。四个键都须保留。美术和音频只登记最终导出结果。源稿、脚本、分轨等制作中间产物统一放在 `Tools/Agent/`，计划中可描述制作方法，不链接临时文件或 `project/review/`。各文件的数据和制作说明只写在对应专项计划中。例如：
+In the Asset list of `game-design.md`, record approved scope in one `asset-scope` block to cross-check supplementary plans. Keep all four keys. List only final art and audio exports. Store sources, scripts, stems, and other intermediates in `Tools/Agent/`. Describe methods without linking temporary files or `project/review/`. Put data and production details only in the corresponding supplementary plan.
 
 ```asset-scope
 {
   "config": {"board.json": ["/rows", "/columns"]},
-  "art": {"runner.png": ["奔跑", "受击"]},
+  "art": {"runner.png": ["Run", "Hit"]},
   "audio": ["theme.ogg", "pickup.wav"],
-  "ai": {"guard.json": ["巡逻", "追击"]}
+  "ai": {"guard.json": ["Patrol", "Chase"]}
 }
 ```
 
-- `config` 按文件列全必需值的 JSON Pointer 路径，数组记录可写为 `/difficulty/0/speed`，字段名中的 `~` 和 `/` 分别写为 `~0` 和 `~1`。关卡文件及其记录位置由 `level-plan.files` 唯一声明。纯关卡文件在此省去，混合文件在此只列关卡记录以外的普通配置值。普通配置的根节点用 `$`。每个配置文件的小节须给出一个完整 `json` 数据块。
-- `art` 按文件列全需分别制作的动作、状态或外观变体，资产表「优先级与规格」中用 `<br>` 分隔各条，每项写“状态名：制作说明”，明确该状态的外观或动作。单一外观可填空数组。若无独立美术文件，填 `{}` 并保留空资产表。
-- `audio` 列全接入游戏的配乐和音效目标文件，包含沿用的原格式文件。无配乐但有音效时仍列全音效。确无音频文件时填 `[]`，并在音频计划中单列「全程静音」或「无音频文件」。
-- `ai` 按文件列全行为分支名，子分支用「父分支/子分支」表示。没有行为树或普通配置值时，对应键填 `{}`。
+- For `config` list required JSON Pointers by file. Use paths such as `/difficulty/0/speed` for arrays. Escape `~` and `/` as `~0` and `~1` respectively. Only `level-plan.files` declares level files and record locations. Omit pure level files here. In mixed files list only ordinary configuration outside level records. Use `$` for the ordinary root. Provide one complete `json` block per configuration file.
+- In `art` list each separately produced action, state, and appearance variant by file. In Priority and specifications separate entries with `<br>`. Give each state name followed by a production description of appearance or action. A single appearance may use an empty array. With no separate art files use `{}` and retain an empty asset table.
+- In `audio` include all music and sound effect targets, including reused original formats. List effects even without music. With no audio files use `[]` and explicitly state “Silent throughout” or “No audio files” in the audio plan.
+- In `ai` list every branch by file, using parent/child for nested branches. Use `{}` for the corresponding key if no trees or ordinary configuration values exist.
 
 ## art-plan.md
 
-按照 [美术参考流程](art-references.md) 写「统一美术方向」、参考依据和资产表。统一美术方向用一段英文固定媒介、轮廓、配色层级、光影和透视，供素材提示词和游戏渲染统一引用。视觉决定和资产规格引用 `references/art/index.md` 中实际采用的图片和文字 ID。
+Follow the [art reference workflow](art-references.md) to write unified art direction, references, and an asset table. In one English paragraph fix medium, silhouettes, color hierarchy, lighting, and perspective for shared use in prompts and rendering. Cite image and text IDs actually used from `references/art/index.md`.
 
-资产表每个目标文件一行，使用「文件名」「资产」「用途及功能」「文件格式」「优先级与规格」「参考」六列。在该文件的规格中列全它承载的动作、状态和外观变体。按清单的 `dimension` 使用 [对应的资产规则](art-references.md#资产文件与截图)。2D 资产优先采用用户指定的目标格式，直接使用的已有文件沿用原格式，其余新制图像默认登记 PNG。使用 `svg-make` 时，资产表文件名和 `asset-scope.art` 使用同一运行时目标名，SVG 源文件和配套场景文件写入对应行的规格，不重复列作运行时资产。3D 资产表列独立模型，目标文件统一填 `.glb` 和 `GLB`，在规格中写明是复用、转换还是新制。3D 场景及地图编辑器资源归地图编辑流程。制作依赖、候选验收和备用方案按项目需要补充在表后。
+Use one row per target file and six columns — Filename, Asset, Purpose and feature, Format, Priority and specifications, References. List every action, state, and appearance variant in specifications. Apply [asset rules](art-references.md#asset-files-and-screenshots) according to `dimension`. For 2D honor requested formats, retain original formats for direct reuse, and default other new images to PNG. With `svg-make` use identical runtime filenames in the table and `asset-scope.art`. Describe SVG and scene sources in specifications without separate runtime rows. For standalone 3D models use `.glb` and `GLB` and indicate reuse, conversion, or creation. Route 3D scenes and map editor resources through map editing. Add dependencies, candidate checks, and fallbacks after the table as needed.
 
-采用 [sprite-stack-make](art-references.md#2d-像素游戏的精灵堆叠) 时，资产表与 `asset-scope.art` 统一用相对于 `project/arts/` 的路径。每个资产或独立部件单设 `2d/atlases/<资产名>/`，分别登记 `stack.json`（JSON）、`stack.png`（PNG）及计划启用的 `normal.png`、`shadow.png`（PNG）。仅在规格中描述制作输入与预览。运行时转向不按角度重复列帧。
+For [sprite-stack-make](art-references.md#sprite-stacking-in-2d-pixel-art-games) use paths relative to `project/arts/` in both the table and `asset-scope.art`. Give each asset or independent part a `2d/atlases/<asset-name>/` folder. Register `stack.json` (JSON), `stack.png` (PNG), and planned `normal.png` and `shadow.png` (PNG) separately. Describe inputs and previews in specifications only. Omit angle-by-angle frames for runtime rotation.
 
-以下两类 2D 资源在资产表和 `asset-scope.art` 中也使用相对于 `project/arts/` 的相同路径。按[资源目录约定](../../../Books/packages/GameAsset.md#2d-材质与地图资源)登记，制作参数、工程 JSON 和预览仅在规格中说明。
+Also use identical paths relative to `project/arts/` in the table and `asset-scope.art` for the following 2D resources. Follow [asset directories](../../../Books/packages/GameAsset.md#2d-材质与地图资源). Describe production parameters, project JSON, and previews only in specifications.
 
-- [Material2D](art-references.md#2d-材质与光照需求) 分别登记游戏绘制的底图和合并贴图，如 `2d/sprites/materials/courtyard.png` 与 `2d/sprites/materials/courtyard_engine2d.png`。注明配对关系和受光区域。共用底图只登记一次，仅用于制作贴图的输入不单列。
-- [DualGridTiles](art-references.md#2d-瓦片地图需求) 每张地图登记一个游戏资源包，如 `2d/atlases/maps/forest.zip`（ZIP）。在规格中列出包内图集、图层与装饰需求。仅在包内引用的文件不重复登记。
+- For [Material2D](art-references.md#2d-material-and-lighting-requirements) register the drawn base and combined map separately, e.g. `2d/sprites/materials/courtyard.png` and `2d/sprites/materials/courtyard_engine2d.png`. Describe their pairing and lit areas. Register shared bases once. Omit production-only inputs.
+- For [DualGridTiles](art-references.md#2d-tilemap-requirements) register one game asset bundle per map, e.g. `2d/atlases/maps/forest.zip` (ZIP). Specify atlases, layers, and decorations. Avoid duplicate entries for internal files.
 
-3D 游戏在资产表后另写 [场景环境需求](art-references.md#3d-场景环境需求)，逐个场景用文字段落写全地图编辑器需要实现的区域、地标和玩法相关环境要素。有已生成的策划效果图时，在该节按场景直接嵌入对应原图。
+For 3D add [environment requirements](art-references.md#3d-environment-requirements) after the table. Describe each scene's regions, landmarks, and gameplay-relevant environment elements for the map editor. Embed original concept images by scene where available.
 
 ## config-plan.md
 
-根据 `game-design.md` 已确定的玩法整理关卡、难度分档、可调参数等适用数据规格。
+Derive applicable level data, difficulty tiers, and adjustable parameters from approved gameplay in `game-design.md`.
 
-配置文件名与 GameConfig 工具共用命名规则。扩展名为小写 `.json`，目录和文件名仅用英文字母、数字、下划线或连字符，相对路径忽略大小写后仍须唯一。
+Follow GameConfig naming. Require lowercase `.json` and use only English letters, digits, underscores, or hyphens for directory and file names. Relative paths must be unique ignoring case.
 
-每个文件的小节内放一张字段表和一个完整的 `json` 数据块。字段表固定五列「字段路径」「类型」「用途」「单位」「约束」，无单位写“无”。普通字段使用核心策划中登记的 JSON Pointer 路径，类型使用下文的类型名。关卡字段每个文件只解释一次，关号和必填字段分别写为 `@id`（自定义关号则用对应名称）、`@goal.pickups` 等，类型可填 `level-plan` 沿用已声明类型。字段表说明主键、引用和取值约束。所有初值和逐条记录值统一放入 JSON。普通对象和数组逐项登记到末级字段或数组元素。登记父路径只描述容器类型。确实使用动态键、内部字段由外部数据决定的普通配置对象，可在字段表标为 `freeform-object`，并写明用途；已知的必需字段仍须单列。
+Give each file one field table and a complete `json` block. Use five columns — Field path, Type, Purpose, Unit, Constraints. Write “None” when unitless. Use the core design's JSON Pointers and the types below. Explain level fields once per file. Use `@id` or a custom number field, and paths like `@goal.pickups` for required fields. A type of `level-plan` inherits the declared type. Document primary keys, references, and constraints. Put all initial values and records in JSON. Register ordinary objects and arrays down to each leaf or array element. A parent path only describes its container. Mark objects with genuinely dynamic external keys `freeform-object` with a purpose. Still list known required fields separately.
 
-数值字段的固定边界写在「约束」开头。双边闭区间写作 `12–28`，单边界写作 `>=2`、`>0`、`<=10` 或 `<1`。附加设计说明用逗号隔开。按这些边界填写 JSON 实际值和各条关卡记录。跨字段公式及待试玩校准的目标另写说明。
+Start numeric constraints with fixed bounds. Use `12–28` for an inclusive range or `>=2`, `>0`, `<=10`, or `<1` for one-sided bounds. Separate additional notes with commas. Keep JSON and individual level values within bounds. Explain cross-field formulas and playtest calibration goals separately.
 
-有固定关卡时，按关卡 ID 列全每一关的配置，包括使用的公共配置、布局或生成参数、目标及过关条件等适用字段。例如策划确定有 20 关，计划中须能逐一查到第 1–20 关的完整数据。程序生成或无尽模式写全实际使用的生成规则、参数和适用的种子策略。
+List every fixed level by ID, including applicable shared configuration, layout or generation parameters, objectives, and completion conditions. A 20-level game requires complete records for levels 1–20. For procedural or endless play specify all generation rules, parameters, and applicable seed policies.
 
-### 逐关配置规格
+### Per-level configuration
 
-有固定关卡时，在 `game-design.md` 的关卡数声明后放一个 `level-plan` 代码块。策划在编写配置前按玩法列全决定每关内容的必填字段。例如某游戏按地图、收集目标和步数预算区分关卡，其核心策划可以写成：
+For fixed levels place a `level-plan` block after the count declaration in `game-design.md`. Define all gameplay-dependent required fields before writing configuration. For example, a game may distinguish levels by map, collection target, and move budget.
 
 ````markdown
-固定关卡数：20
+Fixed level count: 20
 
 ```level-plan
 {
@@ -137,24 +137,24 @@ XR 游戏按模式拆表。普通界面（含网页入口、回退界面和普�
 ```
 ````
 
-- `files` 的键与 `config-plan.md` 里的目标文件标题一致。值是关卡记录在该文件中的点分字段路径，根节点用空字符串。关卡数据可以分布在多个文件，每处可放关卡对象数组或单个关卡对象。
-- 每个列入 `files` 的文件条目内放一个标为 `json` 的代码块，填写实现时要使用的完整文件内容。每条关卡记录都含唯一的整数关号 1 至 N。`numberField` 默认为 `id`，已有字符串标识的项目可另用 `number` 记录顺序，并把字符串标识列入必填字段。
-- `requiredFields` 填关号以外的实际字段，嵌套字段用点分路径。可选类型为 `integer`、`number`、`boolean`、`string`、`array`、`object`。明确允许空集合的字段可用 `array-or-empty` 或 `object-or-empty`，例如教学关允许敌人列表为空。用公共配置时填实际引用字段，并核对目标存在。无固定关卡时省去 `level-plan` 块，生成规则和参数仍写入相应计划。
+- Keys in `files` must match target headings in `config-plan.md`. Values are dotted paths to level records. Use an empty string for the root. Multiple files may each contain an array of level objects or one object.
+- Include a `json` block for each entry in `files` with the full implementation data. Give every level a unique integer from 1 to N. `numberField` defaults to `id`. Projects with string identifiers can use `number` for order and include the string ID in required fields.
+- In `requiredFields` list actual fields other than the level number, using dotted paths for nested fields. Types include `integer`, `number`, `boolean`, `string`, `array`, and `object`. Use `array-or-empty` or `object-or-empty` where empty collections are explicitly allowed, such as a tutorial without enemies. For shared configuration, include actual reference fields and verify targets. Omit `level-plan` without fixed levels but retain generation rules and parameters in the relevant plan.
 
 ## audio-plan.md
 
-按 [音频计划规则](audio-planning.md) 以目标文件名为条目标题，列全复用和新制的配乐及音效，包括需分别交付的变体。每个文件写「使用场景与预期效果」。沿用的文件写源文件路径，新制文件写可直接提交的「给生成 Agent 的提示词」。用户明确要求静音或无配乐时，照常生成本文档并写明无需的声音类别。
+Follow [audio planning rules](audio-planning.md). Use target filenames as headings for all reused and new tracks and effects, including separately delivered variants. Give each a use and expected effect. Include source paths for reused files or ready-to-submit prompts for new ones. Create this document even for explicit silence or no music and identify excluded sound categories.
 
 ## ai-plan.md
 
-根据 `game-design.md` 已确定的玩法描述智能体的行为需求。
+Describe agent behavior from gameplay in `game-design.md`.
 
-- 创建 AI 行为树文件使用 Behavior Trees MCP。编写前读 [Behavior Trees MCP 说明](../../../Books/thirdParty/behaviortrees.md) 和 [GameAI 运行时说明](../../../Books/packages/GameAI.md)。依据 `list_node_types` 提供的内置节点规划行为树，需要结构参考时用 `get_example`。写明项目需自行提供的自定义节点、类别、输入参数及运行时注册方式。在计划中注明实现阶段用 `validate_tree` 检查树结构，并按需用 `convert_tree` 输出 Behavior3 JSON。运行时加载路径按 GameAI 说明记录。
-- 以行为树文件名为小节标题，列全本次需要的行为树文件。每个文件的说明中列明使用它的智能体类型、职责、场景、关联功能以及适用的参数差异。
-- 每个文件用一个 `ai-tree` JSON 代码块填写上述数据。「智能体」「职责」「场景」「关联功能」「默认行为」各填具体说明。「分支」按优先顺序填写对象数组，每项含「名称」「触发条件」「动作」「继续或中断条件」「可观察结果」五个文本字段。有层级时以「子分支」嵌套同样结构的数组。影响决策的距离、时间等参数填写实际值或引用配置项。
+- Use Behavior Trees MCP. Read the [Behavior Trees MCP guide](../../../Books/thirdParty/behaviortrees.md) and [GameAI runtime guide](../../../Books/packages/GameAI.md) first. Plan with built-in nodes from `list_node_types` and consult `get_example` for structure as needed. Specify custom nodes, categories, input parameters, and runtime registration. Plan implementation checks with `validate_tree` and Behavior3 JSON export via `convert_tree` where needed. Document runtime paths under GameAI rules.
+- Use tree filenames as section headings. List all needed files with agent types, responsibilities, scenes, related features, and applicable parameter differences.
+- For each file use an `ai-tree` JSON block specifying Agent, Responsibility, Scene, Related features, and Default behavior. Use a priority-ordered Branches array. Each object has five text fields — Name, Trigger, Action, Continue or interrupt conditions, and Observable result. Nest the same structure in Subbranches. Specify decision parameters such as distance and time as actual values or configuration references.
 
-## 文件交付
+## File delivery
 
-1. 完整策划在 `project/plans/` 写六份主文件及适用的专项计划与参考资料。无参考图时也保留 `references/art/` 作为参考目录。更新时只改动受影响的文件，保留仍适用的手工内容。单项修改以[单项修改的交付范围](questionnaire-edit.md#核对并交付)为准。取消专项时把仍适用的内容移到对应文档，再移除停用的专项文件，并同步修改插件表、素材范围和关联条目。
-2. 用目标文件和功能编号串联六份主文件、插件及间接依赖、专项内容、关卡数据和硬验收。按正式计划目录的相对位置链接现有仓库文件或计划文件，对尚未制作的目标用代码标记写路径。硬验收写明可观察的实际玩法结果、阈值和证据。将预算、授权、未核实的能力、拟采用的替代方案和 `handoffBlockers` 等事项写入对应文档。
-3. 写完即交付 `project/plans/`，列出文件、实际采用的参考、关键假设和实现待办。
+1. For full planning write the six main files, applicable supplementary plans, and references in `project/plans/`. Retain `references/art/` even without images. Revise affected files only and preserve applicable manual content. Follow [single-edit delivery scope](questionnaire-edit.md#verify-and-deliver) for one answer. Before retiring a supplementary plan, migrate applicable details, remove the obsolete file, and update the plugin table, asset scope, and linked entries.
+2. Connect the six main files, plugins and transitive dependencies, supplementary plans, levels, and mandatory checks by target file and feature ID. Link existing repository or plan files relative to their final location. Use inline code for future target paths. Specify observable gameplay results, thresholds, and evidence for mandatory checks. Record budgets, authorizations, unconfirmed capabilities, proposed alternatives, and `handoffBlockers` in relevant documents.
+3. Deliver `project/plans/` immediately after writing, with files, actual references, key assumptions, and implementation tasks.

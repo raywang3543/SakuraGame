@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""一键编排：取谱（或读入本地乐谱）→ 二次创作 → scoreproof 修复 + SVG → MIDI/WAV/MP3 + 报告。
+"""Fetch or load a score, arrange it, repair and engrave it, then export MIDI, WAV, MP3 and a report.
 
-三种入口：
-  # 1) 本地 .abc / .musicxml
+Three entry points
+  # 1) Local ABC or MusicXML
   python3 scripts/pipeline.py --input tune.abc --out-dir out --harmonize arpeggio
-  # 2) 关键词检索（thesession.org + music21 曲库）
+  # 2) Keyword search on thesession.org and music21
   python3 scripts/pipeline.py --query "drowsy maggie" --source session --out-dir out
-  # 3) 只看候选
+  # 3) List candidates
   python3 scripts/pipeline.py --query "cooley's" --list
 """
 from __future__ import annotations
@@ -32,72 +32,72 @@ from msp_common import (  # noqa: E402
 from render_audio import add_audio_args, audio_markdown, render_audio  # noqa: E402
 from repair_render import add_repair_args, repair_and_render, repair_markdown  # noqa: E402
 
-# 交付目录只保留这 6 类文件（单页谱面时恰好 6 个；多页谱面时 SVG 按页拆成多个）
+# Keep six deliverable types. Multipage scores use multiple SVG files.
 FINAL_OUTPUT_KINDS = ("musicxml", "svg", "mid", "wav", "mp3", "report_md")
 REPORT_NAME = "Report.md"
 OUTPUT_LABELS = {
-    "musicxml": "最终乐谱 (MusicXML)",
-    "svg": "五线谱 (SVG)",
+    "musicxml": "Final score (MusicXML)",
+    "svg": "Sheet music (SVG)",
     "mid": "MIDI",
     "wav": "WAV",
     "mp3": "MP3",
-    "report_md": "报告",
+    "report_md": "Report",
 }
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="乐谱管线：取谱 → 二次创作 → 修复出谱 → 音频",
+        description="Score pipeline: retrieve, arrange, repair, engrave and render audio",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    source = parser.add_argument_group("输入（二选一）")
-    source.add_argument("--input", help="本地乐谱：.abc / .musicxml / .mxl / .mid")
+    source = parser.add_argument_group("Input (choose one)")
+    source.add_argument("--input", help="Local score: .abc / .musicxml / .mxl / .mid")
     add_fetch_args(parser)
     add_compose_args(parser)
     add_repair_args(parser)
     add_audio_args(parser)
     add_out_dir_arg(parser)
-    parser.add_argument("--name", help="输出文件名（不含扩展名）")
+    parser.add_argument("--name", help="Output filename without extension")
     parser.add_argument(
         "--keep-intermediates",
         action="store_true",
-        help="保留中间产物（原始谱/编曲谱/修复谱/各步 JSON 报告/PNG 预览）；默认清理，交付目录只留 6 类文件",
+        help="Keep intermediate scores, JSON reports and PNG previews. By default only the six deliverable types remain",
     )
-    parser.add_argument("--json", action="store_true", help="输出 JSON")
+    parser.add_argument("--json", action="store_true", help="Print JSON")
     return parser
 
 
 def _source_section(input_info: dict) -> list[str]:
-    lines = ["## 来源", ""]
+    lines = ["## Source", ""]
     if input_info["mode"] == "local":
-        lines += [f"- 本地文件：`{input_info['path']}`（{input_info['format']}）", ""]
+        lines += [f"- Local file: `{input_info['path']}` ({input_info['format']})", ""]
         return lines
     lines += [
-        f"- 检索词：{input_info.get('query')}",
-        f"- 来源：{input_info.get('source')}　{input_info.get('url')}",
-        f"- 曲名：{input_info.get('title')}　曲式：{input_info.get('kind') or '-'}　"
-        f"调性：{input_info.get('key') or '-'}　拍号：{input_info.get('meter') or '-'}　"
-        f"速度：{input_info.get('tempo') or '未标注'}",
-        f"- 取谱规模：{input_info.get('parts')} 声部 / {input_info.get('measures')} 小节 / "
-        f"{input_info.get('notes')} 音符（原始谱已并入最终乐谱，交付目录不单独保留）",
+        f"- Query: {input_info.get('query')}",
+        f"- Source: {input_info.get('source')}  {input_info.get('url')}",
+        f"- Title: {input_info.get('title')} · Type: {input_info.get('kind') or '-'} · "
+        f"Key: {input_info.get('key') or '-'} · Meter: {input_info.get('meter') or '-'} · "
+        f"Tempo: {input_info.get('tempo') or 'unspecified'}",
+        f"- Retrieved score: {input_info.get('parts')} parts / {input_info.get('measures')} bars / "
+        f"{input_info.get('notes')} notes (incorporated into the final score)",
     ]
     if input_info.get("setting_id"):
         lines.append(
-            f"- 选用 setting #{input_info.get('setting_id')}（共 {input_info.get('setting_count')} 个，"
-            f"贡献者 {input_info.get('setting_member') or '未知'}）"
+            f"- Selected setting #{input_info.get('setting_id')} ({input_info.get('setting_count')} available, "
+            f"contributor {input_info.get('setting_member') or 'unknown'})"
         )
     if input_info.get("license_note"):
-        lines.append(f"- 权利提示：{input_info['license_note']}")
+        lines.append(f"- Rights: {input_info['license_note']}")
     lines.append("")
     return lines
 
 
 def _arrangement_section(entries: list[dict]) -> list[str]:
-    lines = ["## 二次创作", ""]
+    lines = ["## Arrangement", ""]
     if not entries:
-        lines += ["未指定二次创作操作；仅做规范化（补齐声部名与空小节）后进入修复与出谱。", ""]
+        lines += ["No arrangement requested. Normalized part names and empty bars before repair and engraving.", ""]
         return lines
-    lines += [f"共 {len(entries)} 项操作（按固定顺序应用）：", ""]
+    lines += [f"Applied {len(entries)} operations in the following order.", ""]
     lines += [f"{i}. **[{e['op']}]** {e['detail']}" for i, e in enumerate(entries, 1)]
     lines.append("")
     return lines
@@ -109,15 +109,15 @@ def _outputs_section(report: dict, base_dir: Path) -> list[str]:
         target = target if target.is_absolute() else (base_dir / target)
         return target.stat().st_size if target.exists() else 0
 
-    lines = ["## 产物清单", "", "| 类型 | 文件 | 大小 |", "| --- | --- | --- |"]
+    lines = ["## Deliverables", "", "| Type | File | Size |", "| --- | --- | --- |"]
     for kind, path in report["outputs"].items():
-        # 报告自身在生成清单时尚未落盘，大小标为「—」而不是误导性的 0B
+        # The report is still pending, so show a dash for its size instead of 0 B.
         size = "—" if kind == "report_md" else human_size(_size(path))
         lines.append(f"| {OUTPUT_LABELS.get(kind, kind)} | `{path}` | {size} |")
-    # 多页谱面的其余页
+    # Remaining score pages
     svg_files = report["repair"]["render"]["svg"]["files"]
     for page, path in enumerate(svg_files[1:], start=2):
-        lines.append(f"| svg（第 {page} 页） | `{path}` | {human_size(_size(path))} |")
+        lines.append(f"| SVG (page {page}) | `{path}` | {human_size(_size(path))} |")
     lines.append("")
     return lines
 
@@ -125,18 +125,18 @@ def _outputs_section(report: dict, base_dir: Path) -> list[str]:
 def _notes_section(notes: list[str]) -> list[str]:
     if not notes:
         return []
-    return ["## 注意事项", ""] + [f"- {n}" for n in notes] + [""]
+    return ["## Notes", ""] + [f"- {n}" for n in notes] + [""]
 
 
 def finalize_output(out_dir: Path, slug: str, report: dict, keep_intermediates: bool = False) -> dict:
-    """整理曲目子目录，只保留交付文件。
+    """Keep only deliverables in the track directory.
 
-    交付文件（单页谱面时恰好 6 个）：
+    Six files for a single-page score
       <name>.musicxml / <name>.svg / <name>.mid / <name>.wav / <name>.mp3 / Report.md
-    多页谱面时 SVG 按页拆成多个文件，其余 5 类各 1 个。
+    Multipage scores have one SVG per page and one file of each other type.
 
-    中间产物（原始谱、编曲谱、修复谱、各步 JSON 报告、PNG 预览）在报告写完后清理。
-    报告里所有指向中间乐谱的路径统一收敛到最终乐谱，避免出现已删除文件的死链。
+    Remove source, arrangement, repair, step reports and preview intermediates after reporting.
+    Redirect intermediate score references to the final score to avoid broken links.
     """
     import shutil
 
@@ -153,7 +153,7 @@ def finalize_output(out_dir: Path, slug: str, report: dict, keep_intermediates: 
     svg_files = [str(p) for p in report["repair"]["render"]["svg"]["files"]]
     report_md = out_dir / REPORT_NAME
 
-    # 路径净化：中间乐谱的引用统一改为最终乐谱（清理后依然有效）
+    # Redirect intermediate score paths before cleanup.
     final_str = str(final_score)
     repair = report["repair"]
     repair["input"]["path"] = final_str
@@ -163,7 +163,7 @@ def finalize_output(out_dir: Path, slug: str, report: dict, keep_intermediates: 
     if report["input"].get("mode") == "retrieved":
         report["input"]["path"] = final_str
     if not keep_intermediates:
-        # PNG 预览会被清理，报告里不再引用它
+        # Omit the temporary PNG preview from the report.
         repair["render"]["png"] = None
 
     report["outputs"] = {
@@ -175,17 +175,17 @@ def finalize_output(out_dir: Path, slug: str, report: dict, keep_intermediates: 
         "report_md": str(report_md),
     }
 
-    # 报告路径相对报告文件所在目录，整个输出目录移动后依然有效
+    # Write relative paths to keep the delivery portable.
     report_rel = relativize_paths(report, out_dir)
     md_lines = [
-        f"# 乐谱处理报告：{slug}",
+        f"# Score processing report for {slug}",
         "",
-        f"生成时间：{report['generated_at']}　工具：scoreproof {report['tools']['scoreproof']} / "
+        f"Generated {report['generated_at']} · Tools: scoreproof {report['tools']['scoreproof']} / "
         f"music21 {report['tools']['music21']}",
         "",
-        "> 交付目录只保留最终乐谱、SVG 五线谱、WAV、MIDI、MP3 与本报告；中间产物已在生成后清理，"
-        f"报告中的乐谱路径统一指向最终谱面 `{final_score.name}`。"
-        + ("（本次使用 --keep-intermediates 保留了中间产物。）" if keep_intermediates else ""),
+        "> Deliverables include the final score, SVG sheet music, WAV, MIDI, MP3 and this report. "
+        f"Score paths refer to the final score `{final_score.name}`."
+        + (" Kept intermediate files with --keep-intermediates." if keep_intermediates else " Removed intermediate files."),
         "",
     ]
     md_lines += _source_section(report_rel["input"])
@@ -196,7 +196,7 @@ def finalize_output(out_dir: Path, slug: str, report: dict, keep_intermediates: 
     md_lines += _notes_section(report_rel["notes"])
     report_md.write_text("\n".join(md_lines), encoding="utf-8")
 
-    # 清理：只删技能自己生成的产物，跳过隐藏文件（.DS_Store 等），保留全部 SVG 页
+    # Delete only generated intermediates. Preserve hidden files and all SVG pages.
     keep = {Path(p).resolve() for p in report["outputs"].values()}
     keep |= {Path(p).resolve() for p in svg_files}
     removed: list[str] = []
@@ -211,14 +211,14 @@ def finalize_output(out_dir: Path, slug: str, report: dict, keep_intermediates: 
             path.unlink()
             removed.append(path.name)
 
-    # 完整性校验放在清理之后，确保交付文件确实还在
+    # Verify deliverables after cleanup.
     for kind in FINAL_OUTPUT_KINDS:
         target = Path(report["outputs"][kind])
         if not target.exists() or target.stat().st_size == 0:
-            raise RuntimeError(f"交付文件缺失或为空：{kind} -> {target}")
+            raise RuntimeError(f"Missing or empty deliverable: {kind} -> {target}")
     for path in svg_files:
         if not Path(path).exists() or Path(path).stat().st_size == 0:
-            raise RuntimeError(f"SVG 页面缺失或为空：{path}")
+            raise RuntimeError(f"Missing or empty SVG page: {path}")
 
     report["cleanup"] = {"kept_intermediates": keep_intermediates, "removed": removed}
     return report
@@ -227,11 +227,11 @@ def finalize_output(out_dir: Path, slug: str, report: dict, keep_intermediates: 
 def run(args) -> dict:
     notes: list[str] = []
 
-    # 1) 输入
+    # 1) Input
     if args.input:
         source = Path(args.input).expanduser().resolve()
         if not source.exists():
-            raise SystemExit(f"找不到输入乐谱：{source}")
+            raise SystemExit(f"Input score not found: {source}")
         slug = slugify(args.name or source.stem)
         out_dir = ensure_music_dir(args.out_dir, slug)
         input_info = {"mode": "local", "path": str(source), "format": source.suffix.lstrip(".").lower()}
@@ -241,39 +241,39 @@ def run(args) -> dict:
             return fetched
         slug = fetched["slug"]
         source = Path(fetched["path"])
-        # 沿用取谱阶段写入原始谱的曲目子目录
+        # Reuse the directory containing the fetched source.
         out_dir = ensure_music_dir(args.out_dir, slug)
         input_info = {"mode": "retrieved", **{k: v for k, v in fetched.items() if k not in ("candidates", "out_dir")}}
         input_info["candidates"] = len(fetched.get("candidates") or [])
         notes += fetched.get("warnings", [])
 
-    # 2) 二次创作（顺带确认谱面是否标注了速度）
+    # 2) Arrange and check tempo markings
     from music21 import tempo as tempo_mod
 
     score = load_score(source)
     if not list(score.recurse().notes):
-        raise SystemExit(f"输入乐谱解析后没有任何音符：{source}（请检查源文件格式）")
+        raise SystemExit(f"No notes found after parsing {source}. Check the source format")
     arrangement: list[dict] = []
     if has_compose_ops(args):
         score, arrangement = apply_ops(score, args)
         if any(e["op"] == "harmonize" for e in arrangement):
-            notes.append("和声编配使用启发式规则选和弦，建议人工听审后再对外使用。")
+            notes.append("Chords were selected heuristically. Listen to the arrangement before public use.")
 
-    # 补齐声部名：占位名（"MusicXML Part"）会让 scoreproof 每次都报一条修复项
+    # Replace placeholder names such as MusicXML Part to avoid recurring scoreproof repairs.
     parts = list(score.parts)
     for index, part in enumerate(parts):
         if not part.partName:
             part.partName = "Melody" if len(parts) == 1 else f"Part {index + 1}"
 
-    # 即使没有创作操作也落一份规范化乐谱，后续修复与出谱都以它为输入
+    # Normalize even unchanged scores before repair and engraving.
     arranged_path = save_score(score, out_dir / f"{slug}.arranged.musicxml")
     if not list(score.recurse().getElementsByClass(tempo_mod.MetronomeMark)):
-        notes.append("谱面未标注速度，音频按 120 BPM 渲染；需要其它速度请加 --tempo。")
+        notes.append("No tempo marking. Rendered at 120 BPM. Use --tempo to override.")
 
-    # 3) scoreproof 修复 + 报告 + SVG
+    # 3) Repair, report and render SVG via scoreproof
     repair = repair_and_render(arranged_path, out_dir, slug, args.page_size, args.png)
 
-    # 4) MIDI / WAV / MP3（基于修复后的乐谱，保证音频与谱面一致）
+    # 4) Render MIDI, WAV and MP3 from the repaired score to match notation
     audio = render_audio(
         Path(repair["repaired_score"]),
         out_dir,
@@ -301,7 +301,7 @@ def run(args) -> dict:
     }
     missing = [kind for kind in ("mid", "svg", "wav", "mp3") if not Path(outputs[kind]).exists()]
     if missing:
-        raise RuntimeError(f"管线未产出必需文件：{', '.join(missing)}")
+        raise RuntimeError(f"The pipeline did not produce required files: {', '.join(missing)}")
 
     report = {
         "generated_at": now_iso(),
@@ -314,7 +314,7 @@ def run(args) -> dict:
         "outputs": outputs,
         "notes": notes,
     }
-    # 规整交付目录：定名最终乐谱 / Report.md，净化路径，写报告，清理中间产物并校验
+    # Name final outputs, rewrite paths, write the report, clean intermediates and verify.
     return finalize_output(out_dir, slug, report, keep_intermediates=args.keep_intermediates)
 
 
@@ -322,35 +322,35 @@ def _summary_lines(report: dict) -> list[str]:
     info = report["input"]
     lines = []
     if info["mode"] == "retrieved":
-        lines.append(f"来源：{info.get('source')} {info.get('url')}（{info.get('title')}）")
+        lines.append(f"Source: {info.get('source')} {info.get('url')} ({info.get('title')})")
     else:
-        lines.append(f"来源：本地文件 {info['path']}")
+        lines.append(f"Source: local file {info['path']}")
 
     arrangement = report["arrangement"]
     lines.append(
-        "二次创作：" + ("；".join(e["op"] for e in arrangement) if arrangement else "无（原样处理）")
+        "Arrangement: " + (", ".join(e["op"] for e in arrangement) if arrangement else "none")
     )
     summary = report["repair"]["summary"]
     lines.append(
-        f"修复：状态 {summary['validate_status']}，问题 {summary['issues']} 项，"
-        f"修复规则 {summary['fix_rules']} 条，置信度 {summary['confidence']}，"
-        f"音符召回 {summary['note_recall']}"
+        f"Repair: status {summary['validate_status']}, {summary['issues']} issues, "
+        f"{summary['fix_rules']} repair rules, confidence {summary['confidence']}, "
+        f"note recall {summary['note_recall']}"
     )
     svg = report["repair"]["render"]["svg"]
-    lines.append(f"五线谱：{svg['files'][0]}（{svg['pages']} 页）")
+    lines.append(f"Sheet music: {svg['files'][0]} ({svg['pages']} pages)")
     audio = report["audio"]
     lines.append(
-        f"音频：{audio['audio']['duration_s']} 秒　MIDI {human_size(audio['midi']['bytes'])} / "
+        f"Audio: {audio['audio']['duration_s']} s · MIDI {human_size(audio['midi']['bytes'])} / "
         f"WAV {human_size(audio['wav']['bytes'])} / MP3 {human_size(audio['mp3']['bytes'])}"
     )
-    lines.append(f"报告：{report['outputs']['report_md']}")
+    lines.append(f"Report: {report['outputs']['report_md']}")
     cleanup = report.get("cleanup") or {}
     if cleanup.get("kept_intermediates"):
-        lines.append("中间产物：已保留（--keep-intermediates）")
+        lines.append("Intermediate files retained (--keep-intermediates)")
     else:
-        lines.append(f"交付目录：已清理 {len(cleanup.get('removed', []))} 个中间产物，只保留 6 类交付文件")
+        lines.append(f"Removed {len(cleanup.get('removed', []))} intermediate files. Kept six deliverable types")
     for note in report.get("notes", []):
-        lines.append(f"注意：{note}")
+        lines.append(f"Note: {note}")
     return lines
 
 
@@ -360,7 +360,7 @@ def main() -> int:
     ensure_runtime()
 
     if not args.input and not args.query:
-        parser.error("需要 --input 指定本地乐谱，或用 --query 关键词检索")
+        parser.error("Specify a local score with --input or search by keyword with --query")
 
     result = run(args)
 

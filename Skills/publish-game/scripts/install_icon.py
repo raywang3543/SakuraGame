@@ -20,7 +20,7 @@ def install_icon(workspace, slug, staged_icons):
             for filename in ICON_FILENAMES:
                 source = staged_icons / filename
                 if source.is_symlink() or not source.is_file():
-                    raise ValueError(f'缺少验收后的图标文件：{source}')
+                    raise ValueError(f'Verified icon file missing: {source}')
                 shutil.copyfile(source, Path(staging) / filename)
             # Flutter can already have its own PWA icons in this directory.
             if not destination.exists():
@@ -36,18 +36,18 @@ def install_icon(workspace, slug, staged_icons):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('slug', help='游戏发布时使用的目录名')
-    parser.add_argument('staged_icons', type=Path, help='第一步验收后的 PNG 和 WebP 所在目录')
-    parser.add_argument('--workspace', type=Path, default=Path.cwd(), help='工作区路径，默认为当前目录')
+    parser.add_argument('slug', help='Directory name used for publication')
+    parser.add_argument('staged_icons', type=Path, help='Directory containing the PNG and WebP verified in step 1')
+    parser.add_argument('--workspace', type=Path, default=Path.cwd(), help='Workspace path (defaults to the current directory)')
     args = parser.parse_args()
     if not is_game_slug(args.slug):
-        parser.error('安装图标时须使用有效的游戏发布目录名。')
+        parser.error('Icon installation requires a valid release directory name.')
     try:
         destination = install_icon(args.workspace.resolve(), args.slug, args.staged_icons)
     except (OSError, ValueError, RuntimeError) as error:
-        print(f'图标安装失败：{error}', file=sys.stderr)
+        print(f'Icon installation failed: {error}', file=sys.stderr)
         return 1
-    print(f'已安装图标：{destination}')
+    print(f'Installed icons in {destination}')
     return 0
 
 

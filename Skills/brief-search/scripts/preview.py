@@ -1,4 +1,4 @@
-"""直接编译 API Demo，隔离 Web 产物，为列表和各独立入口提供本机链接。"""
+"""Build API Demo separately and serve local links for the catalog and individual demos."""
 
 import argparse
 import hashlib
@@ -50,7 +50,7 @@ def build(output):
     for entry in catalog.values():
         name = entry['screenshotPath']
         if not re.fullmatch(r'[a-zA-Z0-9_-]+\.webp', name) or not (output / name).is_file():
-            raise ValueError(f'预览图未正确打包，请检查 briefs.json 和 pubspec.yaml：{name}')
+            raise ValueError(f'Preview image missing from the bundle. Check briefs.json and pubspec.yaml: {name}')
 
 
 def probe(run, version):
@@ -106,7 +106,7 @@ def preview():
                 if current:
                     return current
                 time.sleep(0.1)
-            raise RuntimeError('本机预览服务未能启动')
+            raise RuntimeError('Could not start the local preview server')
         except BaseException:
             if process is not None and process.poll() is None:
                 process.terminate()
@@ -119,8 +119,8 @@ def preview():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     target = parser.add_mutually_exclusive_group(required=True)
-    target.add_argument('--all', action='store_true', help='演示库列表')
-    target.add_argument('--demo', nargs='+', metavar='KEY', help='一个或多个效果键')
+    target.add_argument('--all', action='store_true', help='Show the demo catalog')
+    target.add_argument('--demo', nargs='+', metavar='KEY', help='One or more effect keys')
     args = parser.parse_args()
     catalog = json.loads((BRIEFS / 'briefs.json').read_text(encoding='utf-8'))
     keys = [
@@ -131,10 +131,10 @@ def main():
     ]
     for key in args.demo or []:
         if key not in keys:
-            parser.error(f'未找到可运行的演示入口 {key}')
+            parser.error(f'No runnable demo found for {key}')
 
     url, pid, web = preview()
-    print(f'本机服务 PID {pid}，目录 {web}')
+    print(f'Local server PID {pid}, directory {web}')
     if args.all:
         print(url)
     else:
@@ -146,4 +146,4 @@ if __name__ == '__main__':
     try:
         main()
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
-        sys.exit(f'演示预览启动失败，{error}')
+        sys.exit(f'Could not start the demo preview: {error}')

@@ -52,7 +52,7 @@ def final_exports(project, web):
     if not bundle.exists() and not bundle.is_symlink():
         return set()
     if bundle.resolve() != bundle or not bundle.is_dir():
-        raise ValueError(f'无效的发布资源目录：{bundle}')
+        raise ValueError(f'Invalid release asset directory: {bundle}')
 
     keep = set()
     for directory, _, files in bundle.walk(on_error=raise_error):
@@ -115,7 +115,7 @@ def stage_cleanup(project, app, staging, rollback, web):
         return None
     agent = staging.parent / 'Tools/Agent'
     if agent.resolve() != agent:
-        raise ValueError(f'临时目录不能是符号链接：{agent}')
+        raise ValueError(f'Temporary directory cannot be a symlink: {agent}')
     agent.mkdir(parents=True, exist_ok=True)
     temporary = agent / f'{web.name}-exports-{uuid.uuid4().hex}'
     require_unused_path(temporary)
@@ -132,12 +132,12 @@ def archive(workspace, slug, game_id):
         marker = workspace / 'GameHub/apps' / slug / MARKER
         record, deployment = read_release_record(workspace, slug)
         if deployment.get('gameId') != game_id:
-            raise ValueError(f'游戏 ID 与发布记录不匹配：{slug}')
+            raise ValueError(f'Game ID does not match the release record: {slug}')
         icons = game_icons(marker.parent)
         for filename in ICON_FILENAMES:
             icon = icons / filename
             if icon.is_symlink() or not icon.is_file():
-                raise ValueError(f'请先安装本次发布的图标：{icon}')
+                raise ValueError(f'Install the release icon first: {icon}')
 
         product = workspace / 'Products'
         product.mkdir(parents=True, exist_ok=True)
@@ -151,7 +151,7 @@ def archive(workspace, slug, game_id):
         if pending:
             require_unused_path(marker)
         elif not deployment.get('publishedAt'):
-            raise ValueError(f'发布记录缺少发布时间：{marker}')
+            raise ValueError(f'Release record lacks a publication timestamp: {marker}')
         index[game_id] = slug
 
         # Restore the project before putting excluded files back on failure.
@@ -178,26 +178,26 @@ def archive(workspace, slug, game_id):
                 archived_record.rename(marker)
             rollback.pop_all()
     if extras is not None:
-        print(f'未匹配到发布资源的文件已移至临时目录：{extras}')
+        print(f'Moved files that did not match published assets to: {extras}')
     return destination
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('slug', help='游戏发布时使用的目录名')
-    parser.add_argument('--game-id', required=True, type=uuid.UUID, help='第一步为本次发布生成的 UUID')
-    parser.add_argument('--workspace', type=Path, default=Path.cwd(), help='工作区路径，默认为当前目录')
+    parser.add_argument('slug', help='Directory name used for publication')
+    parser.add_argument('--game-id', required=True, type=uuid.UUID, help='UUID generated for this release in step 1')
+    parser.add_argument('--workspace', type=Path, default=Path.cwd(), help='Workspace path (defaults to the current directory)')
     args = parser.parse_args()
     if not is_game_slug(args.slug):
-        parser.error('归档时须使用有效的游戏发布目录名。')
+        parser.error('Archiving requires a valid release directory name.')
     game_id = str(args.game_id)
     try:
         destination = archive(args.workspace.resolve(), args.slug, game_id)
     except (OSError, ValueError, RuntimeError) as error:
-        print(f'工程归档失败：{error}', file=sys.stderr)
+        print(f'Project archive failed: {error}', file=sys.stderr)
         return 1
-    print(f'已归档：{destination}')
-    print(f'gameId：{game_id}')
+    print(f'Archived to {destination}')
+    print(f'gameId: {game_id}')
     return 0
 
 

@@ -1,47 +1,47 @@
-# 开发自测
+# Developer testing
 
-按[本次实现范围](../SKILL.md#选择实现范围)安排自测。逐项记录「自测通过」「自测失败」或「未验证」，注明版本和证据。未覆盖的部分不推断通过，正式结论交由 [review-game](../../review-game/SKILL.md#结果判定) 判定。
+Plan tests by [implementation scope](../SKILL.md#choose-the-implementation-scope). Mark each Developer test passed, Developer test failed, or Unverified with version and evidence. Never infer a pass for missing coverage. [review-game](../../review-game/SKILL.md#verdicts) determines formal results.
 
-从 `development-plan.md` 的验收表与 `game-design.md` 的硬验收提取功能编号、前置条件、操作、门槛和证据。保留原有编号和品质、玩法等验收阈值。旧计划中的开发用时要求仅供安排工作参考。按[游戏品质准则](../../../Books/品质准则.md)核对[必需品质检查](../../plan-game/references/acceptance.md#必需品质检查)。旧计划漏列时按检查名称补充自测，涉及变更已确认设计的事项交回策划。记录实际工程版本、浏览器或设备、输入方式和复现步骤。
+Extract feature IDs, prerequisites, actions, thresholds, and evidence from the acceptance table in `development-plan.md` and mandatory criteria in `game-design.md`. Retain original IDs and quality and gameplay thresholds. Use earlier development time requirements for scheduling only. Apply the [game quality standards](../../../Books/品质准则.md) to the [required quality checks](../../plan-game/references/acceptance.md#required-quality-checks). Add omitted checks by name to older plans' test coverage. Return changes to approved designs to planning. Record the project version, browser or device, input method, and reproduction steps.
 
-## 开发时长记录
+## Development time log
 
-按[有效开发时长](../../../Books/品质准则.md#有效开发时长)确认任务范围。完整开发按[临时目录占用与清理](../../../AGENTS.md#临时目录占用与清理)登记，在 `Tools/Agent/implement-game/<本次开发标识>/` 下维护 `development-time.md`，记录游戏、开发范围和对应工程版本。按实际系统时钟在开始、暂停、恢复、阶段切换和结束时即时登记，续做时追加。若前次已暂存到 `project/review/`，从该记录接续并保留原证据链接。记录初始预算、用户明确追加的额度及剩余秒数。暂停或中断前关闭当前区间，无法确认的时段单列为计时记录缺口。
+Check scope under [active development time](../../../Books/品质准则.md#有效开发时长). For full development, [register the workspace](../../../AGENTS.md#temporary-workspace-and-cleanup) and maintain `development-time.md` in `Tools/Agent/implement-game/<development-id>/` with game, scope, and version. Log actual system time immediately at start, pause, resume, phase change, and end. Append when resuming. Continue from records previously staged in `project/review/`, keeping evidence links. Record initial budget, explicit user extensions, and remaining seconds. Close the current interval before interruption or pause. List uncertain intervals as gaps.
 
-| 参与者 | 起止时间（含日期、秒和时区） | 阶段及具体工作 | 排除区间和原因 | 产物或日志位置 |
+| Participant | Start and end including date, seconds, and time zone | Phase and specific work | Excluded intervals and reasons | Output or log location |
 | --- | --- | --- | --- | --- |
-| <执行者或任务 ID> | <开始至结束> | <制作、调试、修正或验证内容> | <起止、原因或无> | <文件、截图、构建或测试记录> |
+| <Worker or task ID> | <Start to end> | <Creation, debugging, fix, or verification> | <Times and reason or none> | <Files, screenshots, builds, or test logs> |
 
-交接前核对各段实际工作，扣除中断，合并并行重叠区间，列出合并后的区间与总秒数。记录仅供复盘，开发用时不作为验收门槛。不得空等、重复空跑或事后虚构记录。
+Before handoff, verify actual work, subtract interruptions, merge overlapping intervals, and list merged intervals and total seconds. Use timing only for retrospectives. Development duration never determines acceptance. Avoid idle waits, empty repeat runs, and fabricated records.
 
-## 实机画面对照
+## Compare in-game visuals
 
-优先改善最薄弱的场景，检查画面密集时的辨识度，补测输入边界和性能回归，记录实际发现与结果。
+Improve the weakest scene first. Check readability at peak density, edge inputs, and performance regressions. Record actual findings and results.
 
-1. 从正式入口按计划的机位和操作截取主要场景、界面最密集时刻及关键动作。用连续帧或录屏保留动作从触发到结束的过程。
-2. 打开实机图和连续画面，依照[美术评分与否决条件](../../../Books/品质准则.md#美术评分与否决条件)逐场景检查否决项、对照参考并逐维度自评。没有效果图时使用已确认的文字规格与本地参考。逐个状态核对实际界面，移除计划外的叠加内容。
-3. 对每处差距记录场景、机位、帧或时间点、可见问题和修改办法。先修否决项与薄弱维度，调整资源、渲染、镜头或动画后，用相同视角、输入和时点复拍。保留前后对照和本轮改进结果，复查其他场景及性能是否退化。
-4. 修改后按品质准则复评。未达标时在剩余预算内继续修正，效果停滞时分析根因并尝试替代方案。交接时标明最终版本，分开保存自评和原始画面。
+1. Start at the normal entry point. Capture major scenes, the busiest interface, and key actions at planned camera angles with planned inputs. Preserve complete actions from trigger to finish with continuous frames or recordings.
+2. Inspect live captures and continuous footage. Apply [art scoring and disqualification criteria](../../../Books/品质准则.md#美术评分与否决条件) per scene, compare references, and self-score each dimension. Where concept art is absent, use approved written specifications and local references. Check the UI state by state and remove unplanned overlays.
+3. For each gap, record scene, camera, frame or timestamp, visible problem, and remedy. Address disqualifiers and weak dimensions first. After changing assets, rendering, camera, or animation, recapture with the same view, input, and timing. Retain before/after comparisons and results. Check other scenes and performance for regressions.
+4. Rescore after changes. Keep fixing below-standard results within budget. Diagnose stalls and try alternatives. Identify the final version and separate self-assessment from original footage at handoff.
 
-## 实机音频自测
+## In-game audio tests
 
-1. 对照 `audio-plan.md` 和验收路线，从正式入口录制玩家实际听到的混音。将曲目、事件、关键操作、密集混音、切场、结算和重开关联到录音时间点，覆盖每个适用的自然循环接缝。
-2. 实际回听并按[音频评分与否决条件](../../../Books/品质准则.md#音频评分与否决条件)逐场景检查否决项，记录各维度分数、适用权重、总分和理由。缺少录音或回听时记「未验证」。全程静音时核实录音通道有效、全程无声且可玩。
-3. 定位缺陷并在预算内调整制作、触发或混音。用同一路线重新录制、回听并复评，检查关联场景。保留版本、自评和原始证据，独立审查须另行实录和回听。
+1. Follow `audio-plan.md` and the acceptance route. Record the actual player mix from the normal entry point. Map tracks, events, key actions, dense mixes, transitions, results, and restarts to timestamps. Include every applicable natural loop seam.
+2. Listen back and apply the [audio scoring and disqualification criteria](../../../Books/品质准则.md#音频评分与否决条件) per scene. Check disqualifiers and record scores, applicable weights, totals, and reasoning. Mark missing recording or playback Unverified. For intentional silence verify the channel, silence throughout, and playability.
+3. Locate defects and adjust production, triggers, or mixing within budget. Record, listen, and score again on the same route. Check related scenes. Keep version, self-assessment, and raw evidence. Independent review requires its own recording and playback.
 
-### 2D 材质与地图自测
+### 2D materials and map tests
 
-仅检查计划采用的资源。比对 `project/arts/`、GameAsset 副本和 Web 构建内的成品，从正式入口验证包资源键和实际加载。按验收编号保留画面，覆盖高密度场景的帧率以及重开或切换场景后的资源释放与重载。
+Test only planned assets. Compare `project/arts/`, GameAsset copies, and final web build files. Verify package keys and real loading from the normal entry. Retain visuals by acceptance ID. Check dense-scene frame rate and resource disposal and reloading after restarts or transitions.
 
-- **Material2D**。移动光源或在同一机位暂时开关 `normalLightingEnabled`，对照凹凸方向、高光范围和暗部层次，恢复计划设置后复拍。检查镜头移动时的贴图对齐、过曝、角色和 HUD 可读性。
-- **DualGridTiles**。沿计划路线经过不同地形、装饰和边界，检查瓦片接缝、图层顺序、通行和阻挡。支持运行时编辑时改变角点，复查相邻瓦片、碰撞和适用的材质更新。
+- **Material2D.** Move a light or toggle `normalLightingEnabled` temporarily at a fixed angle. Compare relief direction, highlight spread, and shadow detail. Restore planned settings and recapture. Check map alignment, overexposure, and character and HUD readability during camera movement.
+- **DualGridTiles.** Traverse varied terrain, decorations, and boundaries on the planned route. Check seams, layer order, movement, and obstacles. For runtime editing, change corners and verify adjacent tiles, collisions, and applicable material updates.
 
-## 集成验证与交付
+## Integration testing and delivery
 
-涉及 XR 时，按 [XR 真机验收](../../plan-game/references/acceptance.md#xr-真机验收)逐模式采证，在交付说明的运行和操作部分列明对应设备、访问条件、进入与退出方式。
+For XR, collect evidence per mode under [on-device XR testing](../../plan-game/references/acceptance.md#on-device-xr-testing). List devices, access requirements, and entry and exit methods in the run and controls sections of delivery notes.
 
-1. **工程与资源。** 逐包核对[基础插件](../../plan-game/references/plugins.md#基础插件强制要求)的清单、依赖、解析路径与实际用途。在 `project/game/` 运行 `flutter pub get`、`flutter analyze`、`flutter test` 和 `flutter build web`。用构建产物启动实际页面，检查关键资源路径、下载失败、启动错误，以及配置、音频、美术、场景和 AI 中适用项的实际加载。按计划补运行需要浏览器环境的测试。
-2. **可玩性与状态。** 从实际入口走通核心循环，按策划状态图核对关键操作、反馈和后续去向，包括项目支持的结算、重开、保存退出或继续游玩。按计划覆盖各输入、视口、难度路线、暂停与恢复、失败回退及性能预算。3D 项目复查运行画面中的地形边界、相机、角色运动和光照。联机项目按计划实测建房、加入、同步、断线与恢复，并注明同机与跨设备的实际覆盖。音频试听结果记在对应的游戏场景或事件验收项中。
-3. **日志与性能。** 在打磨后的构建上按[性能与运行日志](../../../Books/品质准则.md#性能与运行日志)采证。打开页面前开始收集日志，正常退出后核对错误和告警。按预定路线采集完整帧记录，保存测量条件、帧数、时长和计算结果。缺少有效测量条件时说明缺口和补测方法。
-4. **修正与回归。** 把失败项关联到验收编号或检查名称，记录复现条件与实测结果。回到对应资源、配置或代码修复，重复受影响的检查，再做一次集成试玩。画面、音频或性能受影响时重新采证。遇到无法取得的环境或设备时，明确列出仍待验证的条目与具体阻塞。
-5. **交付。** 按[交付说明规范](../../../Books/品质准则.md#交付说明规范)核对 `project/交付说明.md` 与本次实现，重做时更新原作遗留说明。按任务范围交付应用入口、主要产物、各场景原始证据、适用的开发时长记录及其他按项整理的证据。详细记录放在交付说明之外。
+1. **Project and assets.** Verify each [mandatory plugin](../../plan-game/references/plugins.md#mandatory-plugins) against the list, dependencies, resolved paths, and usage. In `project/game/` run `flutter pub get`, `flutter analyze`, `flutter test`, and `flutter build web`. Open the built page. Check key paths, download and startup failures, and actual loading of applicable configuration, audio, art, scenes, and AI. Run planned browser-dependent tests.
+2. **Playability and state.** Complete the loop through the actual entry. Compare actions, feedback, and transitions to the state diagram, including supported results, restart, save and exit, or continue. Cover planned inputs, viewports, difficulty paths, pause/resume, failure recovery, and performance budgets. For 3D check terrain boundaries, camera, movement, and lighting. For multiplayer test hosting, joining, synchronization, disconnection, and recovery. Specify same-machine and cross-device coverage. Log listening results against the scene or event checks.
+3. **Logs and performance.** Collect [performance and runtime evidence](../../../Books/品质准则.md#性能与运行日志) on the polished build. Start logging before opening the page. Check errors and warnings after normal exit. Capture complete frame records for the planned route, preserving conditions, frame count, duration, and calculations. Explain missing measurements and retest methods.
+4. **Fixes and regression.** Link failures to acceptance IDs or check names with reproduction conditions and observed results. Fix assets, configuration, or code. Repeat affected checks, then run another integrated playtest. Recapture affected visuals, audio, or performance evidence. List specific unverified items and unavailable environments or devices.
+5. **Delivery.** Check `project/交付说明.md` against this implementation and the [delivery notes specification](../../../Books/品质准则.md#交付说明规范). Update inherited instructions for remakes. Hand off the app entry point, major outputs, raw scene evidence, applicable development time records, and other evidence organized by criterion. Keep detailed records outside delivery notes.
