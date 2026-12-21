@@ -1,26 +1,28 @@
-# 雨后青城山
+# Mount Qingcheng After Rain
 
-在 `Templates/style/catalog/briefs/apidemo/` 下运行独立入口。
+[简体中文](README.zh-CN.md)
+
+Run the standalone entry point from `Templates/style/catalog/briefs/apidemo/`.
 
 ```sh
 flutter pub get
 flutter run -d macos --enable-flutter-gpu -t lib/qingchengRain/main.dart
 ```
 
-## 山行
+## Walk the trail
 
-- 长按画面半秒沿路前进，松开停步。拖动画面环顾。点击「自动游览」或按空格跟随山路，再次点击、按空格或点击场景可停止。
-- W、S 前进和后退，A、D 在步道内横移，按住 Shift 加速。方向键转头和俯仰。
-- 点击「切换天气」选择雨后、晴天、山雾或细雨，T 依次切换。过渡持续 4.5 秒，中途切换会从当前天气继续变化。
-- 首次点击或按键后启动声音。天气菜单左上角可切换声音，也可以按 M。H 隐藏或恢复界面，R 回到起点并恢复雨后天气。
+- Hold for half a second to walk forward and release to stop. Drag to look around. Choose Auto tour or press Space to follow the trail. Select it again, press Space or tap the scene to stop.
+- W and S move forward and back. A and D move laterally within the trail. Hold Shift to speed up. Arrow keys turn and tilt.
+- Choose Change weather for after rain, sunshine, mountain mist or drizzle. T cycles through them. Transitions take 4.5 seconds. Switching midway starts from the current blend.
+- Sound starts on the first click or keypress. Toggle it at the top left of the weather menu or press M. H toggles the interface. R returns to the start with after-rain weather.
 
-## 实现
+## Implementation
 
-演示依据用户提供的《雨后青城山》源码，用 Dart 和 Flutter Scene 重建。原有的浏览器模块、平台授权、网页设置与 Three.js 运行库不随演示加载。
+Rebuilt in Dart and Flutter Scene using the supplied Mount Qingcheng After Rain source. The demo excludes the original browser modules, platform authorization, web settings and Three.js runtime.
 
-- `trail.dart` 把原项目的 26 米路段组织成 15 段循环的游览路线，涵盖石阶、竹林、栈道、幽潭、汀步、峡谷、溶洞、过溪桥和跌水等。按段号生成不同的树石分布。步道内允许横移，沿路游览速度为 1.56 米每秒。
-- `geometry.dart`、`valley.dart` 和 `forest.dart` 在后台生成地形、倒角石块、木栏、枝干、竹节、叶簇和水面。`mountain.dart` 只保留当前路段及前后各两段。
-- `textures.dart` 用周期噪声生成岩石纹理，用 Dart Canvas 绘制三类枝叶。五份 `.fmat` 由应用的构建钩子编译。溪面共享一张随视线前方水位移动的平面反射图，高差处的倒影为近似效果。
-- `sound.dart` 以 Dart 生成 PCM，用 flutter_soloud 混合溪流、雨滴、林鸟、脚步与原项目的 D 调五声音阶乐句。溪声声像跟随岸边方位，细雨声跟随天气。
+- `trail.dart` arranges the original 26-meter sections into a 15-section loop through stone steps, bamboo, boardwalks, deep pools, stepping stones, gorges, caves, bridges and cascades. Section IDs vary tree and rock placement. Move sideways within the path. Touring speed is 1.56 meters per second.
+- `geometry.dart`, `valley.dart` and `forest.dart` generate terrain, beveled rocks, rails, branches, bamboo joints, leaves and water in the background. `mountain.dart` retains only the current section and two on either side.
+- `textures.dart` generates rock textures with periodic noise and draws three foliage types with Dart Canvas. The build hook compiles five `.fmat` files. Streams share a planar reflection that follows the water level ahead. Reflections at different elevations are approximate.
+- `sound.dart` generates PCM in Dart. flutter_soloud mixes streams, raindrops, birds, footsteps and the original D pentatonic phrases. Stream panning follows the bank and drizzle tracks the weather.
 
-在同一目录用 `flutter test test/qingcheng_rain_test.dart` 检查路段衔接、步道净高、行走、天气和网格。
+Run `flutter test test/qingcheng_rain_test.dart` in the same directory to check section joins, headroom, walking, weather and meshes.

@@ -1,23 +1,25 @@
-# 无尽珊瑚海
+# Infinite Reef
 
-在 `Templates/style/catalog/briefs/apidemo/` 下运行独立入口。
+[简体中文](README.zh-CN.md)
+
+Run the standalone entry point from `Templates/style/catalog/briefs/apidemo/`.
 
 ```sh
 flutter pub get
 flutter run -d macos --enable-flutter-gpu -t lib/infiniteReef/main.dart
 ```
 
-进入场景后镜头沿沙沟自动前进。单击画面或按空格切换巡游，停下后仍可观察水下光斑和水草。拖动可平移海床，WASD 或方向键可控制镜头移动，松开后停在当前位置。按 R 回到起点并恢复巡游。
+The camera cruises along a sandy channel. Click or press Space to toggle cruising. Underwater light patterns and plants keep moving when stopped. Drag to pan the seabed or use WASD or arrow keys to move the camera. Release to stop. Press R to return to the start and resume cruising.
 
-## 实现
+## Implementation
 
-- `field.dart` 用网格编号生成固定种子的珊瑚簇。沿沙沟留出低矮的海星和沙地。自动巡游沿同一条曲线行进，手动平移后恢复巡游会保留横向偏移。
-- `reef.dart` 把相机放在局部坐标原点上方，朝 +Z 俯视。固定俯角并限制超宽窗口的视场角，使视野始终落在一块 32 × 16 的网格上。每种模型共用一个实例批次，跨格时只重建附近的布景，平时只平移批次的父节点。
-- `reef.fmat` 将镜头的累计位移加回渲染坐标，在同一位置采样海床高度、沙纹和焦散。珊瑚用根部的地形高度定位，海星贴合沙面。纹理通过重复采样器循环，水雾遮住远处布景的切换。
-- `plankton.fmat` 在镜头附近循环使用一批微粒。这里没有鱼群、角色和战斗逻辑。
+- `field.dart` seeds coral clusters by cell ID, leaving sand and low starfish along the channel. The automatic cruise follows the same curve and retains lateral offset after manual panning.
+- `reef.dart` places the camera above the local origin looking down toward +Z. Fixed pitch and a limited ultrawide field of view keep the view inside a 32 × 16 grid. Each model shares one instance batch. Rebuild nearby scenery only when crossing cells. Otherwise translate batch parents.
+- `reef.fmat` adds accumulated camera travel back to render coordinates to align seabed height, sand ripples and caustics. Coral roots sample terrain height and starfish follow the sand. Repeat samplers tile textures. Underwater haze hides distant scenery swaps.
+- `plankton.fmat` recycles particles near the camera. The demo excludes fish schools, characters and combat.
 
-## 素材来源
+## Asset sources
 
-本演示改编自仓库内的 `Products/tunhai-plus/game/lib/sea.dart`、`game/shaders/waves.vert` 和 `game/shaders/reef.frag`。沙床来自该归档的 `arts/shared/images/tex/floor1.png` 和 `floor1_n.png`，转为 WebP。模型来自 `arts/3d/models/props/` 下的同名 GLB，保留网格和 512 像素颜色贴图，去除未用的法线和金属粗糙度贴图。资源随演示放在 `assets/` 中，运行时无需读取原工程。
+Adapted from `Products/tunhai-plus/game/lib/sea.dart`, `game/shaders/waves.vert` and `game/shaders/reef.frag` in this repository. The sand bed uses `arts/shared/images/tex/floor1.png` and `floor1_n.png` from that archive, converted to WebP. Models come from matching GLBs in `arts/3d/models/props/`. They retain meshes and 512-pixel color maps and omit unused normal and metallic-roughness maps. Bundled `assets/` contents remove the need for the original project at runtime.
 
-在 apidemo 目录执行 `flutter test test/infinite_reef_test.dart` 可检查取景范围、布景复现和长距离往返。
+In apidemo run `flutter test test/infinite_reef_test.dart` to check framing, reproducible scenery and long-distance round trips.

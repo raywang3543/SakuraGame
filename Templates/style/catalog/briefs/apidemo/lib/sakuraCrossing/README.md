@@ -1,19 +1,21 @@
-# 花だより通り
+# Sakura Crossing
 
-在 `apidemo` 根目录运行
+[简体中文](README.zh-CN.md)
+
+Run from the `apidemo` root.
 
 ```sh
 flutter run -d macos --enable-flutter-gpu -t lib/sakuraCrossing/main.dart
 ```
 
-WASD 或方向键移动，拖动画面转向，按 R 返回起点。滚轮和右下角的箭头也可以前后移动。
+Move with WASD or arrow keys, drag to turn and press R to return to the start. The wheel and lower-right arrows also move forward and back.
 
-按 O 对比屏幕空间描边的开关效果，按 G 对比调色的开关效果。
+Press O to compare screen-space outlines and G to compare color grading.
 
-## 源码复用
+## Source reuse
 
-运行时直接使用 Sakura Crossing Flutter 移植版的 `lib/engine/post.dart`、`shaders/ink.frag` 和 `assets/toon_opaque.fmat`。描边取自线性深度的二阶差分，描边和调色在色调映射前执行。
+Runtime uses `lib/engine/post.dart`, `shaders/ink.frag` and `assets/toon_opaque.fmat` directly from the Sakura Crossing Flutter port. Outlines use second differences of linear depth. Both outlines and color grading precede tone mapping.
 
-平面街道的光照从原项目 `lib/engine/rig.dart` 适配，保留暖主光、冷补光、反弹光和半球环境光。天空在原项目 `assets/sakura_sky.fmat` 的渐变上加入程序云。店面将原项目 `lib/world/shops.dart` 中通用的内凹入口、窗框、玻璃与卷帘几何接到本演示的网格批次中。
+Flat street lighting adapts `lib/engine/rig.dart` with warm key, cool fill, bounce and hemispheric ambient light. Procedural clouds extend the gradient from `assets/sakura_sky.fmat`. Storefronts incorporate recessed entrances, frames, glass and shutters from `lib/world/shops.dart` into the demo's mesh batches.
 
-街道布局、店名和陈设使用本演示的数据。复用源码的 MIT 许可及版权声明见 [LICENSE](LICENSE)。
+Street layout, shop names and furnishings use this demo's data. See [LICENSE](LICENSE) for the reused code's MIT license and attribution.

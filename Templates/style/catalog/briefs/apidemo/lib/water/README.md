@@ -1,17 +1,19 @@
-# 水面演示
+# Water demo
 
-在 `apidemo` 根目录运行
+[简体中文](README.zh-CN.md)
+
+Run from the `apidemo` root.
 
 ```sh
 flutter run -d macos --enable-flutter-gpu -t lib/water/main.dart
 ```
 
-Web 版可用 `flutter run -d chrome -t lib/water/main.dart`。
+For the web run `flutter run -d chrome -t lib/water/main.dart`.
 
-右上角的开关可在白天和夜晚之间切换。
+Use the top-right toggle to switch between day and night.
 
-- `water_scene.dart` 搭建湖面、程序化山体和循环坠落的星星。
-- `materials/water.fmat` 把平面反射投影到水面，再用两层移动噪声扭曲倒影。
-- `splash.dart` 在每个落点绘制扩散的光环和带重力的水花。
+- `water_scene.dart` builds the lake, procedural mountains and looping falling stars.
+- `materials/water.fmat` projects planar reflections onto the water and distorts them with two moving noise layers.
+- `splash.dart` draws expanding halos and gravity-driven splashes at each impact.
 
-项目的 build hook 会编译 `materials/` 中的材质。
+The project build hook compiles materials under `materials/`.

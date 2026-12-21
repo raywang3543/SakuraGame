@@ -1,23 +1,25 @@
-# Flutter WebGPU 补丁
+# Flutter WebGPU patches
 
-本目录保存 Flutter **3.50.3** 的本地定制补丁。它让 Flutter Web 和 Flutter Scene 在启动时分别优先尝试 WebGPU，并在初始化失败时回退。已发布的游戏需要重新构建、部署才会使用新补丁。只运行 GameHub 或游玩已构建的游戏，无需安装。
+[简体中文](README.zh-CN.md)
 
-**[`restore.py`](flutter-webgpu-3.50.3/restore.py) 用于重新安装 WebGPU 定制。** 它会修改本机 Flutter SDK、Web 编译缓存和 Pub 缓存，影响共用这些目录的其他项目。想切回官方版本，请看文末的[切回官方环境](#切回官方环境)。
+This directory holds local patches for Flutter **3.50.3**. Flutter Web and Flutter Scene each try WebGPU first at startup and fall back if initialization fails. Rebuild and redeploy published games to use the patches. Serving GameHub or playing prebuilt games requires no installation.
 
-## 两层补丁各自做什么
+**[`restore.py`](flutter-webgpu-3.50.3/restore.py) reinstalls the WebGPU customization.** It changes the local Flutter SDK, web compilation cache and Pub cache, affecting other projects that share them. To undo the customization, see [Return to the official environment](#return-to-the-official-environment).
 
-| 层级 | 代码入口 | 启动行为 |
+## How the two patches work
+
+| Layer | Code entry points | Startup behavior |
 | --- | --- | --- |
-| Flutter Web 界面与 2D 绘制 | [loader.js](flutter-webgpu-3.50.3/renderer/loader/loader.js)、[graphite_loader.js](flutter-webgpu-3.50.3/renderer/loader/graphite_loader.js) | 存在兼容的 CanvasKit 构建时尝试 Skia Graphite。环境不支持、探测失败或超过 8 秒，继续 Flutter 原有的渲染器选择流程。 |
-| Flutter Scene 3D 场景 | [platform_backend.dart](flutter-webgpu-3.50.3/scene/scene_core-0.25.0/lib/src/gpu/web/platform_backend.dart)、[backend.dart](flutter-webgpu-3.50.3/scene/scene_core-0.25.0/lib/src/gpu/api/backend.dart) | 默认创建 WebGPU 后端，初始化失败或超过 6 秒时改用 WebGL 2。 |
+| Flutter Web UI and 2D drawing | [loader.js](flutter-webgpu-3.50.3/renderer/loader/loader.js), [graphite_loader.js](flutter-webgpu-3.50.3/renderer/loader/graphite_loader.js) | Try Skia Graphite with a compatible CanvasKit build. Unsupported environments, probe failures or an 8-second timeout resume Flutter's normal renderer selection. |
+| Flutter Scene 3D | [platform_backend.dart](flutter-webgpu-3.50.3/scene/scene_core-0.25.0/lib/src/gpu/web/platform_backend.dart), [backend.dart](flutter-webgpu-3.50.3/scene/scene_core-0.25.0/lib/src/gpu/api/backend.dart) | Create the WebGPU backend by default. Switch to WebGL 2 on failure or after 6 seconds. |
 
-两层独立选择后端。界面使用 WebGPU 时，3D 场景仍可能回退。上述超时只适用于启动阶段。
+The layers select backends independently. The 3D scene can fall back even when the UI uses WebGPU. Timeouts apply only during startup.
 
-## 快速安装
+## Quick installation
 
-以下命令从 SakuraGame 仓库根目录执行。安装器需要 Bash、Python 3、`patch`、Node.js 和 npm，工具版本见 [部署说明](../../Books/Deployment.md#environment-and-tool-versions)。已在 macOS 上验证。使用 Linux 时需具备相同工具和 Flutter SDK 目录结构。Windows 原生环境不适用这套 Bash 脚本。
+Run these commands from the SakuraGame root. The installer requires Bash, Python 3, `patch`, Node.js and npm. See [deployment guide](../../Books/Deployment.md#environment-and-tool-versions) for versions. Installation was verified on macOS. Linux requires the same tools and Flutter SDK layout. The Bash scripts do not support native Windows.
 
-安装前备份本地修改，或使用独立的 SDK 与 Pub 缓存。确认 `flutter --version` 显示 **3.50.3**，并确保 `dart` 来自同一 SDK。已用[项目 3D 模板](../../Templates/project/packages/engine3d/pubspec.yaml)下载两个 Scene 包时，可跳过下面两条 `dart pub cache add` 命令。
+Back up local changes first or use an isolated SDK and Pub cache. Check that `flutter --version` shows **3.50.3** and `dart` comes from the same SDK. Skip both `dart pub cache add` commands if the [3D template](../../Templates/project/packages/engine3d/pubspec.yaml) has already fetched both Scene packages.
 
 ```bash
 flutter --version
@@ -27,25 +29,25 @@ dart pub cache add scene3d --version 0.25.0
 python3 Tools/WebGPU/flutter-webgpu-3.50.3/restore.py
 ```
 
-仅需要 Flutter Web 界面和 2D 绘制时，执行上面的两条 Flutter 命令后，单独运行以下命令即可。此入口不读写 Scene 包。
+For Flutter Web UI and 2D rendering alone, run the two Flutter commands above followed by this command. This installer leaves Scene packages untouched.
 
 ```bash
 bash Tools/WebGPU/flutter-webgpu-3.50.3/renderer/install.sh
 ```
 
-## 安装到哪里
+## Installation paths
 
-补丁资源按脚本所在目录查找，移动仓库后无需编辑脚本。安装时终端会打印实际使用的目录。
+Scripts locate patch assets relative to their own directories, so the repository can move without script edits. Installation prints the actual paths.
 
-| 目标 | 定位规则 |
+| Target | Resolution |
 | --- | --- |
-| Flutter SDK | 优先使用 `FLUTTER_ROOT`。未设置时从 `PATH` 查找 `flutter`，解析符号链接后从 `bin/flutter` 推导 SDK 根目录。显式指定的目录无效时会停止。 |
-| Flutter Web 缓存 | 使用同一个 SDK 的 `bin/cache/flutter_web_sdk`，并用该 SDK 内的 Dart 工具重建编译缓存。 |
-| Pub 依赖 | 默认使用 `~/.pub-cache/hosted/pub.dev`。设置 `PUB_CACHE` 后使用其下的 `hosted/pub.dev`。 |
-| esbuild | 优先使用随包版本。缺失或平台不匹配时，安装器在临时目录按锁文件执行 `npm ci`，可能需要联网。 |
-| 3D 着色器工具 Tint | macOS 完整安装会校验随包的 `tint` 并复制到 `scene3d-0.25.0/tool/`。构建时按 [tint_binary.dart](flutter-webgpu-3.50.3/scene/scene3d-0.25.0/lib/src/generated_assets/tint_binary.dart) 查找适合当前平台的文件，找不到时使用缓存或下载。项目的 `flutter_scene_tint` 配置和环境变量 `FLUTTER_SCENE_TINT` 可依次优先指定自定义工具。 |
+| Flutter SDK | Prefer `FLUTTER_ROOT`. Otherwise find the executable on `PATH` using the name `flutter`, resolve symlinks and infer the SDK root from `bin/flutter`. An invalid explicit directory stops installation. |
+| Flutter Web cache | Use `bin/cache/flutter_web_sdk` in the same SDK and rebuild compilation caches with its Dart tools. |
+| Pub dependencies | Default to `~/.pub-cache/hosted/pub.dev`. When `PUB_CACHE` is set use `hosted/pub.dev` beneath it. |
+| esbuild | Prefer the bundled version. If missing or incompatible, run `npm ci` from the lockfile in a temporary directory. Network access may be needed. |
+| Tint 3D shader tool | Full installation on macOS verifies bundled `tint` and copies it to `scene3d-0.25.0/tool/`. During builds [tint_binary.dart](flutter-webgpu-3.50.3/scene/scene3d-0.25.0/lib/src/generated_assets/tint_binary.dart) looks for the platform binary, then uses a cached copy or download. Override in order of priority with the project's `flutter_scene_tint` setting or `FLUTTER_SCENE_TINT` environment variable. |
 
-**多套 SDK 或使用版本管理器时**，先在同一终端执行以下设置，再运行快速安装命令。将示例目录换成实际 SDK 根目录，其中应包含 `bin/flutter`。如沿用默认 Pub 缓存，省略最后一行。
+**For multiple SDKs or version managers**, set these variables in the same terminal before quick installation. Substitute an SDK root containing `bin/flutter`. Omit the last line for the default Pub cache.
 
 ```bash
 export FLUTTER_ROOT="$HOME/development/flutter"
@@ -53,15 +55,15 @@ export PATH="$FLUTTER_ROOT/bin:$PATH"
 export PUB_CACHE="$HOME/.pub-cache-sakuragame"
 ```
 
-后续构建和 IDE 也要使用相同的 SDK 和 Pub 缓存。若以前手动设置过指向旧目录的 Tint 路径，先执行 `unset FLUTTER_SCENE_TINT`，并检查终端启动配置。
+Use the same SDK and Pub cache for subsequent builds and the IDE. If Tint was manually pointed at an old location, run `unset FLUTTER_SCENE_TINT` first and check shell startup settings.
 
-## 重复安装与升级
+## Reinstallation and upgrades
 
-完整安装会先核对 9 个 Scene 源文件，再构建加载器、应用[离屏绘制补丁](flutter-webgpu-3.50.3/renderer/offscreen.patch)并重建 Web 编译缓存，最后写入 Scene 补丁。旧版补丁中带固定路径的 Tint 源文件可直接升级。遇到未知的本地源码修改时，先对比并保留改动。安装分步写入，中断时不会自动撤销已完成的步骤。
+Full installation checks 9 Scene source files, builds the loader, applies the [offscreen rendering patch](flutter-webgpu-3.50.3/renderer/offscreen.patch), rebuilds web compilation caches and writes Scene patches last. Older hardcoded Tint paths upgrade directly. Compare and preserve unfamiliar local source changes first. Interrupted installations leave completed steps in place.
 
-## 验证安装
+## Verify installation
 
-用随附的[离屏绘制测试](flutter-webgpu-3.50.3/renderer/check/lib/main.dart)检查图片合成、像素读取和 PNG 导出。
+Use the bundled [offscreen test](flutter-webgpu-3.50.3/renderer/check/lib/main.dart) to check image compositing, pixel reads and PNG export.
 
 ```bash
 (
@@ -73,25 +75,25 @@ export PUB_CACHE="$HOME/.pub-cache-sakuragame"
 )
 ```
 
-打开 [本地测试页](http://127.0.0.1:8080/)，查看浏览器标签页标题。测试结束后按 `Ctrl+C` 停止服务。
+Open the [local test page](http://127.0.0.1:8080/) and read the browser tab title. Press `Ctrl+C` to stop the server when finished.
 
-- **`PASS`** 表示离屏测试通过。回退路径也可能通过，因此还需在浏览器控制台执行 `typeof window.flutterCanvasKit?.renderGraphite === 'function'`。返回 `true` 表示该测试页已加载定制 Graphite 后端。
-- **`ERROR …` 或停在 `START`** 时，查看控制台报错和网络请求，检查 `canvaskit/graphite.js` 与 `graphite.wasm` 是否可访问。也可检查 `window.isSecureContext` 和 `navigator.gpu`。
-- **3D 场景** 需要另用实际 3D 工程验证。完成场景初始化后，在 Dart 调试器中检查 [useWebGpuBackend](flutter-webgpu-3.50.3/scene/scene_core-0.25.0/lib/src/gpu/api/backend.dart) 的值。随附测试只覆盖 Flutter Web 层。
+- **`PASS`** means the offscreen test passed. Fallbacks can also pass, so run `typeof window.flutterCanvasKit?.renderGraphite === 'function'` in the browser console. A result of `true` confirms the custom Graphite backend loaded.
+- **`ERROR …` or stuck at `START`** indicates a problem. Check console errors, network requests and access to `canvaskit/graphite.js` and `graphite.wasm`. Also inspect `window.isSecureContext` and `navigator.gpu`.
+- **3D scenes** require a separate real 3D project. After scene initialization inspect [useWebGpuBackend](flutter-webgpu-3.50.3/scene/scene_core-0.25.0/lib/src/gpu/api/backend.dart) in the Dart debugger. The bundled test covers only Flutter Web.
 
-## 维护与排错
+## Maintenance and troubleshooting
 
-| 情况 | 处理方式 |
+| Issue | Action |
 | --- | --- |
-| `Invalid Flutter SDK` 或 `Expected Flutter 3.50.3` | 核对打印的 SDK 路径与版本。遇到版本管理器包装脚本时，设置 `FLUTTER_ROOT` 指向实际 SDK。 |
-| `Missing Web SDK` | 使用目标 SDK 执行 `flutter precache --web`。 |
-| 缺少 Scene 文件 | 核对报错路径、`PUB_CACHE` 和两个 Scene 包的版本。仅装 2D 补丁时使用 `renderer/install.sh`。 |
-| `Local edits at …`、`Unexpected SDK sources …` 或 `Patch mismatch …` | 保留本地修改，核对 SDK 与依赖版本，并对比原文件。不要跳过校验强行覆盖。 |
-| Flutter 更新或 Pub 缓存重建 | 重新检查版本和补丁。当前补丁按 3.50.3 制作，升级到其他版本需先重新适配。 |
-| 修改了 [native.cpp](flutter-webgpu-3.50.3/renderer/native.cpp) | 执行 `bash Tools/WebGPU/flutter-webgpu-3.50.3/renderer/rebuild.sh` 重新生成 `renderer/out/graphite.js` 和 `graphite.wasm`，再安装。日常安装直接使用预编译文件。 |
+| `Invalid Flutter SDK` or `Expected Flutter 3.50.3` | Check the printed SDK path and version. For version manager wrappers set `FLUTTER_ROOT` to the actual SDK. |
+| `Missing Web SDK` | Run `flutter precache --web` with the target SDK. |
+| Missing Scene files | Check the reported path, `PUB_CACHE` and both Scene versions. For 2D only use `renderer/install.sh`. |
+| `Local edits at …`, `Unexpected SDK sources …` or `Patch mismatch …` | Preserve local edits, check SDK and dependency versions and compare originals. Never bypass validation to overwrite files. |
+| Flutter update or rebuilt Pub cache | Recheck versions and patches. These patches target 3.50.3 and need adaptation for other versions. |
+| Changes to [native.cpp](flutter-webgpu-3.50.3/renderer/native.cpp) | Run `bash Tools/WebGPU/flutter-webgpu-3.50.3/renderer/rebuild.sh` to regenerate `renderer/out/graphite.js` and `graphite.wasm`, then reinstall. Routine installs use prebuilt files. |
 
-## 切回官方环境
+## Return to the official environment
 
-当前没有一键卸载脚本。[originals/](flutter-webgpu-3.50.3/originals/) 保存了原版加载器和 Scene 包，未覆盖完整 SDK 和所有编译缓存。仅复制该目录无法完整撤销补丁。
+There is no one-step uninstaller. [originals/](flutter-webgpu-3.50.3/originals/) contains the original loaders and Scene packages but covers only part of the SDK and compilation caches. Copying it alone cannot fully undo the patches.
 
-要在保留现有环境的同时切回官方版本，可将终端和 IDE 指向全新安装的官方 Flutter SDK，更新或取消 `FLUTTER_ROOT`，设置独立的空 `PUB_CACHE`，取消本次设置的 `FLUTTER_SCENE_TINT`，再进入游戏工程执行 `flutter pub get` 并重新构建。若安装前已完整备份 SDK 和 Pub 缓存，也可使用该备份还原。
+To keep your current installation, point the terminal and IDE at a fresh official Flutter SDK. Update or unset `FLUTTER_ROOT`, choose a separate empty `PUB_CACHE` and unset any `FLUTTER_SCENE_TINT` set for this installation. In the game project run `flutter pub get` and rebuild. Alternatively restore a complete preinstallation backup of the SDK and Pub cache.

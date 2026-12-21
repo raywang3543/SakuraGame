@@ -1,9 +1,11 @@
 # game_xr
 
-供 SakuraGame 的 3D 游戏按需选用。普通游戏继续使用 `SceneHost`，无需复制本包。使用 XR 时在同一个 Dart workspace 中加入 `packages/engine3d` 和 `packages/GameXR`，应用按路径依赖两者。已复制的旧版 engine3d 需先合并 `SceneHost.viewsBuilder`。
+[简体中文](README.zh-CN.md)
 
-- `package:game_xr/game_xr.dart` 提供手机双目视图、姿态流、空间射线与凝视选择。使用原生 Flutter Scene 时先启用 Flutter GPU。
-- `package:game_xr/game_xr_web.dart` 仅供 Web 使用。通过用户点击启动浏览器的沉浸式 VR 或 AR 会话，使用设备视图提交画面。该路径仍需目标设备验证。
-- 手机分屏仅追踪旋转。不提供手机镜片校正、原生 OpenXR、ARCore 或 ARKit 驱动。外部驱动可实现 `XRBackend` 接入空间数据。
+Optional for SakuraGame 3D games. Standard games can use `SceneHost` without copying this package. For XR, add `packages/engine3d` and `packages/GameXR` to one Dart workspace and reference both by path from the app. Older engine3d copies must first incorporate `SceneHost.viewsBuilder`.
 
-在已解析依赖的 workspace 下，进入本包运行 `flutter analyze`。配置示例与真机检查见仓库的 [GameXR 接入说明](../../../../Books/packages/GameXR.md)。
+- `package:game_xr/game_xr.dart` provides mobile stereo views, pose streams, spatial rays and gaze selection. Enable Flutter GPU before using native Flutter Scene.
+- `package:game_xr/game_xr_web.dart` is web-only. Start immersive browser VR or AR from a user click and submit frames using device views. Verify this path on target hardware.
+- Mobile split screen tracks rotation only. Phone lens correction and native OpenXR, ARCore and ARKit drivers are unavailable. External drivers can implement `XRBackend` to supply spatial data.
+
+After resolving workspace dependencies, run `flutter analyze` in this package. See the [GameXR integration guide](../../../../Books/packages/GameXR.md) for configuration and device checks.

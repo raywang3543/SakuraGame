@@ -1,5 +1,7 @@
 # SakuraGame
 
+[English](README.md)
+
 SakuraGame 是一个用 AI Agent 协作制作游戏的项目。你可以从一句玩法构想开始，做出能在浏览器里游玩的 2D 或 3D 游戏，也可以从游戏库里选一款已发布的作品，在原作的基础上制作新版本。
 
 ## 项目能做什么
@@ -68,7 +70,7 @@ pnpm start
 
 ## 如何使用
 
-在 Codex、Claude Code、DeepSeek Harness、WorkBuddy 或其他能打开本地项目的 AI Agent 中，将仓库根目录设为当前项目。新建对话，请 Agent 先阅读项目的协作说明，再根据它的提问逐步推进。
+在 Codex、Claude Code、DeepSeek Harness、WorkBuddy 或其他能打开本地项目的 AI Agent 中，将仓库根目录设为当前项目。新建对话，请 Agent 先阅读[项目的协作说明](AGENTS.md)，再根据它的提问逐步推进。
 
 ### 创建新游戏
 

@@ -1,5 +1,7 @@
 # scene3d example
 
+[简体中文](README.zh-CN.md)
+
 A lit cube on a plain web page, with no Flutter.
 
 ```dart

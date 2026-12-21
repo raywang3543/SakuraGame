@@ -1,20 +1,22 @@
-# 萤火遗庭 · 2D 光照
+# Firefly Courtyard · 2D lighting
 
-演示库中搜索 `lighting2D` 或「萤火遗庭」。在 `apidemo/` 中可单独运行以下入口。
+[简体中文](README.zh-CN.md)
+
+Search the gallery for `lighting2D` or Firefly Courtyard. Run the standalone entry point in `apidemo/`.
 
 ```sh
 flutter run -d macos -t lib/lighting2D/main.dart
 flutter run -d chrome -t lib/lighting2D/main.dart
 ```
 
-- 点按或拖动会接管光蝶，点「巡游」可恢复自动飞行。光蝶保持在石柱外，避免发光中心被实体完全遮住。
-- 夜间将光蝶停在日晷左上侧，反复点「法线光照」对比石缝明暗和铜环高光。开关默认开启，保持光源位置、投影和相机不变。
-- 开启法线光照后点「灯高」，按 120、300、45 世界单位循环切换，比较入射角对金属反光的影响。白天主灯随环境暗色淡出。
-- 「扇形」切换圆形光和旋转光束。「投影」仅控制主灯的射线遮挡。把光蝶停在石柱附近，切换开关比较投影。
-- 「夜色」在白天和夜间渐变。「轮廓」显示绿色光源边界、红色阻光轮廓和黄色可见范围。
+- Tap or drag to control the glowing butterfly. Choose Cruise to restore automatic flight. The butterfly stays outside pillars to keep its light center visible.
+- At night place the butterfly above and left of the sundial. Toggle Normal lighting to compare stone crevices and bronze highlights. It starts enabled. Light position, shadows and camera stay fixed.
+- With normal lighting on, choose Light height to cycle through 120, 300 and 45 world units. Compare metal reflections at different angles of incidence. In daylight the main light fades with ambient darkness.
+- Sector switches between a circle and a rotating beam. Shadows controls only the main light's ray occlusion. Position the butterfly near a pillar and toggle to compare.
+- Night transitions between day and night. Outlines displays green light bounds, red occluders and yellow visibility regions.
 
-[场景代码](court.dart) 使用本仓库 [engine2d 的光照模块](../../../../../../project/packages/engine2d/lib/lighting.dart)。画面以 1672 × 941 的 [原始底图](assets/court.webp) 建立世界坐标。六个石柱的多边形是静态遮挡物。两盏石灯、四处冷光和光蝶的主灯、加法光与脉冲光由引擎合成。[前景组件](fireflies.dart) 绘制蝶翼、光迹、萤火和石柱边缘反光。
+The [scene code](court.dart) uses the repository's [engine2d lighting module](../../../../../../project/packages/engine2d/lib/lighting.dart). World coordinates follow the 1672 × 941 [base image](assets/court.webp). Six pillar polygons are static occluders. The engine composites two stone lanterns, four cool lights and the butterfly's main, additive and pulsing lights. The [foreground component](fireflies.dart) draws wings, trails, fireflies and pillar rim highlights.
 
-底图使用内置 imagegen 生成。演示预览来自 Chrome 中的运行画面。原生构建会使用 engine2d 已声明的 Flame 扩展，其中 spine_flutter 在 macOS 上需要 CocoaPods。
+The base image was generated with built-in imagegen. The preview shows the scene running in Chrome. Native builds use engine2d's declared Flame extensions. On macOS spine_flutter requires CocoaPods.
 
-[法线贴图](assets/court_normal.webp) 与底图同尺寸。RG 编码表面法线的 X、Y 分量，B 标出铜饰、石板和水面的镜面强度。离线工具根据底图的色相、亮度和日晷范围估算材质并计算多尺度高度梯度。安装 libwebp 的 `dwebp` 和 `cwebp` 后，在 `apidemo/` 运行 `dart tool/bake_court_normals.dart` 即可重新烘焙。运行时只给光蝶主灯额外绘制一次，灯笼、冷光和光晕跳过法线计算。
+The [normal map](assets/court_normal.webp) matches the base dimensions. RG encodes normal X and Y. B stores specular strength for bronze, stone and water. An offline tool estimates materials from hue, luminance and sundial bounds and computes multiscale height gradients. Install libwebp's `dwebp` and `cwebp`, then in `apidemo/` run `dart tool/bake_court_normals.dart` to rebake. Only the butterfly's main light adds one runtime pass. Lanterns, cool lights and halos skip normal calculations.

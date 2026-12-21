@@ -1,5 +1,7 @@
 # scene_core example
 
+[简体中文](README.zh-CN.md)
+
 Installing a web page as the engine's host, with no Flutter. `package:scene3d` builds a scene on top of it.
 
 ```dart

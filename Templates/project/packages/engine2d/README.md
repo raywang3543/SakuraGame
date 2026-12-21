@@ -1,33 +1,35 @@
 # kinetic_engine_2d
 
-通过 `package:kinetic_engine_2d/engine_2d.dart` 使用 Flame 宿主、组件、精灵、动画、碰撞和场景路由。双网格地图模块使用 `archive` 读取 ZIP。
+[简体中文](README.zh-CN.md)
 
-`EngineHost` 挂载 `EngineGame`，并通知游戏宿主焦点和前后台状态。应用可将 `World` 工厂按名称传给 `EngineGame`，指定初始场景，再通过 `switchScene()` 替换当前场景。
+Import `package:kinetic_engine_2d/engine_2d.dart` for the Flame host, components, sprites, animation, collision and scene routing. Dual-grid maps use `archive` to read ZIP files.
 
-`EngineGame` 绘制图集中的精灵、动画帧和批量图集时，默认使用**双线性采样**（`FilterQuality.low`）。需要最近邻采样时，从 `dart:ui` 导入 `FilterQuality`，并使用 `EngineGame(atlasFilterQuality: FilterQuality.none)`。
+`EngineHost` mounts `EngineGame` and notifies the game of focus and foreground changes. Provide named `World` factories to `EngineGame`, specify an initial scene and replace it with `switchScene()`.
 
-应用可在更新循环中用 [GameInput](../GameInput/README.md) 发布输入帧，使用 [GameAsset](../GameAsset/README.md) 管理场景资源。
+`EngineGame` defaults to **bilinear sampling** (`FilterQuality.low`) for atlas sprites, animation frames and batched atlas draws. For nearest-neighbor sampling, use the `dart:ui` type `FilterQuality` and construct `EngineGame(atlasFilterQuality: FilterQuality.none)`.
 
-## DualGrid 双网格地图
+Publish input frames with [GameInput](../GameInput/README.md) in the update loop and manage scene resources with [GameAsset](../GameAsset/README.md).
 
-`asset.tileSize` 控制逻辑坐标。每支笔刷独立使用 `tilePixels` 和 `filter`，分别记录瓦片像素边长与最近邻或线性过滤方式。可用同一个 48 单位的逻辑格显示 12 像素的像素画或 192 像素的手绘图。贴地装饰默认使用最近邻采样。Web 端沿某个轴放大到整数倍时，该轴对齐像素边界，避免装饰边缘混入地形颜色。缓存 `renderGround` 的结果时，按 `groundRevision` 判断是否需要重绘。
+## DualGrid maps
 
-导入 `package:kinetic_engine_2d/dual_grid.dart`。在游戏应用中注册 [示例 ZIP](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/examples/desert.zip)，用 `final asset = await DualGridAsset.load('assets/maps/desert.zip');` 加载，再调用 `world.add(DualGridComponent(asset: asset));`。同一接口也接受解压后的 `map.json` 和内嵌图片的 v2 工程。组件之间可以共享贴图，地形修改和显隐各自独立。移除所有引用后调用一次 `asset.dispose()`。
+`asset.tileSize` controls logical coordinates. Per brush, `tilePixels` stores tile side length in pixels and `filter` selects nearest or linear filtering. One 48-unit cell can display 12-pixel pixel art or 192-pixel hand drawings. Ground decorations default to nearest sampling. On web, an axis scaled by an integer snaps to pixel boundaries to prevent terrain colors bleeding into edges. When caching `renderGround`, check `groundRevision` to decide when to redraw.
 
-导出含烘焙光照的地图包后，`asset.lighting` 提供环境光遮蔽 `ao`、静态投影 `shadow` 和裁边后的逻辑矩形 `bounds`。两张图均以透明度表示遮蔽强度。渲染时将 `bounds` 按地表的平移和缩放换算到世界坐标，分别采样两张图，再叠加动态光源。`DualGridComponent` 不会自动合成遮罩。无烘焙数据的地图和可编辑工程返回 `null`。两张图随 `asset.dispose()` 一起释放。
+Import `package:kinetic_engine_2d/dual_grid.dart`. Register the [sample ZIP](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/examples/desert.zip) in the app, load it with `final asset = await DualGridAsset.load('assets/maps/desert.zip');` and call `world.add(DualGridComponent(asset: asset));`. The same API accepts unpacked `map.json` or a v2 project with embedded images. Components share textures while keeping terrain edits and visibility independent. Call `asset.dispose()` once after removing all references.
 
-参见 [接入示例和运行时 API](../../../../Books/packages/engine2d.md#dualgrid-maps)。
+For maps with baked lighting, `asset.lighting` exposes ambient occlusion `ao`, static shadows `shadow` and the trimmed logical rectangle `bounds`. Both images use alpha for occlusion strength. Transform `bounds` into world coordinates with ground translation and scale, sample the masks separately and add dynamic lighting. `DualGridComponent` leaves mask composition to the game. Maps without baked data and editable projects return `null`. Both images are released by `asset.dispose()`.
 
-## 2D 光照
+See [integration examples and runtime API](../../../../Books/packages/engine2d.md#dualgrid-maps).
 
-按需导入 `package:kinetic_engine_2d/lighting.dart`。在各个 `World` 中添加一个 `LightingComponent`，用 `addLight` 放置光源，用 `addOccluder` 登记静态遮挡物。需要投影的灯须开启 `castShadows`。跟随精灵的灯和移动遮挡物分别使用 `WithLighting`、`WithLightingOcclusion`。未挂载光照层的场景沿用原有渲染流程。
+## 2D lighting
 
-给光照层添加 [NormalSurface](lib/src/lighting/normal_surface.dart) 可启用法线贴图和镜面高光。支持 RGB 法线或 RG 法线加蓝通道镜面遮罩，贴图的世界矩形与底图对齐。用 `LightingConfig.height` 调节虚拟灯高，`normalLighting: false` 排除单盏灯，`lights.normalLightingEnabled` 切换全局效果。Web 端多盏灯同时照亮同一材质时，各灯的法线光照参数独立，着色器实例跨帧复用。复制包时保留 [片元着色器](shaders/normal_light.frag) 及 pubspec 中的声明。
+Import `package:kinetic_engine_2d/lighting.dart` as needed. In each `World`, add a `LightingComponent`. Use `addLight` for lights and `addOccluder` for static occluders. Enable `castShadows` on shadow-casting lights. Attach `WithLighting` to lights following sprites and `WithLightingOcclusion` to moving occluders. Scenes without a lighting layer retain their original rendering path.
 
-光照模块改编自 Bonfire 4.2.2，版权及许可见 [LICENSE](LICENSE)。
+Add a [NormalSurface](lib/src/lighting/normal_surface.dart) to the lighting layer for normal mapping and specular highlights. Use RGB normals or RG normals with a blue-channel specular mask. Align the texture's world rectangle with the base image. Set virtual height with `LightingConfig.height`, exclude individual lights with `normalLighting: false` or toggle globally via `lights.normalLightingEnabled`. Web lights on the same material use independent normal parameters and reuse shader instances across frames. Keep the [fragment shader](shaders/normal_light.frag) and pubspec declaration when copying the package.
 
-## 精灵堆叠
+The lighting module adapts Bonfire 4.2.2. See [LICENSE](LICENSE) for copyright and license terms.
 
-导入 `package:kinetic_engine_2d/sprite_stack.dart`。用 `SpriteStackAsset.load('assets/rover/stack.json')` 加载清单和同目录图集，创建 `SpriteStackComponent(asset: asset, light: const SpriteStackLight())` 并添加到世界。用 `yaw` 改变朝向、`pitch` 改变俯角，单位为弧度。按脚点 Y 排序，手动排序时设 `sortByY: false`。共享资源由调用方在所有实例移除后调用一次 `asset.dispose()`。使用动态光照时保留 [着色器](shaders/sprite_stack.frag) 及其 pubspec 声明。
+## Sprite stacking
 
-模板仓库提供 [PNG 转换技能](../../../../Skills/sprite-stack-make/SKILL.md)、[Web 示例](../../../style/catalog/briefs/apidemo/lib/spriteStack/main.dart)和[资源格式及接入说明](../../../../Books/packages/engine2d.md#sprite-stacking)。
+Import `package:kinetic_engine_2d/sprite_stack.dart`. Load the manifest and adjacent atlas with `SpriteStackAsset.load('assets/rover/stack.json')`, create `SpriteStackComponent(asset: asset, light: const SpriteStackLight())` and add it to the world. Set heading with `yaw` and downward angle with `pitch` in radians. Sort by foot Y or set `sortByY: false` for manual sorting. After removing all instances the caller must invoke `asset.dispose()` once for shared assets. Keep the [shader](shaders/sprite_stack.frag) and its pubspec declaration for dynamic lighting.
+
+The template repository provides a [PNG conversion skill](../../../../Skills/sprite-stack-make/SKILL.md), [web example](../../../style/catalog/briefs/apidemo/lib/spriteStack/main.dart) and [asset format and integration guide](../../../../Books/packages/engine2d.md#sprite-stacking).

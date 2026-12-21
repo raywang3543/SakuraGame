@@ -1,5 +1,7 @@
 # Animated character kit
 
+[简体中文](README.zh-CN.md)
+
 Offline rigged characters for authored games. Inspect with `node scripts/game-glb-inspect.mjs templates/game-kits/characters/Mage.glb`. Triangle counts are mesh-definition totals, not per-frame rendered counts. Durations are seconds from embedded animation time accessors; zero-duration clips are poses.
 
 ## Mage

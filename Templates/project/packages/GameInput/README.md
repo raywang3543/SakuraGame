@@ -1,6 +1,8 @@
 # GameInput
 
-游戏声明动作，设备写入来源，宿主在每次引擎更新开始时发布一份不可变的 `InputFrame`。核心接口由 `package:game_input/game_input.dart` 导出。使用 Flutter 键盘或虚拟控件时导入 `package:game_input/game_input_flutter.dart`，其中也包含核心接口。
+[简体中文](README.zh-CN.md)
+
+The game declares actions, devices write to input sources and the host publishes an immutable `InputFrame` at the start of each engine update. Import `package:game_input/game_input.dart` for core APIs. For Flutter keyboards or virtual controls, import `package:game_input/game_input_flutter.dart`, which includes the core APIs.
 
 ```dart
 final jump = ButtonAction('jump');
@@ -16,16 +18,16 @@ final controller = InputController([
 final pad = createGamepadAdapter(controller);
 ```
 
-在 Flame 的 `update(dt)` 或 `SceneHost.onTick` 开始时调用 `pad.poll()`，再用 `final frame = controller.publishFrame()` 固化本帧输入。多个组件可以反复读取 `frame.button(jump)`。HUD 与游戏共用控制器。退出时先释放手柄适配器，再释放控制器。
+At the start of Flame's `update(dt)` or `SceneHost.onTick`, call `pad.poll()` and then `final frame = controller.publishFrame()` to capture input. Components can repeatedly read `frame.button(jump)`. Share the controller with the HUD. Dispose of the gamepad adapter before the controller on exit.
 
-`VirtualJoystick` 以实际布局中心为零点，`radius` 决定达到满强度的位移。默认边长为 `2.9 × radius`。父容器改变控件尺寸时，按住可见中心仍输出零向量。布局时给摇杆柄留足移动空间。
+`VirtualJoystick` uses its actual layout center as the origin. `radius` sets the displacement for full strength. The default side length is `2.9 × radius`. Holding the visible center still returns zero after parent resizing. Leave room for the stick to travel.
 
-| 读取 | 语义 |
+| Read | Meaning |
 | --- | --- |
-| `button(action)` | `held` 为所有来源的合并状态。`pressCount` 和 `releaseCount` 记录自上一帧起的整体变化次数，包括落在两帧之间的完整点击。 |
-| `axis(action)` | 值域为 `[-1, 1]`。数字方向由正向减负向得到。扳机可用 `axisButton` 声明按下和释放阈值。 |
-| `vector(action)` | 向右和向上为正。向量限制在单位圆内，模拟输入保留力度。多个连续绑定选处理后幅度最大者，平局依次使用绑定声明顺序和来源注册顺序。 |
+| `button(action)` | `held` combines all sources. `pressCount` and `releaseCount` count aggregate transitions since the last frame, including complete taps between frames. |
+| `axis(action)` | Values range over `[-1, 1]`. Subtract negative from positive for digital inputs. Use `axisButton` for separate trigger press and release thresholds. |
+| `vector(action)` | Right and up are positive. Clamp to the unit circle while preserving analog magnitude. Choose the strongest processed continuous binding. Break ties by binding declaration order, then source registration order. |
 
-映射内绑定引用原动作对象。控制器内的映射 ID 和动作 ID 分别唯一。来源用独立 ID 注册，`clear()` 清空贡献，`close()` 允许 ID 再用。切换映射时丢弃待发布的边沿，已按住的控件须归中后才能再次触发。宿主在游戏失焦、后台或暂停时挂起输入；可操作菜单通过 `activateMap()` 切换映射并保留帧循环。
+Bindings reference original action objects. Map IDs and action IDs must each be unique within a controller. Register each source with its own ID. `clear()` clears its contribution and `close()` frees the ID for reuse. Switching maps drops pending transitions. Held controls must return to neutral before triggering again. Suspend input on focus loss, backgrounding or pause. For interactive menus, switch with `activateMap()` and keep the frame loop running.
 
-Web 标准手柄提供 `leftStick`、`rightStick` 两个向量，`leftTrigger`、`rightTrigger` 两个标量。按钮路径为 `south`、`east`、`west`、`north`、`leftShoulder`、`rightShoulder`、`leftTrigger`、`rightTrigger`、`select`、`start`、`leftThumb`、`rightThumb`、`dpadUp`、`dpadDown`、`dpadLeft`、`dpadRight`、`home`。同名的扳机按钮和标量由 `ControlKind` 区分。非标准手柄仅登记连接。首采样和复位后的采样会屏蔽仍偏离中立的控件。
+Standard web gamepads provide vectors `leftStick` and `rightStick` and scalar axes `leftTrigger` and `rightTrigger`. Button paths are `south`, `east`, `west`, `north`, `leftShoulder`, `rightShoulder`, `leftTrigger`, `rightTrigger`, `select`, `start`, `leftThumb`, `rightThumb`, `dpadUp`, `dpadDown`, `dpadLeft`, `dpadRight` and `home`. `ControlKind` distinguishes trigger buttons from identically named axes. Nonstandard controllers register connectivity only. Initial and post-reset samples suppress controls that are still away from neutral.

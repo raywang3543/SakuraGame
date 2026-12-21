@@ -1,6 +1,8 @@
 # GameAsset
 
-在游戏的 `packages/GameAsset/` 存放公共图片、音频、字体、2D 精灵、图集、帧动画、片元 Shader、3D 模型、贴图和材质。共享 Flutter 主题放在 `lib/src/styles/`，通过 `package:game_asset/game_asset.dart` 访问。
+[简体中文](README.zh-CN.md)
+
+Store shared images, audio, fonts, 2D sprites, atlases, frame animations, fragment shaders, 3D models, textures and materials in the game's `packages/GameAsset/` directory. Keep shared Flutter themes in `lib/src/styles/` and access them through `package:game_asset/game_asset.dart`.
 
 ```dart
 final assets = GameAssets();
@@ -9,12 +11,12 @@ final panelImage = assets.imageProvider(panel);
 final theme = GameTheme.build();
 ```
 
-`packagePath` 是包内路径，`bundleKey` 是 Flutter 的完整包资源键。根应用也可使用包资源键交给接受 Flutter 资源路径的库。`loadBytes(ref)` 返回 `ByteData`，`loadText(ref)` 读取 UTF-8。两者可注入 `AssetBundle`，读取失败抛出带资源键和原始异常的 `AssetLoadException`，可在资源恢复后重试。`imageProvider(ref)` 使用 Flutter 的图片变体选择。
+`packagePath` is relative to the package. `bundleKey` is the full Flutter package asset key. The root app can also pass that key to libraries accepting Flutter asset paths. `loadBytes(ref)` returns `ByteData` and `loadText(ref)` reads UTF-8. Both support an injected `AssetBundle` and throw an `AssetLoadException` with the key and original exception on failure. Retry once the asset is available. `imageProvider(ref)` uses Flutter's image variant selection.
 
-将实际使用的文件逐个登记在这个包的 `pubspec.yaml`。一般素材用 `flutter.assets`，每个 Flutter 片元程序用 `flutter.shaders`，字体字族与字重用 `flutter.fonts`。用目录声明时，目录内应全为运行时所需文件。将已声明的字族名传给 `GameTheme.build(fontFamily: 'MyGameFont')`，应用的根主题可供菜单与 HUD 共用。字体缺字时走 Flutter 的回退流程。包资源与声明规则见 [Flutter 资源文档](https://docs.flutter.dev/ui/assets/assets-and-images)。
+Declare the files you use in this package's `pubspec.yaml`. Use `flutter.assets` for regular assets, `flutter.shaders` for individual Flutter fragment programs and `flutter.fonts` for font families and weights. Include only runtime files in declared directories. Pass the registered font family to `GameTheme.build(fontFamily: 'MyGameFont')` to share the app's root theme across menus and the HUD. Flutter handles missing glyphs through font fallback. See [Flutter asset documentation](https://docs.flutter.dev/ui/assets/assets-and-images).
 
-`GameImageCache.load(ref)` 合并同一资源键的并发读取和解码，失败后可重新加载。图片可借用到缓存清理为止。`ShaderLibrary.createAsset(ref, scope)` 使用包内片元程序创建独立 Shader 实例，由传入的 `ResourceScope` 释放。2D 应用应在 [Flame 宿主](../engine2d/README.md) 的场景组件移除后释放对应资源。
+`GameImageCache.load(ref)` coalesces concurrent reads and decodes for the same key. Retry failed loads as needed. Borrow images until cache cleanup. `ShaderLibrary.createAsset(ref, scope)` creates a separate shader from a packaged fragment program. The supplied `ResourceScope` disposes of it. In 2D apps, release resources after removing scene components from the [Flame host](../engine2d/README.md).
 
-Flutter Scene 自行解码模型、材质与贴图，3D 宿主退出时断开渲染引用。Flutter 管理 Widget 图片与字体。应用音频层负责播放、停止和等待播放器释放。
+Flutter Scene decodes models, materials and textures. The 3D host detaches rendering references on exit. Flutter manages widget images and fonts. The app's audio layer handles playback, stopping and awaiting player disposal.
 
-`ResourceScope.own(value, release)` 按实例登记同步清理，`dispose()` 逆序执行并且幂等。即使回调失败，其余回调也会执行，首个异常连同堆栈重新抛出。
+`ResourceScope.own(value, release)` registers synchronous cleanup per instance. `dispose()` runs callbacks in reverse order and is idempotent. If any fail, the rest still run before the first exception is rethrown with its stack trace.

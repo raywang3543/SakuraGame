@@ -1,10 +1,12 @@
 # GameNet
 
-`game_net` 提供纯 Dart 的固定 tick、帧同步与状态同步、房间会话和 HTTP 信令客户端。Flutter 适配包 `game_net_flutter` 使用可靠、有序的 WebRTC DataChannel。应用可用同一个会话接入 Flame 或 Flutter Scene。
+[简体中文](README.zh-CN.md)
 
-## 启动信令
+`game_net` provides fixed ticks, frame and state synchronization, room sessions and an HTTP signaling client in pure Dart. The Flutter adapter `game_net_flutter` uses reliable, ordered WebRTC DataChannels. Integrate either Flame or Flutter Scene using the same session.
 
-在已声明 GameNet 和所需适配包的游戏 workspace 根目录执行以下命令。
+## Start signaling
+
+Run these commands from a game workspace root with GameNet and the required adapters declared.
 
 ```sh
 flutter pub get
@@ -12,34 +14,34 @@ cd packages/GameNet
 dart run bin/signaling_server.dart 8787 127.0.0.1 http://127.0.0.1:8080
 ```
 
-参数依次为端口、监听地址和可选的跨源网页 Origin。网页和 API 同源时可省略第三个参数。局域网测试需要监听可达的网卡地址，并让客户端使用该地址。正式部署将信令和网页置于同源 HTTPS 入口。服务在内存维护房间及信令队列，默认租约 60 秒。默认仅使用 WebRTC DataChannel 传递游戏数据。
+Arguments are the port, bind address and optional cross-origin web Origin, in that order. Omit the last argument for same-origin pages and APIs. For LAN tests, bind to a reachable interface and use that address on clients. Deploy signaling and the web page under one HTTPS origin. The server keeps rooms and signaling queues in memory with a default lease of 60 seconds. Game data uses only WebRTC DataChannels by default.
 
-需要局域网中继时，给上面的命令追加 `--enable-relay`，并在房主和来宾的 `NetSession` 构造参数中都设置 `relayAfter: const Duration(seconds: 2)`。房主在直连失败或超时后选择 WebSocket 转发。若有一方未启用，仍只用直连。超时值须大于零且小于 `handshakeTimeout`。中继服务能读取游戏消息，请使用可信服务。反向代理须允许信令路径下的 `wire` 升级到 WebSocket，HTTPS 入口对应 WSS。
+For LAN relay, append `--enable-relay` to the command and configure both host and guest `NetSession` constructors with `relayAfter: const Duration(seconds: 2)`. The host selects WebSocket relay after direct connection failure or timeout. If either side opts out, only direct connections are used. The timeout must be positive and below `handshakeTimeout`. Use a trusted relay because it can read game messages. Reverse proxies must allow WebSocket upgrades at `wire` under the signaling path. Use WSS with HTTPS.
 
-## 接入宿主
+## Host integration
 
-1. 应用实现 `NetSimulation<S>` 和 `SnapshotCodec<S>`，并创建一个持有模拟、`SignalingClient` 和 `WebRtcPeerFactory` 的 `NetSession<S>`。保存的状态须可独立恢复，编码使用 JSON。帧同步需要确定性模拟和跨平台一致的摘要。
-2. 房主用 `createRoom(RoomSpec(...))` 获取房间 ID，其他玩家用 `joinRoom(id)` 入房。用 `statusChanges` 更新连接状态。来宾断线时会尝试恢复原槽位，显式退房调用 `close()`。
-3. 在 Flame 的 `update(dt)` 或 Flutter Scene 的 `onTick` 中，每份输入快照只提交一次。用 `quantizeAxis()` 量化轴值，将按键状态和边沿计数写进 `NetInput`，调用 `submitInput()`。会话在网络 tick 聚合边沿。失焦或退后台调用 `pauseInput()`，恢复后调用 `resume()`。
-4. 从 `samplePresentation()` 读取本地状态和两个远端快照。状态房间用 `alpha` 对远端实体插值。本地实体用 `local`。帧同步房间所有实体使用同一预测状态。帧同步可通过 `committedEvents` 消费已确认的稳定事件 ID。状态同步的来宾可从应用定义的快照字段同步事件。
-5. `stats` 提供 ICE 类型、输入序号、摘要和恢复诊断，`confirmations` 提供可在多个客户端按同一个 tick 对账的记录。每个客户端会话使用独立的 HTTP 客户端。退出房间后用新会话开始另一局。
+1. Implement `NetSimulation<S>` and `SnapshotCodec<S>`. Combine the simulation, `SignalingClient` and `WebRtcPeerFactory` in a `NetSession<S>`. Saved states must be independently restorable and use JSON encoding. Frame sync requires deterministic simulation and consistent digests across platforms.
+2. The host obtains a room ID with `createRoom(RoomSpec(...))` and others join with `joinRoom(id)`. Track connectivity via `statusChanges`. Disconnected guests attempt to reclaim their slots. Call `close()` to leave explicitly.
+3. In Flame's `update(dt)` or Flutter Scene's `onTick` submit each input snapshot once. Quantize axes with `quantizeAxis()`, store button states and transition counts in `NetInput` and call `submitInput()`. The session aggregates transitions at network ticks. Call `pauseInput()` on focus loss or backgrounding and `resume()` on return.
+4. Read local state and two remote snapshots via `samplePresentation()`. In state sync, interpolate remote entities using `alpha` and render local entities from `local`. Frame sync uses one predicted state for all entities. Consume confirmed stable event IDs through `committedEvents` in frame sync. State-sync guests can receive events through app-defined snapshot fields.
+5. `stats` exposes ICE types, input sequences, digests and recovery diagnostics. Compare `confirmations` records at matching ticks across clients. Each session uses its own HTTP client. Create a new session after leaving a room.
 
-房主可用 `allowNewGuest: () => lobbyOpen` 决定是否接纳新成员。拒绝时返回 `NetSession.admissionClosed`，已有席位的重连仍校验恢复凭据与连接代次。房主读取 `connectedMask` 得到在线席位，`reservedMask` 还包含断线保留的席位。最低位代表房主。来宾读取两者均为零。
+The host controls admission with `allowNewGuest: () => lobbyOpen`. Rejection returns `NetSession.admissionClosed`. Reconnecting reserved players still need valid credentials and connection generations. On the host, `connectedMask` reports online slots and `reservedMask` also includes disconnected reserved slots. The lowest bit represents the host. Both masks are zero on guests.
 
-默认使用本地 ICE 候选，四人房间最多三条直连。房主退出结束该局。房主在有效租约内可以短时失去信令，已连接的数据通道继续工作。新加入和重连需要有效的房间登记。状态同步使用全量 JSON 快照，单个游戏消息的 UTF-8 上限为 64 KiB。
+By default, use local ICE candidates with up to three direct connections in a four-player room. Host departure ends the match. Established channels survive brief signaling outages within the lease. Joining and reconnecting require valid registration. State sync uses full JSON snapshots. Each game message has a 64 KiB UTF-8 limit.
 
-## 输入时序与重连
+## Input timing and reconnection
 
-两种同步模式都根据握手和心跳的往返时间调整输入提前量。`inputLead` 是提前量下限，可设为 1 到 `predictionWindow - 1`。若房主已推进到目标帧却没有确认对应输入，来宾会增加提前量。网络好转且确认恢复后，提前量逐步回落。
+Both modes adjust input lead from handshake and heartbeat round trips. `inputLead` sets the minimum from 1 to `predictionWindow - 1`. Guests increase lead when the host reaches a target frame without confirming the input. Lead gradually decreases after network conditions and acknowledgments recover.
 
-帧同步默认启用动态预测窗口。每名来宾独立计算窗口，初始值为 `inputLead + 2`，上限为房间配置的 `predictionWindow`，默认从 5 帧起步、最大 12 帧。握手后会立即根据往返时间调整。延迟或抖动增大时快速扩窗，连续三次采样所需窗口较小且输入确认持续推进后，每次采样最多缩小一帧。已排队的输入和预测历史会保留。状态同步始终使用房间配置的窗口大小。
+Frame sync enables adaptive prediction by default. Each guest starts at `inputLead + 2` capped by the room's `predictionWindow`. Defaults are 5 frames initially and 12 maximum. Adjust immediately after the handshake using round-trip time. Expand quickly as latency or jitter rises. After three consecutive samples requiring smaller windows with advancing acknowledgments, shrink by at most one frame per sample. Preserve queued inputs and prediction history. State sync always uses the configured room window.
 
-例如，确认帧为 100、当前提前量为 3、实际窗口为 5 时，可连续发送目标帧 103、104、105。窗口满时保留尚未发送的按键，等待窗口重新开放。房主丢弃迟到的输入，经过 `predictionWindow` 帧仍无新输入生效时将该槽位切回中立，避免角色持续移动。
+With confirmed frame 100, lead 3 and window 5, send targets 103, 104 and 105 consecutively. Keep unsent presses until the window reopens. The host discards late input and returns a slot to neutral after `predictionWindow` frames without effective new input to prevent continuous movement.
 
-- 帧同步在局内恢复检查点时保留窗口和已排队的未来输入，新输入接在队尾。暂停或断线会清除本地预测并回到确认状态。重连成功后按新连接重新估算窗口。
-- 状态同步按原目标帧预测和重演。间隔帧只延续有效的轴值和按住状态，按下、释放计数仅在目标帧生效。
-- 重连从来宾检测到断线时开始计时，等待、信令重试、连接和握手共用 `reconnectGrace`。成功后保留槽位和输入序号，清空旧连接的预测队列，按新检查点重新排帧。到期后会话进入 `ended`，迟到的响应无法恢复该会话。
+- Frame-sync checkpoint recovery within a match preserves the window and queued future inputs. Append new inputs to the queue. Pausing or disconnecting clears local prediction and restores confirmed state. Reestimate the window after reconnection.
+- State sync predicts and replays at original target frames. Intervening frames retain valid axes and held buttons. Press and release counts apply only at the target.
+- Reconnection timing starts when a guest detects disconnection. Waiting, signaling retries, connection and handshake share `reconnectGrace`. Success preserves slot and sequence numbers, clears the old prediction queue and reschedules from the new checkpoint. On expiry the session enters `ended` and late responses cannot restore it.
 
-来宾可用 `stats.activePredictionWindow` 和 `stats.activeInputLead` 查看实际窗口和输入提前量，单位均为帧。用 `stats.tick` 查看本地模拟进度，用 `stats.confirmedTick` 和 `stats.confirmedSequence` 区分房间进度和输入确认进度。通过中继时，`stats.peers` 中的 `localIce` 和 `remoteIce` 均为 `websocket`。
+Guests can read the current window and lead in frames via `stats.activePredictionWindow` and `stats.activeInputLead`. Compare local simulation `stats.tick` with room progress `stats.confirmedTick` and input acknowledgment `stats.confirmedSequence`. On relay, `stats.peers` reports both `localIce` and `remoteIce` as `websocket`.
 
-会话入口见 [NetSession](lib/src/session.dart)。[信令](lib/src/signaling/session_signaling.dart)负责登记、续租和长轮询，[连接](lib/src/session_link.dart)管理协商、收发与超时，[来宾同步](lib/src/guest_sync.dart)管理输入调度、预测和检查点。游戏通过 [公开接口](../../../../Books/packages/GameNet.md) 接入。
+Start with [NetSession](lib/src/session.dart). [Signaling](lib/src/signaling/session_signaling.dart) handles registration, renewal and long polling. [Connections](lib/src/session_link.dart) handle negotiation, messaging and timeouts. [Guest synchronization](lib/src/guest_sync.dart) handles input scheduling, prediction and checkpoints. Integrate through the [public API](../../../../Books/packages/GameNet.md).

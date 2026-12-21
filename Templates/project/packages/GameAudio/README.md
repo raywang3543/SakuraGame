@@ -1,10 +1,12 @@
 # GameAudio
 
-Flutter 跨平台音乐和音效播放器。一个游戏会话创建一个 `GameAudio` 实例，Flame、Flutter Scene 和 HUD 可以共享。Web、Android、iOS、macOS、Windows 和 Linux 共用 `flutter_soloud` 播放后端，由 SoLoud 解码 MP3、PCM WAV 等音频文件。
+[简体中文](README.zh-CN.md)
 
-## 接入
+Cross-platform music and sound effects for Flutter. Create one `GameAudio` per game session and share it across Flame, Flutter Scene and the HUD. Web, Android, iOS, macOS, Windows and Linux use the `flutter_soloud` backend. SoLoud decodes MP3, PCM WAV and other audio files.
 
-模板使用 `resolution: workspace`。先在工程根 `pubspec.yaml` 的 `workspace` 列出应用、`packages/GameAudio` 和 `packages/GameAsset`，再在应用的 `pubspec.yaml` 中为 `game_audio` 和 `game_asset` 添加本地路径依赖。将音频文件放在 GameAsset 的 `assets/shared/audio/` 下，在 **GameAsset** 的 `flutter.assets` 登记对应文件或目录。模板的 Web 入口已包含 SoLoud 的加载脚本。如果接入其他 Flutter Web 应用，请在其 `web/index.html` 的 Flutter 启动脚本前加入以下标签。相对路径随页面的 base href 解析，SoLoud 的 JS 和 WASM 资源由 Flutter 打包。
+## Integration
+
+The template uses `resolution: workspace`. In the root `pubspec.yaml`, set `workspace` to include the app, `packages/GameAudio` and `packages/GameAsset`. In the app's `pubspec.yaml`, add local path dependencies on `game_audio` and `game_asset`. Put audio in GameAsset's `assets/shared/audio/` and register files or directories under `flutter.assets` in **GameAsset**. The template web entry point includes the SoLoud loader. In other Flutter web apps, add this tag to `web/index.html` before Flutter's startup script. Relative paths resolve against the page's base href. Flutter bundles the SoLoud JS and WASM assets.
 
 ```html
 <script src="assets/packages/flutter_soloud/web/init_soloud.js" defer></script>
@@ -28,7 +30,7 @@ Future<void> enterGame() async {
   await audio.initialize();
 }
 
-// 绑定到真实点击或触摸。先启用声音，再加载素材。
+// Bind this to a real click or touch. Enable audio before loading assets.
 Future<void> onEnablePressed() async {
   await audio.enableOutput();
   await audio.preload(['level', 'jump']);
@@ -41,10 +43,10 @@ Future<MusicPlayResult> onMenu() =>
 Future<SoundPlayback?> onJump() => audio.playSound('jump', gain: 0.8);
 ```
 
-- 音乐默认整段循环。`pauseMusic()` 保留位置，`resumeMusic()` 续播，`playMusic('level', restart: true)` 从头播放。`playSound('jump')` 返回的句柄支持 `stop()` 和 `done`。
-- `setMix(audio.snapshot.mix.copyWith(music: 0.5))` 同时作用于正在播放和后续的实例。用 `changes` 更新 HUD。
-- 同一音频文件按资源键共享缓存。关卡结束后可 `await audio.unload('level')`，最后一个使用者结束时释放。资源缺失或解码失败以 `AudioException` 报告，修复资源后可重试。
-- 宿主通过 `WidgetsBindingObserver` 或 `AppLifecycleListener` 在进入后台时转发 `suspend()`，回前台时转发 `resume()`。若快照显示 `needsGesture`，在下一次点击中调用 `enableOutput()`。等待点击期间多次切换前后台，仍会保留原曲的续播请求。主动调用 `pauseMusic()` 或 `stopMusic()` 会取消该请求。退出会话时取消订阅并等待 `dispose()`。
-- `maxVoices` 默认 16，只限制音效。达到上限时按优先级、再按开始顺序替换，优先级过低返回 `null`。
+- Music loops in full by default. `pauseMusic()` keeps the current position, `resumeMusic()` continues playback and `playMusic('level', restart: true)` restarts the track. The handle returned by `playSound('jump')` supports `stop()` and `done`.
+- `setMix(audio.snapshot.mix.copyWith(music: 0.5))` changes both active and future playback. Use `changes` to update the HUD.
+- Cache audio files by asset key. At level end call `await audio.unload('level')` to release the file when its last user finishes. Missing files and decode failures raise `AudioException`. Retry after fixing the asset.
+- Use `WidgetsBindingObserver` or `AppLifecycleListener` to forward `suspend()` when backgrounded and `resume()` when returning. If the snapshot reports `needsGesture`, call `enableOutput()` on the next click. Repeated background and foreground transitions preserve the pending music resume request. Explicit `pauseMusic()` or `stopMusic()` cancels it. Unsubscribe and await `dispose()` when ending a session.
+- `maxVoices` defaults to 16 and limits effects only. At capacity, replace by priority then start time. Insufficient priority returns `null`.
 
-播放 API 见 [GameAudio 说明](../../../../Books/packages/GameAudio.md)。
+See the [GameAudio guide](../../../../Books/packages/GameAudio.md) for the playback API.

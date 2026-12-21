@@ -1,23 +1,25 @@
-# 纸上都市
+# Paper City
 
-在 `apidemo/` 目录运行
+[简体中文](README.zh-CN.md)
+
+Run from `apidemo/`.
 
 ```sh
 flutter pub get
 flutter run -d macos --enable-flutter-gpu -t lib/paperCity/main.dart
 ```
 
-立体书从 38% 展开。沿书页右侧的纸条拖动拉环，松手后停在当前位置。完全展开时，拖动画面可改变观察角度。自动预览会把小城展开、收拢，再带回 38%。点击右上角的「纸声」开关可听到纸片摩擦和折页到位的声音。
+The pop-up book starts 38% open. Drag the ring along the strip on the right page and release to hold position. When fully open, drag the scene to change viewing angle. Automatic preview unfolds and closes the town before returning to 38%. Toggle Paper sounds at the top right for rustling and folds snapping into place.
 
-方向键每次调节 1 个百分点，按住 Shift 调节 10 个百分点。Home 收拢，End 展开，空格启动或暂停预览，R 重置视角与展开程度。
+Arrow keys change progress by 1 percentage point, or 10 with Shift. Home closes, End opens, Space starts or pauses preview and R resets view and progress.
 
-## 场景与资源
+## Scene and assets
 
-以用户提供的 `paper-city/src/` 正式版为参考。原场景中的静态纸片网格和印刷图案已离线整理到本目录。运行时由 Dart 计算折叠和交互，Flutter Scene 直接渲染三维场景，无需原网页、WebView、JavaScript 或网络连接。
+Based on the supplied production version of `paper-city/src/`. Static paper meshes and printed patterns were prepared offline in this directory. Dart computes folds and interactions. Flutter Scene renders the 3D scene without the original site, WebView, JavaScript or network access.
 
-- `folds.dart` 用同一个拉环进度驱动各级折轴。两片侧墙向内折叠，墙间距决定屋顶坡度和屋脊高度。烟囱、旗帜和老虎窗随屋顶移动。
-- `stage.dart` 装配纸片并用正交相机取景，将纸环滑轨投影到屏幕。构建钩子编译 `cardstock.fmat`，材质叠加纸纤维、接触阴影和日光投影。
-- `controls.dart` 绘制标题、刻度与控制栏。`rustle.dart` 在本地合成两段 PCM 采样，用 flutter_soloud 按拖动速度改变音量与播放速率。
-- `assets/press.webp` 是印刷图集。`assets/sheets.json` 按部件名记录字节偏移、顶点数和索引数。`assets/sheets.bin` 以小端序依次保存各部件的 Float32 位置、法线、RGBA、UV 和 Uint32 三角形索引。
+- `folds.dart` drives all hinges from the same ring position. Two side walls fold inward. Wall separation determines roof slope and ridge height. Chimneys, flags and dormers travel with the roof.
+- `stage.dart` assembles paper pieces, frames them with an orthographic camera and projects the ring track onto the screen. The build hook compiles `cardstock.fmat` for paper fibers, contact shadows and sunlight shadows.
+- `controls.dart` draws the title, scale and controls. `rustle.dart` synthesizes two PCM samples locally and uses flutter_soloud to vary gain and playback speed with drag speed.
+- `assets/press.webp` is the print atlas. `assets/sheets.json` records byte offsets and vertex and index counts by part name. `assets/sheets.bin` stores little-endian Float32 positions, normals, RGBA and UVs, followed by Uint32 triangle indices per part.
 
-运行 `flutter test test/paper_city_test.dart` 检查网格、反向折叠、屋脊接合、拉环投影及横竖屏控件。
+Run `flutter test test/paper_city_test.dart` to check meshes, reverse folds, ridge alignment, ring projection and landscape and portrait controls.
