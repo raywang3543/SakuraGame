@@ -11,6 +11,24 @@ SakuraGame helps you build games with AI agents. Start with a one-sentence idea 
 - **Remake a published game.** Keep the core mechanics and change the levels, difficulty, controls, or art, or redesign the gameplay. The remake starts from a copy and publishes as a separate game. The original stays playable.
 - **Browse and play published games.** Search the library by name, filter by 2D or 3D, and play in a browser or client. For games with a project archive, you can start a remake from the library.
 
+## Project highlights
+
+SakuraGame is an open-source Flutter framework for building games with AI agents. **It follows a commercial game production workflow from requirements and design review through development, testing, independent acceptance, release, and archiving.** The [project guidelines](AGENTS.md) define responsibilities, deliverables, and acceptance criteria at each stage. No development experience is required. Start with one sentence and let the agent use the built-in development guides to ask follow-up questions. You approve the plan, scope changes, and release.
+
+| Capability | How it works |
+| --- | --- |
+| Flutter UI layout | The agent translates a reference image or description into a Dart widget tree and layout constraints. Use `Stack` for HUD overlays and `LayoutBuilder` and `SafeArea` to adapt the interface to different screens. |
+| [WebGPU rendering](Tools/WebGPU/README.md) | Apply the Flutter 3.50.3 patches and rebuild to prioritize WebGPU on compatible browsers. Skia Graphite handles UI and 2D drawing. Flutter Scene selects its 3D backend independently. If initialization fails, Flutter resumes its usual renderer selection for 2D and Flutter Scene falls back to WebGL 2. |
+| [Nine game modules](Books/packages/) | Flame 2D and Flutter Scene 3D share asset, audio, and input plugins. Add level configuration, behavior trees, multiplayer synchronization, or XR interactions as needed. |
+| Editable assets | Even without specialized generative models, agents can compose scores and export MusicXML and MIDI, synthesize effects, draw SVGs, generate material maps, and build and light scenes procedurally. |
+| [Independent review](Books/QualityStandards.md) | A fresh reviewer plays each build submitted for review, listens to the mix, and checks performance. Fixes require a new review. Each major scene must score at least 95/100 for both visuals and audio, with at least 90/100 per applicable dimension. The default benchmark requires an average of at least 60 FPS at 1080p with VSync off, plus a separate 10-minute run with shipping settings. |
+| [Six visual tools](Books/thirdParty/) | Agents can adjust parameters in bulk over MCP. You can edit behavior trees, maps, and vegetation, preview material lighting in real time, and audition music and sound effects. |
+| [Reusable effects](Templates/style/catalog/briefs/briefs.json) | Turn techniques from external references or your projects into standalone demos with screenshots and source code. The library includes 16 demos. Smaller models can reuse shaders and animation code from frontier models to reproduce effects under the same rendering conditions. |
+| [GameHub library](GameHub/README.md) | Browse covers, preview theme music, search, and filter by 2D or 3D in a web interface designed for large screens. Return from full-screen play without losing your place. |
+| [Local publishing and multiplayer](Books/packages/GameNet.md) | After acceptance, one prompt authorizes the agent to publish to your local GameHub. Everyone on your home network can play in a browser without installing updates on each device. With signaling configured, multiplayer games support 2–4 players in the browser, WebRTC synchronization, and reconnection. |
+| [Cross-platform builds](Skills/release-game/SKILL.md) | Publish one project to the web, build an Android APK, iOS IPA, macOS app, or Windows client, or export a Bilibili Toy web project and ZIP. |
+| [Input across devices](Books/packages/GameInput.md) | Map virtual joysticks, touch buttons, keyboards, and standard web gamepads to game actions. Configure stick dead zones, support gamepad hot plugging, and bind mouse clicks and drags as needed. |
+
 ## Clone the full project
 
 The main repository and all six tool repositories are public and available over HTTPS.
