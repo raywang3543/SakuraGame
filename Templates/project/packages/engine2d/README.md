@@ -16,7 +16,7 @@
 
 导出含烘焙光照的地图包后，`asset.lighting` 提供环境光遮蔽 `ao`、静态投影 `shadow` 和裁边后的逻辑矩形 `bounds`。两张图均以透明度表示遮蔽强度。渲染时将 `bounds` 按地表的平移和缩放换算到世界坐标，分别采样两张图，再叠加动态光源。`DualGridComponent` 不会自动合成遮罩。无烘焙数据的地图和可编辑工程返回 `null`。两张图随 `asset.dispose()` 一起释放。
 
-参见 [接入示例和运行时 API](../../../../Books/packages/engine2d.md#dualgrid-双网格地图)。
+参见 [接入示例和运行时 API](../../../../Books/packages/engine2d.md#dualgrid-maps)。
 
 ## 2D 光照
 
@@ -30,4 +30,4 @@
 
 导入 `package:kinetic_engine_2d/sprite_stack.dart`。用 `SpriteStackAsset.load('assets/rover/stack.json')` 加载清单和同目录图集，创建 `SpriteStackComponent(asset: asset, light: const SpriteStackLight())` 并添加到世界。用 `yaw` 改变朝向、`pitch` 改变俯角，单位为弧度。按脚点 Y 排序，手动排序时设 `sortByY: false`。共享资源由调用方在所有实例移除后调用一次 `asset.dispose()`。使用动态光照时保留 [着色器](shaders/sprite_stack.frag) 及其 pubspec 声明。
 
-模板仓库提供 [PNG 转换技能](../../../../Skills/sprite-stack-make/SKILL.md)、[Web 示例](../../../style/catalog/briefs/apidemo/lib/spriteStack/main.dart)和[资源格式及接入说明](../../../../Books/packages/engine2d.md#精灵堆叠)。
+模板仓库提供 [PNG 转换技能](../../../../Skills/sprite-stack-make/SKILL.md)、[Web 示例](../../../style/catalog/briefs/apidemo/lib/spriteStack/main.dart)和[资源格式及接入说明](../../../../Books/packages/engine2d.md#sprite-stacking)。

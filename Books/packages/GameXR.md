@@ -1,26 +1,26 @@
-# GameXR 可选空间交互插件
+# GameXR optional spatial interaction plugin
 
-[GameXR](../../Templates/project/packages/GameXR/) 使用 [engine3d](engine3d.md) 的场景、材质、动画和渲染。普通游戏不复制 GameXR，继续使用原来的 `SceneHost` 和输入方式。游戏在清单中仍为 3D。
+[GameXR](../../Templates/project/packages/GameXR/) uses [engine3d](engine3d.md) scenes, materials, animation and rendering. For conventional games, omit GameXR and keep the original `SceneHost` and input methods. The manifest still classifies the game as 3D.
 
-| 使用场景 | 入口 | 能力边界 |
+| Use case | Entry point | Capabilities and limits |
 | --- | --- | --- |
-| 手机分屏 VR | `XRSceneHost` + `XRMobileVR` | 通过 [flutter_rotation_sensor](https://pub.dev/packages/flutter_rotation_sensor) 读取 Android、iOS 或浏览器姿态。仅旋转追踪，手机镜片畸变未校正。 |
-| 桌面调试或外部定位设备 | `XRStreamBackend` | 应用提供可重新订阅的姿态流。普通屏幕 AR/MR 还需提供标定视图、真实背景和定位来源。 |
-| WebXR VR | `XRWebSession.start(mode: XRMode.vr, ...)` | 使用设备的视图、投影及输入。位置追踪、控制器、手部关节取决于设备和授权。 |
-| WebXR AR / MR | `XRMode.ar` 或 `XRMode.mr` | 两者都请求 `immersive-ar`。AR 可选环境命中检测，MR 要求命中检测。透视由设备合成，空间锚点按支持情况启用。 |
+| Mobile split-screen VR | `XRSceneHost` + `XRMobileVR` | Read Android, iOS or browser orientation via [flutter_rotation_sensor](https://pub.dev/packages/flutter_rotation_sensor). Rotation tracking only, without phone lens distortion correction. |
+| Desktop debugging or external trackers | `XRStreamBackend` | Supply a pose stream that supports resubscription. Screen-based AR/MR also requires calibrated views, a real-world background and a tracking source. |
+| WebXR VR | `XRWebSession.start(mode: XRMode.vr, ...)` | Use device views, projections and input. Positional tracking, controllers and hand joints depend on hardware and permissions. |
+| WebXR AR / MR | `XRMode.ar` or `XRMode.mr` | Both request `immersive-ar`. Environment hit testing is optional for AR and required for MR. The device composites passthrough. Enable spatial anchors where supported. |
 
-WebXR 为实验性接入。当前没有原生 OpenXR、ARCore、ARKit 驱动。不能依据浏览器支持 WebGL 或能显示分屏来判定头显可用。保留原 3D 入口，在用户主动选择后进入 XR。设备不支持、拒绝授权、追踪超时或会话退出时允许返回普通模式。
+WebXR support is experimental. Native OpenXR, ARCore and ARKit drivers are unavailable. WebGL or split-screen support alone cannot establish headset compatibility. Keep the regular 3D entry point and enter XR only on user request. Allow return to standard mode on unsupported devices, denial of permission, tracking timeout or session exit.
 
-## 接入包
+## Add packages
 
-按[选包规则](../../Skills/plan-game/references/plugins.md)在插件清单中增加下列条目，已有 engine3d 时保留一行即可。表格只展示 XR 相关依赖。
+Follow the [package selection rules](../../Skills/plan-game/references/plugins.md) and add the entries below to the plugin manifest. Keep just one engine3d entry. Only XR dependencies are shown.
 
-| 包名 | 用途 | 依赖 |
+| Package | Purpose | Dependencies |
 | --- | --- | --- |
-| `kinetic_engine_3d`（目录 `engine3d`） | 创建和加载共用的 3D 场景 | Flutter SDK、flutter_scene、flutter_scene_fmod、flutter_scene_rapier、flutter_scene_soloud、scene、vector_math |
-| `game_xr`（目录 `GameXR`） | 双目视图、姿态与空间交互 | 本地 kinetic_engine_3d，Flutter SDK、flutter_scene、flutter_rotation_sensor、vector_math、web |
+| `kinetic_engine_3d` (directory `engine3d`) | Create and load shared 3D scenes | Flutter SDK, flutter_scene, flutter_scene_fmod, flutter_scene_rapier, flutter_scene_soloud, scene, vector_math |
+| `game_xr` (directory `GameXR`) | Stereo views, poses and spatial interaction | Local kinetic_engine_3d, Flutter SDK, flutter_scene, flutter_rotation_sensor, vector_math, web |
 
-在工程的 Dart workspace 加入 `game`、`packages/engine3d` 和 `packages/GameXR`。应用的 `pubspec.yaml` 合并以下依赖，保留原有声明。旧工程升级时核对 `SceneHost` 是否已有 `viewsBuilder`，复制脚本会跳过已存在的插件。
+Add `game`, `packages/engine3d` and `packages/GameXR` to the Dart workspace. Merge these dependencies into the app's `pubspec.yaml` without removing existing declarations. When upgrading, check that `SceneHost` has `viewsBuilder`. The copy script skips existing plugins.
 
 ```yaml
 dependencies:
@@ -30,17 +30,17 @@ dependencies:
     path: ../packages/GameXR
 ```
 
-Android 在应用的 `<application>` 内加入 `<meta-data android:name="io.flutter.embedding.android.EnableFlutterGPU" android:value="true" />`，iOS 的 Info.plist 设 `FLTEnableFlutterGPU` 为 true。Web 使用 WebGL2。依赖的传感器包声明了 Material 图标，应用使用这些图标时在自己的 `flutter` 节点设置 `uses-material-design: true`。
+On Android, inside `<application>` add `<meta-data android:name="io.flutter.embedding.android.EnableFlutterGPU" android:value="true" />`. On iOS, set `FLTEnableFlutterGPU` to true in Info.plist. Web uses WebGL2. The sensor dependency declares Material icons. If using them, set the app's `flutter` section to include `uses-material-design: true`.
 
-## 手机双目
+## Mobile stereo
 
 ```dart
 import 'package:flutter/widgets.dart';
 import 'package:game_xr/game_xr.dart';
 import 'package:kinetic_engine_3d/engine_3d.dart';
 
-// 将实例保存在页面 State，重建时复用。进入按钮中先调用
-// await XRMobileVR.requestPermission()，授权后再挂载。
+// Keep the instance in page State and reuse it across rebuilds. In the entry button handler,
+// call await XRMobileVR.requestPermission() and mount only after permission is granted.
 final tracking = XRMobileVR();
 
 Widget stereo(Scene Function() create, SceneTickCallback tick, Widget fallback) {
@@ -54,22 +54,22 @@ Widget stereo(Scene Function() create, SceneTickCallback tick, Widget fallback) 
 }
 ```
 
-- 单位为米，X 向右、Y 向上、Z 向前。默认头部在原点。将游戏出生点传入 `XRMobileVR(origin: ...)`。首个样本定义正前方，横屏后可用 `tracking.recenter()` 按下一次采样重新校准。
-- 左右眼共用场景和一次逻辑更新。先调用 `onFrame(frame, elapsed, dt)`，再调用 `onTick(elapsed, dt)`，游戏逻辑只推进一次。每次 dt 最多 0.05 秒。默认随屏幕刷新。通过 `prepareScene`、`releaseScene`、`sceneKey` 复用场景的加载和释放流程。
-- `running: false`、页面停用 TickerMode 或退到后台时停止订阅，恢复后等待新的姿态。首次等待超过 5 秒、后端不支持或流报错时显示 `errorBuilder`。更换 `sceneKey` 可重试。仅在挂载手机姿态后端时临时提高低于游戏所需的采样频率，最后一个订阅结束时恢复原值。
-- `xrPick(scene, frame.head)` 返回几何命中。用 `XRDwell<Node>().update(hit?.node, dt)` 判断持续凝视，判定器应跨帧复用，暂停或追踪丢失时调用 `reset()`。瞄准控制器时改传 `input.aim`。多视图不启用 SceneView 的单相机自动指针拾取。
-- `XRPlane.hit(ray)` 只检测指定尺寸的局部 XZ 平面。真实环境结果来自设备提供的 `frame.hits`。接入自定义后端时用 `XRStreamBackend` 创建新流，取消订阅时释放设备，AR/MR 须明确声明支持模式并提供 `views`，可通过 `viewBuilder` 组合真实背景。
+- Units are meters. X points right, Y up and Z forward. The head starts at the origin. Pass the spawn point to `XRMobileVR(origin: ...)`. The first sample defines forward. After rotating to landscape, use `tracking.recenter()` to recalibrate on the next sample.
+- Both eyes share one scene and logic update. Run `onFrame(frame, elapsed, dt)` before `onTick(elapsed, dt)` and advance gameplay only once. Each dt is capped at 0.05 seconds. Updates follow screen refresh by default. Reuse scene loading and disposal through `prepareScene`, `releaseScene` and `sceneKey`.
+- Unsubscribe on `running: false`, disabled page TickerMode or backgrounding. Wait for a fresh pose on resume. Show `errorBuilder` after an initial wait over 5 seconds, an unsupported backend or a stream error. Change `sceneKey` to retry. Raise a low sampling rate only while the mobile pose backend is mounted. Restore it when the last subscription ends.
+- `xrPick(scene, frame.head)` returns geometry hits. Detect sustained gaze with `XRDwell<Node>().update(hit?.node, dt)`. Reuse the detector across frames and call `reset()` on pause or tracking loss. For controller aiming pass `input.aim` instead. Multiview disables SceneView's automatic single-camera pointer picking.
+- `XRPlane.hit(ray)` tests only a bounded local XZ plane. Device environment hits come from `frame.hits`. For custom backends, use `XRStreamBackend` to create a fresh stream and release devices on cancellation. AR/MR must explicitly declare supported modes and provide `views`. Compose a real-world background with `viewBuilder`.
 
-## 浏览器沉浸式会话
+## Immersive browser sessions
 
-仅在 Web 源文件导入下列入口。跨平台应用应通过条件导入隔离 Web 代码。使用 HTTPS 或本机开发环境，先调用 `XRWebSession.supported(mode)` 检查基础会话支持，具体扩展以启动结果为准。嵌入网页还需检查宿主的 `xr-spatial-tracking` 权限策略。GameClient 的 WebView 需单独验证。
+Import this entry point only in web sources. Use conditional imports in cross-platform apps. Use HTTPS or local development and check basic session support with `XRWebSession.supported(mode)`. Actual extensions depend on startup results. For embedded pages check the host's `xr-spatial-tracking` permissions policy. Verify GameClient's WebView separately.
 
 ```dart
 import 'package:game_xr/game_xr_web.dart';
 import 'package:kinetic_engine_3d/engine_3d.dart';
 
-// 显示进入按钮前，先 await Scene.initializeStaticResources() 并准备独立场景。
-// 在点击事件中直接调用此函数，由页面捕获启动异常并返回普通游戏。
+// Await Scene.initializeStaticResources() and prepare a separate scene before showing the entry button.
+// Call this function directly on click. Catch startup errors in the page and return to normal play.
 Future<void> enterVR(Scene scene, XRFrameCallback update) async {
   final session = await XRWebSession.start(
     mode: XRMode.vr,
@@ -80,12 +80,12 @@ Future<void> enterVR(Scene scene, XRFrameCallback update) async {
 }
 ```
 
-1. 场景由应用持有。会话有效期间由 WebXR 独占帧循环，同一场景不能同时挂载在 SceneHost。保留会话引用以便离开页面时 `await session.stop()`。在启动失败或 `done` 完成后由应用释放场景和资源。AR/MR 场景需保留透明背景，避免不透明天空盒遮住现实环境。
-2. `frame.inputs` 提供指向、握持、左右手、选择状态及可用关节。用 `frame.hits` 预览前方命中。在 `onFrame` 内确认 `session.supportsAnchors` 且有命中后，按放置动作调用一次 `session.anchor('piece', 0)` 并处理 Future 错误。读取 `frame.anchors['piece']` 跟踪锚点，丢失时该键缺席。用 `session.removeAnchor('piece')` 删除。锚点生命周期限于本次会话。
-3. [WebGL 提交代码](../../Templates/project/packages/GameXR/lib/src/web_layer.dart) 使用 Flutter Scene 的公开纹理接口。升级时同步核对两个包的版本、浏览器的 XR 兼容性、双目视口、上下方向和透明通道。原生入口不导入这段代码。
+1. The app owns the scene. WebXR controls the frame loop during the session. Never mount the same scene in SceneHost concurrently. Keep the session reference to call `await session.stop()` when leaving the page. Release scene and assets after startup failure or completion of `done`. Keep AR/MR backgrounds transparent so opaque skyboxes cannot hide the surroundings.
+2. `frame.inputs` exposes pointing and grip poses, handedness, selection and available joints. Preview forward hits with `frame.hits`. In `onFrame`, check `session.supportsAnchors` and a valid hit, then call `session.anchor('piece', 0)` once per placement action and handle Future errors. Track the anchor through `frame.anchors['piece']`. Its key disappears when tracking is lost. Remove it with `session.removeAnchor('piece')`. Anchors last for this session only.
+3. The [WebGL submission code](../../Templates/project/packages/GameXR/lib/src/web_layer.dart) uses Flutter Scene's public texture API. On upgrades verify both package versions, browser XR compatibility, stereo viewports, vertical orientation and alpha. Native entry points exclude this code.
 
-## 回归与真机检查
+## Regression and device checks
 
-- 在已复制并解析依赖的 workspace 中分别进入两个包运行 `flutter analyze`。另建只包含 engine3d 的工程构建 Web，确认锁文件没有 `game_xr`、`flutter_rotation_sensor`，单相机仍能独立运行。
-- 手机横屏确认左右眼无垂直视差，近远景视差方向正确，转头方向、回正、暂停恢复和权限拒绝符合预期。检查场景更新频率、相机与游戏移动、退后台后的订阅释放。
-- 头显检查设备提交、跟踪丢失与恢复、有效帧率和控制器选择。AR/MR 还要检查透明背景、真实表面命中和锚点稳定性。重复进入退出，检查资源释放。模拟会话无法验证光学效果、设备延迟和实际权限。
+- In a workspace with packages copied and dependencies resolved, run `flutter analyze` in each package. Build a separate web project with engine3d alone. Verify that the lockfile excludes `game_xr` and `flutter_rotation_sensor` and that a single camera works independently.
+- On a landscape phone, check for zero vertical disparity, correct near and far parallax, head rotation, recentering, pause and resume, and permission denial. Check update rate, camera and game movement and subscription cleanup in the background.
+- On a headset, test frame submission, tracking loss and recovery, effective frame rate and controller selection. For AR/MR check transparency, real surface hits and anchor stability. Enter and exit repeatedly to verify cleanup. Simulations cannot verify optics, device latency or actual permissions.

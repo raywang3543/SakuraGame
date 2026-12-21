@@ -15,7 +15,7 @@
 
 ## 快速安装
 
-以下命令从 SakuraGame 仓库根目录执行。安装器需要 Bash、Python 3、`patch`、Node.js 和 npm，工具版本见 [部署说明](../../Books/部署说明.md#环境与工具版本)。已在 macOS 上验证。使用 Linux 时需具备相同工具和 Flutter SDK 目录结构。Windows 原生环境不适用这套 Bash 脚本。
+以下命令从 SakuraGame 仓库根目录执行。安装器需要 Bash、Python 3、`patch`、Node.js 和 npm，工具版本见 [部署说明](../../Books/Deployment.md#environment-and-tool-versions)。已在 macOS 上验证。使用 Linux 时需具备相同工具和 Flutter SDK 目录结构。Windows 原生环境不适用这套 Bash 脚本。
 
 安装前备份本地修改，或使用独立的 SDK 与 Pub 缓存。确认 `flutter --version` 显示 **3.50.3**，并确保 `dart` 来自同一 SDK。已用[项目 3D 模板](../../Templates/project/packages/engine3d/pubspec.yaml)下载两个 Scene 包时，可跳过下面两条 `dart pub cache add` 命令。
 

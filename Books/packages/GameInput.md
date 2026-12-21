@@ -1,62 +1,62 @@
-# GameInput 游戏输入插件
+# GameInput input plugin
 
-GameInput 将键盘、触屏和 Web 手柄的设备状态转换为游戏动作。包名为 `game_input`。Flame、Flutter Scene 和 Flutter HUD 可以共用同一个控制器，由游戏决定动作如何驱动移动、跳跃、镜头和菜单。[包内说明](../../Templates/project/packages/GameInput/README.md)
+GameInput converts keyboard, touch and web gamepad state into game actions. The package is `game_input`. Flame, Flutter Scene and Flutter HUD can share one controller. The game maps actions to movement, jumping, camera controls and menus. [Package guide](../../Templates/project/packages/GameInput/README.md)
 
-## 详细功能
+## Features
 
-- **动作和场景模式。** 支持按钮、标量轴和二维向量三类动作。可声明多组 `ActionMap`，例如玩法和菜单，每次激活一组。映射 ID 在控制器内唯一，动作 ID 在该控制器的所有映射中唯一。绑定和读帧使用原先声明的动作实例。
-- **合并多个设备来源。** 按钮在任一有效来源按住时保持 `held`，只有总状态变化才累加按下或释放次数。连续值选处理后幅度最大的结果，同幅度依次按绑定声明顺序、来源注册顺序决胜。数字组合在同一个来源内计算，相反方向抵消，斜向限幅到单位圆。二维坐标以向右和向上为正。
-- **死区、反向与滞回。** 标量死区作用于绝对值，向量使用径向死区。幅度小于或等于死区时输出零，其余区间重新映射至单位范围。可反转指定轴，或通过不同的按下与释放阈值把扳机轴转为按钮。
-- **按帧读取边沿。** 输入写入时更新聚合状态，宿主调用 `publishFrame()` 固化快照并清空本次的边沿计数。同一帧内按下再释放仍可读到两个边沿。旧快照可重复读取。切图或挂起会清空待发布状态和边沿，仍非中立的控件通常需要先回到中立。键盘挂起会清空已按状态，以处理失焦期间丢失的抬键事件。
-- **接入多种设备。** 键盘适配器区分物理键位和逻辑键，忽略重复和合成事件产生的状态写入。虚拟按钮和摇杆各自跟踪一个触点，支持双指同时操作，抬起、取消、禁用或卸载后释放当前输入。Web 手柄在 `poll()` 时读取浏览器设备，支持 `standard` 映射、热插拔和非中立初始基线抑制。非标准手柄可使状态显示为 `connected`，其输入不会进入动作。原生条件实现报告 `unsupported`。
+- **Actions and modes.** Define buttons, scalar axes and 2D vectors. Declare several `ActionMap` instances for gameplay, menus and other contexts. Activate one at a time. Map IDs must be unique per controller and action IDs unique across all its maps. Use the original action instances for bindings and frame reads.
+- **Combine sources.** A button stays `held` while any valid source holds it. Count presses and releases only when aggregate state changes. For continuous values, choose the largest processed magnitude. Break ties by binding declaration order, then source registration order. Combine digital inputs within a source. Opposites cancel and diagonals clamp to the unit circle. Right and up are positive.
+- **Dead zones, inversion and hysteresis.** Scalar dead zones use absolute values. Vector dead zones are radial. Magnitudes at or below the threshold produce zero. Remap the remainder to the unit range. Invert selected axes or convert a trigger axis into a button with distinct press and release thresholds.
+- **Read transitions per frame.** Writes update aggregate state. The host calls `publishFrame()` to freeze a snapshot and clear transition counts. A press and release within one frame both remain visible. Earlier snapshots can be reread. Switching maps or suspending clears pending state and transitions. Active controls generally must return to neutral first. Keyboard suspension clears held keys to handle releases missed while unfocused.
+- **Connect devices.** The keyboard adapter distinguishes physical and logical keys and ignores repeated and synthesized state writes. Virtual buttons and sticks each track one contact for simultaneous two-finger control. Release, cancellation, disabling or unmounting clears input. Web gamepads read browser devices on `poll()` and support `standard` mapping, hot plugging and suppression of initially active controls. Nonstandard devices can report `connected` without contributing actions. The native implementation reports `unsupported`.
 
-## 公开 API
+## Public API
 
-核心入口为 `package:game_input/game_input.dart`。Flutter 应用也可导入 `package:game_input/game_input_flutter.dart`，它同时导出核心和 Flutter 控件。
+The core entry point is `package:game_input/game_input.dart`. Flutter apps can import `package:game_input/game_input_flutter.dart` to get both core types and Flutter controls.
 
-### 动作、控件与绑定
+### Actions, controls and bindings
 
-| 类型 | 签名或成员 | 用途 |
+| Type | Signature or member | Purpose |
 | --- | --- | --- |
-| `InputAction`、`ButtonAction`、`AxisAction`、`VectorAction` | 具体类型通过各自的 `(String id)` 构造，基类提供 `id`。 | 定义按钮、标量或二维游戏动作。 |
-| `ActionMap` | `ActionMap(String id, Iterable<InputAction> actions, Iterable<InputBinding> bindings)`、`id`、`actions`、`bindings` | 声明一组动作和只读绑定。动作须属于当前映射且 ID 唯一。 |
-| `DeviceKind`、`ControlKind` | `keyboard`、`touch`、`gamepad`。控件类型为 `button`、`axis`、`vector`。 | 指定物理来源和控件值类型。 |
-| `InputControl` | `InputControl(DeviceKind device, ControlKind kind, String path)`、`device`、`kind`、`path` | 按设备、类型和路径判等。可用相同三个值重新构造绑定键。 |
-| `InputVector` | `InputVector(double x, double y)`、`const InputVector.zero()`、`x`、`y`、`magnitude` | 保存不可变的有限二维值，输入来源写入时才执行单位圆限幅。 |
-| `AxisOptions`、`VectorOptions` | `AxisOptions({double deadZone = 0, bool invert = false})`、`VectorOptions({double deadZone = 0, bool invertX = false, bool invertY = false})` 及同名属性 | 配置绑定的轴向或径向死区与反向。死区范围为 `[0, 1)`。 |
-| `InputBinding` | `button(action, control)`、`axisButton(action, control, pressThreshold, releaseThreshold)` | 从数字控件或模拟轴生成按钮。阈值要求 `0 ≤ releaseThreshold < pressThreshold ≤ 1`，边界包含等号。 |
-| `InputBinding` | `axis(action, control, [options])`、`compositeAxis(action, negative, positive, [options])` | 使用原生轴或两个同设备按钮生成标量。 |
-| `InputBinding` | `vector(action, control, [options])`、`compositeVector(action, up, down, left, right, [options])` | 使用原生向量或四个同设备按钮生成二维向量。 |
-| `InputBinding` | `action`、`controls` | 查看绑定目标和对应的只读控件列表。 |
+| `InputAction`, `ButtonAction`, `AxisAction`, `VectorAction` | Each concrete type takes `(String id)`. The base class exposes `id`. | Define button, scalar or 2D actions. |
+| `ActionMap` | `ActionMap(String id, Iterable<InputAction> actions, Iterable<InputBinding> bindings)`, `id`, `actions`, `bindings` | Declare actions and read-only bindings. Actions must belong to this map and have unique IDs. |
+| `DeviceKind`, `ControlKind` | `keyboard`, `touch`, `gamepad`. Control types are `button`, `axis` and `vector`. | Specify device source and value type. |
+| `InputControl` | `InputControl(DeviceKind device, ControlKind kind, String path)`, `device`, `kind`, `path` | Compare by device, type and path. Recreate a binding key with the same three values. |
+| `InputVector` | `InputVector(double x, double y)`, `const InputVector.zero()`, `x`, `y`, `magnitude` | Store immutable finite 2D values. Clamp to the unit circle only on source writes. |
+| `AxisOptions`, `VectorOptions` | `AxisOptions({double deadZone = 0, bool invert = false})`, `VectorOptions({double deadZone = 0, bool invertX = false, bool invertY = false})` and corresponding properties | Configure axial or radial dead zones and inversion per binding. The dead zone range is `[0, 1)`. |
+| `InputBinding` | `button(action, control)`, `axisButton(action, control, pressThreshold, releaseThreshold)` | Create a button from a digital control or analog axis. Require `0 ≤ releaseThreshold < pressThreshold ≤ 1` and trigger at the boundaries inclusively. |
+| `InputBinding` | `axis(action, control, [options])`, `compositeAxis(action, negative, positive, [options])` | Create a scalar from a native axis or two buttons on one device. |
+| `InputBinding` | `vector(action, control, [options])`, `compositeVector(action, up, down, left, right, [options])` | Create a 2D vector from a native vector or four buttons on one device. |
+| `InputBinding` | `action`, `controls` | Inspect the target and read-only control list. |
 
-### 控制器与快照
+### Controllers and snapshots
 
-| 类型 | 签名或成员 | 用途 |
+| Type | Signature or member | Purpose |
 | --- | --- | --- |
-| `InputController` | `InputController(Iterable<ActionMap> maps, String initialMapId)`、`activeMapId`、`isSuspended` | 创建输入会话，初始映射必须存在。 |
-| `InputController` | `InputSource openSource(DeviceKind kind, String id)` | 注册独立设备实例。来源 ID 在控制器内唯一，关闭后可用同一 ID 再注册。 |
-| `InputController` | `activateMap(String id)`、`isBound(InputControl control)` | 切换玩法或菜单映射，或检查当前映射是否绑定该控件。 |
-| `InputController` | `InputFrame publishFrame()`、`InputFrame frame` | 发布不可变输入快照，或读取最近发布的一帧。初始帧号为 0。 |
-| `InputController` | `suspend()`、`resume()`、`dispose()` | 控制输入生命周期。挂起时发布中立帧，销毁时关闭来源。 |
-| `InputSource` | `kind`、`id`、`setButton(control, down)`、`setAxis(control, value)`、`setVector(control, value)` | 写入对应设备的控件状态。轴值限制为 `[-1, 1]`，向量限制在单位圆内。类型、来源、非有限数错误会被拒绝。 |
-| `InputSource` | `clear()`、`close()` | 清除该来源的贡献，或清除后注销来源。已关闭来源会忽略迟到写入。 |
-| `InputFrame` | `number`、`mapId`、`button(ButtonAction action)`、`axis(AxisAction action)`、`vector(VectorAction action)` | 读取动作快照。已知但当前没有值的动作返回中立值，未注册的动作抛出 `ArgumentError`。 |
-| `ButtonFrame` | `held`、`pressCount`、`releaseCount` | 读取当前按住状态和自上一帧发布以来的按下、释放次数。 |
+| `InputController` | `InputController(Iterable<ActionMap> maps, String initialMapId)`, `activeMapId`, `isSuspended` | Create an input session with an existing initial map. |
+| `InputController` | `InputSource openSource(DeviceKind kind, String id)` | Register a device instance. Source IDs must be unique within the controller and can be reused after closing. |
+| `InputController` | `activateMap(String id)`, `isBound(InputControl control)` | Switch between gameplay and menu maps or check whether the active map binds a control. |
+| `InputController` | `InputFrame publishFrame()`, `InputFrame frame` | Publish an immutable snapshot or read the latest frame. Frame numbering starts at 0. |
+| `InputController` | `suspend()`, `resume()`, `dispose()` | Manage input lifetime. Suspension publishes a neutral frame. Disposal closes sources. |
+| `InputSource` | `kind`, `id`, `setButton(control, down)`, `setAxis(control, value)`, `setVector(control, value)` | Write device control state. Clamp axes to `[-1, 1]` and vectors to the unit circle. Reject incorrect types, invalid sources and nonfinite numbers. |
+| `InputSource` | `clear()`, `close()` | Clear a source's contribution or clear and unregister it. Closed sources ignore late writes. |
+| `InputFrame` | `number`, `mapId`, `button(ButtonAction action)`, `axis(AxisAction action)`, `vector(VectorAction action)` | Read action snapshots. Known actions without current values return neutral values. Unregistered actions throw `ArgumentError`. |
+| `ButtonFrame` | `held`, `pressCount`, `releaseCount` | Read held state and press and release counts since the previous publication. |
 
-### Flutter 和 Web 设备入口
+### Flutter and web device interfaces
 
-| 类型 | 签名或成员 | 用途 |
+| Type | Signature or member | Purpose |
 | --- | --- | --- |
-| `KeyboardInput` | `KeyboardInput(InputController controller, [String id = 'keyboard'])`、`controller`、`physical(key)`、`logical(key)` | 注册键盘来源，通过静态方法构造物理或逻辑按键控件。 |
-| `KeyboardInput` | `KeyEventResult handle(KeyEvent event)`、`clear()`、`dispose()` | 在 Flutter 焦点路径中转发键盘事件并返回是否消费。失焦或卸载时可清除、注销来源。 |
-| `VirtualButton` | `VirtualButton({key, required controller, required id, required control, required child, enabled = true})` | 用任意子 Widget 提供触屏按钮。控件须为 `touch/button`。 |
-| `VirtualJoystick` | `VirtualJoystick({key, required controller, required id, required control, required double radius, enabled = true})` | 以实际布局中心为零点，父容器改变尺寸后仍以可见中心为准。控件须为 `touch/vector`，半径是达到满强度的位移，须为有限正值。 |
-| `GamepadAdapter` | `createGamepadAdapter(InputController controller)`、`status`、`poll()`、`reset()`、`dispose()` | 工厂选择平台实现。宿主在发布帧前采样，必要时重建基线，退出时注销手柄来源。 |
-| `GamepadStatus` | `unsupported`、`awaitingInput`、`connected`、`blocked` | 表示不支持、尚未获得设备、设备已可见或浏览器读取受阻。 |
+| `KeyboardInput` | `KeyboardInput(InputController controller, [String id = 'keyboard'])`, `controller`, `physical(key)`, `logical(key)` | Register a keyboard source. Use static methods to construct physical or logical key controls. |
+| `KeyboardInput` | `KeyEventResult handle(KeyEvent event)`, `clear()`, `dispose()` | Forward keyboard events through Flutter's focus path and report consumption. Clear or unregister on focus loss or unmount. |
+| `VirtualButton` | `VirtualButton({key, required controller, required id, required control, required child, enabled = true})` | Use any child widget as a touch button. Requires `touch/button`. |
+| `VirtualJoystick` | `VirtualJoystick({key, required controller, required id, required control, required double radius, enabled = true})` | Use the visible layout center as the origin even after parent resizing. Requires `touch/vector`. Radius is the displacement for full strength and must be finite and positive. |
+| `GamepadAdapter` | `createGamepadAdapter(InputController controller)`, `status`, `poll()`, `reset()`, `dispose()` | The factory selects a platform implementation. Sample before publishing each frame, rebuild the baseline as needed and unregister on exit. |
+| `GamepadStatus` | `unsupported`, `awaitingInput`, `connected`, `blocked` | Report unsupported operation, no device yet, a visible device or blocked browser access. |
 
-构造 Web 标准手柄控件时，`DeviceKind.gamepad` 的按钮路径包括 `south`、`east`、`west`、`north`、`leftShoulder`、`rightShoulder`、`leftTrigger`、`rightTrigger`、`select`、`start`、`leftThumb`、`rightThumb`、`dpadUp`、`dpadDown`、`dpadLeft`、`dpadRight`、`home`。两个 Trigger 也可作为轴使用，向量路径为 `leftStick` 和 `rightStick`。[标准手柄映射源码](../../Templates/project/packages/GameInput/lib/src/gamepad/standard_gamepads.dart)
+For standard web gamepads, `DeviceKind.gamepad` button paths include `south`, `east`, `west`, `north`, `leftShoulder`, `rightShoulder`, `leftTrigger`, `rightTrigger`, `select`, `start`, `leftThumb`, `rightThumb`, `dpadUp`, `dpadDown`, `dpadLeft`, `dpadRight` and `home`. Both triggers also work as axes. Vector paths are `leftStick` and `rightStick`. [Standard mapping source](../../Templates/project/packages/GameInput/lib/src/gamepad/standard_gamepads.dart)
 
-## 接入示例
+## Integration example
 
 ```dart
 import 'package:flutter/services.dart';
@@ -85,9 +85,9 @@ bool sampleJump() {
 }
 ```
 
-将 `keyboard.handle` 接到游戏焦点范围的键盘事件，在每次宿主更新中调用一次 `sampleJump()`，退出时依次释放适配器和控制器。需要完整次数时直接读取 `pressCount`。
+Wire `keyboard.handle` to keyboard events in the game's focus scope. Call `sampleJump()` once per host update. Dispose of the adapter before the controller on exit. Read `pressCount` directly for the full count.
 
-## 目录结构图
+## Directory structure
 
 ```text
 Templates/project/packages/GameInput/

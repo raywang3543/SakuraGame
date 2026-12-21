@@ -1,31 +1,31 @@
-# PlinkFX 程序化游戏音效工作台
+# PlinkFX procedural game sound workbench
 
-`ThirdParty/PlinkFX` 用代码配方合成游戏音效，提供 JavaScript 播放库、中文网页工作台、Electron 桌面版、CLI 和 MCP 服务。当前目录版本为 0.3.0，音效目录收录 21 类、274 个音效，包括 UI 点击、拾取、跳跃、脚步和环境循环。项目将内置音效按 CC0 发布，代码采用 MIT。[中文项目说明](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/README.zh-CN.md) · [本地桌面版说明](#启动方式)
+`ThirdParty/PlinkFX` synthesizes game effects from code recipes. It includes a JavaScript playback library, Chinese web workbench, Electron desktop app, CLI and MCP server. Version 0.3.0 includes 274 sounds in 21 categories covering UI clicks, pickups, jumps, footsteps, ambient loops and more. Built-in sounds use CC0 and code uses MIT. [Project guide in Chinese](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/README.zh-CN.md) · [Local desktop setup](#startup)
 
-## 项目功能与作用
+## Features
 
-- **程序化合成。** 音效由 `layers` 配方定义，可编辑波形、频率、包络、滤波和效果。JavaScript 游戏可通过 Web Audio 运行时合成并播放，也可先导出标准素材供 Flutter、Unity、Godot 等引擎使用。
-- **在工作台试听和调音。** 网页和桌面提供分类搜索、波形、四个固定变体与随机变体。可调整音高、时长、明亮度、混响和位深，再导出当前参数及变体对应的 WAV 或 OGG Vorbis。
-- **批量导出与质量检查。** CLI 可导出单个 WAV、整个音效库或音效精灵表，并可测量时长、LUFS、峰值、真峰值、频谱重心和直流偏移。检查工具能提示截尾、削波、响度偏离等问题。[工作台实现](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/gallery/main.ts) · [CLI 实现](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/src/cli.ts)
+- **Procedural synthesis.** Recipes use `layers` to define editable waveforms, frequencies, envelopes, filters and effects. JavaScript games can synthesize and play via Web Audio at runtime. Export standard assets for Flutter, Unity, Godot and other engines.
+- **Preview and tune.** Web and desktop provide category search, waveforms, four fixed variants and random variants. Adjust pitch, length, brightness, reverb and bit depth, then export the current settings and variant as WAV or OGG Vorbis.
+- **Batch export and quality checks.** The CLI exports single WAV files, the full library or audio sprites. Measure duration, LUFS, peak, true peak, spectral centroid and DC offset. Checks flag truncated tails, clipping and loudness deviations. [Workbench implementation](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/gallery/main.ts) · [CLI implementation](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/src/cli.ts)
 
-## 启动方式
+## Startup
 
-从源码构建工作台使用 **Node.js 22.12+** 和 pnpm 10.30.1。以下命令从 SakuraGame 仓库根目录执行。
+Build from source with **Node.js 22.12+** and pnpm 10.30.1. Run these commands from the SakuraGame root.
 
-| 入口 | 命令与访问方式 |
+| Entry point | Command and access |
 | --- | --- |
-| 本地网页 | `bash ThirdParty/PlinkFX/start-service.sh`。默认监听 `127.0.0.1:7003`，打开 `http://127.0.0.1:7003/`。脚本可接收其他端口，MCP 返回的网页链接仍以 7003 为默认入口。 |
-| Electron 桌面 | `bash ThirdParty/PlinkFX/start-client.sh`。也可在工具根目录执行 `pnpm run client`。启动时构建网页并使用共享 Electron。需要独立的 macOS 应用时再运行 `pnpm run desktop:package`。脚本可接收一个带引号的 `plinkfx-workbench://editor/#sound=...` 链接。 |
-| 网页开发 | 在 `ThirdParty/PlinkFX` 内执行 `pnpm install --frozen-lockfile`、`pnpm run gallery:dev`，开发服务器固定监听 `127.0.0.1:7004`。 |
-| CLI 与 MCP | 在项目目录执行 `pnpm install --frozen-lockfile`、`pnpm run build`，生成 `dist/cli.js`。运行 `node dist/cli.js --help` 查看命令。 |
+| Local web | Run `bash ThirdParty/PlinkFX/start-service.sh`. Default bind address is `127.0.0.1:7003`. Open `http://127.0.0.1:7003/`. The script accepts another port. MCP web links still default to 7003. |
+| Electron desktop | Run `bash ThirdParty/PlinkFX/start-client.sh` or use `pnpm run client` in the tool root. Startup builds web pages and uses shared Electron. For a standalone macOS app run `pnpm run desktop:package`. The launcher accepts a quoted `plinkfx-workbench://editor/#sound=...` link. |
+| Web development | In `ThirdParty/PlinkFX` run `pnpm install --frozen-lockfile` and `pnpm run gallery:dev`. The development server listens on `127.0.0.1:7004`. |
+| CLI and MCP | In the tool directory run `pnpm install --frozen-lockfile` and `pnpm run build` to generate `dist/cli.js`. Run `node dist/cli.js --help` for commands. |
 
-[网页启动脚本](https://github.com/raywang3543/PlinkFX/blob/cf8218f14643bfe703ddebc6a17b7a0ff58aa5e7/start-service.sh) · [桌面启动脚本](https://github.com/raywang3543/PlinkFX/blob/fe84f993398938015d126024be693a5eab613680/start-client.sh) · [构建命令](https://github.com/raywang3543/PlinkFX/blob/fe84f993398938015d126024be693a5eab613680/package.json)
+[Web launcher](https://github.com/raywang3543/PlinkFX/blob/cf8218f14643bfe703ddebc6a17b7a0ff58aa5e7/start-service.sh) · [Desktop launcher](https://github.com/raywang3543/PlinkFX/blob/fe84f993398938015d126024be693a5eab613680/start-client.sh) · [Build commands](https://github.com/raywang3543/PlinkFX/blob/fe84f993398938015d126024be693a5eab613680/package.json)
 
-## 使用方法
+## Usage
 
-1. 在中文工作台搜索或按类别选择音效，点击试听。选择固定或随机变体，再调音高和时长等参数，查看波形并试听调整结果。
-2. 点击 **导出 WAV** 或 **导出 OGG**。工作台以 48 kHz 合成当前音效。要接入 SakuraGame 的 GameAudio，可将导出的 WAV 放进工作工程的 `GameAsset/assets/shared/audio/`，登记为 Flutter 资产后用 `SoundCue` 播放。 [GameAudio 的接入接口](../../Templates/project/packages/GameAudio/README.md)
-3. 需要脚本化时，使用本地 CLI 查询目录、读取配方并渲染。下例假设已运行 `pnpm run build`。
+1. In the Chinese workbench search or browse by category and click to listen. Choose a fixed or random variant, adjust pitch and length, inspect the waveform and listen again.
+2. Click **Export WAV** or **Export OGG**. The workbench synthesizes at 48 kHz. For SakuraGame's GameAudio put the WAV in the working project's `GameAsset/assets/shared/audio/`, register it as a Flutter asset and play it with `SoundCue`. [GameAudio integration](../../Templates/project/packages/GameAudio/README.md)
+3. For scripting, query the catalog, read recipes and render with the local CLI. The example assumes `pnpm run build` has completed.
 
 ```bash
 cd ThirdParty/PlinkFX
@@ -35,11 +35,11 @@ node dist/cli.js render coin --variant 0 -o ./coin.wav
 node dist/cli.js measure ./coin.wav --json
 ```
 
-## MCP 支持与调用方法
+## MCP integration and usage
 
-### 接入 MCP 客户端
+### Connect an MCP client
 
-在 `ThirdParty/PlinkFX` 构建后，通过 stdio 运行 `node dist/cli.js mcp`。工作台仅在需要打开可编辑链接时使用，目录、配方、渲染和测量都由 CLI/MCP 进程处理。下面是支持 `mcpServers` 格式的客户端配置示例，将路径换成实际的绝对路径。
+After building in `ThirdParty/PlinkFX`, run `node dist/cli.js mcp` over stdio. Open the workbench only for editable links. CLI/MCP handles catalog access, recipes, rendering and measurement. For clients supporting `mcpServers`, replace the example path with the actual absolute path.
 
 ```json
 {
@@ -52,22 +52,22 @@ node dist/cli.js measure ./coin.wav --json
 }
 ```
 
-### 工具及参数
+### Tools and parameters
 
-| 工具名 | 主要参数 | 行为 |
+| Tool | Key parameters | Behavior |
 | --- | --- | --- |
-| `list_sounds` | 可选 `category`、`query`、`limit`（默认 50）。 | 按目录分类和英文名称或描述搜索，返回 ID、分类、描述、时长与响度。 |
-| `show_sound` | 必填 `name`，如 `coin`。 | 返回目录音效的完整合成配方。可复制 `sound` 对象后调整使用。 |
-| `render_sound` | 必填 `sound`。可选 `path`、`rate`（默认 48000）、`variant`（0–3）、`png`。 | 在服务端本机写入单声道 16 位 WAV，返回文件路径和测量值。`png: true` 另存同名波形和频谱图。不传路径时写到系统临时目录。 |
-| `measure_sound` | `sound` 或 `wav` 二选一。合成时可选 `variant`、`rate`。 | 测量响度、峰值、时长、频谱重心、直流偏移。传 `wav` 时使用文件自身采样率。 |
-| `check_sound` | `sound` 或 `wav` 二选一。可选 `category`、`target`、`rate`。 | 检查起止爆音、直流偏移、截尾、削波与响度等问题。合成配方以四个固定变体验收，通过情况见结果的 `ok`。 |
-| `create_editor_link` | 必填 `sound`。可选 `title`、`knobs`、`variant`（0–9999）。 | 返回本地网页 `url` 及桌面 `desktopUrl`。配方、旋钮和变体编码到 `#sound=` 片段，打开即载入。 |
+| `list_sounds` | Optional `category`, `query` and `limit` (default 50). | Search by category and English name or description. Return ID, category, description, duration and loudness. |
+| `show_sound` | Required `name` such as `coin`. | Return a complete catalog recipe. Copy and adjust the `sound` object as needed. |
+| `render_sound` | Required `sound`. Optional `path`, `rate` (default 48000), `variant` (0–3) and `png`. | Write mono 16-bit WAV on the server and return path and measurements. `png: true` also saves waveform and spectrum images with the same base name. Omit the path for the system temporary directory. |
+| `measure_sound` | Either `sound` or `wav`. Optional `variant` and `rate` for synthesis. | Measure loudness, peak, duration, spectral centroid and DC offset. With `wav` use the file's sample rate. |
+| `check_sound` | Either `sound` or `wav`. Optional `category`, `target` and `rate`. | Check clicks at boundaries, DC offset, truncated tails, clipping and loudness. Test all four fixed recipe variants. Read `ok` for the verdict. |
+| `create_editor_link` | Required `sound`. Optional `title`, `knobs` and `variant` (0–9999). | Return local web `url` and desktop `desktopUrl`. The `#sound=` fragment encodes recipe, knobs and variant for automatic loading. |
 
-`sound` 可传目录 ID 或带 `layers` 的配方对象。对于自定义文件，应读取内容后把对象交给工具。`knobs` 支持 `pitch`（−12 至 12 半音）、`length`（0.5 至 2 倍）、`tone`（−1 至 1）、`space`（0 至 0.6）、`crush`（3 至 16 位）。相对输出路径以 MCP 服务进程的工作目录为基准。[工具定义](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/src/mcp.ts) · [链接与旋钮参数](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/src/workbench-link.ts)
+`sound` accepts a catalog ID or recipe object containing `layers`. For custom files, read the contents and pass the object. `knobs` supports `pitch` (−12 to 12 semitones), `length` (0.5× to 2×), `tone` (−1 to 1), `space` (0 to 0.6) and `crush` (3 to 16 bits). Resolve relative outputs from the MCP server's working directory. [Tool definitions](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/src/mcp.ts) · [Links and knobs](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/src/workbench-link.ts)
 
-### 调用示例
+### Example call
 
-客户端连接后用 `tools/list` 发现工具。把金币音效提高 5 个半音并缩短为 0.75 倍时，发送下列调用。打开返回的网页或桌面链接可试听并导出。需要直接生成 WAV 时，用 `render_sound` 传目录 ID 或修改后的配方对象，旋钮设置是工作台链接的参数。
+After connecting, discover tools with `tools/list`. This call raises the coin by 5 semitones and shortens it to 0.75×. Open the returned web or desktop link to preview and export. For direct WAV output pass a catalog ID or modified recipe to `render_sound`. Knob settings apply to workbench links.
 
 ```json
 {
@@ -78,7 +78,7 @@ node dist/cli.js measure ./coin.wav --json
     "name": "create_editor_link",
     "arguments": {
       "sound": "coin",
-      "title": "轻快金币",
+      "title": "Bright coin",
       "knobs": {"pitch": 5, "length": 0.75},
       "variant": 0
     }
@@ -86,283 +86,283 @@ node dist/cli.js measure ./coin.wav --json
 }
 ```
 
-## 内置音效清单
+## Built-in sound catalog
 
-共 274 个音效，21 个分类。ID 使用目录的 `id` 字段，名字和分类沿用工作台的中文显示，描述保留目录原文。[音效目录](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/library/catalog.gen.json) · [工作台中文名称](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/gallery/zh-cn.ts)
+The catalog contains 274 sounds in 21 categories. IDs come from the catalog's `id` field. Names and categories translate the Chinese workbench labels. Descriptions retain the original wording. [Sound catalog](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/library/catalog.gen.json) · [Chinese workbench labels](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/gallery/zh-cn.ts)
 
-| ID | 名字 | 分类 | 描述 |
+| ID | Name | Category | Description |
 | --- | --- | --- | --- |
-| `click` | 点击 | 界面 | Neutral button click |
-| `clickSoft` | 轻柔点击 | 界面 | Rounded, quiet click for lists and tabs |
-| `clickHard` | 硬质点击 | 界面 | Firm mechanical click |
-| `tap` | 轻触 | 界面 | Bubbly tap, good for mobile |
-| `hover` | 悬停 | 界面 | Faint tick when the cursor enters a button |
-| `toggleOn` | 开启开关 | 界面 | Switch on: two rising notes |
-| `toggleOff` | 关闭开关 | 界面 | Switch off: two falling notes |
-| `confirm` | 确认 | 界面 | Bright major arpeggio, 'OK' |
-| `cancel` | 取消 | 界面 | Soft descending 'back' |
-| `error` | 错误 | 界面 | Two low buzzes, 'not allowed' |
-| `deny` | 拒绝 | 界面 | Short dull thunk for disabled buttons |
-| `notify` | 通知 | 界面 | Two-tone bell notification |
-| `pop` | 弹出 | 界面 | Upward pop, for things appearing |
-| `popDown` | 收起 | 界面 | Downward pop, for things disappearing |
-| `swipe` | 滑动 | 界面 | Quick airy swipe between pages |
-| `type` | 键入 | 界面 | Keyboard tick for text that types itself |
-| `tick` | 轻响 | 界面 | Tiny tick for sliders and scroll steps |
-| `menuOpen` | 打开菜单 | 界面 | Menu or panel slides open |
-| `menuClose` | 关闭菜单 | 界面 | Menu or panel closes |
-| `select` | 选中 | 界面 | Retro menu cursor move |
-| `selectSoft` | 柔和选中 | 界面 | Gentle cursor move for modern menus |
-| `message` | 收到消息 | 界面 | Chat message arrives |
-| `plink` | 清脆提示 | 界面 | The plinkfx signature: one drop of sound |
-| `dragStart` | 开始拖动 | 界面 | Pick up a draggable item: soft lift |
-| `drop` | 放下 | 界面 | Drop it into a slot: soft settle |
-| `success` | 操作成功 | 界面 | Task done: clean rising check-mark chime |
-| `maximize` | 最大化 | 界面 | Window or card expands: rising whoosh-blip |
-| `minimize` | 最小化 | 界面 | Window or card collapses: falling whoosh-blip |
-| `question` | 提问提示 | 界面 | Dialog asks something: curious upward lilt |
-| `messageSend` | 发送消息 | 界面 | Message sent: quick upward swoosh |
-| `trash` | 删除 | 界面 | Delete / move to trash: crumple and drop |
-| `pageTurn` | 翻页 | 界面 | Turn a book or tutorial page |
-| `coin` | 金币 | 拾取 | The classic two-note coin, with a little shimmer |
-| `coinSoft` | 柔和金币 | 拾取 | Rounder coin for cosy games |
-| `coinDouble` | 双金币 | 拾取 | Two coins in quick succession |
-| `coinBag` | 金币袋 | 拾取 | A handful of coins, a small payout |
-| `gem` | 宝石 | 拾取 | Glassy bell for gems and crystals |
-| `pickup` | 拾取 | 拾取 | Generic item pickup, quick rising notes |
-| `pickupSoft` | 柔和拾取 | 拾取 | Soft pop-and-chime pickup |
-| `pickupItem` | 拾取道具 | 拾取 | Grab an item: a short slide up |
-| `key` | 钥匙 | 拾取 | Key pickup: metal jingle and a chime |
-| `heart` | 爱心 | 拾取 | Health pickup, warm and friendly |
-| `ammo` | 弹药 | 拾取 | Ammo or clip pickup: metallic clack |
-| `kaChing` | 收款 | 拾取 | Cash register for shops and purchases |
-| `xpOrb` | 经验球 | 拾取 | Experience orb, small and bright |
-| `star` | 星星 | 拾取 | Collect a star: sparkling run upward |
-| `ring` | 戒指 | 拾取 | Fast ring pickup, two-note bright chime |
-| `potionDrink` | 饮用药水 | 拾取 | Drink a potion: three glugs and a sigh of sparkle |
-| `eat` | 进食 | 拾取 | Eat food: two crunchy bites |
-| `lootRare` | 稀有战利品 | 拾取 | Rare loot drops: shimmering beam and a chord |
-| `equip` | 装备道具 | 拾取 | Equip gear: leather and buckle |
-| `jump` | 跳跃 | 跳跃 | Platformer jump: square sweep up |
-| `jumpSoft` | 轻柔跳跃 | 跳跃 | Gentle hop for cute characters |
-| `jumpHigh` | 高跳 | 跳跃 | Big jump with a longer rise |
-| `jumpDouble` | 二段跳 | 跳跃 | Second jump in mid-air, higher and airier |
-| `jumpCartoon` | 卡通跳跃 | 跳跃 | Boingy cartoon jump with wobble |
-| `hop` | 小跳 | 跳跃 | Tiny hop for small creatures |
-| `land` | 落地 | 跳跃 | Landing on solid ground |
-| `landHeavy` | 重重落地 | 跳跃 | Heavy landing with a thud |
-| `spring` | 弹簧 | 跳跃 | Spring or trampoline boing |
-| `wallJump` | 蹬墙跳 | 跳跃 | Push off a wall: scuff then rise |
-| `slide` | 滑行 | 跳跃 | Slide along the ground |
-| `fallWhistle` | 下坠哨音 | 跳跃 | Cartoon falling whistle |
-| `hit` | 击中 | 打击 | Solid all-round hit: click, body, thump |
-| `hitLight` | 轻击 | 打击 | Light jab or tap |
-| `hitHeavy` | 重击 | 打击 | Heavy blow with crunch and low end |
-| `punch` | 拳击 | 打击 | Cartoon punch, meaty |
-| `slap` | 拍击 | 打击 | Flat slap |
-| `hurt` | 受伤 | 打击 | Player takes damage: buzzy drop |
-| `enemyHit` | 敌人受击 | 打击 | Enemy flinches: short high blip and smack |
-| `enemyDie` | 敌人倒下 | 打击 | Enemy defeated: falling crushed tone |
-| `swordHit` | 剑击 | 打击 | Blade hits armour |
-| `block` | 格挡 | 打击 | Shield block: dull metal clank |
-| `crit` | 暴击 | 打击 | Critical hit: impact plus a bright ring |
-| `squish` | 挤压 | 打击 | Wet squish for slimes |
-| `bonk` | 闷响敲击 | 打击 | Cartoon bonk on the head |
-| `stomp` | 踩踏 | 打击 | Stomp on an enemy: squashy thump that springs up |
-| `arrowHit` | 箭矢命中 | 打击 | Arrow thunks into wood |
-| `kick` | 踢击 | 打击 | Kick: low thump with a cloth snap |
-| `stab` | 刺击 | 打击 | Blade stab into flesh: short wet thrust |
-| `swordClash` | 刀剑相撞 | 打击 | Two blades clash and ring |
-| `swordDraw` | 拔剑 | 打击 | Unsheathe a sword: metallic scrape that rings out |
-| `bodyFall` | 身体倒地 | 打击 | Body hits the floor |
-| `explosion` | 爆炸 | 爆炸 | Mid-size explosion: crack, rumble, tail |
-| `explosionSmall` | 小型爆炸 | 爆炸 | Small pop of an explosion, grenades, barrels |
-| `explosionBig` | 大型爆炸 | 爆炸 | Huge blast with a long rolling tail |
-| `explosionRetro` | 复古爆炸 | 爆炸 | 8-bit explosion, crunchy noise falling |
-| `explosionDistant` | 远处爆炸 | 爆炸 | Far-off boom, muffled |
-| `firework` | 烟花 | 爆炸 | Firework pop with crackle |
-| `implosion` | 内爆 | 爆炸 | Reverse-feel suck-in then thump |
-| `debris` | 碎片散落 | 爆炸 | Rubble and debris settling |
-| `shockwave` | 冲击波 | 爆炸 | Energy shockwave, sci-fi |
-| `bombFuse` | 炸弹引线 | 爆炸 | Lit fuse fizzing |
-| `powerup` | 获得强化 | 强化 | Classic power-up: fast arpeggio climbing two octaves |
-| `powerupRetro` | 复古强化 | 强化 | Rising warble, 8-bit style |
-| `levelUp` | 升级 | 强化 | Level up: chord, sparkle and hold |
-| `extraLife` | 额外生命 | 强化 | 1-up style six-note phrase |
-| `shieldOn` | 开启护盾 | 强化 | Energy shield raises |
-| `shieldOff` | 关闭护盾 | 强化 | Shield drops or breaks down |
-| `speedUp` | 加速 | 强化 | Speed boost: fast whirring rise |
-| `heal` | 恢复生命 | 强化 | Healing: soft rising chime with shimmer |
-| `chargeUp` | 蓄力 | 强化 | Charging a shot, rising tension |
-| `powerDown` | 能量消退 | 强化 | Lose a power: arpeggio falling |
-| `unlock` | 解锁 | 强化 | New ability unlocked |
-| `invincible` | 进入无敌状态 | 强化 | Invincibility: looping bright arpeggio |
-| `laser` | 激光 | 射击 | Classic laser: fast square sweep down |
-| `laserSoft` | 柔和激光 | 射击 | Rounder laser for cute shooters |
-| `laserHeavy` | 重型激光 | 射击 | Thick laser cannon |
-| `blaster` | 能量枪 | 射击 | Sci-fi blaster bolt |
-| `zap` | 电击 | 射击 | Electric zap |
-| `pew` | 轻型光弹 | 射击 | Tiny pew for bullet-hell spam |
-| `gunshot` | 枪响 | 射击 | Pistol shot with room tail |
-| `shotgun` | 霰弹枪 | 射击 | Shotgun blast, wide and heavy |
-| `shootRetro` | 复古射击 | 射击 | 8-bit shot |
-| `railgun` | 电磁炮 | 射击 | Charge whine, then a piercing shot |
-| `ray` | 射线 | 射击 | Warbling ray gun |
-| `plasma` | 等离子弹 | 射击 | Plasma ball launch |
-| `missile` | 导弹 | 射击 | Rocket launch whoosh |
-| `ricochet` | 跳弹 | 射击 | Bullet ricochet: sharp tick and a falling whine |
-| `dryFire` | 空扣扳机 | 射击 | Empty gun: the hammer clicks, nothing fires |
-| `reload` | 装填 | 射击 | Reload: two metal clicks |
-| `bowTwang` | 弓弦弹响 | 射击 | Bowstring released |
-| `machineGun` | 机枪 | 射击 | Automatic burst, five rounds |
-| `shellCasing` | 弹壳落地 | 射击 | Brass shell casings tinkle on the floor |
-| `flamethrower` | 火焰喷射 | 射击 | Flamethrower burst: roaring hiss |
-| `grenadeLaunch` | 发射榴弹 | 射击 | Grenade launcher: hollow thoomp |
-| `stepGrass` | 草地脚步 | 脚步 | Soft step on grass |
-| `stepStone` | 石地脚步 | 脚步 | Hard sole on stone |
-| `stepWood` | 木地板脚步 | 脚步 | Step on a wooden floor |
-| `stepMetal` | 金属地面脚步 | 脚步 | Step on a metal grate |
-| `stepSnow` | 雪地脚步 | 脚步 | Crunchy step in snow |
-| `stepGravel` | 碎石脚步 | 脚步 | Step on loose gravel |
-| `stepWater` | 水中脚步 | 脚步 | Splashy step in a puddle |
-| `stepSand` | 沙地脚步 | 脚步 | Muffled step in sand |
-| `stepRetro` | 复古脚步 | 脚步 | 8-bit footstep tick |
-| `stepHeavy` | 沉重脚步 | 脚步 | Heavy creature stomp |
-| `stepCarpet` | 地毯脚步 | 脚步 | Muffled step on carpet or rug |
-| `stepMud` | 泥地脚步 | 脚步 | Squelchy step in mud |
-| `sparkle` | 闪光 | 魔法 | Twinkling sparkle |
-| `spellCast` | 施法 | 魔法 | Generic spell: swell and release |
-| `fireball` | 火球 | 魔法 | Fireball whoosh with roar |
-| `ice` | 寒冰 | 魔法 | Ice spell: crack and glassy ring |
-| `teleport` | 传送 | 魔法 | Teleport: fast warble upward |
-| `portal` | 传送门 | 魔法 | Portal opens: deep swirling hum |
-| `lightning` | 闪电 | 魔法 | Lightning strike: crack and rumble |
-| `curse` | 诅咒 | 魔法 | Dark curse: low detuned drone |
-| `enchant` | 附魔 | 魔法 | Enchant an item: bells in a row |
-| `dispel` | 驱散 | 魔法 | Dispel: shimmer that falls away |
-| `summon` | 召唤 | 魔法 | Summon: rising chord from the deep |
-| `magicMissile` | 魔法飞弹 | 魔法 | Homing magic bolt |
-| `harp` | 竖琴 | 魔法 | Harp glissando up, for wishes and revelations |
-| `alarm` | 警报 | 警报 | Two-tone alarm, loops cleanly if repeated |
-| `beep` | 蜂鸣 | 警报 | Plain beep |
-| `warning` | 警告 | 警报 | Warning: three urgent pulses |
-| `lowHealth` | 生命值过低 | 警报 | Low health: soft double beep |
-| `heartbeat` | 心跳 | 警报 | Heartbeat: lub-dub |
-| `countdown` | 倒计时 | 警报 | Countdown tick: 3, 2, 1 |
-| `countdownGo` | 倒计时结束 | 警报 | Countdown end: GO! |
-| `siren` | 警笛 | 警报 | Siren sweep |
-| `radarPing` | 雷达脉冲 | 警报 | Sonar ping |
-| `questNew` | 新任务 | 警报 | New quest or objective |
-| `buzzerWrong` | 答错提示 | 警报 | Quiz-show wrong-answer buzzer |
-| `dingCorrect` | 答对提示 | 警报 | Quiz-show correct-answer ding-ding |
-| `timerDone` | 计时结束 | 警报 | Kitchen timer done: rapid bell trill |
-| `victory` | 胜利 | 提示音乐 | Victory fanfare |
-| `levelComplete` | 通关 | 提示音乐 | Level complete: rising run and a held chord |
-| `gameOver` | 游戏结束 | 提示音乐 | Game over: slow sad descent |
-| `lose` | 失败 | 提示音乐 | Lost a round: wah-wah |
-| `secretFound` | 发现秘密 | 提示音乐 | Secret found: rising mystery arpeggio |
-| `achievement` | 达成成就 | 提示音乐 | Achievement unlocked |
-| `puzzleSolved` | 解谜成功 | 提示音乐 | Puzzle solved: clear 'ta-da' |
-| `checkpoint` | 检查点 | 提示音乐 | Checkpoint reached: three quick mallet notes and a bell |
-| `roundStart` | 回合开始 | 提示音乐 | Round start stinger |
-| `highscore` | 刷新最高分 | 提示音乐 | New high score: excited climbing fanfare |
-| `bossIntro` | 首领登场 | 提示音乐 | Boss appears: ominous low brass hits |
-| `doorOpen` | 开门 | 机关 | Creaky wooden door opening |
-| `doorClose` | 关门 | 机关 | Door shuts with a thud |
-| `doorHeavy` | 重型门 | 机关 | Heavy dungeon door slams |
-| `lockOpen` | 打开锁 | 机关 | Lock clicks open |
-| `locked` | 上锁提示 | 机关 | Door is locked: rattle |
-| `chestOpen` | 打开宝箱 | 机关 | Treasure chest creaks open |
-| `lever` | 拉动摇杆 | 机关 | Pull a lever: clunk |
-| `button` | 机关按钮 | 机关 | Press a mechanical floor button |
-| `ratchet` | 棘轮 | 机关 | Gear or crank turning |
-| `machine` | 机器运转 | 机关 | Machine starts up and hums |
-| `engineIdle` | 引擎怠速 | 环境 | Engine idling, seamless loop (play with rate for revs) |
-| `forceField` | 力场 | 环境 | Force field or reactor hum, seamless loop |
-| `whoosh` | 快速掠过 | 环境 | Medium whoosh for dashes and swings |
-| `swing` | 挥动 | 环境 | Sword or stick swing |
-| `dash` | 冲刺 | 环境 | Quick dash with a burst |
-| `splash` | 水花 | 环境 | Something falls in water |
-| `waterDrop` | 水滴 | 环境 | Single water drop |
-| `bubble` | 气泡 | 环境 | Bubbles rising |
-| `wind` | 风声 | 环境 | Gust of wind |
-| `glassBreak` | 玻璃碎裂 | 环境 | Glass shatters |
-| `thud` | 撞击闷响 | 环境 | Generic body or crate falling |
-| `toss` | 抛掷 | 环境 | Throw something |
-| `fireCrackle` | 火焰噼啪 | 环境 | Campfire crackle |
-| `crateBreak` | 木箱破裂 | 环境 | Wooden crate smashes into planks |
-| `potBreak` | 罐子破碎 | 环境 | Clay pot shatters (Zelda pots) |
-| `metalClang` | 金属碰撞 | 环境 | Metal object or pipe hits the floor |
-| `rockCrumble` | 岩石碎裂 | 环境 | Rocks and rubble crumble down |
-| `ignite` | 点燃 | 环境 | Torch or fire ignites: whoomph |
-| `batFlap` | 蝙蝠扑翼 | 生物 | Wings flapping past |
-| `slimeBlob` | 史莱姆蠕动 | 生物 | Slime squelches and wobbles |
-| `chirp` | 啁啾 | 生物 | Small critter chirp |
-| `growlSmall` | 小兽低吼 | 生物 | Low growl of a small monster |
-| `ghostMoan` | 幽灵哀鸣 | 生物 | Ghostly 'oooh' |
-| `beeBuzz` | 蜜蜂嗡鸣 | 生物 | Buzzing insect flying by |
-| `creatureHurt` | 生物受伤 | 生物 | Creature yelps when hit |
-| `creatureDie` | 生物倒下 | 生物 | Creature's last cry, falling away |
-| `voiceBabble` | 咿呀低语 | 生物 | Gibberish dialogue blips, like a character talking |
-| `zombieGroan` | 僵尸呻吟 | 生物 | Zombie groan |
-| `roar` | 咆哮 | 生物 | Big monster roar |
-| `dogBark` | 狗叫 | 生物 | Dog barks twice |
-| `catMeow` | 猫叫 | 生物 | Cat meows |
-| `rainLoop` | 持续雨声 | 自然 | Steady rain, seamless loop |
-| `windLoop` | 持续风声 | 自然 | Wind blowing with slow gusts, seamless loop |
-| `thunderFar` | 远处雷声 | 自然 | Distant thunder rolling in |
-| `rainDrop` | 雨滴 | 自然 | A raindrop on a leaf |
-| `birdChirp` | 鸟鸣 | 自然 | Songbird, three quick chirps |
-| `frogCroak` | 蛙鸣 | 自然 | Frog croak |
-| `leafRustle` | 树叶沙沙 | 自然 | Leaves rustling in a bush |
-| `stoneDrop` | 石子落下 | 自然 | Pebble drops and bounces once |
-| `thunderCrack` | 雷鸣 | 自然 | Close lightning: sharp crack into a rolling boom |
-| `oceanWave` | 海浪 | 自然 | A wave rolls in and washes back |
-| `rainBurst` | 骤雨 | 自然 | Short rain shower patter (layer or loop it) |
-| `diveSplash` | 入水水花 | 自然 | Dive into deep water: plunge and bubbles |
-| `cardFlip` | 翻牌 | 卡牌 | Flip a card face up: quick papery snap |
-| `cardDeal` | 发牌 | 卡牌 | Deal a card across the table: swish and slap |
-| `cardPlace` | 放牌 | 卡牌 | Lay a card down on felt |
-| `cardShuffle` | 洗牌 | 卡牌 | Riffle shuffle: a fast burst of card ticks |
-| `chipStack` | 堆叠筹码 | 卡牌 | Poker chips clack onto a stack |
-| `diceRoll` | 掷骰子 | 卡牌 | Dice tumble across a table and settle |
-| `slotSpin` | 转动转轴 | 卡牌 | Slot reels spinning: fast ratchet ticks |
-| `slotStop` | 转轴停止 | 卡牌 | A reel locks into place: clunk and ding |
-| `jackpot` | 赢得大奖 | 卡牌 | Jackpot: bell flurry over a rising arpeggio |
-| `engineStart` | 启动引擎 | 载具 | Engine cranks, catches and idles |
-| `engineRev` | 引擎轰鸣 | 载具 | Throttle blip: engine revs up and falls back |
-| `tireScreech` | 轮胎尖啸 | 载具 | Tyres squeal on a hard turn or brake |
-| `carCrash` | 撞车 | 载具 | Car crash: metal crunch, glass and debris |
-| `carHorn` | 汽车喇叭 | 载具 | Two-tone car horn honk |
-| `boost` | 车辆助推 | 载具 | Nitro / turbo boost: whoosh with a rising jet whine |
-| `raceLight` | 发车信号 | 载具 | Start-light beep (ready, set): play three times then countdown-go |
-| `jumpscare` | 突然惊吓 | 恐怖 | Jump scare: screeching sting with a sub hit |
-| `dreadDrone` | 阴森低鸣 | 恐怖 | Rising dread: detuned low drone that swells |
-| `whisper` | 耳语 | 恐怖 | Breathy unintelligible whisper |
-| `horrorSting` | 惊悚重音 | 恐怖 | Dissonant orchestral-style stab for a reveal |
-| `chainsRattle` | 铁链摇响 | 恐怖 | Chains clink and drag |
-| `staticBurst` | 电流杂音 | 恐怖 | TV / radio static burst, for haunted screens |
-| `musicBox` | 八音盒 | 恐怖 | Creepy music-box phrase, slightly detuned |
-| `axeChop` | 斧头劈砍 | 农耕与制作 | Axe bites into a log |
-| `treeFall` | 树木倒下 | 农耕与制作 | Tree creaks, topples and crashes down |
-| `pickaxeMine` | 镐采矿石 | 农耕与制作 | Pickaxe strikes rock |
-| `dig` | 挖掘 | 农耕与制作 | Shovel into soil |
-| `plantSeed` | 播种 | 农耕与制作 | Pop a seed into the ground: soft pat and sprout chime |
-| `wateringCan` | 浇水 | 农耕与制作 | Watering can pours over the soil |
-| `harvest` | 收获 | 农耕与制作 | Pull up a crop: rustle, pluck and a happy pop |
-| `fishingCast` | 抛竿 | 农耕与制作 | Cast a line: rod whip, reel whirr and a plop |
-| `fishBite` | 鱼咬钩 | 农耕与制作 | Bobber dips: something is biting! |
-| `computerBeep` | 电脑提示 | 科幻与科技 | Terminal data chirps: a burst of random blips |
-| `scan` | 扫描 | 科幻与科技 | Scanner sweep: rising filtered tone with a ping |
-| `accessGranted` | 允许访问 | 科幻与科技 | Keycard accepted: two bright beeps |
-| `accessDenied` | 禁止访问 | 科幻与科技 | Keycard rejected: low double buzz with a crackle |
-| `doorSlide` | 滑门 | 科幻与科技 | Sci-fi door slides open with a hiss |
-| `robotChatter` | 机器人交谈 | 科幻与科技 | Cute robot beeps and boops |
-| `shutdown` | 关机 | 科幻与科技 | System shutdown: whine falls and cuts |
-| `glitch` | 电子故障 | 科幻与科技 | Digital glitch: stuttering crushed burst |
-| `swap` | 交换 | 益智 | Swap two tiles: quick two-way swish |
-| `match` | 匹配 | 益智 | Three in a row: bright glassy pop |
-| `comboChain` | 连续组合 | 益智 | Cascade combo: each step a little higher (pitch it per chain) |
-| `lineClear` | 消除一行 | 益智 | Clear a row: zipper sweep and a chime |
-| `pieceLock` | 方块落定 | 益智 | Falling piece locks in place: tight thunk |
-| `merge` | 合并 | 益智 | Two items merge into a bigger one: whoomp and sparkle |
+| `click` | Click | UI | Neutral button click |
+| `clickSoft` | Soft click | UI | Rounded, quiet click for lists and tabs |
+| `clickHard` | Hard click | UI | Firm mechanical click |
+| `tap` | Tap | UI | Bubbly tap, good for mobile |
+| `hover` | Hover | UI | Faint tick when the cursor enters a button |
+| `toggleOn` | Switch on | UI | Switch on: two rising notes |
+| `toggleOff` | Switch off | UI | Switch off: two falling notes |
+| `confirm` | Confirm | UI | Bright major arpeggio, 'OK' |
+| `cancel` | Cancel | UI | Soft descending 'back' |
+| `error` | Error | UI | Two low buzzes, 'not allowed' |
+| `deny` | Denied | UI | Short dull thunk for disabled buttons |
+| `notify` | Notification | UI | Two-tone bell notification |
+| `pop` | Pop up | UI | Upward pop, for things appearing |
+| `popDown` | Collapse | UI | Downward pop, for things disappearing |
+| `swipe` | Slide | UI | Quick airy swipe between pages |
+| `type` | Typing | UI | Keyboard tick for text that types itself |
+| `tick` | Tick | UI | Tiny tick for sliders and scroll steps |
+| `menuOpen` | Open menu | UI | Menu or panel slides open |
+| `menuClose` | Close menu | UI | Menu or panel closes |
+| `select` | Select | UI | Retro menu cursor move |
+| `selectSoft` | Soft select | UI | Gentle cursor move for modern menus |
+| `message` | Message received | UI | Chat message arrives |
+| `plink` | Bright chime | UI | The plinkfx signature: one drop of sound |
+| `dragStart` | Start dragging | UI | Pick up a draggable item: soft lift |
+| `drop` | Drop | UI | Drop it into a slot: soft settle |
+| `success` | Success | UI | Task done: clean rising check-mark chime |
+| `maximize` | Maximize | UI | Window or card expands: rising whoosh-blip |
+| `minimize` | Minimize | UI | Window or card collapses: falling whoosh-blip |
+| `question` | Question prompt | UI | Dialog asks something: curious upward lilt |
+| `messageSend` | Send message | UI | Message sent: quick upward swoosh |
+| `trash` | Delete | UI | Delete / move to trash: crumple and drop |
+| `pageTurn` | Page turn | UI | Turn a book or tutorial page |
+| `coin` | Coin | Pickups | The classic two-note coin, with a little shimmer |
+| `coinSoft` | Soft coin | Pickups | Rounder coin for cosy games |
+| `coinDouble` | Double coin | Pickups | Two coins in quick succession |
+| `coinBag` | Coin bag | Pickups | A handful of coins, a small payout |
+| `gem` | Gem | Pickups | Glassy bell for gems and crystals |
+| `pickup` | Pickup | Pickups | Generic item pickup, quick rising notes |
+| `pickupSoft` | Soft pickup | Pickups | Soft pop-and-chime pickup |
+| `pickupItem` | Item pickup | Pickups | Grab an item: a short slide up |
+| `key` | Key | Pickups | Key pickup: metal jingle and a chime |
+| `heart` | Heart | Pickups | Health pickup, warm and friendly |
+| `ammo` | Ammo | Pickups | Ammo or clip pickup: metallic clack |
+| `kaChing` | Payment received | Pickups | Cash register for shops and purchases |
+| `xpOrb` | XP orb | Pickups | Experience orb, small and bright |
+| `star` | Star | Pickups | Collect a star: sparkling run upward |
+| `ring` | Ring | Pickups | Fast ring pickup, two-note bright chime |
+| `potionDrink` | Drink potion | Pickups | Drink a potion: three glugs and a sigh of sparkle |
+| `eat` | Eat | Pickups | Eat food: two crunchy bites |
+| `lootRare` | Rare loot | Pickups | Rare loot drops: shimmering beam and a chord |
+| `equip` | Equip item | Pickups | Equip gear: leather and buckle |
+| `jump` | Jump | Jumps | Platformer jump: square sweep up |
+| `jumpSoft` | Soft jump | Jumps | Gentle hop for cute characters |
+| `jumpHigh` | High jump | Jumps | Big jump with a longer rise |
+| `jumpDouble` | Double jump | Jumps | Second jump in mid-air, higher and airier |
+| `jumpCartoon` | Cartoon jump | Jumps | Boingy cartoon jump with wobble |
+| `hop` | Hop | Jumps | Tiny hop for small creatures |
+| `land` | Land | Jumps | Landing on solid ground |
+| `landHeavy` | Heavy landing | Jumps | Heavy landing with a thud |
+| `spring` | Spring | Jumps | Spring or trampoline boing |
+| `wallJump` | Wall jump | Jumps | Push off a wall: scuff then rise |
+| `slide` | Slide | Jumps | Slide along the ground |
+| `fallWhistle` | Falling whistle | Jumps | Cartoon falling whistle |
+| `hit` | Hit | Impacts | Solid all-round hit: click, body, thump |
+| `hitLight` | Light hit | Impacts | Light jab or tap |
+| `hitHeavy` | Heavy hit | Impacts | Heavy blow with crunch and low end |
+| `punch` | Punch | Impacts | Cartoon punch, meaty |
+| `slap` | Slap | Impacts | Flat slap |
+| `hurt` | Hurt | Impacts | Player takes damage: buzzy drop |
+| `enemyHit` | Enemy hit | Impacts | Enemy flinches: short high blip and smack |
+| `enemyDie` | Enemy down | Impacts | Enemy defeated: falling crushed tone |
+| `swordHit` | Sword strike | Impacts | Blade hits armour |
+| `block` | Block | Impacts | Shield block: dull metal clank |
+| `crit` | Critical hit | Impacts | Critical hit: impact plus a bright ring |
+| `squish` | Squash | Impacts | Wet squish for slimes |
+| `bonk` | Dull knock | Impacts | Cartoon bonk on the head |
+| `stomp` | Stomp | Impacts | Stomp on an enemy: squashy thump that springs up |
+| `arrowHit` | Arrow impact | Impacts | Arrow thunks into wood |
+| `kick` | Kick | Impacts | Kick: low thump with a cloth snap |
+| `stab` | Stab | Impacts | Blade stab into flesh: short wet thrust |
+| `swordClash` | Blade clash | Impacts | Two blades clash and ring |
+| `swordDraw` | Draw sword | Impacts | Unsheathe a sword: metallic scrape that rings out |
+| `bodyFall` | Body fall | Impacts | Body hits the floor |
+| `explosion` | Explosion | Explosions | Mid-size explosion: crack, rumble, tail |
+| `explosionSmall` | Small explosion | Explosions | Small pop of an explosion, grenades, barrels |
+| `explosionBig` | Large explosion | Explosions | Huge blast with a long rolling tail |
+| `explosionRetro` | Retro explosion | Explosions | 8-bit explosion, crunchy noise falling |
+| `explosionDistant` | Distant explosion | Explosions | Far-off boom, muffled |
+| `firework` | Fireworks | Explosions | Firework pop with crackle |
+| `implosion` | Implosion | Explosions | Reverse-feel suck-in then thump |
+| `debris` | Scattered debris | Explosions | Rubble and debris settling |
+| `shockwave` | Shock wave | Explosions | Energy shockwave, sci-fi |
+| `bombFuse` | Bomb fuse | Explosions | Lit fuse fizzing |
+| `powerup` | Power-up | Power-ups | Classic power-up: fast arpeggio climbing two octaves |
+| `powerupRetro` | Retro power-up | Power-ups | Rising warble, 8-bit style |
+| `levelUp` | Level up | Power-ups | Level up: chord, sparkle and hold |
+| `extraLife` | Extra life | Power-ups | 1-up style six-note phrase |
+| `shieldOn` | Shield on | Power-ups | Energy shield raises |
+| `shieldOff` | Shield off | Power-ups | Shield drops or breaks down |
+| `speedUp` | Speed boost | Power-ups | Speed boost: fast whirring rise |
+| `heal` | Heal | Power-ups | Healing: soft rising chime with shimmer |
+| `chargeUp` | Charge up | Power-ups | Charging a shot, rising tension |
+| `powerDown` | Power down | Power-ups | Lose a power: arpeggio falling |
+| `unlock` | Unlock | Power-ups | New ability unlocked |
+| `invincible` | Invincibility | Power-ups | Invincibility: looping bright arpeggio |
+| `laser` | Laser | Shooting | Classic laser: fast square sweep down |
+| `laserSoft` | Soft laser | Shooting | Rounder laser for cute shooters |
+| `laserHeavy` | Heavy laser | Shooting | Thick laser cannon |
+| `blaster` | Energy gun | Shooting | Sci-fi blaster bolt |
+| `zap` | Electric shock | Shooting | Electric zap |
+| `pew` | Light bolt | Shooting | Tiny pew for bullet-hell spam |
+| `gunshot` | Gunshot | Shooting | Pistol shot with room tail |
+| `shotgun` | Shotgun | Shooting | Shotgun blast, wide and heavy |
+| `shootRetro` | Retro shot | Shooting | 8-bit shot |
+| `railgun` | Railgun | Shooting | Charge whine, then a piercing shot |
+| `ray` | Beam | Shooting | Warbling ray gun |
+| `plasma` | Plasma shot | Shooting | Plasma ball launch |
+| `missile` | Missile | Shooting | Rocket launch whoosh |
+| `ricochet` | Ricochet | Shooting | Bullet ricochet: sharp tick and a falling whine |
+| `dryFire` | Dry fire | Shooting | Empty gun: the hammer clicks, nothing fires |
+| `reload` | Reload | Shooting | Reload: two metal clicks |
+| `bowTwang` | Bowstring snap | Shooting | Bowstring released |
+| `machineGun` | Machine gun | Shooting | Automatic burst, five rounds |
+| `shellCasing` | Shell casing drop | Shooting | Brass shell casings tinkle on the floor |
+| `flamethrower` | Flamethrower | Shooting | Flamethrower burst: roaring hiss |
+| `grenadeLaunch` | Grenade launch | Shooting | Grenade launcher: hollow thoomp |
+| `stepGrass` | Grass | Footsteps | Soft step on grass |
+| `stepStone` | Stone | Footsteps | Hard sole on stone |
+| `stepWood` | Wooden floor | Footsteps | Step on a wooden floor |
+| `stepMetal` | Metal | Footsteps | Step on a metal grate |
+| `stepSnow` | Snow | Footsteps | Crunchy step in snow |
+| `stepGravel` | Gravel | Footsteps | Step on loose gravel |
+| `stepWater` | Water | Footsteps | Splashy step in a puddle |
+| `stepSand` | Sand | Footsteps | Muffled step in sand |
+| `stepRetro` | Retro footsteps | Footsteps | 8-bit footstep tick |
+| `stepHeavy` | Heavy footsteps | Footsteps | Heavy creature stomp |
+| `stepCarpet` | Carpet | Footsteps | Muffled step on carpet or rug |
+| `stepMud` | Mud | Footsteps | Squelchy step in mud |
+| `sparkle` | Sparkle | Magic | Twinkling sparkle |
+| `spellCast` | Cast spell | Magic | Generic spell: swell and release |
+| `fireball` | Fireball | Magic | Fireball whoosh with roar |
+| `ice` | Ice | Magic | Ice spell: crack and glassy ring |
+| `teleport` | Teleport | Magic | Teleport: fast warble upward |
+| `portal` | Portal | Magic | Portal opens: deep swirling hum |
+| `lightning` | Lightning | Magic | Lightning strike: crack and rumble |
+| `curse` | Curse | Magic | Dark curse: low detuned drone |
+| `enchant` | Enchant | Magic | Enchant an item: bells in a row |
+| `dispel` | Dispel | Magic | Dispel: shimmer that falls away |
+| `summon` | Summon | Magic | Summon: rising chord from the deep |
+| `magicMissile` | Magic missile | Magic | Homing magic bolt |
+| `harp` | Harp | Magic | Harp glissando up, for wishes and revelations |
+| `alarm` | Alarm | Alerts | Two-tone alarm, loops cleanly if repeated |
+| `beep` | Buzzer | Alerts | Plain beep |
+| `warning` | Warning | Alerts | Warning: three urgent pulses |
+| `lowHealth` | Low health | Alerts | Low health: soft double beep |
+| `heartbeat` | Heartbeat | Alerts | Heartbeat: lub-dub |
+| `countdown` | Countdown | Alerts | Countdown tick: 3, 2, 1 |
+| `countdownGo` | Countdown complete | Alerts | Countdown end: GO! |
+| `siren` | Siren | Alerts | Siren sweep |
+| `radarPing` | Radar pulse | Alerts | Sonar ping |
+| `questNew` | New quest | Alerts | New quest or objective |
+| `buzzerWrong` | Incorrect answer | Alerts | Quiz-show wrong-answer buzzer |
+| `dingCorrect` | Correct answer | Alerts | Quiz-show correct-answer ding-ding |
+| `timerDone` | Time up | Alerts | Kitchen timer done: rapid bell trill |
+| `victory` | Victory | Jingles | Victory fanfare |
+| `levelComplete` | Level complete | Jingles | Level complete: rising run and a held chord |
+| `gameOver` | Game over | Jingles | Game over: slow sad descent |
+| `lose` | Defeat | Jingles | Lost a round: wah-wah |
+| `secretFound` | Secret found | Jingles | Secret found: rising mystery arpeggio |
+| `achievement` | Achievement | Jingles | Achievement unlocked |
+| `puzzleSolved` | Puzzle solved | Jingles | Puzzle solved: clear 'ta-da' |
+| `checkpoint` | Checkpoint | Jingles | Checkpoint reached: three quick mallet notes and a bell |
+| `roundStart` | Round start | Jingles | Round start stinger |
+| `highscore` | New high score | Jingles | New high score: excited climbing fanfare |
+| `bossIntro` | Boss entrance | Jingles | Boss appears: ominous low brass hits |
+| `doorOpen` | Open door | Mechanisms | Creaky wooden door opening |
+| `doorClose` | Close door | Mechanisms | Door shuts with a thud |
+| `doorHeavy` | Heavy door | Mechanisms | Heavy dungeon door slams |
+| `lockOpen` | Unlock | Mechanisms | Lock clicks open |
+| `locked` | Locked | Mechanisms | Door is locked: rattle |
+| `chestOpen` | Open chest | Mechanisms | Treasure chest creaks open |
+| `lever` | Pull lever | Mechanisms | Pull a lever: clunk |
+| `button` | Push button | Mechanisms | Press a mechanical floor button |
+| `ratchet` | Ratchet | Mechanisms | Gear or crank turning |
+| `machine` | Machinery | Mechanisms | Machine starts up and hums |
+| `engineIdle` | Engine idle | Environment | Engine idling, seamless loop (play with rate for revs) |
+| `forceField` | Force field | Environment | Force field or reactor hum, seamless loop |
+| `whoosh` | Whoosh | Environment | Medium whoosh for dashes and swings |
+| `swing` | Swing | Environment | Sword or stick swing |
+| `dash` | Dash | Environment | Quick dash with a burst |
+| `splash` | Splash | Environment | Something falls in water |
+| `waterDrop` | Drip | Environment | Single water drop |
+| `bubble` | Bubbles | Environment | Bubbles rising |
+| `wind` | Wind | Environment | Gust of wind |
+| `glassBreak` | Breaking glass | Environment | Glass shatters |
+| `thud` | Thud | Environment | Generic body or crate falling |
+| `toss` | Throw | Environment | Throw something |
+| `fireCrackle` | Crackling fire | Environment | Campfire crackle |
+| `crateBreak` | Breaking crate | Environment | Wooden crate smashes into planks |
+| `potBreak` | Breaking pot | Environment | Clay pot shatters (Zelda pots) |
+| `metalClang` | Metal clang | Environment | Metal object or pipe hits the floor |
+| `rockCrumble` | Rock break | Environment | Rocks and rubble crumble down |
+| `ignite` | Ignite | Environment | Torch or fire ignites: whoomph |
+| `batFlap` | Bat wings | Creatures | Wings flapping past |
+| `slimeBlob` | Slime movement | Creatures | Slime squelches and wobbles |
+| `chirp` | Chirp | Creatures | Small critter chirp |
+| `growlSmall` | Small beast growl | Creatures | Low growl of a small monster |
+| `ghostMoan` | Ghost wail | Creatures | Ghostly 'oooh' |
+| `beeBuzz` | Bee buzz | Creatures | Buzzing insect flying by |
+| `creatureHurt` | Creature hurt | Creatures | Creature yelps when hit |
+| `creatureDie` | Creature down | Creatures | Creature's last cry, falling away |
+| `voiceBabble` | Murmur | Creatures | Gibberish dialogue blips, like a character talking |
+| `zombieGroan` | Zombie groan | Creatures | Zombie groan |
+| `roar` | Roar | Creatures | Big monster roar |
+| `dogBark` | Dog bark | Creatures | Dog barks twice |
+| `catMeow` | Cat meow | Creatures | Cat meows |
+| `rainLoop` | Steady rain | Nature | Steady rain, seamless loop |
+| `windLoop` | Steady wind | Nature | Wind blowing with slow gusts, seamless loop |
+| `thunderFar` | Distant thunder | Nature | Distant thunder rolling in |
+| `rainDrop` | Raindrop | Nature | A raindrop on a leaf |
+| `birdChirp` | Birdsong | Nature | Songbird, three quick chirps |
+| `frogCroak` | Frog croak | Nature | Frog croak |
+| `leafRustle` | Rustling leaves | Nature | Leaves rustling in a bush |
+| `stoneDrop` | Falling pebble | Nature | Pebble drops and bounces once |
+| `thunderCrack` | Thunderclap | Nature | Close lightning: sharp crack into a rolling boom |
+| `oceanWave` | Ocean waves | Nature | A wave rolls in and washes back |
+| `rainBurst` | Downpour | Nature | Short rain shower patter (layer or loop it) |
+| `diveSplash` | Water entry | Nature | Dive into deep water: plunge and bubbles |
+| `cardFlip` | Flip card | Cards | Flip a card face up: quick papery snap |
+| `cardDeal` | Deal card | Cards | Deal a card across the table: swish and slap |
+| `cardPlace` | Play card | Cards | Lay a card down on felt |
+| `cardShuffle` | Shuffle | Cards | Riffle shuffle: a fast burst of card ticks |
+| `chipStack` | Stack chips | Cards | Poker chips clack onto a stack |
+| `diceRoll` | Roll dice | Cards | Dice tumble across a table and settle |
+| `slotSpin` | Spin reels | Cards | Slot reels spinning: fast ratchet ticks |
+| `slotStop` | Stop reels | Cards | A reel locks into place: clunk and ding |
+| `jackpot` | Jackpot | Cards | Jackpot: bell flurry over a rising arpeggio |
+| `engineStart` | Start engine | Vehicles | Engine cranks, catches and idles |
+| `engineRev` | Rev engine | Vehicles | Throttle blip: engine revs up and falls back |
+| `tireScreech` | Tire screech | Vehicles | Tyres squeal on a hard turn or brake |
+| `carCrash` | Car crash | Vehicles | Car crash: metal crunch, glass and debris |
+| `carHorn` | Car horn | Vehicles | Two-tone car horn honk |
+| `boost` | Boost | Vehicles | Nitro / turbo boost: whoosh with a rising jet whine |
+| `raceLight` | Start signal | Vehicles | Start-light beep (ready, set): play three times then countdown-go |
+| `jumpscare` | Jump scare | Horror | Jump scare: screeching sting with a sub hit |
+| `dreadDrone` | Ominous drone | Horror | Rising dread: detuned low drone that swells |
+| `whisper` | Whisper | Horror | Breathy unintelligible whisper |
+| `horrorSting` | Horror sting | Horror | Dissonant orchestral-style stab for a reveal |
+| `chainsRattle` | Rattling chains | Horror | Chains clink and drag |
+| `staticBurst` | Static burst | Horror | TV / radio static burst, for haunted screens |
+| `musicBox` | Music box | Horror | Creepy music-box phrase, slightly detuned |
+| `axeChop` | Axe chop | Farming and crafting | Axe bites into a log |
+| `treeFall` | Falling tree | Farming and crafting | Tree creaks, topples and crashes down |
+| `pickaxeMine` | Pickaxe strike | Farming and crafting | Pickaxe strikes rock |
+| `dig` | Dig | Farming and crafting | Shovel into soil |
+| `plantSeed` | Plant seed | Farming and crafting | Pop a seed into the ground: soft pat and sprout chime |
+| `wateringCan` | Watering can | Farming and crafting | Watering can pours over the soil |
+| `harvest` | Harvest | Farming and crafting | Pull up a crop: rustle, pluck and a happy pop |
+| `fishingCast` | Cast line | Farming and crafting | Cast a line: rod whip, reel whirr and a plop |
+| `fishBite` | Fish bite | Farming and crafting | Bobber dips: something is biting! |
+| `computerBeep` | Computer beep | Science fiction and technology | Terminal data chirps: a burst of random blips |
+| `scan` | Scan | Science fiction and technology | Scanner sweep: rising filtered tone with a ping |
+| `accessGranted` | Access granted | Science fiction and technology | Keycard accepted: two bright beeps |
+| `accessDenied` | Access denied | Science fiction and technology | Keycard rejected: low double buzz with a crackle |
+| `doorSlide` | Sliding door | Science fiction and technology | Sci-fi door slides open with a hiss |
+| `robotChatter` | Robot chatter | Science fiction and technology | Cute robot beeps and boops |
+| `shutdown` | Shutdown | Science fiction and technology | System shutdown: whine falls and cuts |
+| `glitch` | Electronic glitch | Science fiction and technology | Digital glitch: stuttering crushed burst |
+| `swap` | Swap | Puzzles | Swap two tiles: quick two-way swish |
+| `match` | Match | Puzzles | Three in a row: bright glassy pop |
+| `comboChain` | Combo chain | Puzzles | Cascade combo: each step a little higher (pitch it per chain) |
+| `lineClear` | Clear line | Puzzles | Clear a row: zipper sweep and a chime |
+| `pieceLock` | Lock piece | Puzzles | Falling piece locks in place: tight thunk |
+| `merge` | Merge | Puzzles | Two items merge into a bigger one: whoomp and sparkle |

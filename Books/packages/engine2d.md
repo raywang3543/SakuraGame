@@ -1,38 +1,38 @@
-# engine2d Flame 二维宿主插件
+# engine2d Flame 2D host plugin
 
-engine2d 将 Flame 游戏挂载到 Flutter Widget 树，并提供按名称切换 `World` 的场景路由。Dart 包名为 `kinetic_engine_2d`，宿主建立在 Flame 1.38.2 上。游戏代码负责场景规则、输入绑定和资源接入。[包内说明](../../Templates/project/packages/engine2d/README.md) · [依赖声明](../../Templates/project/packages/engine2d/pubspec.yaml)
+engine2d mounts a Flame game in the Flutter widget tree and routes scenes by `World` name. The Dart package `kinetic_engine_2d` uses Flame 1.38.2. Game code supplies scene rules, input bindings and assets. [Package guide](../../Templates/project/packages/engine2d/README.md) · [Dependencies](../../Templates/project/packages/engine2d/pubspec.yaml)
 
-## 详细功能
+## Features
 
-- **挂载 Flutter 视图。** `EngineHost` 在 Widget 的状态初始化时调用 `createGame`，再把同一实例交给 `GameWidget`。默认加载视图为深色背景，初始化失败时显示异常信息。需要重建游戏实例时，以新 Widget key 重建宿主状态。
-- **按名称替换场景。** 应用可以提供从场景 ID 到 `World` 工厂的映射，`EngineGame.onLoad()` 安装 Flame 的 `RouterComponent`。有场景映射时必须提供可用的初始 ID。路由使用 `maintainState: false`。切换前触发 `onSceneChanging()`，应用可以借此清理即将退出的场景资源或引用。空映射时可在 `EngineGame` 子类中直接组织 Flame 场景。
-- **联动焦点和前后台。** 指针按下或抬起时宿主请求游戏焦点。应用处于 `resumed` 且游戏拥有主焦点时，`onHostActiveChanged(true)` 通知游戏。应用可以覆盖回调以挂起输入或提交中立网络输入，默认回调为空。宿主卸载时移除焦点与生命周期监听，游戏的 `onDispose()` 调用 `dispose()` 和 Flame 父类钩子。[GameInput](GameInput.md) · [GameAsset](GameAsset.md) · [GameNet](GameNet.md)
-- **图集默认使用双线性采样。** `EngineGame` 在绘制图集子区域和批量图集时，将绘制参数中的 `FilterQuality.none` 替换为 `atlasFilterQuality`，默认值为 `FilterQuality.low`。`Paint` 上的 `low`、`medium` 或 `high` 优先生效。需要沿用 Flame 的最近邻默认值时，从 `dart:ui` 导入 `FilterQuality`，并传入 `atlasFilterQuality: FilterQuality.none`。[图集采样源码](../../Templates/project/packages/engine2d/lib/src/atlas_sampling_canvas.dart)
+- **Mount a Flutter view.** `EngineHost` calls `createGame` at widget state initialization and passes the same instance to `GameWidget`. The default loading view has a dark background. Initialization failures display the exception. Rebuild the host with a new widget key to recreate the game.
+- **Replace scenes by name.** Map scene IDs to `World` factories. `EngineGame.onLoad()` installs Flame's `RouterComponent`. A nonempty map requires a valid initial ID. Routes use `maintainState: false`. Before switching, `onSceneChanging()` lets the app clear outgoing scene resources and references. With an empty map, organize Flame scenes directly in an `EngineGame` subclass.
+- **Track focus and app lifecycle.** The host requests game focus on pointer down or up. When the app is `resumed` and the game has primary focus, `onHostActiveChanged(true)` notifies the game. Override the empty callback to suspend input or send neutral network input. Unmounting removes focus and lifecycle listeners. The game's `onDispose()` calls `dispose()` and Flame's superclass hook. [GameInput](GameInput.md) · [GameAsset](GameAsset.md) · [GameNet](GameNet.md)
+- **Use bilinear atlas sampling by default.** When drawing atlas regions or batches, `EngineGame` replaces `FilterQuality.none` with `atlasFilterQuality`, which defaults to `FilterQuality.low`. Explicit `Paint` values of `low`, `medium` or `high` take precedence. To keep Flame's nearest-neighbor default, import `FilterQuality` from `dart:ui` and pass `atlasFilterQuality: FilterQuality.none`. [Atlas sampling source](../../Templates/project/packages/engine2d/lib/src/atlas_sampling_canvas.dart)
 
-## 公开 API
+## Public API
 
-导入 `package:kinetic_engine_2d/engine_2d.dart`。
+Import `package:kinetic_engine_2d/engine_2d.dart`.
 
-| 类型 | 签名或成员 | 用途 |
+| Type | Signature or member | Purpose |
 | --- | --- | --- |
-| `EngineHost` | `const EngineHost({Key? key, required EngineGame Function() createGame})`、`createGame` | Flutter 宿主 Widget。接收游戏实例工厂并管理输入焦点。 |
-| `EngineGame` | `EngineGame({Map<String, World Function()> scenes = const {}, String? initialScene, Color background = const Color(0xFF101418), FilterQuality atlasFilterQuality = FilterQuality.low})` | 配置命名场景、启动场景、默认背景和图集采样。非法初始场景抛出 `ArgumentError`。 |
-| `EngineGame` | `background`、`backgroundColor()` | 读取背景设置，供 Flame 绘制视图背景。 |
-| `EngineGame` | `Future<void> onLoad()`、`void onDispose()` | Flame 的加载和清理钩子。子类覆写时调用父类实现以保留路由初始化及清理流程。 |
-| `EngineGame` | `void switchScene(String id)` | 替换当前命名场景。未知 ID 抛出 `ArgumentError`，路由尚未加载时抛出 `StateError`。 |
-| `EngineGame` | `void onSceneChanging()` | 受保护的子类钩子，在路由替换之前同步执行。 |
-| `EngineGame` | `void onHostActiveChanged(bool active)` | 在宿主同步前台和焦点状态时通知游戏，可用于清空玩法输入。 |
+| `EngineHost` | `const EngineHost({Key? key, required EngineGame Function() createGame})`, `createGame` | Flutter host widget that takes a game factory and manages input focus. |
+| `EngineGame` | `EngineGame({Map<String, World Function()> scenes = const {}, String? initialScene, Color background = const Color(0xFF101418), FilterQuality atlasFilterQuality = FilterQuality.low})` | Configure named scenes, initial scene, background and atlas filtering. Invalid initial scenes throw `ArgumentError`. |
+| `EngineGame` | `background`, `backgroundColor()` | Read the background setting used by Flame. |
+| `EngineGame` | `Future<void> onLoad()`, `void onDispose()` | Flame loading and cleanup hooks. Call superclass implementations to preserve route setup and cleanup. |
+| `EngineGame` | `void switchScene(String id)` | Replace the current named scene. Unknown IDs throw `ArgumentError`. An unloaded router throws `StateError`. |
+| `EngineGame` | `void onSceneChanging()` | Protected synchronous hook before route replacement. |
+| `EngineGame` | `void onHostActiveChanged(bool active)` | Notify the game when the host synchronizes foreground and focus state. Use it to clear gameplay input. |
 
-公开入口还转导出 Flame 的下列类型。[公开入口源码](../../Templates/project/packages/engine2d/lib/engine_2d.dart)
+The entry point also re-exports these Flame types. [Public entry point](../../Templates/project/packages/engine2d/lib/engine_2d.dart)
 
-| 用途 | API |
+| Purpose | API |
 | --- | --- |
-| 世界、组件和相机 | `World`、`Component`、`PositionComponent`、`CameraComponent`、`Vector2`。 |
-| 精灵及逐帧动画 | `Sprite`、`SpriteAnimation`、`SpriteAnimationTicker`、`SpriteComponent`、`SpriteAnimationComponent`。 |
-| 场景与键盘事件 | `RouterComponent`、`WorldRoute`、`KeyboardEvents`。 |
-| 碰撞、命中框和射线检测 | `HasCollisionDetection` 及 Flame `collisions.dart` 的完整公开导出，例如 `CollisionCallbacks`、`CircleHitbox`、`RectangleHitbox`、`PolygonHitbox`、`HasQuadTreeCollisionDetection`、`RaycastResult`。 |
+| World, components and camera | `World`, `Component`, `PositionComponent`, `CameraComponent`, `Vector2` |
+| Sprites and frame animation | `Sprite`, `SpriteAnimation`, `SpriteAnimationTicker`, `SpriteComponent`, `SpriteAnimationComponent` |
+| Scenes and keyboard events | `RouterComponent`, `WorldRoute`, `KeyboardEvents` |
+| Collisions, hitboxes and raycasts | `HasCollisionDetection` and all public exports of Flame's `collisions.dart`, including `CollisionCallbacks`, `CircleHitbox`, `RectangleHitbox`, `PolygonHitbox`, `HasQuadTreeCollisionDetection` and `RaycastResult` |
 
-## 接入示例
+## Integration example
 
 ```dart
 import 'package:kinetic_engine_2d/engine_2d.dart';
@@ -45,15 +45,15 @@ EngineHost create2dHost() => EngineHost(
 );
 ```
 
-场景工厂应返回新 `World`。在加载完成后的菜单事件或游戏逻辑中调用 `game.switchScene('level')`。[游戏源码](../../Templates/project/packages/engine2d/lib/src/engine_game.dart) · [宿主源码](../../Templates/project/packages/engine2d/lib/src/engine_host.dart)
+Return a fresh `World` from each scene factory. Call `game.switchScene('level')` from menu events or game logic after loading. [Game source](../../Templates/project/packages/engine2d/lib/src/engine_game.dart) · [Host source](../../Templates/project/packages/engine2d/lib/src/engine_host.dart)
 
-## 2D 光照
+## 2D lighting
 
-[模块入口](../../Templates/project/packages/engine2d/lib/lighting.dart) · [萤火遗庭演示](../../Templates/style/catalog/briefs/apidemo/lib/lighting2D/court.dart)
+[Module entry point](../../Templates/project/packages/engine2d/lib/lighting.dart) · [Firefly Courtyard demo](../../Templates/style/catalog/briefs/apidemo/lib/lighting2D/court.dart)
 
-光照模块改编自 Bonfire 4.2.2，使用 Flutter Canvas 和 Flame 1.38.2。复制插件时保留 [MIT 许可和原作者声明](../../Templates/project/packages/engine2d/LICENSE)。无需安装 Bonfire。
+Adapted from Bonfire 4.2.2, this module uses Flutter Canvas and Flame 1.38.2. Retain the [MIT license and attribution](../../Templates/project/packages/engine2d/LICENSE) when copying the plugin. No Bonfire installation is required.
 
-### 在 World 中使用
+### Use in a World
 
 ```dart
 import 'dart:ui';
@@ -66,7 +66,7 @@ class Courtyard extends World {
   @override
   Future<void> onLoad() async {
     await super.onLoad();
-    // 在光照层之前绘制地面和精灵。
+    // Draw the ground and sprites before the lighting layer.
     lights.addOccluder(
       LightingOccluder.rect(const Rect.fromLTWH(48, -36, 16, 72)),
     );
@@ -83,23 +83,23 @@ class Courtyard extends World {
 }
 ```
 
-每个场景使用自己的光照层，直接挂到 `World`。默认优先级为 1000000，受光对象应先绘制。优先级更高的发光细节和 `camera.viewport` 中的 HUD 不受环境暗色影响。灯和遮挡轮廓均使用世界坐标，移动、旋转、缩放相机时无需手动转换。切场景时随旧世界卸载。
+Attach a separate lighting layer directly to each scene's `World`. Default priority is 1000000. Draw lit objects first. Higher-priority emissive details and HUD elements in `camera.viewport` escape ambient darkening. Lights and occluders use world coordinates, so camera movement, rotation and zoom need no manual conversion. The old world removes them on scene changes.
 
-| 用途 | 接口与注意事项 |
+| Purpose | Interface and considerations |
 | --- | --- |
-| 光源 | `addLight` 返回可移动的 `LightSource`。修改 `position`、`angle` 或 `enabled` 即可。用 `removeLight` 移除。每盏灯独立持有 `LightingConfig`，避免重复推进闪烁和脉冲时间。 |
-| 形状和衰减 | `LightingType.circle`、`arc`、`rect`、`polygon`。角度单位为弧度，`arc` 的 `endRadAngle` 是扫过的角度。默认使用 `LightFalloff.smooth`，另有线性渐变和模糊。 |
-| 混合 | `cutout` 按强度擦除环境暗色，再叠加色调。用透明色保留底图原色。环境透明时可用 `additive` 直接给底图增亮，再统一应用环境色。 |
-| 昼夜 | `lights.applyPreset(LightingPreset.dusk)` 从当前颜色平滑过渡。支持 day、dusk、night、dungeon，也可用 `animateToColor` 指定目标色。 |
-| 随身灯和移动遮挡 | 在 `PositionComponent` 混入 `WithLighting` 后调用 `lighting.setup(config)`，用 `lighting.animateTo` 渐变参数。混入 `WithLightingOcclusion` 后实现 `lightingOccluders`，返回随物体更新的世界轮廓。覆写挂载、更新和卸载方法时调用父类实现。支持嵌套组件和 `HasVisibility`。 |
-| 地图 | `addOccluder` 接收矩形或多边形的静态快照。改变轮廓时先 `removeOccluder` 再登记。可以用 `mergeOccluderTileGrid` 合并阻光瓦片。Tiled 的对象读取和坐标换算由调用方负责。 |
-| 检查 | `lights.debug = true` 绘制绿色光源边界、红色遮挡轮廓和黄色可见多边形。`shadowComputations` 记录最近一次绘制实际重算的多边形数。 |
+| Lights | `addLight` returns a movable `LightSource`. Change `position`, `angle` or `enabled`. Remove with `removeLight`. Give each light its own `LightingConfig` to avoid advancing flicker and pulse clocks repeatedly. |
+| Shape and falloff | `LightingType.circle`, `arc`, `rect`, `polygon`. Angles use radians. For `arc`, `endRadAngle` is the sweep. The default is `LightFalloff.smooth`. Linear gradients and blur are also available. |
+| Blending | `cutout` removes ambient darkness according to intensity, then adds tint. Use transparency to preserve base colors. With transparent ambient light, `additive` brightens the base before applying the overall ambient color. |
+| Day and night | `lights.applyPreset(LightingPreset.dusk)` transitions smoothly from the current color. Choose day, dusk, night or dungeon, or set a target with `animateToColor`. |
+| Attached lights and moving occluders | On a `PositionComponent`, mix in `WithLighting` and call `lighting.setup(config)`. Animate parameters with `lighting.animateTo`. Mix in `WithLightingOcclusion` and implement `lightingOccluders` to return world outlines updated with the object. Call superclass methods when overriding mount, update or removal. Nested components and `HasVisibility` are supported. |
+| Maps | `addOccluder` takes a static rectangle or polygon snapshot. Call `removeOccluder` and register again after changing the outline. Merge light-blocking tiles with `mergeOccluderTileGrid`. Callers read Tiled objects and convert coordinates. |
+| Diagnostics | `lights.debug = true` draws green light boundaries, red occluders and yellow visibility polygons. `shadowComputations` counts polygons recomputed on the last draw. |
 
-### 法线贴图、镜面高光与灯高
+### Normal maps, specular highlights and light height
 
-用 [Material2D](../thirdParty/material2d.md) 预览受光效果，导出「engine2d 合并贴图」，得到下例使用的 `rgSpecular` 纹理。预览灯光不会写入贴图。
+Preview lighting in [Material2D](../thirdParty/material2d.md). Export the engine2d packed texture for the `rgSpecular` example below. Preview lights stay out of the texture.
 
-按 [GameAsset 目录约定](GameAsset.md#2d-材质与地图资源)登记图片。沿用上面 `Courtyard` 的导入并增加 `import 'package:game_asset/game_asset.dart';`。在场景中持有 `final images = GameImageCache();`。下面两段代码在 `onLoad()` 中依次执行，最后调用 `await add(lights);`。若场景已绘制底图，沿用其世界矩形即可。
+Register images using the [GameAsset directory conventions](GameAsset.md#2d-materials-and-map-assets). Keep the imports from `Courtyard` above and add `import 'package:game_asset/game_asset.dart';`. Store `final images = GameImageCache();` in the scene. Run both snippets in order inside `onLoad()` and finish with `await add(lights);`. If the scene already draws a base image, reuse its world rectangle.
 
 ```dart
 final base = await images.load(AssetRef(AssetCategory.sprite, 'materials/courtyard.png'));
@@ -108,7 +108,7 @@ final bounds = Rect.fromLTWH(0, 0, base.width.toDouble(), base.height.toDouble()
 await add(SpriteComponent(sprite: Sprite(base), size: Vector2(bounds.width, bounds.height)));
 ```
 
-将 [NormalSurface](../../Templates/project/packages/engine2d/lib/src/lighting/normal_surface.dart) 直接添加到光照层。下面的 `map` 是已解码的 `dart:ui.Image`，`bounds` 与底图绘制的世界矩形对齐。贴图由调用方管理，移除材质后再释放。程序由 Flutter 按包内 [Shader 声明](../../Templates/project/packages/engine2d/pubspec.yaml) 打包，可在加载图片时并行调用 `NormalSurface.loadProgram()`，把结果传入 `program` 预热。
+Add [NormalSurface](../../Templates/project/packages/engine2d/lib/src/lighting/normal_surface.dart) directly to the lighting layer. Here `map` is a decoded `dart:ui.Image`. Align `bounds` with the base image's world rectangle. The caller owns the texture and releases it after removing the material. Flutter bundles the program via the package's [shader declaration](../../Templates/project/packages/engine2d/pubspec.yaml). For warm-up, run `NormalSurface.loadProgram()` alongside image loading and pass the result to `program`.
 
 ```dart
 lights.add(NormalSurface(
@@ -131,27 +131,27 @@ final lamp = lights.addLight(LightSource(
 lamp.config = lamp.config.copyWith(height: 300);
 ```
 
-单独检查法线和高光的作用时，可暂设 `lights.normalLightingEnabled = false`，保留灯光和投影，检查后恢复为 `true`。待底图和材质组件全部移除后调用 `images.dispose()`，由缓存统一释放两张图片。
+To isolate normal and specular contributions, temporarily set `lights.normalLightingEnabled = false` while keeping lights and shadows, then restore `true`. After removing the base and material components, call `images.dispose()` to release both cached images.
 
-- 默认 `NormalEncoding.rgb` 用 RGB 存储 XYZ，值从 [0, 1] 映射至 [-1, 1]。X 向右、Y 向下、Z 朝向屏幕外，使用 Y 向上的贴图时设置 `flipY: true`。`rgSpecular` 将 X、Y 存在 RG，重建正 Z，蓝色通道控制镜面强度。两种格式都用透明度控制覆盖范围，推荐无损纹理。
-- [片元着色器](../../Templates/project/packages/engine2d/shaders/normal_light.frag) 计算相对平面的 Lambert 明暗变化，叠加正交视角下的 Blinn–Phong 镜面高光。`normalStrength` 调整法线倾斜程度，`specularStrength: 0` 关闭高光，`shininess` 越大高光越集中。平坦的哑光材质保留基础光效。
-- `LightingConfig.height` 是光源距受光面的垂直距离，与半径同单位，默认为 100，必须大于零。可用 `lighting.animateTo` 过渡。高度改变光线入射角和高光分布，光斑半径和二维遮挡轮廓保持不变。
-- 材质作用于光照层下方对应的世界区域，包括在该区域内先绘制的精灵。可按区块添加多个互不重叠的材质，或用透明像素排除局部区域。光源沿用形状与投影裁剪。`cutout` 的法线效果随环境暗色淡出，`additive` 在环境色之前绘制。推荐平滑或线性衰减，使用模糊边缘时法线效果只覆盖原始形状。
-- 不添加材质时无需加载 Shader 和贴图。可用 `surface.enabled` 停用材质，或对装饰灯设置 `normalLighting: false`。每个可见的受光组合复用既有形状和阴影，采样一次贴图。Web 端同一材质上的每盏可见灯使用独立的着色器参数，避免后画的灯覆盖先画的灯。着色器实例跨帧复用，移除材质时统一释放。`lights.normalPasses` 记录上次绘制的材质次数。「萤火遗庭」夜间只给主灯启用，开关前后分别为 1 和 0。
+- By default `NormalEncoding.rgb` stores XYZ in RGB, mapping [0, 1] to [-1, 1]. X points right, Y down and Z out of the screen. For Y-up maps use `flipY: true`. `rgSpecular` stores X and Y in RG, reconstructs positive Z and takes specular intensity from blue. Both encodings use alpha for coverage. Prefer lossless textures.
+- The [fragment shader](../../Templates/project/packages/engine2d/shaders/normal_light.frag) computes Lambert shading relative to a flat plane and adds orthographic Blinn–Phong highlights. `normalStrength` controls normal tilt, `specularStrength: 0` disables highlights and higher `shininess` concentrates them. Flat matte surfaces retain base lighting.
+- `LightingConfig.height` is the light's perpendicular distance from the surface in radius units. It defaults to 100 and must be positive. Animate it with `lighting.animateTo`. Height changes incidence and highlights while preserving spot radius and 2D occlusion outlines.
+- Materials affect matching world areas beneath the lighting layer, including previously drawn sprites. Use disjoint material regions or transparent pixels to exclude areas. Lights retain shape and shadow clipping. The normal effect of `cutout` fades with ambient darkness. `additive` draws before ambient color. Prefer smooth or linear falloff. With blurred edges the normal effect covers only the original shape.
+- Skip shader and texture loading without materials. Disable a material with `surface.enabled` or use `normalLighting: false` on decorative lights. Each visible light–surface pair reuses shape and shadows and samples the texture once. On web, separate shader parameters per visible light prevent later lights from overwriting earlier ones. Reuse shader instances across frames and dispose of them on material removal. `lights.normalPasses` counts material passes on the last draw. At night in Firefly Courtyard only the main light uses this effect, giving 1 pass when enabled and 0 when disabled.
 
-### 投影与性能
+### Shadows and performance
 
-只有 `castShadows: true` 的光源计算硬阴影。灯在遮挡物内部时会被完全挡住。光斑边缘的渐变不改变阴影硬度。按需要设置 `lights.quality`，低、中、高分别使用 24、64、160 条基础射线，另对唯一角点方向及其两侧补射。
+Only lights with `castShadows: true` compute hard shadows. A light inside an occluder is fully blocked. Spot edge gradients leave shadow hardness unchanged. Choose `lights.quality` as needed. Low, medium and high use 24, 64 and 160 base rays respectively, plus rays at and to either side of each unique corner direction.
 
-- 混入组件在挂载和移除时更新所属世界的注册表。渲染前按光照半径和模糊范围剔除屏外光源。
-- [静态遮挡索引](../../Templates/project/packages/engine2d/lib/src/lighting/shadow_cache.dart) 按 256 世界单位划分网格。超大墙体和查询范围有回退路径。相机移动、灯光转向和改变颜色可以复用静态可见多边形。光心、投影半径、质量或静态几何变化时重新计算。移动遮挡物只让覆盖它的灯跳过缓存。
-- [射线计算](../../Templates/project/packages/engine2d/lib/src/lighting/lighting_occluder.dart) 按 64 个角度区间筛选候选边。复杂地图优先合并相邻墙体，装饰光保持默认关闭投影。
+- Components with lighting mixins update their world's registry on mount and removal. Cull offscreen lights before rendering using radius and blur extent.
+- The [static occluder index](../../Templates/project/packages/engine2d/lib/src/lighting/shadow_cache.dart) uses a 256-world-unit grid with fallbacks for oversized walls and queries. Camera motion, light rotation and color changes reuse static visibility polygons. Recompute when the light center, shadow radius, quality or static geometry changes. Moving occluders bypass caching only for lights covering them.
+- [Ray calculations](../../Templates/project/packages/engine2d/lib/src/lighting/lighting_occluder.dart) filter candidate edges into 64 angular sectors. Merge adjacent walls on complex maps. Leave shadow casting off by default for decorative lights.
 
-## 精灵堆叠
+## Sprite stacking
 
-[模块入口](../../Templates/project/packages/engine2d/lib/sprite_stack.dart) · [转换技能](../../Skills/sprite-stack-make/SKILL.md) · [Web 示例](../../Templates/style/catalog/briefs/apidemo/lib/spriteStack/main.dart)
+[Module entry point](../../Templates/project/packages/engine2d/lib/sprite_stack.dart) · [Conversion skill](../../Skills/sprite-stack-make/SKILL.md) · [Web example](../../Templates/style/catalog/briefs/apidemo/lib/spriteStack/main.dart)
 
-把 `stack.json`、`stack.png` 和清单引用的可选 `normal.png`、`shadow.png` 放入同一目录，在应用的 `pubspec.yaml` 声明这些资源。像素画建议使用最近邻采样。下面的加载方式适合由游戏持有、多个场景实例共享的资源。
+Keep `stack.json`, `stack.png` and optional manifest references `normal.png` and `shadow.png` together. Declare these assets in the app's `pubspec.yaml`. Prefer nearest-neighbor sampling for pixel art. This loading pattern lets the game own resources shared across scene instances.
 
 ```dart
 import 'dart:ui' show FilterQuality;
@@ -181,12 +181,12 @@ class RallyGame extends EngineGame {
 }
 ```
 
-- **视角与锚点**。组件的 `position` 对应地面的旋转中心。用 `yaw` 水平转动，正值顺时针，用 `pitch` 改变俯角，单位为弧度。俯角限制在 0.1 到 π/2，π/2 为正俯视。Flame 的 `angle` 旋转投影后的整张图。检查切片时可在构造时设置 `groupSize: 6`，运行时增大 `groupGap` 分离各组，归零复原。
-- **光照和投影**。传入 `SpriteStackLight` 并加载法线后，独立的平行光着色器按每个切片的 RGB 法线计算漫反射。方位角 `azimuth` 从地面 +X 向 +Y 增大，仰角为 `elevation`，强度由 `ambient` 和 `power` 控制。光源不自动跟随场景的 `LightingComponent`。阴影为贴在脚底的黑色轮廓，强度由 `shadowOpacity` 控制。只需基础贴图时，加载时可传 `loadNormals: false, loadShadow: false`。
-- **深度和性能**。默认每次更新按 `(position.y * 16).round() + depthBias` 设置同一父节点中的绘制优先级。设置 `sortByY: false` 后可自行设置 `priority`。排序粒度为整个物体，交叉穿插的部件应拆开。无动态光照时原生平台使用批量图集绘制，Web 使用逐帧区域采样来保留清晰的像素边缘。低俯角自动补绘，每层最多绘制 12 次。层距很大时可增加切片数并缩小层距。
-- **资源生命周期**。`SpriteStackAsset.load` 默认使用 `rootBundle`，可注入 `AssetBundle` 或预加载的 `normalProgram`。共享资产由调用方释放，各组件只释放自己的着色器实例。
+- **View and pivot.** Component `position` is the ground rotation center. Positive `yaw` rotates clockwise horizontally. Set the downward viewing angle with `pitch` in radians, clamped from 0.1 to π/2 (directly overhead). Flame's `angle` rotates the entire projected image. To inspect slices, construct with `groupSize: 6`, increase `groupGap` at runtime to separate groups and reset to zero to restore them.
+- **Lighting and shadows.** Supply `SpriteStackLight` and load normals to enable a separate directional shader that computes diffuse lighting from each slice's RGB normals. `azimuth` increases from ground +X toward +Y. `elevation` sets altitude. `ambient` and `power` control intensity. The light operates independently of the scene's `LightingComponent`. The shadow is a black footprint silhouette controlled by `shadowOpacity`. For base textures only, load with `loadNormals: false, loadShadow: false`.
+- **Depth and performance.** By default each update assigns sibling draw priority using `(position.y * 16).round() + depthBias`. Set `sortByY: false` to control `priority` manually. Sorting operates on whole objects. Split intersecting parts. Without dynamic lights, native platforms batch atlas draws and web samples individual frame regions for crisp pixels. Shallow angles add fill draws up to 12 draws per layer. For large gaps, add slices and decrease spacing.
+- **Resource lifetime.** `SpriteStackAsset.load` defaults to `rootBundle`. Inject an `AssetBundle` or preloaded `normalProgram` as needed. Callers release shared assets. Components release only their own shader instances.
 
-进入 `Templates/style/catalog/briefs/apidemo/`，执行 `flutter pub get` 和 `flutter run -d web-server -t lib/spriteStack/main.dart`，在浏览器打开终端输出的地址。像素车的[原图、高度图和配置](../../Templates/style/catalog/briefs/apidemo/lib/spriteStack/input/)保留在源码旁。可从仓库根目录重新生成资源。
+In `Templates/style/catalog/briefs/apidemo/`, run `flutter pub get` and `flutter run -d web-server -t lib/spriteStack/main.dart` and open the printed URL. The pixel car's [source image, height map and settings](../../Templates/style/catalog/briefs/apidemo/lib/spriteStack/input/) sit beside the code. Regenerate assets from the repository root.
 
 ```sh
 S=Skills/sprite-stack-make
@@ -197,19 +197,19 @@ uv run --no-project --with-requirements "$S/requirements.txt" python "$S/scripts
   --output Tools/Agent/sprite-stack/rover
 ```
 
-确认预览后，只将 `stack.json`、`stack.png`、`normal.png` 和 `shadow.png` 同步到 `lib/spriteStack/assets/`。
+After verifying the preview, sync only `stack.json`, `stack.png`, `normal.png` and `shadow.png` to `lib/spriteStack/assets/`.
 
 ### stack.json v1
 
-`texture`、可选的 `normal` 和 `shadow` 都是同目录 PNG 文件名。`order` 为 `bottom-to-top`。第 z 个切片从 0 开始，行号为 `z ~/ columns`，列号为 `z % columns`。每格包括 `frameWidth × frameHeight` 个像素和四边各 `padding` 个透明像素。省略 `padding` 时为 0。`rows` 等于 `layers / columns` 向上取整，尾部空格不绘制。`pivot` 是裁剪后帧内的像素坐标，可落在帧外。`layerSpacing` 是未缩放的相邻切片高度差。法线图与彩色图集同尺寸，阴影图与单帧同尺寸且无留边。见[示例清单](../../Templates/style/catalog/briefs/apidemo/lib/spriteStack/assets/stack.json)。
+`texture` and optional `normal` and `shadow` are PNG filenames in the same directory. `order` is `bottom-to-top`. For zero-based slice z, row is `z ~/ columns` and column is `z % columns`. Each cell contains `frameWidth × frameHeight` pixels plus `padding` transparent pixels on each side. Omitted `padding` defaults to 0. `rows` equals `layers / columns` rounded up. Skip trailing empty cells. `pivot` is a pixel coordinate relative to the trimmed frame and can lie outside it. `layerSpacing` is the unscaled vertical step between slices. The normal map matches the color atlas size. The unpadded shadow matches one frame. See the [sample manifest](../../Templates/style/catalog/briefs/apidemo/lib/spriteStack/assets/stack.json).
 
-## DualGrid 双网格地图
+## DualGrid maps
 
-[模块入口](../../Templates/project/packages/engine2d/lib/dual_grid.dart) · [地图编辑器](https://github.com/raywang3543/DualGridTiles/blob/0c14be86855f06cb439127f269f6bb68ced4868c/README.md) · [沙漠资源包](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/examples/desert.zip) · [双地形群岛资源包](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/examples/islands.zip)
+[Module entry point](../../Templates/project/packages/engine2d/lib/dual_grid.dart) · [Map editor](https://github.com/raywang3543/DualGridTiles/blob/0c14be86855f06cb439127f269f6bb68ced4868c/README.md) · [Desert asset pack](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/examples/desert.zip) · [Two-terrain archipelago pack](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/examples/islands.zip)
 
-导出含烘焙光照的地图包后，`asset.lighting` 提供环境光遮蔽 `ao`、静态投影 `shadow` 和裁边后的逻辑矩形 `bounds`。两张图均以透明度表示遮蔽强度。渲染时将 `bounds` 按地表的平移和缩放换算到世界坐标，分别采样两张图，再叠加动态光源。`DualGridComponent` 不会自动合成遮罩。无烘焙数据的地图和可编辑工程返回 `null`。两张图随 `asset.dispose()` 一起释放。
+For maps with baked lighting, `asset.lighting` provides ambient occlusion `ao`, static shadows `shadow` and trimmed logical `bounds`. Both masks encode occlusion in alpha. Transform `bounds` into world coordinates with the ground translation and scale, sample both masks separately and overlay dynamic lights. `DualGridComponent` leaves mask composition to the game. Maps without baked data and editable projects return `null`. Both masks are released by `asset.dispose()`.
 
-在 [DualGridTiles](../thirdParty/dualgridtiles.md) 中选择「导出 → 游戏资源文件夹」。SakuraGame 工程按 [GameAsset 目录约定](GameAsset.md#2d-材质与地图资源)登记清单和贴图子目录。导入 `package:game_asset/game_asset.dart` 与 `package:kinetic_engine_2d/dual_grid.dart`，在游戏的 `onLoad()` 中加载地图。
+In [DualGridTiles](../thirdParty/dualgridtiles.md), choose Export → Game asset folder. Register the manifest and texture subdirectories following the [GameAsset conventions](GameAsset.md#2d-materials-and-map-assets). Import `package:game_asset/game_asset.dart` and `package:kinetic_engine_2d/dual_grid.dart` and load the map in the game's `onLoad()`.
 
 ```dart
 final ref = AssetRef(AssetCategory.atlas, 'maps/forest/map.json');
@@ -218,9 +218,9 @@ final map = DualGridComponent(asset: asset, priority: -100);
 await world.add(map);
 ```
 
-由场景保存 `asset` 引用，最后一个使用它的组件卸载后调用一次 `asset.dispose()`。地图上的碰撞、通行和触发规则由游戏定义。
+Hold the `asset` reference in the scene. Call `asset.dispose()` once after the last component using it unmounts. The game defines collision, traversal and trigger rules.
 
-下面的独立 Flutter 应用示例将 `assets/maps/desert.zip` 直接登记在应用的 `pubspec.yaml`。已通过 GameAsset 打包的地图无需重复登记。
+This standalone Flutter example registers `assets/maps/desert.zip` directly in the app's `pubspec.yaml`. Skip duplicate registration for maps already bundled by GameAsset.
 
 ```yaml
 flutter:
@@ -228,7 +228,7 @@ flutter:
     - assets/maps/desert.zip
 ```
 
-下面的最小应用让相机居中并显示整张地图。
+This minimal app centers the camera and displays the full map.
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -263,16 +263,16 @@ class DesertGame extends EngineGame {
 }
 ```
 
-### 加载方式和生命周期
+### Loading and lifetime
 
-- **ZIP**。直接传入 ZIP 的资源键。通过 `archive` 在内存中读取根目录的 `map.json` 及 PNG、WebP 图片，无需写入文件系统。
-- **地图文件夹**。游戏可以直接传入 `assets/maps/desert/map.json`。将清单和子目录 `assets/maps/desert/tilesets/`、`assets/maps/desert/lighting/`、`assets/maps/desert/decorations/` 分别加入 Flutter 的资源声明。没有装饰素材时省略后者。引擎每批并行读取至多六张图片，并按清单顺序绘制。路径以清单所在目录为基准。地形、装饰和两张光照遮罩都可以使用 PNG 或静态 WebP。按清单中的完整文件名读取，包括名为 `assets[].png` 的装饰路径。读取时先校验文件格式与图像尺寸，再交给 Flutter 解码。
-- **工程 JSON**。直接传入编辑器「保存」生成的 `DualGridTiles` v2 工程，图集和装饰从内嵌 PNG 读取。旧版 v1 工程需先用编辑器打开后另存。仅含装饰的 JSON 无法独立生成地图。
-- **资源所有权**。`DualGridAsset.load` 默认使用 `rootBundle`，可传入 `bundle` 指定 `AssetBundle`。多个组件可以共享同一份资源。组件卸载时释放本地绘制缓存，最后一个使用者移除后由调用方释放资源。
+- **ZIP.** Pass the ZIP asset key. Use `archive` to read root-level `map.json` and PNG or WebP images in memory without filesystem writes.
+- **Map folder.** Pass `assets/maps/desert/map.json` directly. Register the manifest and each subdirectory `assets/maps/desert/tilesets/`, `assets/maps/desert/lighting/` and `assets/maps/desert/decorations/` as Flutter assets. Omit the last if there are no decorations. The engine reads up to six images concurrently per batch and draws in manifest order. Resolve paths relative to the manifest. Terrain, decorations and both lighting masks support PNG or static WebP. Use complete filenames from the manifest, including the decoration path field `assets[].png`. Validate file format and dimensions before Flutter decoding.
+- **Project JSON.** Pass a `DualGridTiles` v2 project saved in the editor. Atlases and decorations load from embedded PNGs. Open and resave legacy v1 projects first. Decoration-only JSON cannot produce a map by itself.
+- **Ownership.** `DualGridAsset.load` defaults to `rootBundle`. Pass `bundle` to specify an `AssetBundle`. Components can share resources. Each releases its local drawing cache on removal. The caller releases assets after the last user leaves.
 
-### 地形与装饰
+### Terrain and decorations
 
-`asset.width`、`asset.height` 以瓦片为单位，`asset.tileSize` 是逻辑格边长。`asset.brushes[i].tilePixels` 是该笔刷每块贴图的像素边长。两者可以不同，逻辑格 48 可同时使用每块 24 像素和 192 像素的图集。`filter` 取 `nearest` 或 `linear`，分别对应 `FilterQuality.none` 与 `FilterQuality.low`。组件默认以左上角为原点，地图右侧和下侧的边界数据点可编辑。笔刷和装饰层各自从底到顶编号，索引从 0 开始。以下代码使用沙漠示例中的图层名称。
+`asset.width` and `asset.height` are in tiles. `asset.tileSize` is the logical cell side. `asset.brushes[i].tilePixels` is the brush's texture side in pixels. A logical size of 48 can combine 24- and 192-pixel tiles. `filter` accepts `nearest` or `linear`, corresponding to `FilterQuality.none` and `FilterQuality.low`. The origin defaults to the upper left. Right and bottom boundary data points remain editable. Brushes and decoration layers are indexed separately from bottom to top starting at 0. The code uses the desert example's original layer names. The layer hidden below is Desert Scenery.
 
 ```dart
 map.setTerrain(5, 8, 1, brush: 0);
@@ -283,13 +283,13 @@ map.setLayerVisibleAt(0, true);
 map.showDecorations = true;
 ```
 
-- **网格**。`getTerrain` 和 `setTerrain` 访问 0 或 1 的角点，范围是 `0..width`、`0..height`。`getTileId` 访问格子，坐标严格小于宽高。角点按左上、右上、左下、右下的权重 1、2、4、8 合成 0–15 的编号。修改角点会影响相邻最多四格。运行时修改只作用于当前组件。
-- **合成**。`setBrushVisible(index, visible)` 控制地形。最下方可见地形绘制 0 号瓦片，上层跳过 0 号并保留其他瓦片的透明度。装饰绘制在全部地形上方，按图片中心定位，保留缩放和水平翻转，裁切到地图边界。按名称设置显隐会影响所有同名装饰层，按索引可单独控制。总开关为 `showDecorations`。
-- **性能**。按层缓存绘制指令。原生端可对最近邻笔刷批量绘制。Web 和线性过滤的笔刷使用单格源矩形取样，避免相邻贴图串色。`groundFilter` 控制贴地装饰的过滤方式，平滑过滤保留小数锚点及尺寸。最近邻模式下，Web 端对整数倍放大的轴采用整像素定位，避免边缘混色。其他缩放比例保留采样偏移以处理等距像素。连续改点时在下一次绘制前合并同一笔刷的更新。游戏可以通过角点、瓦片编号和 `asset.layers` 中的对象位置定义碰撞、寻路等玩法规则。
+- **Grid.** `getTerrain` and `setTerrain` access binary corners in `0..width` and `0..height`. `getTileId` accesses cells strictly within width and height. Top-left, top-right, bottom-left and bottom-right contribute weights 1, 2, 4 and 8 to IDs 0–15. Changing a corner affects up to four neighboring cells. Runtime edits stay local to the component.
+- **Composition.** `setBrushVisible(index, visible)` controls terrain. The lowest visible terrain draws tile 0. Higher layers skip 0 and preserve other tiles' alpha. Decorations draw above terrain, centered on each image with scale and horizontal flips preserved, clipped to map bounds. Visibility by name affects all matching layers. Use indices for individual layers. The master switch is `showDecorations`.
+- **Performance.** Cache draw commands per layer. Native platforms can batch nearest-neighbor brushes. Web and linearly filtered brushes sample individual cell rectangles to avoid bleeding. `groundFilter` controls ground decoration filtering. Smooth filtering preserves fractional anchors and sizes. For nearest sampling on web, integer-scaled axes snap to pixels to avoid edge blending. Other scales retain offsets for equidistant pixels. Coalesce repeated corner edits per brush before the next draw. Use corners, tile IDs and object positions in `asset.layers` for collision, pathfinding and other rules.
 
-### 角色与景物共同排序
+### Sort characters and scenery together
 
-默认 `map.render` 会画完整地图。需要角色走到树木前后时，在地图本地坐标系中分两次画。可把 `renderGround` 的结果缓存到地表图。每帧根据可见范围调用 `map.depth.render`，最后画军旗、状态条和指令。避免在场景树中再次绘制同一地图。缓存时记录 `map.groundRevision`。修改角点、笔刷或贴地装饰显隐后，版本变化时更新地表缓存。
+By default `map.render` draws the entire map. For characters passing behind and in front of trees, draw in two passes in map-local coordinates. Cache `renderGround` as a ground image if needed. Each frame call `map.depth.render` for the visible region, then draw banners, status bars and orders. Avoid drawing the same map again in the scene tree. Store `map.groundRevision` and refresh the ground cache when its revision changes after corner edits or brush or ground decoration visibility changes.
 
 ```dart
 void drawScene(ui.Canvas canvas, DualGridComponent map, ui.Rect view,
@@ -307,11 +307,11 @@ void drawScene(ui.Canvas canvas, DualGridComponent map, ui.Rect view,
 }
 ```
 
-- 示例里的 `ui` 指 `dart:ui`。地图像素坐标下，`foot` 是未投影的落脚位置，`bounds` 相对脚点，`view` 是投影后的可见矩形。绘制回调的原点已经移动到脚点并减去双线性采样的 `asset.elevationAt(foot)`。地表变形与输入反算由游戏按自己的相机投影处理。高度不改变碰撞或视野。
-- 地表先画，动态层与角色按脚点 Y 从小到大绘制，同高度的景物先于角色，角色保持提交顺序。前景最后画。`depth.query(view)` 按空间分区、可见性和投影边界筛选景物。`paintProp` 回调可以按需要调整景物绘法，调用 `prop.paint(canvas, opacity: opacity)` 保留翻转和透明度。
-- 只提交玩家可见的角色。为友方设置 `reveal`，引擎根据遮挡区域与角色边界的交叠程度淡化景物，并用景物原图的透明通道裁切提示。没有 `reveal` 的角色正常参与排序，不触发提示。字段取值见[地图编辑说明](../thirdParty/dualgridtiles.md#高度和动态遮挡)。
+- In the example `ui` means `dart:ui`. In map pixels, `foot` is the unprojected contact point, `bounds` is relative to it and `view` is the projected visible rectangle. The draw callback's origin already accounts for foot placement minus bilinearly sampled `asset.elevationAt(foot)`. The game handles terrain deformation and inverse input mapping using its camera projection. Elevation leaves collision and field of view unchanged.
+- Draw ground first, then dynamic layers and characters by ascending foot Y. At equal depth draw scenery first and preserve character submission order. Draw foreground last. `depth.query(view)` filters props by spatial partition, visibility and projected bounds. Customize scenery in `paintProp` and call `prop.paint(canvas, opacity: opacity)` to preserve flips and opacity.
+- Submit only characters visible to the player. Set `reveal` for allies to fade scenery according to overlap between occlusion regions and character bounds. The engine clips the cue using the original prop alpha. Characters without `reveal` sort normally without cues. See the [map editing guide](../thirdParty/dualgridtiles.md#elevation-and-dynamic-occlusion) for field values.
 
-## 目录结构图
+## Directory structure
 
 ```text
 Templates/project/packages/engine2d/

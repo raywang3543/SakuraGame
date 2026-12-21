@@ -143,7 +143,7 @@ Use this structure for measured results. Apply [verdict rules](../SKILL.md#verdi
 
 Compute round budget, hard deadline and cumulative limit per [review limits](../SKILL.md#review-time-limit). Keep the timer for supplementary checks and use remaining time for new versions. Mark unfinished applicable checks Unverified and list under Missing evidence.
 
-Expand separate [art](../../../Books/品质准则.md#美术评分与否决条件) and [audio](../../../Books/品质准则.md#音频评分与否决条件) tables per major scene with original dimensions and weights. Explain scores or exclusions and check thresholds and disqualifiers separately. The reviewer scores independently and recalculates [active development time](../../../Books/品质准则.md#有效开发时长). Record timing gaps only in the timing section.
+Expand separate [art](../../../Books/QualityStandards.md#art-scoring-and-disqualification-criteria) and [audio](../../../Books/QualityStandards.md#audio-scoring-and-disqualification-criteria) tables per major scene with original dimensions and weights. Explain scores or exclusions and check thresholds and disqualifiers separately. The reviewer scores independently and recalculates [active development time](../../../Books/QualityStandards.md#active-development-time). Record timing gaps only in the timing section.
 
 Report every [required quality check](../../plan-game/references/acceptance.md#required-quality-checks). If covered in an existing row add its name and evidence there. Cite detailed art and audio tables directly. Include error and warning counts, frame measurement conditions, actual frames, duration and average, and delivery notes path.
 

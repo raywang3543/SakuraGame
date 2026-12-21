@@ -19,7 +19,7 @@ Respect a specified platform. Otherwise first ask “Which platform should I pac
 
 ## 2. Identify the project and signing materials
 
-Check [environment and tool versions](../../Books/部署说明.md#环境与工具版本) for Python, Flutter, and the selected toolchain. Target `project/game/`, with support for legacy `project/apps/game/`. [Register the packaging task](../../AGENTS.md#temporary-workspace-and-cleanup). The script creates a temporary copy under `Tools/Agent/`, preserves the Dart workspace and local package dependencies, and removes the copy on exit.
+Check [environment and tool versions](../../Books/Deployment.md#environment-and-tool-versions) for Python, Flutter, and the selected toolchain. Target `project/game/`, with support for legacy `project/apps/game/`. [Register the packaging task](../../AGENTS.md#temporary-workspace-and-cleanup). The script creates a temporary copy under `Tools/Agent/`, preserves the Dart workspace and local package dependencies, and removes the copy on exit.
 
 Check the selected project's plugin list and integration against [mandatory plugin requirements](../plan-game/references/plugins.md#mandatory-plugins). Report omissions and return them to planning or implementation. Never bypass them in the packaging copy.
 

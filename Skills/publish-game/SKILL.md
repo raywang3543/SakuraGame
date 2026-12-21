@@ -5,7 +5,7 @@ description: Publish the current project as a new game on GameHub. Prepare metad
 
 # Publish a game
 
-Check the current version's report against the [game quality standards](../../Books/品质准则.md) and [acceptance rules](../review-game/SKILL.md#verdicts). Confirm individual evidence for [mandatory plugins](../plan-game/references/plugins.md#mandatory-plugins), art and audio verdicts for each major scene, and other required checks. Begin these five steps only after an overall pass and explicit user approval to publish. For missing, incomplete, mismatched, Blocked, or Pending verification reports, resume review under the [review time limit](../review-game/SKILL.md#review-time-limit). Deliver a fresh verdict and wait for [publication approval](../../AGENTS.md#feedback-retesting-and-publication). Apply the same process to new and restored projects.
+Check the current version's report against the [game quality standards](../../Books/QualityStandards.md) and [acceptance rules](../review-game/SKILL.md#verdicts). Confirm individual evidence for [mandatory plugins](../plan-game/references/plugins.md#mandatory-plugins), art and audio verdicts for each major scene, and other required checks. Begin these five steps only after an overall pass and explicit user approval to publish. For missing, incomplete, mismatched, Blocked, or Pending verification reports, resume review under the [review time limit](../review-game/SKILL.md#review-time-limit). Deliver a fresh verdict and wait for [publication approval](../../AGENTS.md#feedback-retesting-and-publication). Apply the same process to new and restored projects.
 
 ## 1. Prepare release metadata and verify icons
 

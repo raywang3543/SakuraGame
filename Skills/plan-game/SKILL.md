@@ -11,7 +11,7 @@ For new games and remakes, check the [effect demo findings](references/art-refer
 
 Target `project/game/` for the Flutter web app. Create or update the planning documents in `project/plans/`, creating the directory if missing. For an existing project, inspect actual files to establish its state. For a new one, plan around the target directory. Limit workspace changes to plans, reference notes, and concept art. Leave plugin integration, development, and runtime verification to implementation.
 
-Read the [game quality standards](../../Books/品质准则.md) before choosing a workflow. For new, remade, or incomplete plans, apply the [required quality checks](references/acceptance.md#required-quality-checks) to document visual targets, control feedback, and verification methods in the core design, art, audio, and development plans. For local changes, update only affected designs and checks and retain other approvals.
+Read the [game quality standards](../../Books/QualityStandards.md) before choosing a workflow. For new, remade, or incomplete plans, apply the [required quality checks](references/acceptance.md#required-quality-checks) to document visual targets, control feedback, and verification methods in the core design, art, audio, and development plans. For local changes, update only affected designs and checks and retain other approvals.
 
 ## Choose a workflow
 

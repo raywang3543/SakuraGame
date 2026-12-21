@@ -1,66 +1,66 @@
-# engine3d Flutter Scene 三维宿主插件
+# engine3d Flutter Scene 3D host plugin
 
-engine3d 将 Flutter Scene 的实时三维视图接入 Flutter 应用，管理场景从 GPU 初始化到卸载的生命周期。Dart 包名为 `kinetic_engine_3d`，使用 `flutter_scene` 0.25.1。游戏可通过宿主预加载模型和贴图，在逐帧回调中推进场景节点，并用 Flutter Widget 包装视图和叠加 HUD。[包内说明](../../Templates/project/packages/engine3d/README.md) · [宿主源码](../../Templates/project/packages/engine3d/lib/src/scene_host.dart)
+engine3d embeds a real-time Flutter Scene view in Flutter apps and manages scenes from GPU initialization to unmounting. The Dart package `kinetic_engine_3d` uses `flutter_scene` 0.25.1. Preload models and textures through the host, update nodes in frame callbacks and wrap the view in Flutter widgets to overlay a HUD. [Package guide](../../Templates/project/packages/engine3d/README.md) · [Host source](../../Templates/project/packages/engine3d/lib/src/scene_host.dart)
 
-## 详细功能
+## Features
 
-- **初始化与预热。** 先等待 `Scene.initializeStaticResources()`，再调用场景工厂和可选的 `prepareScene(scene)`。准备完成后挂载启用预热的 `SceneView`，加载中显示 `loadingBuilder`。初始化或准备失败时进入错误界面，默认界面带重试按钮。
-- **替换及释放。** 改变 `sceneKey` 或使用默认重试按钮会创建新场景。异步初始化使用代次检查，避免旧场景覆盖当前画面。清理依次拆除根节点下的场景内容、调用场景创建时绑定的 `releaseScene`，最后调用 `Scene.dispose()`。替换已挂载场景时，旧资源在该帧视图更新后清理。应用异步加载资源时应在挂载节点前检查自己的资源作用域是否仍存活。
-- **帧更新与暂停。** `SceneHost` 默认不限帧，实际帧率受浏览器调度、屏幕刷新率和渲染负载影响。需要限定上限时显式传入 `maxFrameRate: 60` 等有限正数。`onTick` 收到 `Duration` 类型的累计时间及裁剪到 0–0.05 秒的 delta。按时间推进玩法，避免高刷新率下游戏加速。宿主通过 `TickerMode` 在后台或 `running: false` 时暂停场景视图的 ticker。若玩法需要随暂停冻结计时，可在回调内累计有效 delta 作为自己的模拟时钟。
-- **宿主接入。** 输入适配可在同一 tick 中先采样手柄、发布输入帧，再执行业务更新。资源适配可在 `prepareScene` 中创建场景的资源作用域，再在 `releaseScene` 中清理。[GameInput](GameInput.md) · [GameAsset](GameAsset.md) · [GameNet](GameNet.md)
+- **Initialize and warm up.** Await `Scene.initializeStaticResources()` before calling the scene factory and optional `prepareScene(scene)`. Once prepared, mount `SceneView` with warm-up enabled. Show `loadingBuilder` during loading. Initialization or preparation errors open an error view with a retry button by default.
+- **Replace and release.** Changing `sceneKey` or using the default retry button creates a fresh scene. Generation checks prevent stale asynchronous initialization from replacing the current view. Cleanup removes content under the root, calls the `releaseScene` bound at creation and finishes with `Scene.dispose()`. When replacing a mounted scene, old resources are released after that frame's view update. Check that your resource scope remains active before mounting asynchronously loaded nodes.
+- **Update and pause.** `SceneHost` defaults to uncapped rendering. Browser scheduling, screen refresh and load determine actual frame rate. Pass a finite positive limit such as `maxFrameRate: 60` to cap it. `onTick` receives elapsed time as a `Duration` and a delta clamped to 0–0.05 seconds. Advance by time to avoid speeding up on high-refresh displays. The host uses `TickerMode` to pause the view ticker in the background or with `running: false`. For a simulation clock that freezes on pause, accumulate active deltas in the callback.
+- **Integrate with the host.** Poll the gamepad, publish an input frame and run game logic in the same tick. Create a scene resource scope in `prepareScene` and clean it up in `releaseScene`. [GameInput](GameInput.md) · [GameAsset](GameAsset.md) · [GameNet](GameNet.md)
 
-## 公开 API
+## Public API
 
-新项目的 `SceneHost` 默认开启动态分辨率。Flutter Scene 根据帧耗时调整 3D 渲染目标的宽高，默认范围为 `Scene.renderScale` 的 70% 至 100%。Flutter HUD 保持原分辨率。宿主不自动调整全局光照和画质档位，也不记录采样历史。分辨率切换会重新分配部分渲染目标，不能保证峰值内存下降。需要固定分辨率时设置 `adaptiveResolution: false`。
+New projects enable dynamic resolution in `SceneHost` by default. Flutter Scene adjusts 3D target width and height using frame time, from 70% to 100% of `Scene.renderScale` by default. Flutter HUD resolution stays fixed. The host leaves global lighting and quality levels unchanged and stores no sampling history. Resolution changes reallocate some targets, so peak memory may stay high. For fixed resolution set `adaptiveResolution: false`.
 
-宿主在 `prepareScene` 前执行 `applyResolutionSettings(scene.renderQuality)`。可在回调中覆盖设置。运行时更改下表中的帧率上限、开关或比例下限会重新应用宿主设置，其他组件重建保留回调中的配置。
+Before `prepareScene` the host runs `applyResolutionSettings(scene.renderQuality)`. Override settings in the callback if needed. Changing the frame cap, adaptive switch or minimum scale below at runtime reapplies host settings. Other widget rebuilds preserve callback settings.
 
-导入 `package:kinetic_engine_3d/engine_3d.dart`。宿主入口为 `const SceneHost({...})`。下表各项均为命名构造参数和同名只读字段，另可传入 Flutter 的 `key`。
+Import `package:kinetic_engine_3d/engine_3d.dart`. The host entry point is `const SceneHost({...})`. Each item below is a named constructor argument and matching read-only field. Flutter's `key` is also accepted.
 
-| 参数 | 类型 | 用途 |
+| Parameter | Type | Purpose |
 | --- | --- | --- |
-| `createScene` | `Scene Function()`，必填 | 每次初始化、场景替换或重试时创建一个独立的场景实例。 |
-| `prepareScene` | `FutureOr<void> Function(Scene scene)?` | GPU 初始化后、视图显示前准备节点和依赖。 |
-| `releaseScene` | `void Function(Scene scene)?` | 场景拆除节点后同步释放应用持有的资源。 |
-| `sceneKey` | `Object?` | 值变化时触发场景替换，也可用于从自定义错误界面触发重试。 |
-| `camera` | `Camera?` | 为视图指定观察相机。 |
-| `viewsBuilder` | `SceneViewsBuilder?` | 与 `camera` 互斥。按帧返回 `List<RenderView>`，多个视图共享同一场景和一次逻辑更新。未设置时沿用单相机路径。双目和头显接入见 [GameXR](GameXR.md)。 |
-| `onTick` | `SceneTickCallback?` | 接收 `(Duration elapsed, double deltaSeconds)` 并更新玩法与节点。 |
-| `maxFrameRate` | `double?`，默认 `null` | 省略或传入 `null` 时不限帧。网络 tick 和固定步长由应用单独管理。 |
-| `adaptiveResolution` | `bool`，默认 `true` | 只对 3D 画面启用动态分辨率。目标跟随 `maxFrameRate`，为 `null` 时以 60 FPS 为调节目标。 |
-| `minRenderScale` | `double`，默认 `0.70` | 动态分辨率的宽高比例下限，须大于 0 且不超过 1。 |
-| `webPresentation` | `ScenePresentation`，默认 `flutterCanvas` | 单视图的 Web 项目可选择 `ScenePresentation.domCanvas` 直接显示 3D 画面，省去逐帧上传。上层 Flutter 滤镜和组件截图无法包含独立画布。多视图仍由 Flutter 合成。WebGL 2 下应先测额外画布的开销。 |
-| `running` | `bool`，默认 `true` | 与应用前台状态共同控制场景视图的 ticker。 |
-| `loadingBuilder` | `WidgetBuilder?` | 构建 GPU 初始化、场景准备、视图预热期间的占位内容。 |
-| `errorBuilder` | `Widget Function(BuildContext, Object)?` | 构建错误画面。自定义后可用外部状态更新 `sceneKey` 重试。 |
-| `viewBuilder` | `Widget Function(BuildContext context, Widget view)?` | 包装已就绪的视图，用于加入 HUD 或手势层。 |
+| `createScene` | `Scene Function()`, required | Create an independent scene on initialization, replacement or retry. |
+| `prepareScene` | `FutureOr<void> Function(Scene scene)?` | Prepare nodes and dependencies after GPU initialization and before display. |
+| `releaseScene` | `void Function(Scene scene)?` | Synchronously release application resources after node removal. |
+| `sceneKey` | `Object?` | Replace the scene when the value changes. Use this to retry from a custom error view. |
+| `camera` | `Camera?` | Specify the viewing camera. |
+| `viewsBuilder` | `SceneViewsBuilder?` | Mutually exclusive with `camera`. Return a `List<RenderView>` each frame. Views share one scene and logic update. Omit for a single camera. See [GameXR](GameXR.md) for stereo and headset integration. |
+| `onTick` | `SceneTickCallback?` | Receive `(Duration elapsed, double deltaSeconds)` and update gameplay and nodes. |
+| `maxFrameRate` | `double?`, default `null` | Omit or pass `null` for uncapped rendering. The app manages network ticks and fixed steps separately. |
+| `adaptiveResolution` | `bool`, default `true` | Adapt only 3D resolution. Target `maxFrameRate`, or 60 FPS when `null`. |
+| `minRenderScale` | `double`, default `0.70` | Minimum width and height scale, greater than 0 and at most 1. |
+| `webPresentation` | `ScenePresentation`, default `flutterCanvas` | Single-view web projects can use `ScenePresentation.domCanvas` for direct display without per-frame uploads. Flutter filters and widget screenshots cannot include the separate canvas. Flutter still composites multiple views. Measure extra canvas overhead first on WebGL 2. |
+| `running` | `bool`, default `true` | Control the scene ticker together with app foreground state. |
+| `loadingBuilder` | `WidgetBuilder?` | Build a placeholder during GPU initialization, scene preparation and view warm-up. |
+| `errorBuilder` | `Widget Function(BuildContext, Object)?` | Build an error view. Change `sceneKey` via external state to retry. |
+| `viewBuilder` | `Widget Function(BuildContext context, Widget view)?` | Wrap the ready view to add HUD or gesture layers. |
 
-公开入口完整转导出 `package:flutter_scene/scene.dart`。下表列出应用常用入口。物理和音频适配包可按需从对应依赖导入。[公开入口源码](../../Templates/project/packages/engine3d/lib/engine_3d.dart) · [依赖声明](../../Templates/project/packages/engine3d/pubspec.yaml)
+The entry point re-exports all of `package:flutter_scene/scene.dart`. Common APIs appear below. Import physics and audio adapters from their dependencies as needed. [Public entry point](../../Templates/project/packages/engine3d/lib/engine_3d.dart) · [Dependencies](../../Templates/project/packages/engine3d/pubspec.yaml)
 
-| 用途 | 常用 API |
+| Purpose | Common APIs |
 | --- | --- |
-| 场景、视图和节点 | `Scene`、`SceneGraph`、`SceneView`、`SceneTickCallback`、`Node`。 |
-| 模型、网格及纹理 | `loadScene()`、`releaseScene()`、`Node.fromGlbAsset()`、`Node.fromGlbBytes()`、`Mesh`、`MeshComponent`、`Texture2D`、`loadTexture()`。 |
-| 相机和光照 | `Camera`、`PerspectiveCamera`、`OrthographicCamera`、`DirectionalLight`、`PointLight`、`SpotLight`。 |
-| VegetationStudio 场景光照 | `VegetationSceneLighting.fromJson()`、`loadAsset()`、`applyTo()`、`backgroundColor`。 |
-| 材质和动画 | `Material`、`PhysicallyBasedMaterial`、`UnlitMaterial`、`EnvironmentMap`、`Animation`、`AnimationClip`、`AnimationPlayer`。 |
+| Scenes, views and nodes | `Scene`, `SceneGraph`, `SceneView`, `SceneTickCallback`, `Node` |
+| Models, meshes and textures | `loadScene()`, `releaseScene()`, `Node.fromGlbAsset()`, `Node.fromGlbBytes()`, `Mesh`, `MeshComponent`, `Texture2D`, `loadTexture()` |
+| Cameras and lighting | `Camera`, `PerspectiveCamera`, `OrthographicCamera`, `DirectionalLight`, `PointLight`, `SpotLight` |
+| VegetationStudio scene lighting | `VegetationSceneLighting.fromJson()`, `loadAsset()`, `applyTo()`, `backgroundColor` |
+| Materials and animation | `Material`, `PhysicallyBasedMaterial`, `UnlitMaterial`, `EnvironmentMap`, `Animation`, `AnimationClip`, `AnimationPlayer` |
 
-### VegetationStudio 光照导入
+### Import VegetationStudio lighting
 
-`VegetationSceneLighting` 读取 VegetationStudio「场景组装 → 导出 GLB」附带的 `*.lighting.json`，支持版本 `1` 和 sRGB 输出。把它和对应的 GLB 一起登记为 Flutter assets。[光照导入源码](../../Templates/project/packages/engine3d/lib/src/vegetation_scene_lighting.dart)
+`VegetationSceneLighting` reads the `*.lighting.json` file from VegetationStudio's Scene assembly → Export GLB. It supports version `1` and sRGB output. Register the file and matching GLB as Flutter assets. [Lighting importer](../../Templates/project/packages/engine3d/lib/src/vegetation_scene_lighting.dart)
 
-| API | 用途 |
+| API | Purpose |
 | --- | --- |
-| `VegetationSceneLighting.fromJson(String source)` | 解析 JSON 文本。适用于调用方已经读取文件或从网络获得文本的情况。格式或字段无效时抛出 `FormatException`。 |
-| `VegetationSceneLighting.loadAsset(String assetPath, {AssetBundle? bundle})` | 从 Flutter asset 读取并解析 JSON，返回 `Future<VegetationSceneLighting>`。默认使用 `rootBundle`。 |
-| `lighting.applyTo(Scene scene)` | 在 GPU 初始化后应用主光、补光、半球环境光、曝光、色调映射和主光阴影。重复调用会替换上一次导入的灯光。 |
-| `lighting.backgroundColor` | JSON 中可空的 sRGB 背景色。用 `ColoredBox` 放在透明场景视图后面，保留导出色值。 |
+| `VegetationSceneLighting.fromJson(String source)` | Parse JSON text read by the caller or received over the network. Invalid formats or fields throw `FormatException`. |
+| `VegetationSceneLighting.loadAsset(String assetPath, {AssetBundle? bundle})` | Load and parse a Flutter asset, returning `Future<VegetationSceneLighting>`. Defaults to `rootBundle`. |
+| `lighting.applyTo(Scene scene)` | Apply key, fill and hemispheric ambient lighting, exposure, tone mapping and key shadows after GPU initialization. Repeated calls replace previously imported lights. |
+| `lighting.backgroundColor` | Optional sRGB background from JSON. Place a `ColoredBox` behind the transparent scene view to preserve the exported color. |
 
-导入时会对齐 GLB 坐标系，将灯色转为线性 RGB，并根据天空色、地面色和半球光方向构建漫反射环境光。`applyTo()` 会替换场景环境光、清除天空盒，并关闭自动曝光。要匹配导出的光照，使用没有额外灯光的场景。
+Import aligns coordinates with the GLB, converts light colors to linear RGB and builds diffuse ambient lighting from sky color, ground color and hemisphere direction. `applyTo()` replaces ambient lighting, clears the skybox and disables auto exposure. Use a scene without extra lights to match the export.
 
-阴影滤波半径和深度偏移会换算为世界单位，阴影范围和软边由 Flutter Scene 的阴影系统计算。原文件的正交阴影视锥、滤波采样和部分阴影强度属于 Three.js 的渲染行为。植被材质和观察相机由 GLB 和应用的场景设置决定。
+Shadow filter radius and depth bias convert to world units. Flutter Scene computes shadow coverage and softness. The original orthographic shadow frustum, filter sampling and some intensity behavior are specific to Three.js. The GLB and application scene settings determine vegetation materials and the viewing camera.
 
-## 接入示例
+## Integration example
 
 ```dart
 import 'package:kinetic_engine_3d/engine_3d.dart';
@@ -77,7 +77,7 @@ SceneHost create3dHost({
     );
 ```
 
-在 `SceneHost.prepareScene` 中加载 GLB 并应用光照，通过 `viewBuilder` 设置背景色。
+Load the GLB and apply lighting in `SceneHost.prepareScene`. Set the background with `viewBuilder`.
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -104,7 +104,7 @@ Future<SceneHost> createVegetationHost(String assetStem) async {
 }
 ```
 
-## 目录结构图
+## Directory structure
 
 ```text
 Templates/project/packages/engine3d/

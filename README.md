@@ -66,7 +66,7 @@ When upgrading Electron, update the version, `patches/electron.patch`, and lockf
 
 ## Deploy the game library
 
-Follow the [SakuraGame deployment guide](Books/部署说明.md) to start the library on a new machine, migrate published games, or connect a client.
+Follow the [SakuraGame deployment guide](Books/Deployment.md) to start the library on a new machine, migrate published games, or connect a client.
 
 ## Work with an agent
 

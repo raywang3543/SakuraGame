@@ -1,70 +1,70 @@
-# GameAudio 音乐与音效插件
+# GameAudio music and sound effects plugin
 
-GameAudio 管理一局游戏的背景音乐、短音效、混音设置与音源缓存。包名为 `game_audio`，依赖 Flutter、GameAsset 和 `flutter_soloud`。Flame、Flutter Scene 和 Flutter HUD 可以共用一个会话。
+GameAudio manages background music, short effects, mix settings and cached sources for a game session. The `game_audio` package depends on Flutter, GameAsset and `flutter_soloud`. Flame, Flutter Scene and Flutter HUD can share a session.
 
-模板使用 `resolution: workspace`。在 `project/pubspec.yaml` 的 `workspace` 同时列出 `game`、`packages/GameAudio` 和 `packages/GameAsset`，然后在 `project/game/` 运行 `flutter pub get`。
+The template uses `resolution: workspace`. In `project/pubspec.yaml`, set `workspace` to include `game`, `packages/GameAudio` and `packages/GameAsset`. Then go to `project/game/` and run `flutter pub get`.
 
-## 详细功能
+## Features
 
-### 播放与混音
+### Playback and mixing
 
-- **背景音乐。** 管理一条逻辑音乐轨，目录声明默认循环。可暂停并保留进度、恢复、停止或从头播放。切换成功后才将新曲设为当前曲，可用 `crossfade` 同时淡出旧曲并淡入新曲。连续换曲会先清理上次正在退场的曲目。
-- **短音效。** 同一音源可以重叠播放，各实例有独立句柄。默认最多 16 路音效，背景音乐独立。满额时，新请求在音源加载完成后与当前最低优先级比较，满足条件则替换该优先级中最早启动的音效，优先级不足则返回 `null`。
-- **音量。** 有主、音乐、音效三个音量及各自的静音开关。实际音量受主音量、类别音量、cue 增益以及相应的单次增益或淡化系数影响。修改混音会更新在播实例，也会应用于后续播放。静音保留音量设置值，应用可自行持久化设置。
+- **Background music.** Manage one logical track. Catalog entries loop by default. Pause while retaining position, resume, stop or restart. A new track becomes current only after a successful switch. Use `crossfade` to fade the old track out as the new one fades in. Rapid switches first clean up the previous outgoing track.
+- **Short effects.** Overlap instances of one source with independent handles. The default limit is 16 effects, separate from music. At capacity, once the new source loads, compare its priority with the current minimum. If eligible, replace the oldest effect at that priority. Otherwise return `null`.
+- **Volume.** Master, music and effects each have volume and mute controls. Effective volume combines master and category levels, cue gain and any per-play gain or fade factor. Mix changes affect active and future playback. Muting preserves levels. Apps can persist settings.
 
-### 音源格式与缓存
+### Source formats and caching
 
-SoLoud 直接解码 GameAsset 中的 MP3、PCM WAV 等音频文件。需要新制背景音乐时，默认调用 [audio-make](../../Skills/audio-make/SKILL.md) 根据玩法和场景创作游戏配乐，再将导出的 MP3 登记到 GameAsset。`MusicCue.loop` 控制整段音乐是否循环。迁移已有项目时，将旧 `.json` 乐谱替换为 MP3 或 WAV，在 GameAsset 登记新文件，并用目录 ID 播放。
+SoLoud directly decodes MP3, PCM WAV and other audio files in GameAsset. For new music, use [audio-make](../../Skills/audio-make/SKILL.md) by default to score gameplay and scenes, then register the exported MP3 in GameAsset. `MusicCue.loop` controls full-track looping. When migrating projects, replace legacy `.json` scores with MP3 or WAV, register the new files in GameAsset and play by catalog ID.
 
-用 `AudioCatalog` 中的字符串 ID 播放、预加载或卸载音源。缓存按底层资源键共享，多个 ID 引用同一音频文件时只需加载一次。失败条目可重试。`unload()` 标记某个资源待释放，仍在使用时延后到最后一个使用者退出。 [播放控制源码](../../Templates/project/packages/GameAudio/lib/src/game_audio.dart) · [缓存源码](../../Templates/project/packages/GameAudio/lib/src/audio_source_cache.dart)
+Use string IDs from `AudioCatalog` to play, preload or unload sources. The cache shares underlying asset keys, loading a file only once across IDs. Failed entries can retry. `unload()` marks an asset for release when its last user finishes. [Playback control](../../Templates/project/packages/GameAudio/lib/src/game_audio.dart) · [Cache implementation](../../Templates/project/packages/GameAudio/lib/src/audio_source_cache.dart)
 
-### 启用音频与会话生命周期
+### Enable audio and manage sessions
 
-应用先调用 `initialize()`，再调用 `enableOutput()`。Web 应在真实点击或触摸回调内调用后者，由后端启动设备并确认音频引擎时钟前进。输出尚未就绪或会话挂起时，新播放请求会报错。挂起停止正在播放的音效并暂停 BGM，恢复时可续播此前正在播放的曲目。若输出再次需要手势，等待期间反复挂起和恢复仍保留续播请求。用户点击并成功启用输出后，音乐从暂停位置继续。主动暂停或停止音乐会取消自动续播。应用退出时等待异步释放。[SoLoud 后端源码](../../Templates/project/packages/GameAudio/lib/src/backend/soloud_backend.dart)
+Call `initialize()` before `enableOutput()`. On the web invoke the latter from a real click or touch callback so the backend starts the device and verifies that the audio clock advances. Playback requests fail before output is ready or while suspended. Suspension stops effects and pauses music. Resume can continue previously playing tracks. If another gesture is required, repeated suspend and resume cycles preserve the pending request. Music continues from the paused position after a successful tap to enable output. Explicit pause or stop cancels automatic resumption. Await asynchronous disposal at exit. [SoLoud backend](../../Templates/project/packages/GameAudio/lib/src/backend/soloud_backend.dart)
 
-## 公开 API
+## Public API
 
-导入 `package:game_audio/game_audio.dart`。资源声明同时使用 `package:game_asset/game_asset.dart` 的 `AssetRef` 和 `AssetCategory`。[公开入口源码](../../Templates/project/packages/GameAudio/lib/game_audio.dart)
+Import `package:game_audio/game_audio.dart`. For asset declarations, also import `AssetRef` and `AssetCategory` from `package:game_asset/game_asset.dart`. [Public entry point](../../Templates/project/packages/GameAudio/lib/game_audio.dart)
 
-### 资源与混音模型
+### Assets and mix models
 
-| 类型 | 签名或成员 | 用途 |
+| Type | Signature or member | Purpose |
 | --- | --- | --- |
-| `MusicCue` | `MusicCue(AssetRef asset, {bool loop = true, double gain = 1})`、`asset`、`loop`、`gain` | 声明音乐及循环方式。 |
-| `SoundCue` | `SoundCue(AssetRef asset, {double gain = 1, int priority = 50})`、`asset`、`gain`、`priority` | 声明短音效。优先级为 0–100，音量与增益为有限的 0–1。 |
-| `AudioCatalog` | `AudioCatalog({Map<String, MusicCue> music = const {}, Map<String, SoundCue> sounds = const {}})`、`music`、`sounds` | 建立只读资源目录。ID 非空、无首尾空白，且两组之间唯一。 |
-| `AudioCatalog` | `musicFor(String id)`、`soundFor(String id)`、`assetFor(String id)` | 按 ID 查询对应声明或资源。未知 ID 抛出 `ArgumentError`。 |
-| `AudioMix` | `const AudioMix({master = 1, music = 1, sfx = 1, masterMuted = false, musicMuted = false, sfxMuted = false})`、同名属性、`copyWith(...)` | 表示不可变混音设置。复制设置时可单独修改某一通道。 |
-| `AudioMix` | `validate()`、`musicLevel`、`soundLevel` | 校验三段音量为有限的 0–1，读取已应用主音量及静音后的音乐或音效系数。 |
+| `MusicCue` | `MusicCue(AssetRef asset, {bool loop = true, double gain = 1})`, `asset`, `loop`, `gain` | Declare music and looping behavior. |
+| `SoundCue` | `SoundCue(AssetRef asset, {double gain = 1, int priority = 50})`, `asset`, `gain`, `priority` | Declare a short effect. Priority ranges from 0 to 100. Volume and gain must be finite and between 0 and 1. |
+| `AudioCatalog` | `AudioCatalog({Map<String, MusicCue> music = const {}, Map<String, SoundCue> sounds = const {}})`, `music`, `sounds` | Build a read-only catalog. IDs must be nonempty, unique across both groups and free of surrounding whitespace. |
+| `AudioCatalog` | `musicFor(String id)`, `soundFor(String id)`, `assetFor(String id)` | Look up a declaration or asset by ID. Unknown IDs throw `ArgumentError`. |
+| `AudioMix` | `const AudioMix({master = 1, music = 1, sfx = 1, masterMuted = false, musicMuted = false, sfxMuted = false})`, corresponding properties, `copyWith(...)` | Immutable mix settings. Change individual channels while copying. |
+| `AudioMix` | `validate()`, `musicLevel`, `soundLevel` | Validate all three levels as finite values in 0–1 and read music or effects factors after master volume and muting. |
 
-### 会话与播放
+### Sessions and playback
 
-| 成员 | 用途 |
+| Member | Purpose |
 | --- | --- |
-| `GameAudio({required AudioCatalog catalog, int maxVoices = 16, AudioMix initialMix = const AudioMix()})`、`catalog`、`maxVoices` | 创建会话，音效并发上限必须为正整数。 |
-| `Future<void> initialize()`、`Future<void> enableOutput()` | 初始化并启用音频。并发初始化合并，初始化失败后可重试。启用成功后可以播放和预加载。 |
-| `Future<void> preload(Iterable<String> ids)`、`Future<void> unload(String id)` | 按目录 ID 预加载音源或请求释放缓存。 |
-| `Future<MusicPlayResult> playMusic(String id, {Duration crossfade = Duration.zero, bool restart = false})` | 启动、换曲或重播。淡化时长须非负。相同曲目默认保留原进度及暂停状态。 |
-| `Future<void> pauseMusic()`、`resumeMusic()`、`stopMusic()` | 保留位置暂停、从当前位置恢复或清空曲目。 |
-| `Future<SoundPlayback?> playSound(String id, {double gain = 1, int? priority})`、`Future<void> stopAllSounds()` | 播放一次音效或停止全部音效。单次 `gain` 乘以目录增益，`priority` 可覆盖默认值。 |
-| `Future<void> setMix(AudioMix mix)`、`AudioSnapshot snapshot`、`Stream<AudioSnapshot> changes` | 应用混音设置，读取当前快照或订阅后续状态变化。 |
-| `Future<void> suspend()`、`resume()`、`dispose()` | 处理前后台及会话关闭。释放取消待处理命令、结束在播音效、释放音源并关闭状态流。重复释放返回同一 Future。 |
-| `SoundPlayback.cueId`、`Future<SoundEndReason> done`、`Future<void> stop()` | 单个音效句柄。可单独停止，`done` 在结束时完成一次。 |
+| `GameAudio({required AudioCatalog catalog, int maxVoices = 16, AudioMix initialMix = const AudioMix()})`, `catalog`, `maxVoices` | Create a session with a positive integer effect limit. |
+| `Future<void> initialize()`, `Future<void> enableOutput()` | Initialize and enable audio. Concurrent initializations coalesce. Retry failed initialization. Successful activation permits playback and preloading. |
+| `Future<void> preload(Iterable<String> ids)`, `Future<void> unload(String id)` | Preload or request cache release by catalog ID. |
+| `Future<MusicPlayResult> playMusic(String id, {Duration crossfade = Duration.zero, bool restart = false})` | Start, switch or replay music. Fade durations must be nonnegative. The same track retains position and pause state by default. |
+| `Future<void> pauseMusic()`, `resumeMusic()`, `stopMusic()` | Pause in place, resume or clear the track. |
+| `Future<SoundPlayback?> playSound(String id, {double gain = 1, int? priority})`, `Future<void> stopAllSounds()` | Play one effect or stop all effects. Per-play `gain` multiplies catalog gain. `priority` can override the default. |
+| `Future<void> setMix(AudioMix mix)`, `AudioSnapshot snapshot`, `Stream<AudioSnapshot> changes` | Apply mix settings, read the current snapshot or subscribe to changes. |
+| `Future<void> suspend()`, `resume()`, `dispose()` | Handle foreground, background and shutdown. Disposal cancels pending commands, ends effects, releases sources and closes the state stream. Subsequent calls return the same Future. |
+| `SoundPlayback.cueId`, `Future<SoundEndReason> done`, `Future<void> stop()` | Stop an individual effect via its handle. `done` completes once when playback ends. |
 
-### 状态与错误
+### States and errors
 
-| 类型 | 成员和含义 |
+| Type | Members and meaning |
 | --- | --- |
-| `AudioSnapshot` | `const AudioSnapshot(mix, output, isSuspended, musicId, musicState)` 及同名只读字段。无当前曲目时 `musicId` 为 `null`。 |
-| `AudioOutputState` | `uninitialized`、`initializing`、`needsGesture`、`ready`、`disposed`。输出状态与 `isSuspended` 独立。 |
-| `MusicState` | `idle`、`playing`、`paused`、`failed`。 |
-| `MusicPlayResult` | `started` 已启动，`unchanged` 沿用当前曲目，`superseded` 请求被后续操作取代。 |
-| `SoundEndReason` | `completed` 自然结束，`stopped` 主动停止，`replaced` 被新音效替换，`interrupted` 被挂起打断，另有 `disposed` 和 `failed`。 |
-| `AudioException`、`AudioErrorCode` | `const AudioException(code, {cueId, cause})` 及同名字段。错误码为 `initializationFailed`、`needsGesture`、`suspended`、`assetLoadFailed`、`playbackFailed`、`cancelled`。调用顺序或参数不符合约定时可出现 `StateError` 或 `ArgumentError`。 |
+| `AudioSnapshot` | `const AudioSnapshot(mix, output, isSuspended, musicId, musicState)` and corresponding read-only fields. With no current track, `musicId` is `null`. |
+| `AudioOutputState` | `uninitialized`, `initializing`, `needsGesture`, `ready`, `disposed`. Output state is independent of `isSuspended`. |
+| `MusicState` | `idle`, `playing`, `paused`, `failed`. |
+| `MusicPlayResult` | `started` starts playback, `unchanged` keeps the current track and `superseded` indicates a later operation replaced the request. |
+| `SoundEndReason` | `completed` ends naturally, `stopped` stops explicitly, `replaced` yields to a new effect and `interrupted` indicates suspension. Other outcomes include `disposed` and `failed`. |
+| `AudioException`, `AudioErrorCode` | `const AudioException(code, {cueId, cause})` and corresponding fields. Codes include `initializationFailed`, `needsGesture`, `suspended`, `assetLoadFailed`, `playbackFailed` and `cancelled`. Incorrect call order or arguments can cause `StateError` or `ArgumentError`. |
 
-## 接入示例
+## Integration example
 
-先在生成工程添加 GameAudio、GameAsset 的本地依赖。将成品放到 `project/packages/GameAsset/assets/shared/audio/`，在 GameAsset 的 `flutter.assets` 登记对应文件或目录。Flutter Web 的 `web/index.html` 应在 Flutter 启动脚本前载入 SoLoud 的 `assets/packages/flutter_soloud/web/init_soloud.js`。 [包内接入说明](../../Templates/project/packages/GameAudio/README.md)
+Add local GameAudio and GameAsset dependencies to the generated project. Put finished audio in `project/packages/GameAsset/assets/shared/audio/` and declare files or directories in GameAsset's `flutter.assets`. For Flutter web, edit `web/index.html` to load SoLoud's `assets/packages/flutter_soloud/web/init_soloud.js` before the Flutter startup script. [Package integration guide](../../Templates/project/packages/GameAudio/README.md)
 
 ```dart
 import 'package:game_asset/game_asset.dart';
@@ -88,7 +88,7 @@ Future<void> onEnableAudioPressed() async {
 Future<SoundPlayback?> onJump() => audio.playSound('jump');
 ```
 
-## 目录结构图
+## Directory structure
 
 ```text
 Templates/project/packages/GameAudio/

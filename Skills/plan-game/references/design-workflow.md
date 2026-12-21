@@ -33,7 +33,7 @@ Consult the [Co-op 3D starter plan](../../../Templates/style/examples/coop-3d/de
 
 ## 1. Summarize the brief and choose a design approach
 
-Follow [game quality standards](../../../Books/品质准则.md). Start with a representative gameplay scene, then cover other major scenes. Define visibility, changes after input and permitted UI before implementation choices. Never cut confirmed scenes, variants or art details for agent time, tokens or effort. For budget or device limits seek quality-preserving options first and refer scope changes to the user.
+Follow [game quality standards](../../../Books/QualityStandards.md). Start with a representative gameplay scene, then cover other major scenes. Define visibility, changes after input and permitted UI before implementation choices. Never cut confirmed scenes, variants or art details for agent time, tokens or effort. For budget or device limits seek quality-preserving options first and refer scope changes to the user.
 
 Read the [game brief specification](../../../Templates/style/docs/game/references/game-brief.md), then apply relevant sources below. Mark explicit requirements `[locked]`, experience and acceptance goals `[target]` and inferred solutions `[assumption]`. Prioritize rights, platform, budget and user constraints before genre identity, legibility, acceptance and creative freedom. When locked choices conflict with verified capabilities, ask the user per [manual answers](intake.md#handle-manual-answers) and continue clear work. Log deferred conflicts, evidence and alternatives in `handoffBlockers`. Update affected design, supplements and checks after decisions.
 

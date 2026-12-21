@@ -8,18 +8,18 @@ Tag modules with feature IDs in the implementation section of `development-plan.
 
 ## Required quality checks
 
-Below the mandatory table in `game-design.md`, list the checks required by the [game quality standards](../../../Books/品质准则.md). All must pass in addition to the 3–5 gameplay and input checks. Reference existing `AC-xx` IDs where covered and use the names below elsewhere. Use the same five columns in `development-plan.md` to specify actions, criteria and evidence for this game.
+Below the mandatory table in `game-design.md`, list the checks required by the [game quality standards](../../../Books/QualityStandards.md). All must pass in addition to the 3–5 gameplay and input checks. Reference existing `AC-xx` IDs where covered and use the names below elsewhere. Use the same five columns in `development-plan.md` to specify actions, criteria and evidence for this game.
 
 | Check | Planning decisions |
 | --- | --- |
-| In-game visuals | Review art first. List all major scenes, camera angles, key actions and capture times. Reference comparison points and available concept IDs in `art-plan.md`. Specify screenshots and sequences or recordings. Define the basis for each scene's [art scores and disqualifiers](../../../Books/品质准则.md#美术评分与否决条件). |
+| In-game visuals | Review art first. List all major scenes, camera angles, key actions and capture times. Reference comparison points and available concept IDs in `art-plan.md`. Specify screenshots and sequences or recordings. Define the basis for each scene's [art scores and disqualifiers](../../../Books/QualityStandards.md#art-scoring-and-disqualification-criteria). |
 | In-game audio | Plan recording and listening routes by scene per [audio acceptance](audio-planning.md#audio-acceptance). List relevant dimensions, scoring criteria, disqualifiers and ways to verify intentional silence. |
 | Mandatory plugins | Check each [required plugin](plugins.md#mandatory-plugins) in the list, project dependencies and runtime. |
 | Visual clarity | List permitted UI and its rationale by state. Inspect the first screen, gameplay, pause and results as applicable. |
 | Runtime logs | Specify actions from startup through normal exit, log sources and error checks. |
-| Frame rate | Plan the [fixed-resolution benchmark](../../../Books/品质准则.md#性能与运行日志). Specify hardware, browser, actual render size, VSync verification, frame counter, cap, route and duration. Keep the FPS pass threshold separate from the rendering cap and resolution target. |
-| Browser performance and memory | Plan the [release comparison and sustained run](../../../Books/品质准则.md#浏览器性能对照与长时间运行). Name the baseline, target devices, backends, pixel ratios, reproducible workload, late-session and restart checkpoints, frame-time and memory budgets, sampling methods and release diagnostics checks. Specify same-camera visuals at peak load and recovery. Allow time for a longer run if degradation is suspected. |
-| Delivery notes | Schedule [delivery notes](../../../Books/品质准则.md#交付说明规范) during implementation. Verify entry points, self-test parameters and controls against actual behavior at review. |
+| Frame rate | Plan the [fixed-resolution benchmark](../../../Books/QualityStandards.md#performance-and-runtime-logs). Specify hardware, browser, actual render size, VSync verification, frame counter, cap, route and duration. Keep the FPS pass threshold separate from the rendering cap and resolution target. |
+| Browser performance and memory | Plan the [release comparison and sustained run](../../../Books/QualityStandards.md#browser-performance-comparisons-and-sustained-runs). Name the baseline, target devices, backends, pixel ratios, reproducible workload, late-session and restart checkpoints, frame-time and memory budgets, sampling methods and release diagnostics checks. Specify same-camera visuals at peak load and recovery. Allow time for a longer run if degradation is suspected. |
+| Delivery notes | Schedule [delivery notes](../../../Books/QualityStandards.md#delivery-note-requirements) during implementation. Verify entry points, self-test parameters and controls against actual behavior at review. |
 
 ## Select checks by gameplay and platform
 
@@ -37,11 +37,11 @@ Require the corresponding checks for any 2D tools below. Verify actual asset loa
 
 ## On-device XR testing
 
-With [GameXR](../../../Books/packages/GameXR.md#回归与真机检查), require the relevant checks below. Map feature IDs by mode and specify target hardware, browser, steps, thresholds and evidence in the development plan. Verify each mode separately, including standard 3D when selected.
+With [GameXR](../../../Books/packages/GameXR.md#regression-and-device-checks), require the relevant checks below. Map feature IDs by mode and specify target hardware, browser, steps, thresholds and evidence in the development plan. Verify each mode separately, including standard 3D when selected.
 
 - **Entry and exit**. Enter deliberately from the official page. Test unsupported devices, permission denial, tracking loss and recovery, repeated entry and exit, and resource release. Failure or exit must return to a usable page. Use trusted HTTPS across devices for WebXR and test WebView separately if supported.
 - **Spatial interaction**. Complete the loop and UI operations with each mode's inputs. Check landscape eye alignment, rotation, recentering and pause/resume for mobile stereo. Check stereo submission, view tracking and inputs on headsets. Verify passthrough compositing for AR/MR and real surface hits for MR and applicable AR. Check placement and stability of anchors where used.
-- **Performance and evidence**. Define effective frame rate targets, routes and durations per mode. Record actual view sizes, submitted frames, elapsed time and drops. Count a stereo pair once. Retain device records, logs and on-device visuals. Evaluate XR separately from the [general frame rate baseline](../../../Books/品质准则.md#性能与运行日志). Mark checks Unverified without target devices or valid measurements. Browser or simulated sessions support only what they cover.
+- **Performance and evidence**. Define effective frame rate targets, routes and durations per mode. Record actual view sizes, submitted frames, elapsed time and drops. Count a stereo pair once. Retain device records, logs and on-device visuals. Evaluate XR separately from the [general frame rate baseline](../../../Books/QualityStandards.md#performance-and-runtime-logs). Mark checks Unverified without target devices or valid measurements. Browser or simulated sessions support only what they cover.
 
 ## Playable ads
 
@@ -53,7 +53,7 @@ Cover frame one, tutorial, difficulty curve, results and call to action, audio a
 
 Plan parallel rule/UI scaffolding and asset preparation, then integration, in-game comparisons and polish, tests and fixes. Consider a limited graybox for uncertain rules or generation. Recheck visuals and performance on the polished version. Hand off every permission, asset substitution, plugin and environment gap.
 
-- **Schedule**. Use [active development time](../../../Books/品质准则.md#有效开发时长) for milestones and reserve time for in-game audiovisual polish and regression. Development duration is outside mandatory acceptance.
+- **Schedule**. Use [active development time](../../../Books/QualityStandards.md#active-development-time) for milestones and reserve time for in-game audiovisual polish and regression. Development duration is outside mandatory acceptance.
 - **Severity and fixes**. P0 affects execution or violates mandatory acceptance, including art, audio or plugin requirements. P1 affects experience, legibility or difficulty. P2 covers local polish. Prioritize P0 and in-scope P1. Reassess mechanics, assets or technology for recurring issues. Keep thresholds and document remaining problems and reasons.
 - **Evidence**. Follow the [required quality checks](#required-quality-checks) and separately list applicable fixed-input records. Plan a `1280×720` cover captured during play. Define cropping or padding for portrait while keeping targets visible. Identify versions and coverage for existing evidence. Enter actual results and outstanding issues after implementation.
 

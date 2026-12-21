@@ -64,7 +64,7 @@ pnpm start
 
 ## 部署游戏库
 
-在新机器上启动游戏库、迁移已发布的游戏或连接客户端，请按 [SakuraGame 部署说明](Books/部署说明.md) 操作。
+在新机器上启动游戏库、迁移已发布的游戏或连接客户端，请按 [SakuraGame 部署说明](Books/Deployment.md) 操作。
 
 ## 如何使用
 

@@ -1,6 +1,6 @@
 # Game acceptance checklist
 
-Start with checks in `project/plans/game-design.md` and `project/plans/development-plan.md`. Require firsthand play, listening and bold [game quality checks](../../../Books/品质准则.md) below. Record plan basis, environment, steps and evidence each time. Apply [verdict rules](../SKILL.md#verdicts) for Pass, Fail, Unverified or Not applicable.
+Start with checks in `project/plans/game-design.md` and `project/plans/development-plan.md`. Require firsthand play, listening and bold [game quality checks](../../../Books/QualityStandards.md) below. Record plan basis, environment, steps and evidence each time. Apply [verdict rules](../SKILL.md#verdicts) for Pass, Fail, Unverified or Not applicable.
 
 ## Independent review and handoff
 
@@ -19,22 +19,22 @@ Start with checks in `project/plans/game-design.md` and `project/plans/developme
 ## Art review
 
 - [ ] Match major scenes from `art-plan.md`, design and confirmed references to in-game evidence. Open matching screenshots and action sequences or recordings covering key actions and peak density. Record build, camera, viewport and timestamps. Recapture missing views and mark remaining gaps Unverified.
-- [ ] **In-game visuals**. Check [art scores and disqualifiers](../../../Books/品质准则.md#美术评分与否决条件) first for placeholders, prototype appearance, severe exposure errors or broken visuals. Inspect 2D contours, texture, seams and anchors or 3D materials, light, contact and occlusion.
+- [ ] **In-game visuals**. Check [art scores and disqualifiers](../../../Books/QualityStandards.md#art-scoring-and-disqualification-criteria) first for placeholders, prototype appearance, severe exposure errors or broken visuals. Inspect 2D contours, texture, seams and anchors or 3D materials, light, contact and occlusion.
 - [ ] Inspect finish, style, asset detail, composition and environment, lighting and materials, animation and feedback, UI and HUD and camera stability by scene. Verify anticipation, nonlinear response, recovery and camera motion over time. Score each dimension independently from locatable evidence without reusing developer scores.
 - [ ] Justify exclusions from plans and recalculate each total with applicable weights. Check scene and dimension thresholds and disqualifiers individually. Never round up to pass or average scenes. List failures and retest scenes.
-- [ ] **Visual clarity**. Compare [permitted UI](../../../Books/品质准则.md#纯净无污染画面) against screenshots by state, including first screen, play, dialogs and results. Flag unrequested overlays.
+- [ ] **Visual clarity**. Compare [permitted UI](../../../Books/QualityStandards.md#clean-gameplay-visuals) against screenshots by state, including first screen, play, dialogs and results. Flag unrequested overlays.
 
 ## Audio review
 
 - [ ] **Firsthand listening**. The reviewer records and listens to actual build output per [listening requirements](../SKILL.md#firsthand-listening). List tracks, events, transitions and loops against `audio-plan.md`, `development-plan.md` and user requests. Cover planned devices, counts and retest paths. Record and listen even for silent games.
 - [ ] Start recording before triggers and retain context and tails. Cover ordinary play, peak density, results and applicable mute, resume and restart. Keep each seam or switch within one continuous clip. Verify an entirely silent channel with a known audible signal on the same path to rule out capture failure.
 - [ ] Save original audio or recordings with system audio by round in `Tools/Agent/review-game/`. Use tools that deliver sound to the reviewer. In Codex computer use, call `cua.computer.start_audio_recording` and `cua.computer.stop_audio_recording` around actions and play the audio with `nodeRepl.emitAudio`. Playback progress, files or success messages alone cannot establish listening.
-- [ ] **In-game audio**. Listen by scene per [audio scores and disqualifiers](../../../Books/品质准则.md#音频评分与否决条件). Link each dimension to steps, tracks or events, clips and rationale. Independently verify weights, unrounded totals, thresholds and disqualifiers. Rerecord and listen for missing clips, seams or grounds. Mark remaining gaps Unverified. Confirmed failures block first.
+- [ ] **In-game audio**. Listen by scene per [audio scores and disqualifiers](../../../Books/QualityStandards.md#audio-scoring-and-disqualification-criteria). Link each dimension to steps, tracks or events, clips and rationale. Independently verify weights, unrounded totals, thresholds and disqualifiers. Rerecord and listen for missing clips, seams or grounds. Mark remaining gaps Unverified. Confirmed failures block first.
 - [ ] Justify exclusions. For intentional silence verify capture, continuous silence and playability without scoring empty dimensions. Separate optional polish.
 
 ## Active development time
 
-- [ ] Verify full development scope, version and [timing rules](../../../Books/品质准则.md#有效开发时长) against [original records](../../implement-game/references/acceptance.md#development-time-log). Standalone local work needs no separate timer. Track independent review outside development time.
+- [ ] Verify full development scope, version and [timing rules](../../../Books/QualityStandards.md#active-development-time) against [original records](../../implement-game/references/acceptance.md#development-time-log). Standalone local work needs no separate timer. Track independent review outside development time.
 - [ ] Cross-check stage times and activities against outputs, builds and test logs. Exclude waiting, pauses and ineffective work by participant, merge overlapping intervals and independently recompute seconds.
 - [ ] Report actual time and unverifiable periods for retrospective use. Neither duration nor missing records affects acceptance.
 
@@ -61,11 +61,11 @@ Start with checks in `project/plans/game-design.md` and `project/plans/developme
 
 ### Browser performance
 
-Apply the [browser performance standard](../../../Books/品质准则.md#浏览器性能对照与长时间运行) and complete the [performance report](report-template.md#browser-performance). Independently check raw data for the submitted build and its identified baseline. Reuse matching long runs under the [review procedure](../SKILL.md#review-procedure). Reproduce the peak and recovery path on the submitted build. Do not substitute scripted measurements for firsthand play.
+Apply the [browser performance standard](../../../Books/QualityStandards.md#browser-performance-comparisons-and-sustained-runs) and complete the [performance report](report-template.md#browser-performance). Independently check raw data for the submitted build and its identified baseline. Reuse matching long runs under the [review procedure](../SKILL.md#review-procedure). Reproduce the peak and recovery path on the submitted build. Do not substitute scripted measurements for firsthand play.
 
-- [ ] **Frame rate.** Verify foreground release, actual 1920×1080 scene targets throughout, VSync-off evidence, cap and frame source per [frame rate requirements](../../../Books/品质准则.md#性能与运行日志). Recompute FPS from total rendered frames and elapsed seconds. Check the default 60 FPS minimum or applicable approved requirement. Reject callbacks, refresh rate or upscaled output as proof. Mark missing proof Unverified.
+- [ ] **Frame rate.** Verify foreground release, actual 1920×1080 scene targets throughout, VSync-off evidence, cap and frame source per [frame rate requirements](../../../Books/QualityStandards.md#performance-and-runtime-logs). Recompute FPS from total rendered frames and elapsed seconds. Check the default 60 FPS minimum or applicable approved requirement. Reject callbacks, refresh rate or upscaled output as proof. Mark missing proof Unverified.
 - [ ] **Browser performance and memory.** Match versions, device, toolchain, browser, backend, presentation path, workload, pixel ratio and windows. Separate changed variables. Check the [developer test records](../../implement-game/references/acceptance.md#browser-performance-tests) for sustained play, the actual late session, restarts and any required extended investigation. Recompute frame intervals, stalls and memory trends by phase. Check interference from collection, screenshots and forced GC. Record regressions even when average FPS improves.
-- [ ] **Rendering quality.** Review the [optimization evidence](../../../Books/品质准则.md#渲染优化与画质复核) for changed draw calls, allocations and uploads. Compare full-page captures and movement at matching cameras under normal load, peak load and recovery. Check culling seams, shadows, thin edges, critical cues, HUD clarity and input alignment. Where adaptive scaling applies, verify observed sizes, native share, recovery and stable quality settings. Check gameplay timing across refresh rates and supported fallback paths.
+- [ ] **Rendering quality.** Review the [optimization evidence](../../../Books/QualityStandards.md#rendering-optimization-and-visual-checks) for changed draw calls, allocations and uploads. Compare full-page captures and movement at matching cameras under normal load, peak load and recovery. Check culling seams, shadows, thin edges, critical cues, HUD clarity and input alignment. Where adaptive scaling applies, verify observed sizes, native share, recovery and stable quality settings. Check gameplay timing across refresh rates and supported fallback paths.
 - [ ] **Release and verdict.** Verify performance collection and diagnostic controls are inactive in the distributed build. Check device coverage and planned budgets separately. Treat a confirmed required breach as Fail. Mark missing comparable evidence or required hardware Unverified with retest steps. Report retained-resource evidence separately from process memory growth.
 
 ## D. Plugins and assets
@@ -96,6 +96,6 @@ Compare `plugin-plan.md`, `asset-scope` and applicable supplements. Per [asset i
 ## E. Metadata and instructions
 
 - [ ] Match name, description and 2D/3D type to `manifest.json` fields `title`, `originalDescription` and `dimension`.
-- [ ] **Delivery notes**. Open `project/交付说明.md` and verify scope, launch, self-test arguments, controls and unfinished work per [delivery requirements](../../../Books/品质准则.md#交付说明规范).
+- [ ] **Delivery notes**. Open `project/交付说明.md` and verify scope, launch, self-test arguments, controls and unfinished work per [delivery requirements](../../../Books/QualityStandards.md#delivery-note-requirements).
 - [ ] Check gameplay and controls against actual input. Verify cover reference, dimensions and crop.
 - [ ] For multilingual plans check key text fits representative viewports.

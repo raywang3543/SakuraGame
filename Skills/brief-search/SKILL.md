@@ -20,7 +20,7 @@ Keep original catalog names and write descriptions in the user's language. For t
 
 ## Generate preview links
 
-From the repository root, verify Flutter and Python against the [deployment guide](../../Books/部署说明.md#环境与工具版本). Run [preview.py](scripts/preview.py) as needed. Replace `paperCourier` with the actual effect key or separate multiple keys with spaces.
+From the repository root, verify Flutter and Python against the [deployment guide](../../Books/Deployment.md#environment-and-tool-versions). Run [preview.py](scripts/preview.py) as needed. Replace `paperCourier` with the actual effect key or separate multiple keys with spaces.
 
 ```sh
 # Preview specific demos

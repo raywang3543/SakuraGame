@@ -6,8 +6,8 @@ This section applies only when developing or modifying games under `project/`.
 
 - Aim for the highest quality achievable within the agreed scope and constraints. Never cut requirements, lower standards, skip verification, or hide issues to save effort.
 - Once the features work, keep evaluating the player experience and fix problems proactively. Reserve time to retest every improvement. When progress stalls, diagnose the cause, try alternatives, and refactor or rebuild assets if necessary. Deliver once the quality goals and applicable checks pass. If something genuinely blocks progress, continue all independent work and report what remains, the evidence, and what would unblock it.
-- **In-game visuals take top priority in game reviews.** Aim for the gameplay visuals of leading commercial games in the same genre. Apply the [art scoring and disqualification criteria](Books/品质准则.md#美术评分与否决条件) to each scene. A single major scene below standard blocks acceptance. The [audio scoring and disqualification criteria](Books/品质准则.md#音频评分与否决条件), gameplay, performance, and all other required checks must also pass.
-- Plan implementation, polish, and developer testing around the [active development time budget](Books/品质准则.md#有效开发时长). Follow that section's wrap-up procedure when time runs out. Keep the quality bar unchanged. Track development and independent review time separately.
+- **In-game visuals take top priority in game reviews.** Aim for the gameplay visuals of leading commercial games in the same genre. Apply the [art scoring and disqualification criteria](Books/QualityStandards.md#art-scoring-and-disqualification-criteria) to each scene. A single major scene below standard blocks acceptance. The [audio scoring and disqualification criteria](Books/QualityStandards.md#audio-scoring-and-disqualification-criteria), gameplay, performance, and all other required checks must also pass.
+- Plan implementation, polish, and developer testing around the [active development time budget](Books/QualityStandards.md#active-development-time). Follow that section's wrap-up procedure when time runs out. Keep the quality bar unchanged. Track development and independent review time separately.
 
 ## General conventions
 
@@ -15,8 +15,8 @@ This section applies only when developing or modifying games under `project/`.
 - Start at the repository root. Before editing, inspect the target directory's code, documentation, and applicable `AGENTS.md` files. Follow the project's naming, structure, and tooling conventions.
 - Preserve the user's existing changes. Stay within the task's scope and reuse existing templates, plugins, and scripts where possible.
 - Before invoking a project skill, read `Skills/<skill-name>/SKILL.md` and the instructions referenced by the current step. Consult the relevant documentation in `Books/` when using plugins or third-party tools.
-- Read the [game quality standards](Books/品质准则.md) before creating or remaking a game, or undertaking planning, implementation, or review on its own. During planning, incorporate the standards into scene design and required checks. During implementation, polish the running game and collect evidence. During review, verify each requirement. Maintain visual quality even if gameplay scope shrinks.
-- Before running or building anything, confirm the required tool versions against [Environment and tool versions](Books/部署说明.md#环境与工具版本) in the deployment guide.
+- Read the [game quality standards](Books/QualityStandards.md) before creating or remaking a game, or undertaking planning, implementation, or review on its own. During planning, incorporate the standards into scene design and required checks. During implementation, polish the running game and collect evidence. During review, verify each requirement. Maintain visual quality even if gameplay scope shrinks.
+- Before running or building anything, confirm the required tool versions against [Environment and tool versions](Books/Deployment.md#environment-and-tool-versions) in the deployment guide.
 - Run checks appropriate to the changes. For games, follow the acceptance criteria in `project/plans/`. For the library and client, follow each module's instructions. Report changes, verification results, and outstanding checks at handoff.
 - Use the relevant skills and their references for build commands and review details.
 

@@ -5,7 +5,7 @@ description: Build or resume a Flutter web game from approved SakuraGame plans, 
 
 # Implement a game
 
-Work in the SakuraGame workspace. Read the [game quality standards](../../Books/品质准则.md) first. Choose applicable steps for the current scope and verify that each output is ready to integrate before proceeding. Preserve approved requirements and thresholds. Write all new copy, generation, conversion, and validation scripts in Python. You may call Flutter, Dart, and MCP tools directly. Follow project conventions for runtime logic and animation in Dart. Shaders may handle real-time rendering effects.
+Work in the SakuraGame workspace. Read the [game quality standards](../../Books/QualityStandards.md) first. Choose applicable steps for the current scope and verify that each output is ready to integrate before proceeding. Preserve approved requirements and thresholds. Write all new copy, generation, conversion, and validation scripts in Python. You may call Flutter, Dart, and MCP tools directly. Follow project conventions for runtime logic and animation in Dart. Shaders may handle real-time rendering effects.
 
 Read all plans below from `project/plans/`.
 
@@ -20,7 +20,7 @@ Read all plans below from `project/plans/`.
 
 Check mandatory plugins in every branch. For local work and fixes, apply configuration, asset, polish, and testing steps according to impact. Extend regression coverage to all affected scenes when shared loading, input, mixing, or rendering changes. Remakes and fixes within the same development effort retain the full development budget rules and formal review requirements.
 
-Check whether the [active development time budget](../../Books/品质准则.md#有效开发时长) applies. If so, start the [development time log](references/acceptance.md#development-time-log) upon entering implementation and append when resuming or fixing issues. Reserve time for verification. Follow the quality standards when the budget runs out.
+Check whether the [active development time budget](../../Books/QualityStandards.md#active-development-time) applies. If so, start the [development time log](references/acceptance.md#development-time-log) upon entering implementation and append when resuming or fixing issues. Reserve time for verification. Follow the quality standards when the budget runs out.
 
 Aim for the highest possible quality within the approved scope. Once functional, prioritize in-game visuals, then recheck control feedback, edge cases, performance, and compatibility. Use iteration counts suggested in older plans only to schedule reviews. When progress stalls, change methods and refactor or rebuild assets as necessary. Never lower standards because of time or tokens already spent.
 

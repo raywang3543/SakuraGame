@@ -1,31 +1,31 @@
-# GameAsset 游戏资源插件
+# GameAsset resource plugin
 
-GameAsset 为 Flutter 游戏提供统一的资源路径、包资源读取、图片缓存、Shader 管理和共享界面主题。包名为 `game_asset`。Flame 和 Flutter Scene 可以共用素材目录和资源引用，由各引擎解释精灵、图集、模型、贴图和材质。[公开入口源码](../../Templates/project/packages/GameAsset/lib/game_asset.dart)
+GameAsset provides Flutter games with common asset paths, package loading, image caching, shader management and shared UI themes. The package name is `game_asset`. Flame and Flutter Scene can share directories and references. Each engine interprets sprites, atlases, models, textures and materials. [Public entry point](../../Templates/project/packages/GameAsset/lib/game_asset.dart)
 
-## 详细功能
+## Features
 
-### 素材组织与打包
+### Organize and bundle assets
 
-素材放在生成工程的 `packages/GameAsset/assets/`。普通文件登记在本包 `pubspec.yaml` 的 `flutter.assets`，Flutter 片元 Shader 逐个登记在 `flutter.shaders`，字体字族与字重登记在 `flutter.fonts`。模板提供占位目录，实际打包范围取决于资源声明。[包内说明](../../Templates/project/packages/GameAsset/README.md)
+Place assets in `packages/GameAsset/assets/` in the generated project. In the package's `pubspec.yaml`, list regular files under `flutter.assets`, individual Flutter fragment shaders under `flutter.shaders` and font families and weights under `flutter.fonts`. The template supplies placeholder directories. Declarations determine what ships. [Package guide](../../Templates/project/packages/GameAsset/README.md)
 
-| 资源范围 | 类别和目录 |
+| Scope | Categories and directories |
 | --- | --- |
-| 公共素材 | `sharedImage` → `shared/images`，`audio` → `shared/audio`，`font` → `shared/fonts`。 |
-| 二维素材 | `sprite` → `2d/sprites`，`atlas` → `2d/atlases`，`animation2d` → `2d/animations`，`shader2d` → `2d/shaders`。 |
-| 三维素材 | `model3d` → `3d/models`，`texture3d` → `3d/textures`，`material3d` → `3d/materials`。 |
+| Shared | `sharedImage` → `shared/images`, `audio` → `shared/audio`, `font` → `shared/fonts` |
+| 2D | `sprite` → `2d/sprites`, `atlas` → `2d/atlases`, `animation2d` → `2d/animations`, `shader2d` → `2d/shaders` |
+| 3D | `model3d` → `3d/models`, `texture3d` → `3d/textures`, `material3d` → `3d/materials` |
 
-`AssetRef` 接受类别下的相对路径，可以包含子目录。例如 `AssetRef(AssetCategory.model3d, 'levels/start.glb')` 对应包内路径 `assets/3d/models/levels/start.glb`，完整 Flutter 资源键为 `packages/game_asset/assets/3d/models/levels/start.glb`。空路径段、`.`、`..`、绝对路径、URI、反斜杠、控制字符和 `.gitkeep` 会触发 `ArgumentError`。[路径源码](../../Templates/project/packages/GameAsset/lib/src/asset_paths.dart)
+`AssetRef` accepts category-relative paths including subdirectories. For example, `AssetRef(AssetCategory.model3d, 'levels/start.glb')` maps to `assets/3d/models/levels/start.glb` in the package and the full Flutter asset key `packages/game_asset/assets/3d/models/levels/start.glb`. Empty segments, `.`, `..`, absolute paths, URIs, backslashes, control characters and `.gitkeep` cause an `ArgumentError`. [Path implementation](../../Templates/project/packages/GameAsset/lib/src/asset_paths.dart)
 
-### 2D 材质与地图资源
+### 2D materials and map assets
 
-SakuraGame 工程按下表组织成品。从 `project/arts/` 复制到 `project/packages/GameAsset/assets/` 时保留相对路径。底图已有资源键时直接复用。
+Organize finished SakuraGame assets as shown below. Preserve relative paths when copying from `project/arts/` to `project/packages/GameAsset/assets/`. Reuse existing base image keys.
 
-| 工具 | 成品相对路径示例 | 加载方式 |
+| Tool | Example output paths | Loading |
 | --- | --- | --- |
-| [Material2D](../thirdParty/material2d.md) | `2d/sprites/materials/courtyard.png`、`2d/sprites/materials/courtyard_engine2d.png` | 使用 `AssetCategory.sprite`，用 `GameImageCache` 加载两张图片。按 [engine2d 光照示例](engine2d.md#法线贴图镜面高光与灯高)绘制底图，将合并贴图传给 `NormalSurface`。 |
-| [DualGridTiles](../thirdParty/dualgridtiles.md) | `2d/atlases/maps/forest/map.json` | 复用 `AssetCategory.atlas` 构造路径，将完整的 `bundleKey` 传给 [DualGridAsset.load](engine2d.md#dualgrid-双网格地图)。地图加载器按清单中的相对路径读取独立 PNG 或无损 WebP。 |
+| [Material2D](../thirdParty/material2d.md) | `2d/sprites/materials/courtyard.png`, `2d/sprites/materials/courtyard_engine2d.png` | Use `AssetCategory.sprite` and load both images with `GameImageCache`. Draw the base as in the [engine2d lighting example](engine2d.md#normal-maps-specular-highlights-and-light-height) and pass the packed texture to `NormalSurface`. |
+| [DualGridTiles](../thirdParty/dualgridtiles.md) | `2d/atlases/maps/forest/map.json` | Build the path with `AssetCategory.atlas` and pass the full `bundleKey` to [DualGridAsset.load](engine2d.md#dualgrid-maps). The loader reads individual PNG or lossless WebP files relative to the manifest. |
 
-将实际使用的子目录或文件合并到 GameAsset 的 `pubspec.yaml`，保留其他声明。示例中的地图资源键为 `packages/game_asset/assets/2d/atlases/maps/forest/map.json`。目录模式需登记各个图片子目录。没有装饰素材时可省略 `decorations/`。如果选择导出 ZIP，只需登记该 ZIP 并传入它的资源键。
+Merge the files or subdirectories in use into GameAsset's `pubspec.yaml`. Keep existing declarations. The example map key is `packages/game_asset/assets/2d/atlases/maps/forest/map.json`. In directory mode, register each image subdirectory. Omit `decorations/` if there are no decorations. For ZIP exports, register only the ZIP and pass its asset key.
 
 ```yaml
 flutter:
@@ -37,37 +37,37 @@ flutter:
     - assets/2d/atlases/maps/forest/lighting/
 ```
 
-### 加载、缓存与资源所有权
+### Loading, caching and ownership
 
-- **通用读取。** 从 `AssetBundle` 读取二进制或 UTF-8 文本，或创建支持 Flutter 分辨率变体的 `AssetImage`。普通读取错误包含资源键和原始异常，便于上层定位和重试。
-- **解码图片。** 缓存按完整资源键合并并发请求，解码并缓存首帧 `ui.Image`。图片由缓存持有，使用方借用到清理为止。清理期间迟到的解码结果会释放，失败的加载可以重试。Flutter Widget 可使用 `imageProvider()`，由 Flutter 管理对应图片。
-- **编译与实例化 Shader。** 程序按资源键共享，加载失败的缓存项被淘汰。每次创建获得独立的 Shader 实例，可设置各自的 uniforms，由指定的 `ResourceScope` 释放。
-- **管理场景资源。** `ResourceScope` 按对象身份去重，逆序执行同步清理。游戏可在场景退出时先解除节点和组件对资源的引用，再清理作用域。Flutter Scene 的模型和贴图解码、GameAudio 的播放器及音源各由对应的调用方管理。
-- **统一界面样式。** `GameTheme` 提供以 `0xFF168374` 为种子色的深色主题和 8.0 的间距。传入已注册的字族名可绑定本包字体，缺字由 Flutter 回退。
+- **Read assets.** Load binary data or UTF-8 text from `AssetBundle` or create an `AssetImage` with Flutter resolution variants. Standard read errors include the key and original exception for diagnostics and retries.
+- **Decode images.** The cache coalesces concurrent requests by full key and decodes and stores the first frame as a `ui.Image`. Consumers borrow images until cleanup. The cache disposes of late results during cleanup and allows failed loads to retry. Flutter widgets can use `imageProvider()` for Flutter-managed images.
+- **Compile and instantiate shaders.** Share programs by key and evict failed loads. Each creation yields a separate shader with independent uniforms, disposed of by its designated `ResourceScope`.
+- **Manage scene resources.** `ResourceScope` deduplicates by identity and cleans up synchronously in reverse order. On scene exit, remove node and component references before clearing the scope. Callers manage Flutter Scene model and texture decoding and GameAudio players and sources separately.
+- **Unify UI styling.** `GameTheme` provides a dark theme seeded with `0xFF168374` and spacing of 8.0. Supply a registered family name to use package fonts. Flutter handles missing glyphs.
 
-## 公开 API
+## Public API
 
-导入 `package:game_asset/game_asset.dart`。
+Import `package:game_asset/game_asset.dart`.
 
-| 类型 | 签名或成员 | 用途 |
+| Type | Signature or member | Purpose |
 | --- | --- | --- |
-| `AssetCategory` | 各资源类别、`directory`、`isImage` | 查询相对目录和图片能力。公共图片、精灵、图集、3D 贴图的 `isImage` 为真。 |
-| `AssetRef` | `AssetRef(category, relativePath)`、`category`、`relativePath`、`packageName`、`packagePath`、`bundleKey` | 校验路径并生成 Flutter 包资源键。 |
-| `GameAssets` | `GameAssets({AssetBundle? bundle})` | 绑定指定资源包，默认使用 `rootBundle`。 |
-| `GameAssets` | `Future<ByteData> loadBytes(AssetRef ref)`、`Future<String> loadText(AssetRef ref)` | 通过完整资源键读取字节或文本。文本读取关闭 bundle 字符串缓存。 |
-| `GameAssets` | `AssetImage imageProvider(AssetRef ref)` | 创建图片提供者。资源类别须满足 `isImage`。 |
-| `AssetLoadException` | `const AssetLoadException(String key, Object cause)`、`key`、`cause` | 提供加载失败的资源键及底层原因。 |
-| `GameImageCache` | `GameImageCache({AssetBundle? bundle})`、`Future<ui.Image> load(AssetRef ref)`、`length` | 以可选 bundle 解码和缓存图片，`length` 为当前已解码项数。 |
-| `GameImageCache` | `clear()`、`dispose()` | 释放已解码图片并使在途结果作废。`clear()` 后可重新加载，`dispose()` 后加载会返回错误。 |
-| `ProgramLoader` | `Future<ui.FragmentProgram> Function(String asset)` | 为 `ShaderLibrary` 注入片元程序加载器，默认使用 `ui.FragmentProgram.fromAsset`。 |
-| `ShaderLibrary` | `ShaderLibrary({ProgramLoader? loader})`、`cachedProgramCount`、`clear()` | 管理程序缓存。计数包含正在加载的条目，清空会使等待创建中的请求失效，已交给作用域的 Shader 由该作用域清理。 |
-| `ShaderLibrary` | `load(String asset)`、`loadAsset(AssetRef ref)` | 异步取得共享的 `ui.FragmentProgram`。前者接受完整资源键，后者要求 `shader2d` 引用。 |
-| `ShaderLibrary` | `create(String asset, ResourceScope owner)`、`createAsset(AssetRef ref, ResourceScope owner)` | 异步创建独立的 `ui.FragmentShader`。加载完成时检查缓存条目和所有者仍然有效。 |
-| `ResourceScope` | `ResourceScope()`、`T own<T extends Object>(T value, void Function(T) release)`、`isDisposed` | 登记并返回对象。同一实例保留首次登记。已销毁时传入的对象会立即清理，随后抛出 `StateError`。 |
-| `ResourceScope` | `dispose()` | 幂等地逆序释放。遇到异常继续清理，最后重新抛出首个异常及其堆栈。 |
-| `GameTheme` | `static ThemeData build({String? fontFamily})`、`spacing` | 创建 Flutter 主题。提供字体时会设置 GameAsset 的包字族。 |
+| `AssetCategory` | Asset categories, `directory`, `isImage` | Query relative directories and image support. Shared images, sprites, atlases and 3D textures set `isImage` to true. |
+| `AssetRef` | `AssetRef(category, relativePath)`, `category`, `relativePath`, `packageName`, `packagePath`, `bundleKey` | Validate paths and generate Flutter package asset keys. |
+| `GameAssets` | `GameAssets({AssetBundle? bundle})` | Bind a bundle, defaulting to `rootBundle`. |
+| `GameAssets` | `Future<ByteData> loadBytes(AssetRef ref)`, `Future<String> loadText(AssetRef ref)` | Read bytes or text by full key. Text reads disable bundle string caching. |
+| `GameAssets` | `AssetImage imageProvider(AssetRef ref)` | Create an image provider. The category must support `isImage`. |
+| `AssetLoadException` | `const AssetLoadException(String key, Object cause)`, `key`, `cause` | Expose the failed key and underlying cause. |
+| `GameImageCache` | `GameImageCache({AssetBundle? bundle})`, `Future<ui.Image> load(AssetRef ref)`, `length` | Decode and cache images using an optional bundle. `length` counts decoded entries. |
+| `GameImageCache` | `clear()`, `dispose()` | Dispose of decoded images and invalidate pending results. Reload after `clear()`. Loads after `dispose()` return errors. |
+| `ProgramLoader` | `Future<ui.FragmentProgram> Function(String asset)` | Inject a fragment program loader into `ShaderLibrary`. The default is `ui.FragmentProgram.fromAsset`. |
+| `ShaderLibrary` | `ShaderLibrary({ProgramLoader? loader})`, `cachedProgramCount`, `clear()` | Manage the program cache. Counts include pending loads. Clearing invalidates pending creation requests. Scopes retain responsibility for shaders already assigned to them. |
+| `ShaderLibrary` | `load(String asset)`, `loadAsset(AssetRef ref)` | Get a shared `ui.FragmentProgram` asynchronously. The first method takes a full key, the second a `shader2d` reference. |
+| `ShaderLibrary` | `create(String asset, ResourceScope owner)`, `createAsset(AssetRef ref, ResourceScope owner)` | Create an independent `ui.FragmentShader` asynchronously. Verify the cache entry and owner are still valid when loading finishes. |
+| `ResourceScope` | `ResourceScope()`, `T own<T extends Object>(T value, void Function(T) release)`, `isDisposed` | Register and return an object. Keep the first registration per instance. After disposal, immediately clean up new objects and throw `StateError`. |
+| `ResourceScope` | `dispose()` | Dispose idempotently in reverse order. Continue after exceptions, then rethrow the first with its stack trace. |
+| `GameTheme` | `static ThemeData build({String? fontFamily})`, `spacing` | Create a Flutter theme. Supplying a font sets the GameAsset package family. |
 
-## 接入示例
+## Integration example
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -81,9 +81,9 @@ Widget buildPanel(GameAssets assets) {
 final gameTheme = GameTheme.build();
 ```
 
-上述图片应先加入 GameAsset 的 `flutter.assets`。应用使用 Material 组件时，在应用的 `dependencies` 中声明 `material_ui: ^1.13.0`，从 `package:material_ui/material_ui.dart` 导入 `MaterialApp`，将 `gameTheme` 传给它的 `theme` 参数。
+First add the image above to GameAsset's `flutter.assets`. For Material components, declare `material_ui: ^1.13.0` under the app's `dependencies`. Import `MaterialApp` from `package:material_ui/material_ui.dart` and pass `gameTheme` to its `theme` parameter.
 
-## 目录结构图
+## Directory structure
 
 ```text
 Templates/project/packages/GameAsset/

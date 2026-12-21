@@ -22,6 +22,6 @@ For playable games, default to one looping track and effects where gameplay need
 
 ## Audio acceptance
 
-In `audio-plan.md` link tracks, events, transitions, and loop points per scene. Explain intentional silence and omitted categories. In the acceptance section of `development-plan.md` plan recording, playback, scoring by dimension, and disqualifier checks under the [audio criteria](../../../Books/品质准则.md#音频评分与否决条件). Cover peak mix density, natural loop seams, and restart. Silent games require a working recording channel, confirmed silence, and playability.
+In `audio-plan.md` link tracks, events, transitions, and loop points per scene. Explain intentional silence and omitted categories. In the acceptance section of `development-plan.md` plan recording, playback, scoring by dimension, and disqualifier checks under the [audio criteria](../../../Books/QualityStandards.md#audio-scoring-and-disqualification-criteria). Cover peak mix density, natural loop seams, and restart. Silent games require a working recording channel, confirmed silence, and playability.
 
 Audible music and recognizable effects establish basic playback only. Rhythm, duration, and tails in prompts guide production. Add any user-specified or gameplay-critical precision as mandatory checks.

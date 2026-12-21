@@ -1,55 +1,55 @@
-# GameAI 行为树插件
+# GameAI behavior tree plugin
 
-GameAI 为 NPC、敌人和其他自主角色运行行为树。它是纯 Dart 包，包名为 `game_ai`，依赖 `behavior_tree`。Flame 和 Flutter Scene 可以共用同一份树定义，各宿主在自己的更新回调内驱动树，角色移动、感知和战斗由游戏注册的节点实现。[公开入口源码](../../Templates/project/packages/GameAI/lib/game_ai.dart)
+GameAI runs behavior trees for NPCs, enemies and other autonomous characters. The pure Dart package `game_ai` depends on `behavior_tree`. Flame and Flutter Scene can share a tree definition. Each host advances its tree in its update callback. Game-registered nodes implement movement, perception and combat. [Public entry point](../../Templates/project/packages/GameAI/lib/game_ai.dart)
 
-## 详细功能
+## Features
 
-- **导入编辑器导出的 JSON。** 支持 Behavior3 单树和项目导出。项目只有一棵树时默认使用该树，多树项目默认使用导出文件的 `selectedTree`，也可传入 `treeId`。解析从根节点遍历，检查缺失引用、循环、重复引用及已知节点类别的子节点数量。树级自定义模板覆盖项目级同名模板，节点自己的属性覆盖模板属性。
-- **每个角色独立执行。** 同一份定义可反复实例化。每次都会新建节点，并默认分配新的黑板。节点工厂以导出的 `name` 注册，可读取只读属性、黑板和按导出顺序排列的子节点。同名工厂可以覆盖内置节点。无法匹配到工厂或内置节点时，实例化抛出 `FormatException`。
-- **按游戏帧推进。** 调用 `tick()` 推进一次根节点。省略时钟时使用单调秒表。传入累计游戏时间可让定时节点随游戏暂停。反应式父节点跳过仍在运行的分支后，再次进入该分支时会重置其执行状态。显式调用 `reset()` 会重置节点和计数，保留黑板内容。[导入和实例化源码](../../Templates/project/packages/GameAI/lib/src/behavior3_tree.dart) · [执行源码](../../Templates/project/packages/GameAI/lib/src/game_behavior_tree.dart)
+- **Import editor JSON.** Load a single Behavior3 tree or a project. Projects default to their sole tree or, for multiple trees, the exported `selectedTree`. Supply `treeId` to choose another. Parsing walks from the root, checking missing references, cycles, repeated references and child counts for known categories. Tree templates override same-name project templates. Node properties override template properties.
+- **Run each character independently.** Reuse a definition to create fresh nodes and, by default, a new blackboard per instance. Register factories by exported `name`. They receive read-only properties, the blackboard and children in export order. A matching factory can override a built-in node. Instantiation throws `FormatException` for unknown nodes without a factory.
+- **Advance per frame.** Call `tick()` for one root update. The default clock is a monotonic stopwatch. Supply elapsed game time to pause timed nodes with the game. If a reactive parent skips a running branch, its execution state resets on reentry. Explicit `reset()` resets nodes and counters while preserving blackboard contents. [Import and instantiation](../../Templates/project/packages/GameAI/lib/src/behavior3_tree.dart) · [Execution](../../Templates/project/packages/GameAI/lib/src/game_behavior_tree.dart)
 
-### Behavior3 内置节点
+### Built-in Behavior3 nodes
 
-| 类别 | 导出名称 | 执行规则 |
+| Category | Exported names | Execution |
 | --- | --- | --- |
-| 组合 | `Sequence`、`Priority` | 顺序执行或从高优先级分支开始选择。Priority 映射到 Dart 的 `Selector`。 |
-| 记忆组合 | `MemSequence`、`MemPriority` | 下一帧从仍在运行的子节点继续。组合得出最终结果后，下次从头开始。 |
-| 装饰 | `Inverter`、`Limiter` | 前者交换成功和失败。后者按最终完成次数累计，达到 `maxLoop` 后返回失败，默认上限为 1。 |
-| 装饰 | `MaxTime` | 子节点运行时长超过 `maxTime` 毫秒时重置子节点并返回失败，默认时长为 0。 |
-| 重复 | `Repeater`、`RepeatUntilFailure`、`RepeatUntilSuccess` | 每次 tick 最多推进一次尝试。按指定结果或 `maxLoop` 结束。默认 `-1` 表示不限次数。 |
-| 叶节点 | `Succeeder`、`Failer`、`Runner`、`Wait`、`Error` | 前三项分别返回成功、失败或运行中。Wait 等待 `milliseconds` 毫秒，默认 0。Error 抛出含节点 ID 的 `StateError`。 |
+| Composite | `Sequence`, `Priority` | Run in sequence or select by descending priority. Priority maps to Dart's `Selector`. |
+| Memory composite | `MemSequence`, `MemPriority` | Resume the running child next frame. Start over after the composite reaches a final result. |
+| Decorator | `Inverter`, `Limiter` | Inverter swaps success and failure. Limiter counts completions and fails once it reaches `maxLoop` (default 1). |
+| Decorator | `MaxTime` | Reset the child and fail when it runs longer than `maxTime` milliseconds (default 0). |
+| Repeat | `Repeater`, `RepeatUntilFailure`, `RepeatUntilSuccess` | Advance at most one attempt per tick. Stop on the specified outcome or at `maxLoop`. The default `-1` means unlimited. |
+| Leaf | `Succeeder`, `Failer`, `Runner`, `Wait`, `Error` | The first three return success, failure and running respectively. Wait delays for `milliseconds` milliseconds (default 0). Error throws a `StateError` with the node ID. |
 
-[内置节点源码](../../Templates/project/packages/GameAI/lib/src/behavior3_nodes.dart)
+[Built-in node source](../../Templates/project/packages/GameAI/lib/src/behavior3_nodes.dart)
 
-## 公开 API
+## Public API
 
-导入 `package:game_ai/game_ai.dart`。
+Import `package:game_ai/game_ai.dart`.
 
-| 类型 | 签名或成员 | 用途 |
+| Type | Signature or member | Purpose |
 | --- | --- | --- |
-| `Behavior3TreeDefinition` | `parse(String json, {String? treeId})` | 从 JSON 字符串创建不可变定义。 |
-| `Behavior3TreeDefinition` | `load(String path, {required Future<String> Function(String path) readText, String? treeId})` | 用调用方提供的读取函数加载后解析，可接 Flutter 资产包或其他文本来源。 |
-| `Behavior3TreeDefinition` | `instantiate({Map<String, Behavior3NodeFactory> customNodes = const {}, Blackboard? blackboard, Duration Function()? elapsed})` → `GameBehaviorTree` | 为单个角色创建执行实例。传入黑板时使用该实例。时钟应单调递增。 |
-| `Behavior3NodeFactory` | `BaseNode Function(Behavior3NodeContext node)` | 每次调用应创建新的运行时节点。组合或装饰节点可接入 `node.children`。 |
-| `Behavior3NodeContext` | `id`、`name`、`properties`、`children`、`blackboard` | 为工厂提供节点标识、合并后的属性、已创建的子节点与角色黑板。 |
-| `GameBehaviorTree` | `GameBehaviorTree({required BaseNode root, Blackboard? blackboard})` | 包装手写 Dart 根节点，使子树可访问该树的黑板。 |
-| `GameBehaviorTree` | `tick()`、`status`、`blackboard`、`reset()` | 推进并返回根节点状态、读取根状态或角色黑板、重置执行。主动重置前应等待未完成的 `AsyncTask`。 |
+| `Behavior3TreeDefinition` | `parse(String json, {String? treeId})` | Create an immutable definition from a JSON string. |
+| `Behavior3TreeDefinition` | `load(String path, {required Future<String> Function(String path) readText, String? treeId})` | Load and parse text with a caller-supplied reader for Flutter assets or other sources. |
+| `Behavior3TreeDefinition` | `instantiate({Map<String, Behavior3NodeFactory> customNodes = const {}, Blackboard? blackboard, Duration Function()? elapsed})` → `GameBehaviorTree` | Create one character's instance using the supplied blackboard if present. Use a monotonic clock. |
+| `Behavior3NodeFactory` | `BaseNode Function(Behavior3NodeContext node)` | Create a fresh runtime node on each call. Composite and decorator nodes can use `node.children`. |
+| `Behavior3NodeContext` | `id`, `name`, `properties`, `children`, `blackboard` | Supply the factory with node identity, merged properties, instantiated children and the character's blackboard. |
+| `GameBehaviorTree` | `GameBehaviorTree({required BaseNode root, Blackboard? blackboard})` | Wrap a handwritten Dart root so its subtree can access the tree's blackboard. |
+| `GameBehaviorTree` | `tick()`, `status`, `blackboard`, `reset()` | Advance and return root status, read status or the blackboard, or reset execution. Wait for unfinished `AsyncTask` work before a manual reset. |
 
-公开入口还转导出以下 `behavior_tree` 类型。
+The entry point also re-exports these `behavior_tree` types.
 
-| 类型 | 用途 |
+| Type | Purpose |
 | --- | --- |
-| `BaseNode`、`NodeInterface` | 实现自定义节点，可读取或更新 `status` 并实现 `tick()`、`reset()`。 |
-| `NodeStatus` | `notStarted`、`running`、`success`、`failure`。 |
-| `Blackboard`、`BlackboardProvider` | 树内共享状态与提供者契约。黑板支持 `get<T>()`、`set<T>()`、`has()`、`remove()`、`clear()`、`copy()` 以及键和数量查询。 |
-| `Task`、`TaskCallback` | 执行同步动作并直接返回 `NodeStatus`。 |
-| `Condition`、`ConditionCallback` | 以布尔结果映射为成功或失败。 |
-| `AsyncTask`、`AsyncTaskCallback` | 执行返回 `Future<NodeStatus>` 的任务，等待期间报告 `running`。 |
-| `Sequence`、`Selector`、`Inverter`、`Limiter` | 在 Dart 中声明顺序、选择、结果反转和 tick 次数限制。Dart 的 `Limiter` 按 tick 计数，导入的同名节点按完成次数计数。 |
+| `BaseNode`, `NodeInterface` | Build custom nodes, read or update `status` and implement `tick()` and `reset()`. |
+| `NodeStatus` | `notStarted`, `running`, `success`, `failure`. |
+| `Blackboard`, `BlackboardProvider` | Shared tree state and provider contract. The blackboard supports `get<T>()`, `set<T>()`, `has()`, `remove()`, `clear()`, `copy()` and key and count queries. |
+| `Task`, `TaskCallback` | Run synchronous actions and return `NodeStatus` directly. |
+| `Condition`, `ConditionCallback` | Map a Boolean to success or failure. |
+| `AsyncTask`, `AsyncTaskCallback` | Run tasks returning `Future<NodeStatus>` and report `running` while waiting. |
+| `Sequence`, `Selector`, `Inverter`, `Limiter` | Define sequences, selectors, inversion and tick limits in Dart. Dart's `Limiter` counts ticks. Its imported counterpart counts completions. |
 
-## 接入示例
+## Integration example
 
-将 Behavior3 导出的 JSON 放在 [GameAI 包的 `assets/AI/` 目录](../../Templates/project/packages/GameAI/assets/AI/)。以 `patrol.json` 为例，在 Flutter 应用的 `pubspec.yaml` 中将 `packages/game_ai/assets/AI/patrol.json` 加入 `flutter.assets`，再通过 `rootBundle.loadString` 读取。
+Place exported Behavior3 JSON in [GameAI's `assets/AI/` directory](../../Templates/project/packages/GameAI/assets/AI/). For `patrol.json`, edit the Flutter app's `pubspec.yaml` to include `packages/game_ai/assets/AI/patrol.json` under `flutter.assets`, then read with `rootBundle.loadString`.
 
 ```dart
 import 'package:flutter/services.dart';
@@ -72,9 +72,9 @@ GameBehaviorTree makePatrolTree(
     );
 ```
 
-每个角色创建一棵树，然后在 Flame `update(dt)` 或 `SceneHost.onTick` 中调用 `tick()`。
+Create one tree per character and call `tick()` from Flame's `update(dt)` or `SceneHost.onTick`.
 
-## 目录结构图
+## Directory structure
 
 ```text
 Templates/project/packages/GameAI/
