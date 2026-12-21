@@ -12,7 +12,7 @@
 	branch = main
 [submodule "ThirdParty/VegetationStudio"]
 	path = ThirdParty/VegetationStudio
-	url = https://github.com/raywang3543/VegetationStudio.git
+	url = https://github.com/koerye/foliage-mass-prototype.git
 	branch = main
 [submodule "ThirdParty/Material2D"]
 	path = ThirdParty/Material2D
