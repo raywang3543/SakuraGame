@@ -9,7 +9,7 @@ A game is a local HTML/ESM project under workspace `games/<id>/`. HTTP and MCP o
 Example game creation settings with prompt `<brief summary>`, genre `shooter` and style `3d`.
 
 - Supported `genre` values (`shared/game-contract.ts`): `shooter`, `platformer`, `story` (visual novel), `casual`, `racing`, `horror` (defaults to `casual`). Preserve the exact sub-genre/concept in `prompt`.
-- Leave `style` omitted or `null` unless the user requested one of `pixel`, `minimal`, `ascii`, `voxel`, `anime`, `3d`. **Always pass `style: "3d"` on 3D briefs** so vendored Three.js and `vendor/HumanoidRigController.js` are scaffolded.
+- Leave `style` omitted or `null` unless the user requested one of `pixel`, `minimal`, `ascii`, `voxel`, `anime`, `3d`. For SakuraGame 3D use the [local animation workflow](game-3d-animation.md) and select packages by [dimension and motion](../../../../../Skills/plan-game/references/plugins.md#package-selection).
 - Replace the neutral starter (`templates/game-kits/arcade-2d/`) palette, copy, and rules completely.
 
 | Path | Responsibility | Editable? |

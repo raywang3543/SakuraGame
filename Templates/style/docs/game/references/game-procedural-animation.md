@@ -1,22 +1,23 @@
 > See [reference sources and licenses](../../../../../Skills/plan-game/references/art-references.md#参考库索引与来源).
 
-# Procedural Animation — Non-Humanoid Branch (Three.js)
+# Procedural motion for creatures and machines
 
-Use for non-humanoid creatures and machines where Mixamo humanoid rigging does not apply: dragons, quadrupeds, snakes, spiders, fish, slimes, drones, mechs. Build the creature as a **hierarchy of pivoted Three.js groups** and drive motion analytically in code. (For articulated humanoids, always use real Mixamo rigging + `vendor/HumanoidRigController.js` per [game-3d-animation.md](game-3d-animation.md).)
+Use these phase and joint patterns for creatures and machines. Follow [3D animation](game-3d-animation.md) for both humanoids and other actors. A single moving part can use a local transform in `engine3d`. Drive procedural joints with [GameAnimation3D](../../../../../Books/packages/GameAnimation3D.md) in Dart.
 
-## 1. Hierarchy & Optional Soft-Body Skinning
+## 1. Joint hierarchy and skinning
 
 ```
-root (Group)          ← world position, facing, bob
- └ body  → chest → neck → head
- └ tail_0 → tail_1 → tail_2 → tail_3
- └ wing_L_inner → wing_L_outer   (and R)
- └ leg_LF_upper → leg_LF_lower   (×4)
+actor (unbound Node)  ← world position and facing
+ └ body (bob)
+    ├ chest → neck → head
+    ├ tail_0 → tail_1 → tail_2 → tail_3
+    ├ wing_L_inner → wing_L_outer   (and R)
+    └ leg_LF_upper → leg_LF_lower   (×4)
 ```
 
-- Pivot every segment `Group` at its joint (offset the child mesh so it rotates around the joint, not its center) and express dimensions as fractions of one body length in `config`.
-- Share geometries/materials across instances; use `InstancedMesh` per segment type for swarms.
-- **Optional runtime `SkinnedMesh`** (strictly for soft/ribbon non-humanoids like serpents, tails, tentacles, banners — **never** for unrigged humanoid GLBs): call `skinnedMesh.bind(skeleton, new THREE.Matrix4())` in clean unparented local space before attaching to the scene, blend weights with C1 `smoothstep` across joints, and verify weighted vertices > 0.
+- Place the local origin of each joint at its pivot. Offset the mesh below it. Bind the named joints with `SceneRig3D.bind` and apply rotations relative to the rest pose. Share immutable mesh data where supported and keep joint transforms independent per actor.
+- Sample `Motion3D` at normalized phase. For the formula below use `t / T = phase` and convert degrees to radians. Write local values for this sample so the previous frame cannot accumulate drift.
+- For flexible tails, tentacles and cloth, check skin weights on the exported GLB through a full bend. Inspect compression, twisting and the connection to the body.
 
 ## 2. Locomotion Recipes (`angle(t) = A * sin(2π * t / T + φ)`)
 
@@ -37,4 +38,4 @@ Idle for any creature: subtle breathing (`±2–4°`, ~4 s cycle), slow head swa
 ## 3. Visual QC & Rigged Non-Humanoid GLBs
 
 - Verify motion in playtesting using a burst of 4 frames 110 ms apart labeled `gait` (or non-uniform phase samples `0.0, 0.23, 0.41, 0.68, 0.87` so captures do not alias the period) to confirm phases differ and joints stay connected.
-- If a rigged non-humanoid `.glb` is supplied or generated, inspect it for geometry, skeleton and clips and drive it with `GLTFLoader` + `AnimationMixer` like any rigged GLB.
+- For a supplied or generated rigged GLB follow [animated GLB checks](../../../../../Skills/implement-game/references/assets.md#animated-glb-checks) and verify contacts, timing and recovery in the running game.

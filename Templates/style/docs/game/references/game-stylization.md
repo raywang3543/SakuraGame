@@ -21,7 +21,7 @@ Write one compact English paragraph covering five roles (honoring any `[locked]`
 Combine `<asset role & clear silhouette> + <style direction> + <framing/background constraints>`:
 - **Transparent sprites/UI:** Prefer live native `parameters.background: "transparent"` or live `remove-background`; fall back to solid-color chroma-keying (key hue absent from subject, clearing enclosed holes) only when unavailable.
 - **Seamless tiles & 3D textures:** Request flat, even, shadowless lighting with wrapping edges; finish tiling/PBR maps per [game-textures.md](game-textures.md).
-- **Isolated 3D concepts:** Generate clean uniform-background full-body concepts (front symmetric empty-handed A-pose for rigged humanoids) for P0/P1 meshes per [game-3d-animation.md](game-3d-animation.md).
+- **Isolated 3D concepts.** For focal actors and reusable moving parts follow the [3D art plan](../../../../../Skills/plan-game/references/art-references.md#3d-games). When rigging needs a neutral reference, show the entire subject with separated limbs and a clean background. Pair it with the [action poses](game-3d-animation.md#prepare-the-model-and-clips).
 - **Batch & inspect once:** Submit approved assets concurrently while coding core mechanics, then inspect up to 12 outputs together via batch contact-sheet `read` (max 2 retries/asset within approved spend). Right-size rasters to on-screen resolution (`web_publish`/`exportZip` auto-transcode large images and GLB textures to WebP).
 
 ## 3. 3D Lighting Sync & Quality Valve

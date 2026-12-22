@@ -8,6 +8,7 @@ Use this companion to the [3D art requirements](art-references.md#3d-games) when
 | --- | --- |
 | Which parts move or fit together? | [Hard surfaces](../../../Templates/style/docs/game/references/game-3d-hard-surface.md) covers mid-poly proportions, seams, assembly, axes and the movement envelope |
 | Which shapes must deform? | [Organic forms](../../../Templates/style/docs/game/references/game-3d-organic-modeling.md) covers landmarks, clothing, equipment and stress poses |
+| Which joints or clips drive the action? | [Animated models](#animated-models) covers the rig, animation sources, joint ownership and export checks |
 | Which parts repeat or meet terrain? | [Environment kits](../../../Templates/style/docs/game/references/game-3d-environment-modeling.md) covers module dimensions, connections, ground contact and a representative traversal |
 | How is the runtime surface built? | [Topology and UVs](../../../Templates/style/docs/game/references/game-3d-topology-uv.md) covers mesh derivation, deformation, texture coverage and shared regions |
 | Which details can transfer from a source mesh? | [Baking](../../../Templates/style/docs/game/references/game-3d-baking.md) covers projection pairs, moving occluders and seam tests |
@@ -28,6 +29,15 @@ In the [art plan](plan-contract.md#art-planmd), put shared decisions once per fa
 - **Review.** Identify the risky feature to prove before detailing, the evidence to collect and which downstream checks to repeat after a change.
 
 Use one row per final target file under the [asset contract](plan-contract.md#supplementary-plan-completeness). Keep the same relative filenames and state coverage in the table and `asset-scope.art`. Describe blockouts, editable masters, separated studies, temporary masks and review views in production notes. Only final art exports belong in the asset list. Put scene layout, terrain, lighting and sight lines under [environment requirements](art-references.md#3d-environment-requirements).
+
+### Animated models
+
+Use the [3D animation guide](../../../Templates/style/docs/game/references/game-3d-animation.md) and [plugin rules](plugins.md#package-selection). For a simple transform record its pivot, axis, travel and timing. For a single loop identify the clip and loop seam. For articulated or blended motion record the following where applicable, using the existing feature and asset IDs.
+
+- **In `art-plan.md`**, name the GLB, rig and bind pose. Sketch the parent chain with exact, unique joint and socket names, local axes, scale, grip offsets and the node reserved for world motion. Identify shared skeletons and any retargeting needed before export. List source clips and procedural channels by action, duration, loop or end pose, foot or hand contact phases, layer masks and additive reference poses. For IK specify upper, lower and tip joints, target, pole, coordinate space and reachable range.
+- **In `plugin-plan.md`**, record the selected runtime packages and their roles. **In `development-plan.md`**, map inputs and simulation states to clips, blend parameters, transition times, interruption priorities and marker handling. Identify who writes each joint, how placement and root motion interact, and when visual sampling may slow down. Include [export checks](../../implement-game/references/assets.md#animated-glb-checks) and [in-game motion tests](acceptance.md#3d-motion-checks).
+
+For example, a runner who can aim while moving needs matching left and right support phases across walk and run. Name the joints affected by aiming, identify the hand socket and define what happens if a hit interrupts the raise. Check that the planted foot stays in place and the grip survives the interruption.
 
 ## 3. Worked example for an interactive chest
 

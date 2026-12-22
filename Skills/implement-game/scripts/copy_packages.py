@@ -49,6 +49,19 @@ def package_paths(directories):
     return sorted(relative_paths, key=lambda path: (len(path.parts), path))
 
 
+def rebase_guide_links(staged, relative):
+    """Copied packages sit one level closer to Books than their templates."""
+    prefix = b"](" + b"../" * (2 + len(relative.parts))
+    old = prefix + b"../Books/packages/"
+    new = prefix + b"Books/packages/"
+    for readme in staged.glob("README*.md"):
+        if readme.is_symlink() or not readme.is_file():
+            continue
+        content = readme.read_bytes()
+        if old in content:
+            readme.write_bytes(content.replace(old, new))
+
+
 def copy_packages(workspace, dry_run):
     project = workspace / "project"
     if not project.is_dir() or project.is_symlink():
@@ -84,6 +97,7 @@ def copy_packages(workspace, dry_run):
         for source, target in installs:
             staged = staging / target.relative_to(packages)
             shutil.copytree(source, staged, symlinks=True, ignore=IGNORE)
+            rebase_guide_links(staged, target.relative_to(packages))
 
         with ExitStack() as rollback:
             for _, target in installs:

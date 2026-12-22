@@ -2,6 +2,7 @@
 library;
 
 import 'dart:math' as math;
+
 import 'package:vector_math/vector_math.dart' show Quaternion, Vector3;
 
 part 'pose.dart';
@@ -21,8 +22,13 @@ double _seconds(double value) {
 
 /// Weights are read on evaluation. The graph owns its layer clocks.
 class MotionLayer3D {
-  MotionLayer3D(this.player, {this.weight = 1, Set<String>? mask, this.additive = false, this.reference})
-      : mask = mask == null ? null : Set.unmodifiable(mask);
+  MotionLayer3D(
+    this.player, {
+    this.weight = 1,
+    Set<String>? mask,
+    this.additive = false,
+    this.reference,
+  }) : mask = mask == null ? null : Set.unmodifiable(mask);
 
   final MotionPlayer3D player;
   final Set<String>? mask;
@@ -38,13 +44,23 @@ typedef PoseModifier3D = void Function(Pose3D pose);
 /// One graph per actor. Calling advance always advances clocks and markers,
 /// even when visual sampling is throttled for distant actors.
 class AnimationGraph3D {
-  AnimationGraph3D(Pose3D rest, Iterable<MotionLayer3D> layers, {Iterable<PoseModifier3D> modifiers = const []})
-      : _rest = rest.copy(), _output = rest.copy(), _scratch = rest.copy(),
-        layers = List.unmodifiable(layers), modifiers = List.unmodifiable(modifiers) {
+  AnimationGraph3D(
+    Pose3D rest,
+    Iterable<MotionLayer3D> layers, {
+    Iterable<PoseModifier3D> modifiers = const [],
+  }) : _rest = rest.copy(),
+       _output = rest.copy(),
+       _scratch = rest.copy(),
+       layers = List.unmodifiable(layers),
+       modifiers = List.unmodifiable(modifiers) {
     final players = <MotionPlayer3D>{};
     for (final layer in this.layers) {
-      if (!players.add(layer.player)) throw ArgumentError('Use a separate player per layer');
-      for (final name in layer.mask ?? const <String>{}) { _rest[name]; }
+      if (!players.add(layer.player)) {
+        throw ArgumentError('Use a separate player per layer');
+      }
+      for (final name in layer.mask ?? const <String>{}) {
+        _rest[name];
+      }
       if (layer.reference != null) _rest._checkLayout(layer.reference!);
     }
   }
@@ -62,21 +78,38 @@ class AnimationGraph3D {
   Pose3D? advance(double dt, {bool force = false}) {
     _seconds(dt);
     _seconds(sampleInterval);
-    for (final layer in layers) { layer.player._advance(dt); }
+    for (final layer in layers) {
+      layer.player._advance(dt);
+    }
     _sinceSample += dt;
-    if (_sampled && !force && _sinceSample + 1e-12 < sampleInterval) return null;
-    _sinceSample = sampleInterval == 0 || !_sampled || force ? 0 : _sinceSample % sampleInterval;
+    if (_sampled && !force && _sinceSample + 1e-12 < sampleInterval) {
+      return null;
+    }
+    _sinceSample = sampleInterval == 0 || !_sampled || force
+        ? 0
+        : math.max(
+            0.0,
+            _sinceSample -
+                ((_sinceSample + 1e-12) / sampleInterval).floor() *
+                    sampleInterval,
+          );
     _sampled = true;
     _output.setFrom(_rest);
     for (final layer in layers) {
       final weight = _unit(layer.weight);
       if (weight == 0) continue;
+      if (weight == 1 && !layer.additive && layer.mask == null) {
+        layer.player._sample(_output);
+        continue;
+      }
       final reference = layer.additive ? (layer.reference ?? _rest) : null;
       _scratch.setFrom(reference ?? _output);
       layer.player._sample(_scratch);
       _output._blend(_scratch, weight, mask: layer.mask, reference: reference);
     }
-    for (final modify in modifiers) { modify(_output); }
+    for (final modify in modifiers) {
+      modify(_output);
+    }
     return _output;
   }
 }

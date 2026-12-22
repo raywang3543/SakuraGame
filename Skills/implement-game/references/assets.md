@@ -25,7 +25,7 @@ Use [audio planning](../../plan-game/references/audio-planning.md) for source, m
 
 Follow `art-plan.md` direction, asset tables and reference IDs. Prioritize requested methods and formats. Preserve reused originals. Follow [planned methods](../../plan-game/references/art-references.md#2d-games) for new 2D images. If generation is unavailable or unusable, default to `svg-make` for ordinary images and top-down stack sources. Record reasons and source paths and preserve style, size, states and runtime names. Honor locked methods.
 
-For 3D assets follow [3D model production](#3d-model-production) for the work involved. Skip this branch for 2D assets.
+For 3D assets follow [3D model production](#3d-model-production) for the work involved. Apply [animated GLB checks](#animated-glb-checks) to new, converted and reused animated models. Skip this branch for 2D assets.
 
 ### 3D model production
 
@@ -43,6 +43,14 @@ Read the matching guides before each applicable task. Combine rows for mixed ass
 | Surface creation or changes | [Materials](../../../Templates/style/docs/game/references/game-3d-materials.md). Compare material response and state cues under planned lighting. |
 
 Apply the relevant checkpoints as work proceeds. A directly shaded prop can skip high-to-low baking. After a fix, repeat the affected and dependent checks, then verify all planned views and actions in the running game. Hand off current-build evidence under the existing acceptance IDs. Keep production studies out of runtime assets.
+
+### Animated GLB checks
+
+Compare the exported file with the [planned rig and actions](../../plan-game/references/3d-model-planning.md#animated-models). Follow the [animation path](../../../Books/packages/engine3d.md#choose-an-animation-path) chosen for each asset. Apply only checks relevant to that path.
+
+1. **Inspect the exported hierarchy.** Reopen the GLB. Check units, facing, ground plane, joint parents, bind pose, skin weights and socket offsets at rest and at extreme poses. Check for missing, empty or ambiguous target names after conversion. Match clips to the actual skeleton and retarget incompatible motion before export. Verify world displacement occurs once, especially when clips contain root translation.
+2. **Inspect motion data.** Resolve each clip by its exported name. Check positive duration, finite transforms, consistent scale signs, loop boundaries, contact phases and the final pose of one-shots. For [GameAnimation3D](../../../Books/packages/GameAnimation3D.md#motion-contracts) pass only named local translation, rotation and scale tracks to `SceneRig3D.clip`. Separate morph weights and property paths and verify their planned playback independently. Check exact mask names and any extra procedural joints. For two-bone IK verify direct parentage, nonzero lengths and unit scale on the upper and lower joints.
+3. **Verify the packaged copy.** Sync the final GLB and dependencies per [asset directories](#asset-directories). Register the files in GameAsset, load via the [model key](../../../Books/packages/GameAsset.md) in the Web build and exercise all planned actions. Check the real camera, contacts, attachments, interruptions and restart per [motion checks](../../plan-game/references/acceptance.md#3d-motion-checks). After any repair repeat the export, reload and affected checks.
 
 ### 2D tilemaps
 

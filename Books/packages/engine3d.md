@@ -45,6 +45,12 @@ The entry point re-exports all of `package:flutter_scene/scene.dart`. Common API
 | VegetationStudio scene lighting | `VegetationSceneLighting.fromJson()`, `loadAsset()`, `applyTo()`, `backgroundColor` |
 | Materials and animation | `Material`, `PhysicallyBasedMaterial`, `UnlitMaterial`, `EnvironmentMap`, `Animation`, `AnimationClip`, `AnimationPlayer` |
 
+### Choose an animation path
+
+Use a node transform for a simple moving part such as a hinged lid. A single looping GLB clip can use `AnimationPlayer` directly. For locomotion blending, state transitions, procedural joints, masked layers, mixed GLB and procedural motion or two-bone IK, follow [plugin selection](../../Skills/plan-game/references/plugins.md#package-selection) and add [GameAnimation3D](GameAnimation3D.md) to the app alongside `engine3d`. The engine has no dependency on the animation package.
+
+Bind each actor after loading in `prepareScene`. Keep placement on an unbound parent and give each animated joint one writer. In `onTick`, advance the graph once per simulation step using seconds, apply the pose before drawing and share it across views. Release the actor's graph and node references with its scene. See the [walk, run and aim example](GameAnimation3D.md#blend-glb-and-procedural-motion).
+
 ### Import VegetationStudio lighting
 
 `VegetationSceneLighting` reads the `*.lighting.json` file from VegetationStudio's Scene assembly → Export GLB. It supports version `1` and sRGB output. Register the file and matching GLB as Flutter assets. [Lighting importer](../../Templates/project/packages/engine3d/lib/src/vegetation_scene_lighting.dart)

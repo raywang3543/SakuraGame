@@ -12,12 +12,12 @@ Run this before setting `status: "ready"` or publishing. Automated checks raise 
 4. **Assets complete & clean:** Zero 404/network errors in playtest; library assets use literal version-specific media URLs; 3D `.glb` assets inspected via `version.result.glb` / direct GLB inspection.
 5. **Multimodal-first honoured:** When fitting models are available and approved, real generated/imported assets appear inside active gameplay (not title-only); record any fallback reason in `design/assets.csv`.
 6. **Verification matched to architecture:**
-   - validation passes with zero blocking diagnostics (and resolve any 3D kinematics static warnings).
+   - validation passes with zero blocking diagnostics (and resolve any animation and joint binding warnings).
    - Games using `logic.js`: 3-tier simulation passes (`reference` wins, degraded struggles, `idle` loses cleanly).
-   - All games (primary for `realtime-3d` / `sandbox-explore`): playtesting passes all assertions — project self-tests, `stats.kinematics` stability assertions on 3D humanoid builds, multi-point screenshot + burst motion inspection, and zero horizontal overflow at `390×844` under peak HUD density.
+   - All games (primary for `realtime-3d` / `sandbox-explore`): playtesting passes all assertions — project self-tests, [planned motion checks](../../../../../Skills/plan-game/references/acceptance.md#3d-motion-checks) for animated 3D models, multi-point screenshot + burst motion inspection, and zero horizontal overflow at `390×844` under peak HUD density.
 7. **Visual Critique & Focused Polish Pass (`Full Track` / `realtime-3d`):** Inspect the first passing contact sheet against `design/style.md` across 5 pillars and run one focused polish pass if any underperforms:
    - *Lighting & Atmosphere:* Style-matched key/fill/fog/IBL, selective bloom where fitting, zero GLSL `NaN` artifacts.
-   - *Pose, Rig & Smooth Motion:* Native Mixamo clips and/or `vendor/HumanoidRigController.js` driving grounded stances, real hand-socket weapons, smooth `Quaternion.slerp`, and clean `burst` motion continuity — no upright A-pose puppets, 30 Hz leg flicker, or 1-frame limb snaps ([game-3d-animation.md](game-3d-animation.md)).
+   - *Pose, rig and motion.* Inspect [in-game motion](game-3d-animation.md#verify-motion-in-play) through starts, turns, contacts and recovery. Check weight transfer, stable grips and uninterrupted joint motion. Look for accidental bind poses, flicker, sliding feet and one-frame snaps.
    - *Material & Landmark Parity:* Held gear and primary-sightline props match hero PBR fidelity (no flat single-color extrusions beside sculpted PBR characters).
    - *Action Feedback:* Crisp trails, radial sparks (`fog: false`), hit-stop/recoil, and reciprocal hit reactions.
    - *Camera Stability:* Smooth follow/lookAt damping, bounded yaw deltas, unobstructed sightlines in close quarters.

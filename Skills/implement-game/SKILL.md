@@ -28,6 +28,8 @@ Read `project/plans/plugin-plan.md` first. Check [mandatory plugins](../plan-gam
 
 For XR, check [mode and input fields](../plan-game/references/plan-contract.md#manifestjson) and the plugin list. Configure `engine3d` and `GameXR` using the [GameXR guide](../../Books/packages/GameXR.md). Implement `xrInputs` per mode and `inputMethods` for the standard entry. Use `XRMobileVR` and `XRSceneHost` for mobile stereo VR. Detect WebXR with `XRWebSession.supported` and start `XRMode.vr`, `XRMode.ar`, or `XRMode.mr` from a user action. Handle extensions and permissions according to available capabilities. Prevent simultaneous updates to the same scene from the standard view. Release resources and restore the entry screen on failure or exit.
 
+For 3D character or articulated motion, check [plugin selection](../plan-game/references/plugins.md#package-selection). When using [GameAnimation3D](../../Books/packages/GameAnimation3D.md), bind one graph per actor after loading, update once per simulation step and apply the final pose before rendering. Verify transitions, joint ownership, event timing and restart from the game entry.
+
 ## Implementation order
 
 Before changing rendering or assets, preserve a [comparable performance baseline](references/acceptance.md#browser-performance-tests). For a new game, capture it as soon as the representative loop is playable. For 3D optimization, [apply every applicable P0 technique first](references/acceptance.md#3d-optimization-priorities), including asset work. Remeasure before selecting any P1–P3 technique. Budget for sustained browser tests before handoff.

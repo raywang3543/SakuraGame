@@ -23,7 +23,7 @@ Below the mandatory table in `game-design.md`, list the checks required by the [
 
 ## Select checks by gameplay and platform
 
-Require the corresponding checks for any 2D tools below. Verify actual asset loading in the Web build and collect visual and performance evidence in the busiest scenes as planned.
+Require the corresponding checks for every 2D tool, action and platform in scope. Verify actual asset loading in the Web build and collect visual and performance evidence in the busiest scenes as planned. For animated 3D models include the [motion checks](#3d-motion-checks).
 
 - **Material2D lighting**. For [packed textures](art-references.md#2d-material-and-lighting-requirements), specify lit surfaces, camera, expected shading, relief direction and highlight extent before and after lighting changes. With fixed lights, compare normal mapping on and off from one angle. Check alignment, overexposure and target readability.
 - **DualGridTiles maps**. For [map bundles](art-references.md#2d-tilemap-requirements), specify a route across terrain seams, decorations and boundaries. Identify passable and blocked locations. Include expected visuals and collisions after applicable terrain changes.
@@ -34,6 +34,19 @@ Require the corresponding checks for any 2D tools below. Verify actual asset loa
 - **Viewport and legibility**. List test sizes for target orientations and devices. A portrait baseline of 390×844 can test peak density, HUD, safe areas, touch targets and key text. Fill the usable viewport with gameplay. Lightweight games can target first input within about one second of visual readiness and comprehension within three seconds. Heavy games need real progress, input isolation until ready, an explicit start and overlay removal on start.
 - **Assets, audiovisuals and accessibility**. Check paths, licenses and fallbacks. Inspect lighting, animation, materials, feedback and camera in relevant gameplay frames. Check reduced motion, rapid full-screen flashes, muted play and Web audio activation by gesture. Check for overlapping loops after restart. Separate browser automation evidence from findings requiring device touch, listening and hands-on play.
 - **LAN**. Define room creation and joining, player count, host and guest views, authority and synchronization. Verify reconnection, exit and host departure. Multiple tabs on one machine alone cannot demonstrate cross-device LAN play.
+
+## 3D motion checks
+
+For each relevant feature, specify the actor, input sequence, camera, load, expected phase or timing and evidence in the existing acceptance table. A simple transform or loop needs checks for its travel, seam and contacts as applicable. For more complex actions follow the [animation guide](../../../Templates/style/docs/game/references/game-3d-animation.md) and [GameAnimation3D verification](../../../Books/packages/GameAnimation3D.md#verification) where selected.
+
+| Exercise | What must hold |
+| --- | --- |
+| Start, accelerate, turn, stop and cross a loop seam | Check grounded feet relative to the support surface. Set a maximum drift in world units or screen pixels for the planted phase. No unintended slide, hovering, penetration, alternating idle frames or joint snaps. |
+| Combine movement with aiming or an attack, interrupt at peak reach and recover | The correct state wins. Check masked joints, additive drift, clothing and grip through the transition. Test reachable and unreachable IK targets. Preserve bone lengths and bend direction without popping. |
+| Drive two actors independently, pause, resume and restart | Changing one actor leaves the other unchanged. Clocks follow the pause rules. A new round starts with the intended pose and no stale callbacks or duplicated markers. |
+| Compare full and reduced sampling on the same route where supported | Specify distance bands, sampling intervals and marker times or simulation steps. Confirm identical event order, counts and hit outcomes. Inspect approach and retreat for visible jumps and late feedback. |
+
+Capture the current Web build from the gameplay camera. Include consecutive frames around contact and interruption or a recording that resolves them. Pair event traces with the same inputs and timestamps. A coarse burst alone can miss a one-frame defect. Mark missing required evidence Unverified.
 
 ## On-device XR testing
 

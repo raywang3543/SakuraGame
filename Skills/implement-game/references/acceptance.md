@@ -84,8 +84,14 @@ The following three also belong to P0 for their very high potential gains. Prote
 | P2 | Evaluate Meshopt for large mesh transfers or slow loading. | Check decoder support, transfer size, decode time, precision and peak memory. Measure frame rate separately. |
 | P2 | Compare Draco as an alternative when geometry dominates download size. | Verify runtime decoding, startup cost and quantization error on the same meshes. |
 | P2 | Optimize bones and skin weights when skinning dominates. | Check joint deformation, attachments and full action sequences. |
-| P2 | Reduce distant animation update frequency for crowds with costly pose updates. | Preserve simulation, hit timing and feedback. Check motion continuity. |
+| P2 | If profiling shows costly crowd poses, compare distant actors at full rate and a measured [visual sampling interval](#distant-actor-sampling). | Preserve simulation, hit timing, markers and feedback. Check motion continuity and transitions between distances. |
 | P3 | Use automatic mesh simplification only for persistent geometry bottlenecks after safer options. | Preserve originals. Compare silhouettes, UVs, normals and deformation at gameplay distances. |
+
+### Distant actor sampling
+
+For [GameAnimation3D](../../../Books/packages/GameAnimation3D.md#motion-contracts), baseline `graph.sampleInterval = 0` and only increase the interval in seconds for distant actors with a measured benefit. Keep nearby and contact-critical poses at full rate. Continue calling `rig.apply(graph.advance(dt))` once per simulation step. A skipped sample returns `null` and leaves the previous pose visible while clocks and markers advance. For an immediate refresh on approach use `force: true` in that step's existing `advance` call.
+
+Replay the same inputs at equal actor count, camera path and load. Compare pose cost and frame times, marker counts and timestamps, hits and feedback. Inspect [approach, retreat and interruption](../../plan-game/references/acceptance.md#3d-motion-checks) at normal speed and frame by frame. Revert the change if motion degrades or the gain does not hold.
 
 ## Browser performance tests
 
