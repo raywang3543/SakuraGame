@@ -1,8 +1,6 @@
-> See [reference sources and licenses](../../../../../Skills/plan-game/references/art-references.md#参考库索引与来源).
-
 # Procedural motion for creatures and machines
 
-Use these phase and joint patterns for creatures and machines. Follow [3D animation](game-3d-animation.md) for both humanoids and other actors. A single moving part can use a local transform in `engine3d`. Drive procedural joints with [GameAnimation3D](../../../../../Books/packages/GameAnimation3D.md) in Dart.
+For creatures and machines, choose the [motion source](game-3d-animation.md#choose-the-motion-source) first. Use the following hierarchy and phase examples for linked joints driven by [GameAnimation3D](../../../../../Books/packages/GameAnimation3D.md). The formulas are starting points for motion design.
 
 ## 1. Joint hierarchy and skinning
 
@@ -16,26 +14,26 @@ actor (unbound Node)  ← world position and facing
 ```
 
 - Place the local origin of each joint at its pivot. Offset the mesh below it. Bind the named joints with `SceneRig3D.bind` and apply rotations relative to the rest pose. Share immutable mesh data where supported and keep joint transforms independent per actor.
-- Sample `Motion3D` at normalized phase. For the formula below use `t / T = phase` and convert degrees to radians. Write local values for this sample so the previous frame cannot accumulate drift.
+- Sample `Motion3D` at normalized phase. In the formula below use `t / T = phase` and convert angles from degrees to radians. Compute each offset from the intended reference pose to avoid accumulating drift.
 - For flexible tails, tentacles and cloth, check skin weights on the exported GLB through a full bend. Inspect compression, twisting and the connection to the body.
 
 ## 2. Locomotion Recipes (`angle(t) = A * sin(2π * t / T + φ)`)
 
-Evaluate from game time (so pauses/slow-mo work) and scale gait amplitude smoothly by continuous speed rather than snapping between states. Keep gameplay authority in rules/physics — animation is presentation only.
+Use game time for pauses and slow motion. Vary amplitude smoothly with speed. Keep phase continuous when changing the period. For feet in contact with the ground, compare displacement against actual travel and adjust support duration.
 
 | Creature | Skeleton | Locomotion formula |
 |---|---|---|
-| Winged (dragon, bird) | spine + 2-segment wings + tail | Wings ±35–45°, outer lags inner by 0.15–0.25 cycle; body bobs counter-phase to downstroke; tail wave |
-| Quadruped (wolf, dog) | spine + neck/head + 4× 2-seg legs + tail | Diagonal pairs in counter-phase (LF+RH φ=0, RF+LH φ=π); half-amplitude lateral spine sway |
-| Hexapod (insect) | thorax + 6 legs | Alternating tripod: {L1,R2,L3} φ=0, {R1,L2,R3} φ=π |
-| Octopod (spider) | cephalothorax + 8 legs | Two counter-phase tetrapod groups; adjacent legs offset by π/4 |
+| Winged (dragon, bird) | spine + 2-segment wings + tail | Wings sweep 35–45° each way. Outer joints lag by 0.15–0.25 cycle. Add counter-motion in the body and a trailing tail wave. |
+| Quadruped (wolf, dog) | spine + neck/head + 4× 2-seg legs + tail | Diagonal pairs in counter-phase (LF+RH φ=0, RF+LH φ=π). Try half-amplitude lateral spine sway. |
+| Hexapod (insect) | thorax + 6 legs | Alternate {L1,R2,L3} at φ=0 with {R1,L2,R3} at φ=π. |
+| Octopod (spider) | cephalothorax + 8 legs | Alternate two groups of four. For a ripple gait instead offset adjacent leg phases by π/4. |
 | Serpentine (snake) | 8–12 spine segments | Traveling wave `φ = i * 2π/N`, lateral ±20–30°, amplitude grows toward tail |
-| Aquatic (fish) | spine + fins | Rear-weighted traveling wave; fins counter-flap at 2× frequency |
-| Slime / blob | none or 1 root | Volume-preserving squash/stretch: `sz = 1 + A*sin(ωt)`, `sx = sy = 1/sqrt(sz)` + synced bounce |
+| Aquatic (fish) | spine + fins | Use a rear-weighted traveling wave. Try fin counter-motion at twice the frequency. |
+| Slime or blob | Body pivot | For a vertical scale `sz = 1 + A*sin(ωt)` with `0 ≤ A < 1`, set `sx = sy = 1/sqrt(sz)` to preserve volume. Keep the base planted. |
 
-Idle for any creature: subtle breathing (`±2–4°`, ~4 s cycle), slow head sway, gentle tail/wing micro-wave.
+For idle motion try a small breathing cycle, a slow head turn or a ripple near the tail. Choose amplitude and period from body mass and resting behavior.
 
-## 3. Visual QC & Rigged Non-Humanoid GLBs
+## 3. Inspect a cycle
 
-- Verify motion in playtesting using a burst of 4 frames 110 ms apart labeled `gait` (or non-uniform phase samples `0.0, 0.23, 0.41, 0.68, 0.87` so captures do not alias the period) to confirm phases differ and joints stay connected.
-- For a supplied or generated rigged GLB follow [animated GLB checks](../../../../../Skills/implement-game/references/assets.md#animated-glb-checks) and verify contacts, timing and recovery in the running game.
+- Inspect different phases, for example `0.0, 0.23, 0.41, 0.68, 0.87`, so repeated samples do not hide oscillations. Inspect consecutive frames at release and landing. Follow the [in-game motion checks](game-3d-animation.md#verify-motion-in-play).
+- Compare each segment with its parent during the fastest turn. A displaced joint suggests a pivot or hierarchy error. A planted foot that drifts suggests a mismatch between gait phase and ground speed.

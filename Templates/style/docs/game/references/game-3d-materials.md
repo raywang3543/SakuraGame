@@ -21,7 +21,7 @@ For a metallic and roughness workflow, assign each signal a clear job. Preserve 
 | Occlusion | Support stable cavities without darkening movable contacts permanently | A lid shadow remains on the open chest |
 | Emission and coverage | Define active indicators and cutout or translucent regions | Glare hides the state or distant edges disappear |
 
-Record texture meanings, color encoding and channel assignments together. In a common color workflow, base color and emissive RGB use sRGB encoding while roughness, metallic, normal vectors and occlusion use linear data. Verify opacity separately from color. The [material encoding specification](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/Specification.adoc#materials) gives one concrete convention. Confirm the delivery convention before combining channels.
+Record map meanings, color encoding and channel assignments together. In the [glTF metallic-roughness convention](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/Specification.adoc#materials), base color and emissive RGB use sRGB encoding. Roughness, metallic, normal vectors and occlusion use linear data. Check alpha separately. Confirm packing and response on the exported GLB in [engine3d](../../../../../Books/packages/engine3d.md).
 
 ## 3. Tell a consistent wear story
 
@@ -30,13 +30,13 @@ Record texture meanings, color encoding and channel assignments together. In a c
 3. Use [baked masks](game-3d-baking.md) as candidates for wear. Select edges that receive contact. Keep sheltered edges quieter. Check the direction of water, dust and repeated handling.
 4. Add scratches, chips and fine grain last. Reduce features that shimmer, disappear under compression or compete with interactive markings.
 
-On the chest, repeated contact can polish the handle and latch tongue. A chip can expose metal below painted steel. The protected seal stays matte and the interior remains less weathered. Keep the lock symbol legible with the indicator off. Test locked, released and open states against the same lighting.
+On the [hinged chest](game-3d-hard-surface.md), repeated contact can polish the handle and latch tongue. A chip can expose metal below painted steel. The protected seal stays matte. Keep the lock symbol legible with the indicator off.
 
 ## 4. Adapt to style and repetition
 
 For painted or faceted art, preserve designed value groups, graphic edge accents and intentional plane breaks. Decide which painted shadows remain convincing through the allowed rotation. Keep broad hue and silhouette relationships when simplifying away fine texture. For repeated modules, vary material placement while keeping grain scale and shared borders consistent.
 
-Use a shared material family where response and rendering needs match. Reserve unique regions for identifying details. Evaluate texture memory, additional surface passes and overlapping transparent layers in the busiest view.
+Use a shared material family where response and rendering needs match. Reserve unique regions for identifying details. For tiled areas check [repetition and seams](game-textures.md#make-the-repeat-continuous). Evaluate texture memory, additional passes and overlapping transparent layers in the busiest view.
 
 ## 5. Review the finished material
 

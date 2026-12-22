@@ -1,6 +1,6 @@
 # Environment modeling and modular construction
 
-Use the [modeling sequence](game-3d-modeling.md) at three scales. Establish the traversable space, build a representative asset family, then compose and test the repeated set. Use player movement and sight lines to decide where to invest geometry.
+Use the [modeling sequence](game-3d-modeling.md) at three scales. Establish traversable space, build a representative family, then compose and test the repeated set. Use [environment planning](../../../../../Skills/plan-game/references/art-references.md#3d-environment-requirements) for tool selection and [scene integration](../../../../../Skills/implement-game/references/assets.md#3d-scenes) for export, lighting and loading.
 
 ## 1. Validate the spatial blockout
 
@@ -24,7 +24,7 @@ For a gatehouse, combine straight bays, a corner, a door frame and a ramp before
 ## 3. Assign surface detail
 
 - Build deep openings, playable ledges, collision-critical steps and skyline breaks in geometry. Use the [hard-surface workflow](game-3d-hard-surface.md) for moving bridges, gate mechanisms and hero fixtures.
-- Use repeating materials for continuous surfaces. Align courses across joins. Use a trim sheet, a set of reusable texture strips, for cornices, frames and bands with a common scale.
+- Use [repeating materials](game-textures.md) for continuous surfaces. Align courses across joins. Use a trim sheet, a set of reusable texture strips, for cornices, frames and bands with a common scale.
 - Reserve unique UV regions for landmarks, signs or asymmetrical damage. Use localized surface markings for shallow variations. Keep wear grounded in runoff, contact or repair history.
 - Vary secondary shapes and material placement without moving connection planes. View a long repeated run at a grazing angle to spot rhythm, normal discontinuities and abrupt changes in texture density.
 
@@ -37,7 +37,7 @@ For a gatehouse, combine straight bays, a corner, a door frame and a ramp before
 | Trees | Trunk taper and branch hierarchy → canopy masses → branch clusters → leaf groups | Roots meet the slope, branches attach and wind preserves anchors |
 | Ground cover | Habitat and patch boundaries → height groups → local variation | Paths remain readable. Dense overlaps stay within the rendering budget |
 
-Keep distant vegetation recognizable through canopy mass and gaps. Check thin foliage in motion for shimmering, excessive overlapping transparent surfaces and abrupt density changes. Verify the visible footprint of rocks and roots against walkable boundaries.
+Keep distant vegetation recognizable through canopy mass and gaps. Check thin foliage in motion for shimmering, overlapping transparent surfaces and abrupt density changes. For wind, keep trunk bases planted and compare branch motion at detail transitions. Verify the footprint of rocks and roots against walkable boundaries.
 
 ## 5. Validate the assembled scene
 

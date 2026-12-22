@@ -1,43 +1,29 @@
-> See [source and execution notes](../../../../../Skills/plan-game/references/art-references.md#参考库索引与来源).
+# Review the gameplay view
 
-# Game Review Rubric
+Use this guide for visual diagnosis during planning, development and review. Apply the [formal scene scoring criteria](../../../../../Books/QualityStandards.md#art-scoring-and-disqualification-criteria) to the current build. The [review procedure](../../../../../Skills/review-game/SKILL.md#review-procedure) governs independent evidence, the other required checks and the verdict.
 
-Run this before setting `status: "ready"` or publishing. Automated checks raise the floor; headless captures do not replace human play, real GPU/touch performance, or audible review.
+## Select comparable views
 
-## 1. Mechanical & Functional Gate (Fix Every Failure Before `ready`)
+For each major scene choose the first playable view, a representative action, the densest state and recovery. Include the camera directions and devices in the plan. Use matching viewpoints and lighting for comparisons. Capture motion through contact or interruption. Inspect the frame at normal play size before enlarging details.
 
-1. **Zero starter residue:** No leftover starter copy/titles (`TODO`, `lorem`, empty `src=""`, or default placeholder theme).
-2. **Entry & viewport fit (`100dvh`):** Full-viewport playfield with no landing-page layout beside a boxed canvas. Lightweight 2D/arcade games play from frame one; heavy-asset 3D builds using a loading cover must show real progress, block gameplay inputs while loading, enter via `#start`, and remove/hide the cover completely on entry.
-3. **Readability & style cohesion:** Clear figure-ground separation (`ground < obstacles < hero & signals`), consistent rendering medium, and no glaring fidelity cliff between hero anchors and primary-sightline neighbors.
-4. **Assets complete & clean:** Zero 404/network errors in playtest; library assets use literal version-specific media URLs; 3D `.glb` assets inspected via `version.result.glb` / direct GLB inspection.
-5. **Multimodal-first honoured:** When fitting models are available and approved, real generated/imported assets appear inside active gameplay (not title-only); record any fallback reason in `design/assets.csv`.
-6. **Verification matched to architecture:**
-   - validation passes with zero blocking diagnostics (and resolve any animation and joint binding warnings).
-   - Games using `logic.js`: 3-tier simulation passes (`reference` wins, degraded struggles, `idle` loses cleanly).
-   - All games (primary for `realtime-3d` / `sandbox-explore`): playtesting passes all assertions — project self-tests, [planned motion checks](../../../../../Skills/plan-game/references/acceptance.md#3d-motion-checks) for animated 3D models, multi-point screenshot + burst motion inspection, and zero horizontal overflow at `390×844` under peak HUD density.
-7. **Visual Critique & Focused Polish Pass (`Full Track` / `realtime-3d`):** Inspect the first passing contact sheet against `design/style.md` across 5 pillars and run one focused polish pass if any underperforms:
-   - *Lighting & Atmosphere:* Style-matched key/fill/fog/IBL, selective bloom where fitting, zero GLSL `NaN` artifacts.
-   - *Pose, rig and motion.* Inspect [in-game motion](game-3d-animation.md#verify-motion-in-play) through starts, turns, contacts and recovery. Check weight transfer, stable grips and uninterrupted joint motion. Look for accidental bind poses, flicker, sliding feet and one-frame snaps.
-   - *Material & Landmark Parity:* Held gear and primary-sightline props match hero PBR fidelity (no flat single-color extrusions beside sculpted PBR characters).
-   - *Action Feedback:* Crisp trails, radial sparks (`fog: false`), hit-stop/recoil, and reciprocal hit reactions.
-   - *Camera Stability:* Smooth follow/lookAt damping, bounded yaw deltas, unobstructed sightlines in close quarters.
-8. **Audio & accessibility:** User-gesture AudioContext unlock, responsive SFX **and** a looping BGM bed (generated or WebAudio fallback unless silence was requested), mute toggle for both, playable muted, graceful asset-load fallbacks, `prefers-reduced-motion` respect (no > 3 Hz full-screen flashes), and touch controls (≥ 48–56 px targets).
-9. **Metadata, cover & licenses:** Game-only 1280×720 cover, concise English + `zh-CN` metadata, and preserved `vendor/` / `characters/` licenses.
+## Diagnose what players see
 
-## 2. Playable-Ad Addendum
+| Question | Evidence and likely cause |
+| --- | --- |
+| Where does attention go first? | Compare the subject, goal and nearest hazard in the first frame and at peak density. Check [shape, contrast and lighting](game-stylization.md) if a background detail wins. |
+| Do adjacent assets belong together? | Inspect the player beside held gear, a major obstacle and a landmark. Compare outline, surface detail and edge treatment. For 3D use [model checkpoints](game-3d-model-review.md#production-checkpoints). |
+| Does depth remain readable? | Compare occlusion and scale in near, middle and distant layers. Move through the scene. Look for seam flashes, repeated props, floating bases and sudden detail changes. |
+| Does the material hold up? | Compare light and shadow, stable and moving highlights and transparent boundaries. Isolate [surface response](game-3d-materials.md#5-review-the-finished-material) or [texture seams](game-textures.md) before changing the lighting. |
+| Is the action continuous? | Replay start, contact, cancellation and recovery. Check [sprite anchors](game-2d-animation.md#verify-the-delivered-motion) or [3D motion](game-3d-animation.md#verify-motion-in-play). Confirm effects leave the next decision visible. |
+| Does the camera help the player? | Follow reversals, tight spaces, resize and rapid transitions. Inspect [camera clearance](game-3c-modules.md#realtime-3d), horizon stability and target framing. |
+| Can players use every permitted control? | Check [approved UI](../../../../../Books/QualityStandards.md#clean-gameplay-visuals) in each state. Inspect long labels, focus, touch clearance, safe areas and overlapping effects at peak density. |
 
-For **Format: playable ad**, score each criterion 0 (missing), 1 (partial), or 2 (meets [game-playable-ad.md](game-playable-ad.md)) in `design/verification.md`. Ship only with zero `0`s and total ≥ 10/12:
+## Isolate the stage responsible
 
-| Criterion | 2 means |
-|---|---|
-| First-frame play | Playable scene on frame one, no title card; first touch plays and scores within 1 s |
-| Tutorial | Animated hand on exact first target + short cue; hides on input, returns after idle hint delay |
-| Level arc | 3–8 levels (easy L1 win, high-tension level, twist); `reference` wins and `idle` loses in simulation |
-| End card & CTA | Both win/fail cards verified in playtest; CTA logs `cta_click` via `openStore()`, Play again does not |
-| Audio & runtime | First-touch SFX + looping BGM (generated or WebAudio), mute toggles both, Replay never stacks BGM; zero third-party CDNs, storage, dialogs, or SDK stubs |
-| Polish | Clean `390×844` layout, free corners, immediate feedback on every tap, localized copy fits |
+A suit of armor that looks detached during a turn can have three different causes. Check the static fit first. If it holds, compare the parent joint and attachment offset at the end poses. If both endpoints hold, inspect intermediate frames for a competing layer or a late constraint update. Retest the same turn at gameplay distance with the rest of the scene active.
 
-## 3. Optional Post-Publish Checks
+## Record and retest
 
-- **Trailer:** Only on user request; inspect actual clips and final silent MP4 before claiming ready.
-- **Existing multiplayer projects:** Apply [Mandatory Multiplayer Entry Acceptance](../workflow.md#mandatory-multiplayer-entry-acceptance).
+Record scene, build, viewpoint, action, frame or timestamp, expected result, observation and impact. For each defect identify the earliest responsible stage. Repeat the original shot and affected neighboring actions after a fix. Compare normal load, peak load and recovery. Use [developer comparison](../../../../../Skills/implement-game/references/acceptance.md#compare-in-game-visuals) for iteration and [verification decisions](game-gates.md) for evidence gaps.
+
+For an explicitly requested playable ad, use the [ad checks](game-playable-ad.md#review-the-ad) in addition to the scene criteria. For sound use [in-game listening](game-audio.md#listen-to-the-result). For gameplay, controls, performance and release requirements follow the [acceptance checklist](../../../../../Skills/review-game/references/checklist.md).

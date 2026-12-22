@@ -1,42 +1,25 @@
-> See [source and execution notes](../../../../../Skills/plan-game/references/art-references.md#参考库索引与来源).
+# From a brief to a playable design
 
-# Game Brief Standard
+Use these questions while writing the [core design](../../../../../Skills/plan-game/references/plan-contract.md#game-designmd). Follow its section order, identifiers and parameter counts. Keep the player's original requirements distinct from experience targets and implementation assumptions using the [design workflow](../../../../../Skills/plan-game/references/design-workflow.md#1-summarize-the-brief-and-choose-a-design-approach).
 
-`design/plan.md` (~1 page) is the single source of truth for the run, paired with `design/style.md` (visual direction) and `design/assets.csv` (asset manifest). Describe observable player experience, concrete thresholds, and hard invariants — not class names. Tag user-specified requirements `[locked]`, goals `[target]`, and defaults `[assumption]`.
+## Make the idea recognizable
 
-## 1. Routing & Genre Authenticity Anchor (Top of `design/plan.md`)
+- What can a player recognize in the first two seconds from the camera, layout, character scale and available actions?
+- Which repeated decision or physical action carries the enjoyment of this genre? What changes if the player chooses differently?
+- How does the session end or continue? Choose an outcome natural to the [primary loop](game-genres.md), including ongoing goals where appropriate.
+- What distinctive rule changes a familiar decision? What is the most memorable moment, and which visible or audible change proves it happened?
 
-Start every brief by locking routing and preventing generic starter-kit convergence:
+For a delivery game, a fragile load might make the shortest route risky. A player can brake before a turn or take a longer path. The climax could be the final crossing as the load shifts and the destination comes into view. Compare routes with equal starting conditions and check whether players can anticipate the risk.
 
-- **Routing:** `Track` (`Fast` / `Full`) · `3C` (`discrete-ui` / `realtime-2d` / `realtime-3d`) · `Core Loop` (`puzzle-pressure` / `strategy-combo` / `skill-flow` / `progression-rng` / `sandbox-explore`) · `Runtime` (`logic.js` + simulation / modular ESM + self-tests / `hybrid`) · `Lookup Triggers`.
-- **Genre Authenticity (3 lines — mandatory):**
-  1. *First-glance identity*: What perspective, spatial structure, and UI language make a player recognize this exact genre within 2 seconds?
-  2. *Native core fun*: What core verb/interplay gives this genre its real magic (not a reskinned generic dodge/collect loop)?
-  3. *Native outcome model*: Does this genre naturally end in win/loss, score-chasing, narrative branches, or open sandbox exploration?
-- **Creative Divergence & Hook:**
-  - Respect `[locked]` user styles faithfully. When style is left open, name the genre's most predictable visual/title cliché and explicitly reject it, deriving a fresh physical medium, lighting mood, and palette from the core verb.
-  - Every game needs **1 Signature Twist** (a clever rule or agency interplay beyond baseline expectations) and **1 Peak Moment** (an unmistakable audiovisual/gameplay climax).
-- **Acceptance Contract (3–5 game-specific invariants / Hard Fails):** Concrete pass/fail checks mapped directly to simulation (for rule-driven games) and/or project self-tests + playtesting screenshots.
-- **Top `config` Levers:** 4–6 highest-leverage feel/difficulty parameters placed in one top-level `config` block.
+## Prepare the handoff
 
-## 2. Concise Brief Sections
+| Design question | Where to resolve it |
+| --- | --- |
+| How does the player act, recover and learn? | Use [controls and camera](game-3c-modules.md), [feedback](game-feel-craft.md) and [systems](game-design-system.md). Walk through the first meaningful input, a mistake, recovery and the next decision. |
+| What makes this world distinct? | Set one [art direction](game-stylization.md) in `art-plan.md` and link it from the core design. Match the gameplay camera, signs of danger and intended capture for the cover. |
+| How will players hear changes? | Give each [sound](game-audio.md) a purpose and trigger in `audio-plan.md`. Identify intentional silence. |
+| Which choices need evidence? | Use [research](game-lookup.md) for uncertain assumptions. Tie the highest-risk features to [observable checks](../../../../../Skills/plan-game/references/acceptance.md) and the [engineering approach](game-flow.md). |
 
-Fast Track may compress sections 4, 6, and 9 to 1–2 lines. Keep `## Difficulty plan`, `## Brief changes`, and `## Follow-up opportunities` (publication turns follow-up bullets into user `nextSteps` prompts).
+## Revise a decision
 
-| Section | Write | Check |
-|---|---|---|
-| **1. Pitch & Signature Twist** | Two-sentence pitch + Signature Twist, audience, platform, session rhythm | Twist is playable, not cosmetic |
-| **2. Experience Target & Peak Moment** | `"The player feels ___ because the game constantly ___"` + concrete Peak Moment | Verified in active gameplay capture |
-| **3. Core Loop** | 30-second verb → feedback → reward loop; first meaningful interaction arrives cleanly | Exercised in playtest / simulation |
-| **4. Retention / Exploration Hooks** | 2–3 hooks fit to the loop (near-miss tension, combo synergy, discovery landmarks, progression jumps) | Observable in mid-game state |
-| **5. Feel** | ≥ 3 proportional feedback channels on core verbs (motion/hit-stop/shake/particles/audio) | Logged in `design/verification.md` |
-| **6. Share & Framing** | Striking active gameplay frame (for cover) + clean end/milestone card where applicable | Verified in cover & playtest shots |
-| **7. Style** | Concise cohesive English style direction (`design/style.md`) + role contrast (ground vs hero vs signal) | Fresh-eyes screenshot review |
-| **8. Scope & Budget** | Must have / not this time; planned multimodal assets; frame & payload budget (large open worlds start as one dense playable district/island) | validation + `?debug` + bundle `sizeBreakdown` |
-| **9. Asset Manifest** | `design/assets.csv` (`asset,source,license,cost` + role/status); plan real multimodal art/audio/3D where fitting, list fallbacks cleanly | Zero 404s or broken fallbacks |
-
-## 3. Keeping the Brief Honest
-
-- **Wrong number** → tune `config`. **Means fails** → update `[target]`/`[assumption]` and log under `## Brief changes`. **`[locked]` goal impossible** → stop and offer the user two concrete alternatives with evidence.
-- **Pivot over polish:** If the core loop fails twice, propose alternative core verbs rather than endlessly tweaking constants.
-- `design/plan.md` is human/agent prose (never strict-parsed). Only `design/assets.csv` is tabular documentation; keep any runtime manifest outside `design/` so web publication and ZIP export include it.
+Check the smallest assumption that explains the failure. If a jump falls short, compare takeoff speed, available runway and gap width before changing the entire level. If the action itself keeps failing, follow the [iteration guidance](../../../../../Skills/plan-game/references/design-workflow.md#3-write-the-core-game-design). Record the reason for the change and update affected plans, assets and checks together. Reconfirm plan changes under the repository workflow.

@@ -1,26 +1,24 @@
-> See [source and execution notes](../../../../../Skills/plan-game/references/art-references.md#参考库索引与来源).
+# Design principles for systems and progression
 
-# Core Game Design Principles (Optional Deep Appendix)
+Use these questions when a loop feels flat, a reward economy stalls or an apparently viable strategy dominates. Start with the [selected loop](game-genres.md). Record the choices and measurable outcomes in the [core design](../../../../../Skills/plan-game/references/plan-contract.md#game-designmd).
 
-Load on demand when designing non-trivial mechanics, progression economies, or diagnosing why a playable loop feels flat. Execution routing, pipeline cadence, and verification contracts live in `SKILL.md` and [game-gates.md](game-gates.md) — never add extra blocking phases from this appendix.
+## Give actions consequences
 
-## 1. Fundamental Laws
+Identify what the player can predict, which variable they can influence and which later choice changes. A dash can cross gaps, avoid a threat and reach a temporary opening. Introduce each use safely, combine two under mild pressure and let the final challenge reward mastery.
 
-- **Experience first:** Design around the target emotion (*"The player feels ___ because the game constantly ___"*), not feature checklists.
-- **Meaningful interaction:** Every player verb needs an immediate perceptible response and a downstream consequence; dead buttons or cosmetic choices dilute agency.
-- **Pattern mastery:** Introduce mechanics in safety → test at mild cost → combine with known rules → climax exam. Teach through legible situations before text.
-- **Undecided tension:** Keep outcomes live via skill execution, input randomness **before** decisions (never arbitrary punishment after), hidden trails that can be deduced, or escalating tempo.
+Reveal enough uncertainty before a choice to make planning meaningful. For example, preview a range of incoming threats before a player spends their last defensive resource. Compare the immediate signal with the delayed consequence. Use [feedback timing](game-feel-craft.md) to show both.
 
-## 2. Systems, Economy & Balance
+## Balance resources and rewards
 
-- **Few strong verbs > many weak ones:** A great verb interacts meaningfully with multiple world objects.
-- **Signed feedback loops:** Guard against runaway snowballs (positive loops ending suspense too early) and skill-flattening rubber-banding (negative loops erasing mastery). Always leave room for a clutch comeback.
-- **Sources & sinks:** Every currency/resource needs meaningful sinks; control variance with pity/deck protection rather than raw streaks.
-- **Parameter consistency:** Cross-check content demands against player metrics (jump reach vs gap width, vehicle/door clearances vs actor + camera bounds, win thresholds vs reachable totals). One mismatched constant silently breaks playability.
-- **Single data block:** Keep tunables in one `config` object and change one lever at a time when diagnosing balance.
+| Question | Probe |
+| --- | --- |
+| Where does each resource come from and where can it go? | Trace a purchase from empty inventory through earning, spending, refund and cap. Compare time to first use with the next opportunity. |
+| Can an early lead compound without limit? | Repeat a route with an early advantage and an early loss. Check whether later decisions can still change the result. |
+| Does assistance erase skill? | Compare equivalent recovery actions from different positions. Preserve a benefit for a well-timed decision. |
+| Can randomness lock progress? | Try the longest allowed drought. Inspect draw pools, guaranteed rewards, duplicate handling and reset conditions. |
 
-## 3. Player Perception & Accessibility
+## Check coupled parameters
 
-- **Multi-channel critical cues:** Never rely on color alone; pair shape, motion, silhouette, and audio ducking so key telegraphs cut through visual clutter.
-- **Hostile-input resilience:** Handle simultaneous opposing keys, rapid spam, mid-action cancels, window blur, and switching between keyboard/mouse and touch gracefully.
-- **Honest delivery limits:** Automated simulation and headless playtests eliminate hard defects; real human fun, tactile device feel, and audible polish still require human play.
+Start with a physical or economic constraint. Compare jump reach with the largest gap, vehicle and camera clearance with the narrowest passage, or total available rewards with the cost of required upgrades. Change one parameter and replay the same case. Then vary neighboring parameters to find fragile combinations.
+
+Keep each tunable in one authoritative location. Follow [configuration planning](../../../../../Skills/plan-game/references/plan-contract.md#config-planmd) where applicable. Use the [verification guide](game-gates.md) to separate tuning defects, missing evidence and changes that affect an approved design.

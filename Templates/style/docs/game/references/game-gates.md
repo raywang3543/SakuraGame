@@ -1,47 +1,27 @@
-> See [source and execution notes](../../../../../Skills/plan-game/references/art-references.md#参考库索引与来源).
+# Verification decisions
 
-# Adaptive Pipeline, Gates, and Stop-Loss
+Use this guide to decide what to investigate when a check fails. The [repository workflow](../../../../../AGENTS.md#game-skill-workflows) defines approval points. The [quality standards](../../../../../Books/QualityStandards.md) define the required evidence, performance conditions, scores and disqualifiers.
 
-Quality comes from a tight loop: explicit genre & invariant contract → parallel asset + chassis build → honest single-pass verification → disciplined stop-loss. Gates block on broken rules, Hard Fail violations, or off-brief drift — never on minor polish.
+## Match a claim to evidence
 
-## Track Selection
+| Claim | Minimum useful observation | If the result is unclear |
+| --- | --- | --- |
+| The mechanic works | Reproducible [rule or interaction check](game-flow.md#choose-evidence-by-behavior) tied to an agreed outcome | Reduce to the shortest real input sequence that separates success from failure. Check setup and seed. |
+| A state reads clearly | [Gameplay views](review-rubric.md) before, during and after the transition at the intended distance | Compare the silhouette, timing and competing signals in the same scene. |
+| Feedback is audible | [Firsthand listening](../../../../../Skills/review-game/SKILL.md#firsthand-listening) to the current mix with actions and timestamps | Isolate a cue to diagnose it, then listen again during play. |
+| A performance change helps | [Matched release runs](../../../../../Skills/implement-game/references/acceptance.md#browser-performance-tests) with visual comparisons | Check renderer, actual resolution, device, route, load and measurement point before attributing the gain. |
 
-| Track | When to Use | Workflow |
-|---|---|---|
-| **Full Track** | `realtime-3d`, `puzzle-pressure`, `strategy-combo`, `sandbox-explore`, multi-level / playable ads, or generated multimodal assets | Plan & concurrent asset launch → build chassis + integrate real assets in one pass → consolidated verification & fresh-eyes visual review → deliver |
-| **Fast Track** | Solo single-screen 2D `skill-flow` or simple `progression-rng` with zero generated assets | Compact brief + 3–5 Hard Fails → build core + `config` + feel → single combined verification (validation, simulation, playtesting + screenshot review) → cover & deliver |
+## Decide what to repeat
 
-## Full Track — Elastic Parallel Pipeline
+1. Identify the earliest failing state. Record the input, expected behavior, observed result and player impact. Separate missing evidence from a reproduced defect.
+2. Check the responsible rule, asset, timing or integration boundary. For model defects use [production checkpoints](game-3d-model-review.md#production-checkpoints). For recurring design failures use [design revision](game-brief.md#revise-a-decision).
+3. Repeat the failed check and affected downstream checks on the corrected build. Include adjacent actions and shared scenes. Preserve the accepted thresholds.
+4. Follow [developer testing](../../../../../Skills/implement-game/references/acceptance.md) and the [active development budget](../../../../../Books/QualityStandards.md#active-development-time). Apply [independent review](../../../../../Skills/review-game/SKILL.md#independent-review) to initial acceptance and each retest, within the [review time limit](../../../../../Skills/review-game/SKILL.md#review-time-limit).
 
-Avoid writing the entire presentation layer twice (graybox then full rewrite) unless the core mechanic itself is highly experimental:
+## Handoff and decisions
 
-1. **Plan & Launch Assets Concurrently.** Write `design/plan.md`, `design/style.md`, and `design/assets.csv` (run [game-lookup.md](game-lookup.md) when triggered). If generating paid media, obtain one upfront spend confirmation and **submit the independent asset batch concurrently** right away.
-2. **Build Core & Integrate Once.** While cloud media jobs run, author the core rules/physics, input layer, client hooks (`getState`, `getStats`, `sendAction`, `runSelfTests`), and `config` block. Once jobs finish, inspect via a batch contact sheet (and model inspection for 3D GLBs) and wire completed assets directly into the live scene in one clean integration pass.
-   - *Optional micro-prototype*: Only pause for a stripped-down graybox check first when the core mechanic or level generator is genuinely uncertain and needs early rule proof before investing in presentation.
-3. **Consolidated Verification & Independent Visual Review.** Run the verification stack matched to your architecture (below), capture multi-point gameplay screenshots (gameplay actions + labeled screenshots), and perform a fresh-eyes review against `design/plan.md` and `design/style.md` (if sub-agents are unavailable, re-read only plan/style/screenshots — never grade from memory). On heavy 3D or Remix builds, reserve one focused **Visual Clarity & Budget Pass** after full integration to trim blurry assets, excessive bloom/overexposure, or runaway multi-pass draw cost.
-4. **Deliver.** Finish cover capture → `design/verification.md` → validation → metadata update → mark as `ready` → authorized publication cleanly inside the turn.
+For a new game or remake, obtain plan approval before implementation. Keep developer observations separate from the independent verdict. After a pass, wait for explicit publication approval. When a change affects an approved plan, follow [feedback and retesting](../../../../../AGENTS.md#feedback-retesting-and-publication). For a standalone task deliver only the requested stage.
 
-## Verification Boundaries (Match Harness to Architecture)
+## Reporting P2 to the user
 
-Keep authoritative state honest — **never build a fake parallel `logic.js` stub just to satisfy simulation**.
-
-- **Deterministic logic simulation — for games with `logic.js`:** Primary balance/solvability harness for `puzzle-pressure`, `strategy-combo`, `progression-rng`, and rule-driven `skill-flow`. Runs on one fixed seed (`'game-simulation'`), max 100,000 scripted inputs, 32 KiB summary:
-  1. **Skilled (`scripts: "reference"`):** Reaches terminal win (`{ over: true, winners: [...] }`). On endless score-chasers with `logic.js`, define a real player-facing win milestone in `config` (with optional post-win endless continue).
-  2. **Weak (explicit degraded `GameSimulationStep[]` array):** Progresses partway and struggles or loses (never pass `"degraded"` as a string).
-  3. **Idle (`scripts: "idle"`):** Reaches terminal loss (`over: true, winners: []`) within `< 2500` ticks (for untimed turn/puzzle games, use silent `config.idleLossTicks` / `config.idleAutoPassTicks` in `1200–2200` ticks).
-  - Run fast 20–50 seed Node sweeps locally when shell access exists.
-- **Browser playtest + Self-Tests — for ALL games, primary for `realtime-3d` & `sandbox-explore`:**
-  - Put your 3–5 highest-risk project invariants (collision self-consistency, finite coordinates/velocities, space/camera clearances, progression/state transitions, loading-overlay unmount & input handoff) into **project self-tests** returning `{ [checkName]: { pass: boolean, detail?: string } }`. Automatically run them during playtesting and report each check as an assertion.
-  - Consolidate checks into **1–2 focused playtest runs** using explicit per-client `scripts`, `waitForReadyMs` when loading async media/GLBs, validated actions (using the input helper to reach key visual states directly — e.g. front/back hero grounding, phase 2, peak VFX, max-density HUD), and labeled screenshots (automatically composited into `contactSheetPath` when ≥2 captures exist) without wasting extra browser launches.
-- **Anti-reward-hacking:** Never weaken thresholds to force a green run or let `pilot`/`referenceRoute` cheat hidden state. If headless Chrome/loopback is unavailable, run validation (and simulation if applicable) and report skipped browser checks honestly.
-
-## Stop-Loss Rules
-
-- **Severity tiers:** **P0 blocking** (errors, freezes, Hard Fail violation, broken self-tests, collapsed FPS); **P1 experience** (core feel/difficulty/readability/HUD clipping); **P2 polish** (minor details and rare edge cases). Fix P0 and in-scope P1; log P2 under `## Known gaps (P2)` in `design/verification.md`.
-- **Round cap:** At most 3 P1 fix rounds, then hand remaining P1/P2 to the user. If a core loop P0 recurs across 2 rounds, pivot the mechanic instead of endlessly tweaking numbers.
-
-## Reporting P2 to the User
-
-Automated checks raise the floor; final feel belongs to human hands:
-- Surface 3–5 highest-leverage `config` parameters in plain language for fast follow-up tuning.
-- List at most **five numbered P2 items** (highest impact first, one sentence each; if more exist, note `"N more details are recorded."`) and close with one question asking which to fix or leave.
+Describe remaining polish items by scene and player impact. Separate them from failed requirements and missing evidence. Include reproduction steps, current findings and any dependency on a user decision. Use the [verdict rules](../../../../../Skills/review-game/SKILL.md#verdicts) for formal results and the [publication workflow](../../../../../Skills/publish-game/SKILL.md) for release.

@@ -24,7 +24,7 @@ Choose the applicable rows for the [production route](game-3d-modeling.md). A di
 ## Test in context
 
 1. Place the current runtime model next to the subjects that compete with it. Check the main sight line, closest legal view and farthest interaction distance. Compare silhouette, scale, contact, material hierarchy and occlusion under actual lighting.
-2. Trigger the complete action, including approach, transition, hold, interruption and recovery where available. Inspect frame sequences around maximum compression or closest clearance. Check the reverse path where supported.
+2. Trigger the complete action. For animated models follow [motion review](game-3d-animation.md#verify-motion-in-play) and compare the packaged pose with the approved assembly at maximum compression or closest clearance. Check the reverse path where supported.
 3. Exercise the densest intended view, repeated instances and detail transitions. Compare frame cost, memory, visible changes and load behavior against the project plan. Repeat the same route after optimization.
 4. Record current-build views and observed defects by scene. Use the [review rubric](review-rubric.md) alongside the project criteria. An isolated turntable cannot demonstrate scene readability, interaction or performance.
 
@@ -32,8 +32,8 @@ Choose the applicable rows for the [production route](game-3d-modeling.md). A di
 
 | Observation | Isolate the cause | Repair and retest |
 | --- | --- | --- |
-| Chest looks fine closed and open but clips halfway | Inspect the rear corner sweep in section on both master and runtime meshes | If both fail, revise G3–G4. If only the runtime copy fails, restore clearance at G6. Repeat release, travel and return |
-| Plate clips during a raised-arm pose | Compare the [bare body and layered pose](game-3d-organic-modeling.md) | Repair the joint or plate attachment before revising cloth. Test the opposite reach and stowed equipment |
+| Moving part clips midway | Compare the [swept clearance](game-3d-hard-surface.md#3-prove-the-assembly) on master and runtime geometry | Check G3–G4 if both fail, G6 if only the simplified mesh fails, or the exported parent and pivot if the defect appears only during playback |
+| Plate clips during a raised-arm pose | Use the [isolated pose diagnosis](game-3d-organic-modeling.md#5-diagnose-a-failed-pose) | Repeat the affected reach, opposite side and equipment change in play |
 | Light leaks between wall pieces at distance | Compare the [kit boundary](game-3d-environment-modeling.md) before and after the detail switch | Restore compatible borders and inspect a repeated corner in motion |
 | Lid reads as dented only under a moving light | Remove the normal contribution and inspect the triangulated mesh | Check [shading inputs](game-3d-topology-uv.md), then [projection](game-3d-baking.md). Recheck the repaired pair in play |
 | Lock state disappears in a bright scene | Compare silhouette, base color and full response with emission reduced | Adjust the [material hierarchy](game-3d-materials.md) or enlarge the geometric cue. Recheck both lighting extremes |
@@ -44,4 +44,4 @@ After a change, repeat the failed check and every dependent check. A revised hin
 
 Keep the model and revision, stage, view or time, expected behavior, observation, evidence, responsible part and retest result together. Preserve the evidence according to the project's handoff rules.
 
-**Illustrative finding.** At G4 the chest clears at 0° and 105° but the rear lip passes through the rim near 45°. The section view shows the same overlap on the master. Revise the hinge offset, then replay the whole arc with the latch attached. Leave the finding open until the new sequence demonstrates clearance and the closed seam still seats.
+**Illustrative finding.** G4, rear three-quarter view. A hinged lid clears at 0° and 105° but passes through the rim near 45°. A section through the master confirms the overlap. After adjusting the hinge offset, compare the same three views and the continuous sweep. Check the closed seam again before closing the finding.

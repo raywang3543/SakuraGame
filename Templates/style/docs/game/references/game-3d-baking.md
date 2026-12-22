@@ -6,7 +6,7 @@ Baking transfers surface information to the receiver's texture coordinates. Use 
 
 Start with the [prepared runtime mesh](game-3d-topology-uv.md). Check common units, rest pose, transforms, triangulation and the active UV layout. Overlay the source and receiver. Correct broad shape differences before expanding the ray range.
 
-Group by intended projection. One receiver can collect multiple high-detail elements. Match groups by stable identities or isolate pairs spatially with identical offsets for source, receiver and cage. Restore assembled positions for contact checks. Avoid competing writes to stacked islands.
+Group by intended projection. One receiver can collect multiple high-detail elements. Match groups by stable identities or isolate pairs spatially with identical offsets for source, receiver and cage. Restore assembled positions for contact checks. Use the [chest parts](game-3d-hard-surface.md#2-turn-the-mid-poly-master-into-parts) below to separate projection from physical assembly.
 
 | Receiver | Intended source | Exclude or evaluate separately |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ Group by intended projection. One receiver can collect multiple high-detail elem
 | Lid panel | Lid shell, inner lining and shallow stamped emblem | Body rim and stationary lock |
 | Rotating hinge leaf | Matching leaf and its fasteners | Adjacent fixed leaf and pin if they have separate receivers |
 
-Decide occlusion separately. Fixed recesses can receive stable contact shading. An open lid should reveal a clean rim. Avoid permanent shadows from moving parts, detachable gear or a specific expression.
+Decide occlusion separately. Keep only stable contact shading on the receiver. Open moving parts, remove detachable gear and vary expressions to reveal false shadows.
 
 ## 2. Control projection
 
@@ -36,7 +36,7 @@ For the relationship between discontinuous vertex normals, ray direction and edg
 | Thickness | Estimate local depth for suitable effects | Inspect thin shells, open boundaries and neighboring geometry |
 | Region ID | Select material areas | Verify boundaries and coverage around narrow parts |
 
-Keep intermediate masks in production when the final surface already incorporates their effect. Identify the maps the material actually consumes.
+Keep intermediate masks in the [production workspace](../../../../../Skills/implement-game/references/assets.md#asset-directories) when the final surface incorporates their effect. Identify which maps the runtime material samples and record their [encoding and channels](game-3d-materials.md#2-build-the-surface-in-layers).
 
 ## 4. Diagnose before repainting
 

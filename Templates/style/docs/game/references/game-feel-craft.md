@@ -1,33 +1,28 @@
-> See [source and execution notes](../../../../../Skills/plan-game/references/art-references.md#参考库索引与来源).
+# Feedback timing and readability
 
-# Feel, Visual Readability, Input Hygiene, and Audio Craft
+Apply [game feel and systems](../../../../../Skills/plan-game/references/mechanics.md#game-feel-and-systems) to each major action. Identify the trigger, where the player is looking, the response they need and the next moment they can act. Use the same event to coordinate animation, effects and [audio cues](game-audio.md). Keep outcomes in the simulation.
 
-Load on demand when polishing 2D/3D combat feel, lighting readability, layered UI, or input stability. Every pattern below executes cleanly inside the zero-CDN local bundle and deterministic `logic.js` VM.
+## Scale feedback to the event
 
-## 1. Proportional Feedback & Per-Actor Hit-Stop
+These are starting points for an action game. Tune in the actual camera and mix. A deliberate pause is useful only when it makes the result clearer.
 
-Drive juice from discrete state events (`hit`, `parry`, `clear`, `dodge`, `down`, `boss_break`) through one `feedback(tier, pos)` helper so minor taps never overpower critical moments:
+| Event | Motion and contact | Optional local hold | Supporting cues |
+| --- | --- | --- | --- |
+| Select or collect | Short compression and release at the target | None | A transient tick and a small glint |
+| Parry or solid hit | Brief recoil on the attacker and a directional reaction on the target | 45–70 ms | Directional sparks and a distinct impact |
+| Boss break or decisive counter | Stronger displacement followed by a readable recovery | 80–120 ms | A short pulse, a change of rhythm and room in the mix |
 
-| Tier | Camera Trauma | Hit-Stop | Particles | Audio & Extra | Typical Events |
-|---|:---:|:---:|:---:|---|---|
-| **Small** | `0.08–0.18` | None | `0–4` | Crisp transient tick | Tile select, card hover/draw, light step |
-| **Medium** | `0.25–0.45` | `45–70 ms` | `6–12` | Flash + directional sparks + pitch-stepped SFX | Parry, combo clear, normal hit, nitro burst |
-| **Heavy** | `0.55–0.85` | `80–120 ms` | `14–24` | Radial pulse + brief slow-mo / recoil | Boss break, perfect dodge counter, wave clear, crash |
+For a local hit-stop, briefly freeze the participants affected by the impact. In network play keep shared rules and local presentation clocks separate. Specify whether movement, hit windows and animation clocks pause together. Keep camera settling and interface transitions responsive. Buffer eligible inputs, define which action may interrupt another and consume each accepted command once. Test a press during the hold, at release and immediately afterward.
 
-- **Per-actor hit-stop & reciprocal reaction (never global sludge or one-sided VFX):** Freeze only the attacker and victim briefly (`45–110 ms`) with proportional physical/posture response on the receiving actor (e.g., stagger, knockback, or micro-jitter rather than standing static while only the attacker emits particles) while surrounding motion continues. Keep camera shake decay and UI tweens on real time, and expose key feel constants (hit-stop, shake/recoil, particle burst, audio gain) in `config` so players can calibrate them in one tweak.
-- **Buffer inputs during hit-stop:** Queue the next tap, attack, parry, or dodge during freeze frames so rapid inputs are never dropped. Dodge/evade interrupts regular attacks.
-- **Audio priority & ducking:** Build layered WebAudio sounds (filtered noise + resonant decay + sharp transient) in `AudioBuffer` rather than harsh raw square beeps. Rate-limit simultaneous hit sounds and duck background ambience/ordinary hit gain (`-3` to `-6 dB`) whenever Boss telegraphs or critical cues fire.
+## Make contact believable
 
-## 2. Combat Reach, Telegraphs, and Lighting Readability
+For close combat compare distance, facing, line of sight and target height before assisting an attack. Clamp a forward lunge to the remaining nonnegative distance outside the desired separation. If actors already overlap, resolve separation independently. Verify a miss beside the target and a strike at the edge of reach.
 
-- **Top-down / isometric 3D melee clarity:** Pair swings with bounded attack magnetism — select the nearest target weighted by distance and facing angle, and clamp lunge step to `min(step, dist - standOffset)` so attacks never overshoot. Keep soft body separation between living actors so characters do not stack into one mesh.
-- **Telegraphs & hazard hue separation:** Render danger zones (Boss slams, lane lasers, incoming sweeps) with animated progress fills, contracting rings, or directional stripes — never an opaque flat circle that obscures actors. Always separate interactive target rings/zones and incoming hazards by distinct hues (never same-color bolt on same-color timing ring).
-- **Lighting & exposure discipline (Three.js / 2D):** Set deliberate tone mapping and exposure; tag albedo/emissive maps as sRGB and roughness/normal masks as non-color. Establish unmistakable luminance separation between **ground < obstacles < heroes & focal objectives** so scenes never turn muddy dark on phones or white-out under bloom (cap emissive/bloom peaks at `2–3`).
-- **Procedural surface variation:** When building zero-paid-asset 3D scenes, vary material roughness, grime, or wetness across zones (e.g. dry deck vs damp track vs glowing accent trim) instead of uniform plastic surfaces, and spend detail budget on the focal playfield and silhouette landmarks.
+Show anticipation, contact and follow-through from the gameplay camera. Direct sparks and recoil along the contact direction. Keep a planted foot stable through the strongest pose. For articulated actors check [joint and grip continuity](game-3d-animation.md#verify-motion-in-play).
 
-## 3. Input Hygiene & Responsive HUD Safety
+## Keep the next action readable
 
-- **Bulletproof keyboard state:** On pressing a directional key, clear its opposing direction from the held set. Clear held keys on `window` `blur`, `visibilitychange`, and `Meta`/`Alt`/`Control` modifier changes — **never** include `Shift` (often bound to dash/boost/drift). Never infer key-up from missing key-repeat events; sync mouse buttons via `event.buttons` on move.
-- **Anchor-based, non-truncating HUD & callout contrast:** Layout HUD with edge/corner anchors and safe-area insets, never fixed pixel coordinates. Keep top-bar titles and status chips short (`max-width`, clean flex wrap or compact icon+value) so headers never clip mid-word at `390×844` portrait, and back transient center callouts (countdowns, Boss warnings, danger banners) with a clean dark scrim or contrasting stroke so they stay readable over bright 3D props/signage.
-- **Max-density portrait verification:** Always inspect `390×844` under worst-case HUD density (full hand of 6–7 cards, 6/7 tray slots + expanded temp slots, or active mobile joystick + skill buttons) — never only on an empty opening frame.
-- **Figure-ground & occlusion clarity (`discrete-ui`):** Keep interactive cards and clickable tiles markedly brighter/higher-contrast than the dark table surface, and dim/desaturate covered layers by `35–45%` with a subtle hatch and clear staggered edge peek (`≥ 25–35%`) so underlying symbols stay scannable for look-ahead planning. Never paint covered items solid opaque black or bury card copy on muddy low-contrast dark fills.
+- Let a warning show both location and time. Pair a contracting ring with a changing contour or a sound that resolves at impact. Keep the safe region visible at maximum effect density.
+- Compare minor and major events in the same shot. Reduce competing trails, flashes and camera movement before making the main cue brighter. Check reduced motion and muted play.
+- Test the longest permitted readout beside the busiest action. Anchor it to a safe region, account for text expansion and keep touch targets clear. Follow [interaction checks](game-3c-modules.md) for input and camera behavior.
+- Replay the same input after tuning. Mark the command, first response, contact and return of control on a timeline. Inspect delays and duplicate feedback at ordinary speed and frame by frame.

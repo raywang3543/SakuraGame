@@ -1,30 +1,26 @@
-> See [reference sources and licenses](../../../../../Skills/plan-game/references/art-references.md#参考库索引与来源).
+# A consistent art direction
 
-# Stylization — Cohesive Art Direction
+Use the [unified direction in the art plan](../../../../../Skills/plan-game/references/art-references.md#unified-art-direction) across assets and scene lighting. Preserve the chosen style, theme and perspective. For an open direction, derive a visual identity from the core action and choose a distinctive medium or material treatment.
 
-Independent model calls share no memory. Pin one concise English visual direction in `design/style.md` and reuse it across every asset prompt and engine lighting setup so the game reads as one world.
+## Make each decision visible
 
-## 1. Visual Style Direction (`design/style.md`)
+| Decision | Practical test |
+| --- | --- |
+| Medium | Put the player, an interactable object and the ground together. Check that edge treatment, texture scale and finish feel related. |
+| Silhouette | Reduce the view to silhouettes at gameplay size. Separate the actor, obstacles and important states from the camera directions players actually use. |
+| Palette | Reserve the strongest contrasts for decisions. Inspect rewards and threats together in grayscale and under peak effects. Use shape and motion to reinforce meaning. |
+| Light and atmosphere | Align key direction, fill, temperature and fog with the scene. Check the darkest and brightest angles and the rear view of a following camera. |
+| Perspective | Match horizon, projection, object scale and visible faces. Compare against the approved gameplay view before commissioning a family of assets. |
 
-Write one compact English paragraph covering five roles (honoring any `[locked]` user style; otherwise rejecting the genre's most predictable cliché):
+## Prepare references by asset
 
-| Role | What It Pins Down |
-|---|---|
-| **1. Rendering medium** | Physical/artistic craft and surface grain (e.g., *2D cel-shaded anime with crisp ink lineart*, *tactile matte diorama*, *stylized PBR*). Never mix live-action DSLR photos into 2D/anime scenes. |
-| **2. Silhouette language** | Proportions and contour clarity that read cleanly at gameplay camera distance. |
-| **3. Palette by readability role** | Muted cohesive environment base < medium obstacles < high-contrast hero < one reserved signal hue for hazards/pickups/objectives. |
-| **4. Light & mood** | Key light direction, color temperature, atmosphere, and time of day. |
-| **5. Perspective** | Match camera grammar (`side-view`, `top-down`, `isometric`, `flat frontal` for 2D; clean neutral isolated concept views for 3D). |
+Use the [concept and citation rules](../../../../../Skills/plan-game/references/art-references.md#documentation-and-citations). Attach the shared direction, the asset's role, its outline, camera, scale and background conditions to each production brief. A scene reference establishes composition. A cropped detail can guide a prop. A neutral construction view helps with proportions.
 
-## 2. Prompt Assembly, Batching & Inspection
+- For [sprites](game-2d-animation.md), align anchors, scale and facing across states. Check edges against both dark and bright backgrounds.
+- For [repeating textures](game-textures.md), use even illumination and inspect neighboring tiles. For [model materials](game-3d-materials.md), compare the same finish under changing light.
+- For [3D models](game-3d-modeling.md), preserve proportions at the closest and most frequent views. For [animated subjects](game-3d-animation.md#prepare-the-model-and-clips), compare the neutral pose with the most demanding action.
+- For [environments](game-3d-environment-modeling.md), establish landmarks and depth before adding surface noise. Recheck them behind the moving player.
 
-Combine `<asset role & clear silhouette> + <style direction> + <framing/background constraints>`:
-- **Transparent sprites/UI:** Prefer live native `parameters.background: "transparent"` or live `remove-background`; fall back to solid-color chroma-keying (key hue absent from subject, clearing enclosed holes) only when unavailable.
-- **Seamless tiles & 3D textures:** Request flat, even, shadowless lighting with wrapping edges; finish tiling/PBR maps per [game-textures.md](game-textures.md).
-- **Isolated 3D concepts.** For focal actors and reusable moving parts follow the [3D art plan](../../../../../Skills/plan-game/references/art-references.md#3d-games). When rigging needs a neutral reference, show the entire subject with separated limbs and a clean background. Pair it with the [action poses](game-3d-animation.md#prepare-the-model-and-clips).
-- **Batch & inspect once:** Submit approved assets concurrently while coding core mechanics, then inspect up to 12 outputs together via batch contact-sheet `read` (max 2 retries/asset within approved spend). Right-size rasters to on-screen resolution (`web_publish`/`exportZip` auto-transcode large images and GLB textures to WebP).
+## Diagnose a mismatch
 
-## 3. 3D Lighting Sync & Quality Valve
-
-- **Engine lighting must match `design/style.md`:** Align key/fill light, skybox/IBL, fog tint, and tone mapping with the palette. Fix color drift via lighting/material tint before regenerating meshes, and keep primary-sightline props at comparable material fidelity to hero anchors.
-- **Cohesion beats provenance:** Generate real assets first whenever fitting models are connected and approved; fall back cleanly to crisp procedural visuals and WebAudio when unavailable or declined (recording why in `design/assets.csv`). If any generated or external asset looks blurry, fused, or stylistically jarring in live captures, replace or discard it rather than defending sunk cost.
+Compare a representative scene under neutral and final lighting. If the outline is wrong, correct proportions or framing. If a surface alone drifts, inspect texture scale, encoding and material response. If the entire scene drifts, check lighting and exposure first. Repeat the [visual review](review-rubric.md) with the same camera and action.

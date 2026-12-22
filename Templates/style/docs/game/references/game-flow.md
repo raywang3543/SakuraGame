@@ -1,68 +1,35 @@
-> See [source and execution notes](../../../../../Skills/plan-game/references/art-references.md#参考库索引与来源).
+# SakuraGame engineering and verification
 
-# Game Flow — Local Projects, Verification & Delivery
+Use this guide to map a design to the Flutter Web application and choose how to verify player actions. Follow the [repository workflow](../../../../../AGENTS.md#game-skill-workflows) for the requested task and [environment guide](../../../../../Books/Deployment.md#environment-and-tool-versions) for tool versions.
 
-A game is a local HTML/ESM project under workspace `games/<id>/`. HTTP and MCP operate on the same service and files. Follow `SKILL.md` for multimodal asset discovery, spend consent, and routing — this reference covers the execution, verification, and delivery contracts.
+## How to use this library
 
-## 1. Create & Project Layout
+Start with the [design workflow](../../../../../Skills/plan-game/references/design-workflow.md) for planning, the [implementation skill](../../../../../Skills/implement-game/SKILL.md) for approved work and the [review skill](../../../../../Skills/review-game/SKILL.md) for acceptance. These references supply design questions, examples and ways to diagnose defects. Keep project decisions in the plans and use the package guides for API details. Register adopted visual references under the [source and citation rules](../../../../../Skills/plan-game/references/art-references.md#documentation-and-citations).
 
-Example game creation settings with prompt `<brief summary>`, genre `shooter` and style `3d`.
+## Map the work
 
-- Supported `genre` values (`shared/game-contract.ts`): `shooter`, `platformer`, `story` (visual novel), `casual`, `racing`, `horror` (defaults to `casual`). Preserve the exact sub-genre/concept in `prompt`.
-- Leave `style` omitted or `null` unless the user requested one of `pixel`, `minimal`, `ascii`, `voxel`, `anime`, `3d`. For SakuraGame 3D use the [local animation workflow](game-3d-animation.md) and select packages by [dimension and motion](../../../../../Skills/plan-game/references/plugins.md#package-selection).
-- Replace the neutral starter (`templates/game-kits/arcade-2d/`) palette, copy, and rules completely.
+| Question | Decision and source |
+| --- | --- |
+| Where does the design live? | Write the [project plans](../../../../../Skills/plan-game/references/plan-contract.md) in `project/plans/`. Use [brief questions](game-brief.md) to connect mechanics to evidence. |
+| Who owns the rules? | Keep game state, simulation, progression, UI and session policy in `project/game/`. Map inputs to actions before applying rules. Render and play feedback from the resulting state. |
+| Which packages are needed? | Include all [mandatory plugins](../../../../../Skills/plan-game/references/plugins.md#mandatory-plugins). Follow [plugin selection](../../../../../Skills/plan-game/references/plugins.md) and [integration](../../../../../Skills/implement-game/references/packages.md). Choose the host by dimension. Use [3D animation](game-3d-animation.md) for moving models and [2D animation](game-2d-animation.md) for sprites. |
+| How do assets reach the player? | Follow [asset production](../../../../../Skills/implement-game/references/assets.md#asset-directories) and [GameAsset](../../../../../Books/packages/GameAsset.md). Verify the packaged keys in the release build. Release scene-owned resources on replacement. |
+| What should happen on interruption? | Define loading, retry, loss of focus, pause, cancellation and restart. Prevent early inputs and late callbacks from changing the next session. Use [audio session rules](../../../../../Books/packages/GameAudio.md#enable-audio-and-manage-sessions). |
 
-| Path | Responsibility | Editable? |
-|---|---|---|
-| `index.html`, `client.js`, `style.css`, `src/*.js` | Presentation, inputs, modular game code | Yes (UTF-8 text only, ≤ 8 MiB/batch) |
-| `logic.js` | Optional deterministic 6-export rule module (`meta`, `setup`, `validateAction`, `applyAction`, `isGameOver`, `viewFor`, plus optional `referenceRoute`, `summarize`) | Yes |
-| `design/plan.md`, `design/style.md`, `design/assets.csv`, `design/verification.md` | Brief, style, manifest, verification evidence (excluded from publish/export) | Yes |
-| `vendor/`, `characters/`, `assets/` | Local runtime libraries/media (preserve licenses) | Local files only (never base64 binaries) |
-| `assets-raw/` | Optional 4K raw masters/working files (excluded from publish/export) | Local files only |
-| `game.json`, `trailer/` | Service-owned metadata & trailer outputs | Never |
+## Choose evidence by behavior
 
-**Media & `.glb` wiring:** Embed generated or imported library media by its complete literal version-specific media URL (never dynamic string concatenation, or web publication and ZIP export cannot rewrite it). Local `.glb` models can be imported into the library using an absolute source path (`/abs/path/model.glb`) — validate the GLB automatically.
+Use stable feature and acceptance IDs across plans, implementation and evidence. For a hybrid game combine the relevant rows.
 
-## 2. Adaptive Validation & Simulation
+| Behavior | Reproduce | Observe |
+| --- | --- | --- |
+| Rules and balance | Save the seed, initial state, action sequence, time step and planned stopping point. Run the actual rules with skilled, weaker and idle inputs where meaningful. | Compare legal moves, resource limits and the designed outcome. For an endless run compare milestones or survival. For open exploration use reachable goals. |
+| Real-time movement | Repeat acceleration, collision, reversal, recovery and restart at representative frame rates. Record elapsed time and state alongside input. | Inspect finite positions, clearance, response timing and camera continuity in consecutive frames. |
+| Interaction | Exercise each standard input independently and each promised XR combination per the [control mappings](../../../../../Skills/plan-game/references/plan-contract.md#ui-control-mappings). Include focus changes and recovery. | Check one result per intended action, visible feedback and a way back from each state. |
+| LAN | Follow [GameNet](../../../../../Books/packages/GameNet.md) and the approved transport. Create and join a room, exercise concurrent actions, disconnect, recover and leave at target capacity. | Compare authority, player identity and shared outcomes across devices. Distinguish local rehearsals from cross-device verification. |
+| XR | Follow [mode-specific checks](../../../../../Skills/plan-game/references/acceptance.md#on-device-xr-testing) on supported devices. | Verify view alignment, tracking, interactions, fallback and exit. Count one simulation step across all views. |
 
-- **Validation**: checks entry dependencies, CSP/host allowlists, and recursively inspects local relative ESM `import` graphs from `index.html`.
-  - When a game uses `logic.js` (or is multiplayer), validation runs the deterministic 50-tick `GameRuntime` smoke check (`ctx.random()`, `ctx.now`, `ctx.tick`; no `import`/`require`/`Math.random`/`Date.now`).
-  - Solo games authored with custom modular ESM entries that do not import `logic.js` validate cleanly via their ESM graph without false `logic.js` errors.
-- **Simulation** (for games using `logic.js`): runs seeded deterministic ticks (`players` 1–4, `maxTicks` 1–10000, up to 100,000 scripted inputs, 32 KiB summary via optional `summarize(state)`). Verify `reference` terminal win, explicit weak route struggling/losing, and `idle` terminal loss (`over: true, winners: []`). Never build a fake stub `logic.js` for open sandbox/3D worlds just to run a simulation; verify those through playtesting and project self-tests.
+## Example of a reproducible check
 
-## 3. Server-Owned Playtest & Cover Capture
+For a gate opened by a switch, record the initial gate state, a press, a held input and a release. Check the state change count in the rules. In the browser, approach from both sides while the gate opens. Compare visible clearance with the collision boundary, then restart midway and repeat. Record which input produced each observation and the exact build used.
 
-**Never operate or screenshot the user's visible browser, desktop, tabs or profile.** Playtesting and cover capture use isolated headless Chrome (SwiftShader, 1280×720, ephemeral loopback server, offline request blocking).
-
-### Client Hook Contract
-
-```js
-const clientHooks = {
-  getState() { /* cloned snapshot: { selfId, players: { [id]: { connected: true, x, z } }, phase, result } */ },
-  getStats() { /* { fps, drawCalls, triangles, entities, tick, kinematics? } */ },
-  sendAction(action) { /* optional validated input helper */ },
-  runSelfTests() { /* optional deterministic invariants: { [checkName]: { pass: true, detail: '...' } } */ },
-};
-```
-
-- `phase` should be `'loading' | 'ready' | 'playing' | 'explore' | 'sandbox' | 'win' | 'loss'`.
-- When `phase === 'loading'` (or `#start` is disabled during async GLB/media loading), playtesting and cover capture wait up to `waitForReadyMs` (0–30000 ms, default 10000 ms) before clicking `#start`.
-- **Playtest scripts** support `key`, `mouse`, `wait`, `action`, **a screenshot labeled `midgame`**, and **a burst labeled `strike` with 4 frames 100 ms apart** (up to 8 total captures per client under `assets/playtests/`, automatically tiled into `contactSheetPath`). Always pass explicit `scripts` matching real bindings (pass `movementThreshold: 0` for non-moving puzzle/card games).
-- If self-tests or kinematics statistics exist, automatically check them during playtesting and merge assertions alongside `playerCount`, `phase`, `scriptedMovement`, `mobileHorizontalOverflow` (`390×844`), and multiplayer `autoJoin`.
-- **Cover capture** captures only the game canvas/`#game` at 1280×720 to `assets/cover.png` and sets metadata. Metadata updates enforce ≥ 960×540 and 16:9 ±5% covers, plus concise `title`, `description`, `controls`, and `zh-CN` `i18n`.
-
-## 4. Local Publish, Cloud Share & Offline ZIP
-
-- **Local publish:** validation → mark as `ready` → authorized publication (workspace catalog only; never implies public hosting). Editing source demotes `ready`/`published` back to `building`.
-- **Cloud share:** Explicitly requested only. Supports publication, status checks, unpublishing and listing.
-- **Unified lossless delivery:** Both share the same packaging rules:
-  1. Excludes `game.json`, `design/`, `trailer/`, `assets/playtests/`, and `assets-raw/`.
-  2. Bundles referenced library media into `_shared-assets/` and rewrites literal URLs to relative paths.
-  3. Automatically transcodes large (≥ 256 KiB) library PNG/JPEG assets to WebP and re-encodes embedded PNG/JPEG textures inside `.glb` files to `EXT_texture_webp` (preserving original resolution, mesh geometry, skins, and animations; falls back cleanly if no local encoder is present).
-  4. Reports `sizeBreakdown` (`originalBytes`, `totalBytes`, `savedBytes`, `topFiles`, `advisories`).
-  5. The offline ZIP also includes zero-dependency local launchers (`serve.mjs` with gzip, `Start-Mac.command`, `Start-Windows.bat`, `PLAY-README.txt`) so unzipped archives run cleanly without `file://` CORS failures.
-
-## 5. Optional Gameplay Trailer & Legacy Multiplayer Rooms
-
-- **Trailer:** Only after local publish and when requested, start the trailer and track its status. Records three 5-second headless clips, builds an editable Motion project, and exports a silent MP4; report `projectId`, `status`, and `videoUrl` once `ready`.
-- **Existing multiplayer rooms (read/verify only):** Connect via `ws(s)://<same-host>/api/games/<id>/rooms/<room>`, auto-join from `?room=` within 5 s, store opaque `reconnectToken` in `sessionStorage` (30 s seat reservation, in-process only). Public web snapshots are static and do not host remote rooms. Apply [Mandatory Multiplayer Entry Acceptance](../workflow.md#mandatory-multiplayer-entry-acceptance).
+Follow [verification decisions](game-gates.md) for handoff. Keep diagnostic controls and measurements outside the player view.

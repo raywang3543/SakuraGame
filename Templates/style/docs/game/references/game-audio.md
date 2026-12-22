@@ -1,38 +1,24 @@
-> See [source and execution notes](../../../../../Skills/plan-game/references/art-references.md#参考库索引与来源).
+# Audio design and listening
 
-# Game Audio
+Use [audio planning](../../../../../Skills/plan-game/references/audio-planning.md) for source selection, naming, prompts and the library track. Map each cue to a player action or scene change. Include approved silence and music-free scenes. Preserve the [mandatory package requirements](../../../../../Skills/plan-game/references/plugins.md#mandatory-plugins) for every game.
 
-Every playable game needs responsive SFX **and** a looping BGM bed (unless silence is explicitly requested). Generate music, voice, and signature SFX through live capabilities (`music`, `speech`, `sound-effects`) when usable; synthesize instant UI/micro-SFX (and offline BGM/SFX fallbacks) in Web Audio.
+## Build a scene mix
 
-## 1. Live Discovery & Routing
+| Layer | What to design | What to hear in play |
+| --- | --- | --- |
+| Music | Choose tempo, pulse, instrumentation, rests and a loop boundary that fits the action. Leave space at the pitch and rhythm of important cues. | A natural return across the seam, clear changes of tension and no accumulating beat drift. |
+| Action effects | Give each family a recognizable attack, body and tail. Use a short transient for selection, a resonant body for impact and a controlled decay for distance. | Repeated actions stay distinct without harsh peaks. A confirmed hit sounds different from a miss. |
+| Warning and speech | Establish priority, interruption rules and space around the key syllable or warning onset. Use consistent voice identity. | The warning remains intelligible during the busiest moment. Pair it with an appropriate visual signal for muted play. |
+| Ambience | Match texture and density to location. Vary spacing without competing with timing-critical sounds. | Movement between areas changes the perceived space without abrupt cuts or doubled loops. |
 
-Discover live audio capabilities first (check audio availability, refresh models and review their references), using only live-returned model IDs and options (check `mode` `"text-to-audio"` vs `"text-to-speech"`, never guess from vendor names):
+For a rapid pickup chain, try a short rising motif and a reset after a gap. Limit repeated low-priority tails before raising the warning gain. When a major cue is masked, briefly reduce the competing layer and listen through its recovery. Check this at ordinary listening volume and again near the busiest encounter.
 
-| Need | Capability / Model (When Live) | Key Rules |
-|---|---|---|
-| Looping BGM / boss theme | `music` (`elevenlabs-music-v2`) | Prompt mood, tempo, instruments, `instrumental, no vocals`, clean loop ending; use provider-native length option (`duration` or `music_length_ms`) |
-| Signature SFX & ambience loops | `sound-effects` (`elevenlabs-sound-v3`) | Only when active in live discovery; keep prompt concise (`≤ 400 chars`, hard cap `450`); supports `duration_seconds` (`0.5–30`), `loop`, `prompt_influence` (`0–1`). Budget ~3–6 signature clips |
-| Voice lines / announcer | `speech` (`elevenlabs-v3`, `byteplus-tts-2`) | Exact spoken line only in prompt; pick `parameters.voice` from live listed voices; reuse one voice per speaker and show subtitles |
-| Instant UI/micro-SFX & fallbacks | Web Audio synthesis | Zero-latency procedural SFX (and fallback whenever a live model is unavailable/declined) |
+## Produce and integrate
 
-Poll job status until `completed`, never auto-retry failed paid jobs, and wire completed audio by literal version-specific media URLs via `fetch` + `ctx.decodeAudioData` (with silent fallback to Web Audio on load failure so audio never blocks gameplay).
+Follow [music and sound effects](../../../../../Skills/implement-game/references/assets.md#music-and-sound-effects) for reuse and production with [audio-make](../../../../../Skills/audio-make/SKILL.md). Register final files through [GameAsset](../../../../../Books/packages/GameAsset.md#organize-and-bundle-assets). Map catalog IDs to [GameAudio](../../../../../Books/packages/GameAudio.md#playback-and-mixing) cues. Decide which effects can overlap, which one wins at capacity and when a track should continue, crossfade or restart.
 
-## 2. Web Audio SFX & BGM Fallback
+Follow [session handling](../../../../../Books/packages/GameAudio.md#enable-audio-and-manage-sessions) for user activation, suspension, recovery and disposal. Exercise mute during a transition, restart during a long tail and resume after focus loss. A failed load should preserve playability and surface enough information for diagnosis.
 
-- **Layered SFX:** Build a compact helper routed to `sfxBus` using filtered noise bursts, resonant sine/triangle envelopes, and `±5%` pitch variation (avoid harsh raw square beeps). Rate-limit rapid stacked impacts.
-- **Dynamic coupling:** Couple audio to gameplay state (duck ambience/ordinary hits `-3` to `-6 dB` on critical cues/boss telegraphs, shift intensity or filter cutoff across phases).
+## Listen to the result
 
-## Web Audio BGM fallback
-
-When no live music model is usable or generation is declined, do **not** drop BGM — schedule a lightweight 8–16 bar looping groove on `musicBus` after the first user gesture:
-
-- Use a look-ahead scheduler anchored to `ctx.currentTime` (never raw `setInterval`, which drifts or throttles in background tabs) with 2–3 soft voices (warm bassline, filtered chord pad/pluck, optional subtle pulse).
-- Keep `musicBus` around `-18` to `-20 dBFS`, react to danger/phase shifts, and pause/suspend cleanly on mute, `visibilitychange`, end-card, or container pause without stacking duplicate loops on restart.
-
-## 3. Mix, Loudness & Verification
-
-Route `voiceBus` (`-6 dBFS`), `sfxBus` (`-10` to `-12 dBFS`), and `musicBus` (`-18` to `-20 dBFS`, duck ~6 dB under voice) into one master compressor (`true peak <= -3 dBFS`). Loop BGM with `AudioBufferSourceNode.loop` and short fades; never stack raw model outputs at full gain.
-
-- Zero 404s on audio URLs in playtesting.
-- Unlock/resume `AudioContext` on first user gesture; provide a mute toggle controlling both BGM and SFX; stay playable muted.
-- Headless playtest does not verify audible quality — report audio listening as unverified in the final summary.
+Use the [scene recording plan](../../../../../Skills/plan-game/references/audio-planning.md#audio-acceptance), [developer checks](../../../../../Skills/implement-game/references/acceptance.md#in-game-audio-tests) and [independent listening procedure](../../../../../Skills/review-game/SKILL.md#firsthand-listening). Match cue onset, overlap and decay to recorded inputs. Listen through natural seams and recovery. For intentional silence confirm that the recording channel works. Apply the [audio criteria](../../../../../Books/QualityStandards.md#audio-scoring-and-disqualification-criteria) to each major scene.

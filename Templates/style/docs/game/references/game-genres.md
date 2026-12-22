@@ -1,69 +1,48 @@
-> See [source and execution notes](../../../../../Skills/plan-game/references/art-references.md#参考库索引与来源).
+# Core loops and genre choices
 
-# Core Loop Engines, Genre Modifiers, and Quality Floor
+Use [gameplay and interaction](../../../../../Skills/plan-game/references/mechanics.md) to choose the primary loop and initial tuning assumptions. Select a complementary loop only when it changes a player decision. Keep the genre chosen in the brief. Choose [controls and camera](game-3c-modules.md) separately from the loop.
 
-Read alongside [3C contracts](game-3c-modules.md) during planning. Pick **one primary Core Loop Engine** (plus at most one complementary secondary engine) and instantiate its Target Bar and Hard Fails in `design/plan.md`.
+## Make the loop observable
 
-## 1. Universal Quality Floor (Every Game)
+### Puzzle and space pressure (`puzzle-pressure`)
 
-- **Context-appropriate entry & viewport:** Full-viewport playfield (`100dvh`), never a boxed widget beside a landing page.
-  - *Lightweight 2D / arcade / playable ads*: render the live scene immediately and accept the first input within 1 s.
-  - *Heavy-asset or atmospheric builds (multi-MB 3D GLBs, rich texture/audio packs, or pointer/audio-gesture-gated worlds)*: use a crisp, high-fidelity loading cover with real asset progress, prioritized cover preloading, locked in-game inputs while loading, an explicit `#start` entry CTA once ready, and complete overlay cleanup on entry (set `phase: 'loading' → 'ready' → 'playing'` so playtesting and cover capture wait cleanly).
-- **3-second clarity:** Goal and core controls readable immediately without tutorial paragraphs.
-- **Multi-channel feel:** Primary verbs trigger ≥ 3 proportional feedback channels (motion/hit-stop/shake/particles/flash/WebAudio).
-- **Art & asset authenticity:** Distinct figure-ground contrast (ground < obstacles < hero & focal signals). Prioritize real generated/imported assets for visual anchors (human/anime characters, portraits, key art, 3D hero/vehicles, music, voice) when models or local assets are available; keep procedural fallbacks crisp when unavailable or declined.
-- **Single tuning block & responsive controls:** Keep gameplay/feel tunables in one top-level `config` block. Support keyboard/mouse and touch (`≥ 48–56 px` targets, clean `390×844` layout).
-- **Verification hook contract:** Expose client hooks for `getState`, `getStats`, `sendAction` and `runSelfTests`. `getState()` returns `{ selfId, players: { [selfId]: { connected: true, x, z } }, phase, result }` with top-level `phase` in `'loading' | 'ready' | 'playing' | 'explore' | 'sandbox' | 'win' | 'loss'`. Use self-tests to expose deterministic project-specific invariant checks.
+In a tray puzzle the player trades current space for access to future matches. Let the player see which pieces are selectable, which are partly covered and which are genuinely hidden. Introduce one safe placement, then force a choice between freeing a slot and uncovering a needed piece.
 
-## 2. Starter Chassis & Runtime Freedom
+For generated layouts, preserve a solution path or check the generated board with a solver. Replay legal actions against the actual rules. Test the last free slot, an interrupted drag and the order of simultaneous clears. A run that happens to finish gives evidence for that board only.
 
-- **`arcade-2d`:** Default solo chassis (`index.html`, `logic.js`, `client.js`, `style.css`). Passing `style: "3d"` also copies vendored Three.js into `vendor/`.
-- **`coop-3d`:** Existing multiplayer shooter/3D kit (`vendor/`, `characters/`, rooms).
-- **Choose the runtime that fits the game:** Keep deterministic `logic.js` + simulation for rule/score/puzzle/card/turn-based and light arcade games. For high-entity-density 3D worlds, vehicle physics, voxel sandboxes or narrative experiences where single-file VM JSON serialization would distort the architecture, write clean modular local ESM (`src/*.js`) and verify via validation (ESM import graph) + playtesting (self-tests + multi-point screenshots) — never bolt on a fake `logic.js` stub.
+### Strategy and combinations (`strategy-combo`)
 
-## 3. Core Loop Engines (Pick 1 Primary)
+Give the player a scarce resource, a visible threat and competing ways to respond. A defensive card might buy time for a slower engine while a direct attack protects a fragile ally. Show costs, order of resolution and the consequence of each choice.
 
-### Puzzle & Space Pressure (`puzzle-pressure`)
-*Examples: tile-stack match, unscrewing, parking-jam, tight-grid match.*
-- **Driver:** Finite buffer/space tension + partial occlusion + "one move short" compulsion.
-- **Target bar:** Fast confident Level-1 win (10–20 s); Level 2+ creates genuine buffer pressure; boards guaranteed solvable by construction (reverse-dealing or invariant solver); 2–3 bounded recovery lifelines.
-- **Hard fail:** Unsolvable random deals; unreadable blacked-out partially covered tiles (keep exposed under-tiles visibly dimmed in `viewFor` while hiding only truly buried blind stacks); zero low-slot warning; cheating `pilot`.
-- **Verify:** 3-tier simulation (`reference` wins, degraded struggles on L2, `idle` loses via silent `config.idleLossTicks`) + optional multi-seed local Node sweep + playtesting max-density `390×844` check.
+Compare a coherent build, a plausible alternative and an unfocused sequence under the same seeds. Look for dead hands, an option that dominates regardless of setup, or a combination whose payoff players cannot perceive.
 
-### Strategy & Build Synergy (`strategy-combo`)
-*Examples: deckbuilders, tactical cards, survivor/roguelike builds, tower defense, auto-battlers.*
-- **Driver:** Meaningful resource trade-offs + multiplicative synergy + randomness **before** player decisions.
-- **Target bar:** ≥ 2 viable choices per decision; synergistic builds clearly outperform naive additive picks (`≥ 1.5×`); ≥ 2 winning archetypes against escalating peaks/bosses.
-- **Hard fail:** Repeated unplayable dead hands; one dominant option clearing > 80% regardless of synergy; flat invisible upgrades.
-- **Verify:** 3-tier simulation (synergy `reference` vs naive weak vs `idle` via `config.idleAutoPassTicks`) + playtesting visual/HUD density check.
+### Timing and control (`skill-flow`)
 
-### Skill, Flow & Dynamic Tension (`skill-flow`)
-*Examples: racing, 2D/3D shooters, physics merge, platformers, rhythm, action arenas, runners.*
-- **Driver:** Risk-reward execution at control's edge + escalating tempo + clutch near-miss recovery.
-- **Target bar:** Smooth tempo ramp; high-skill moves (drift boost, parry, headshot, chain merge, graze) pay off visibly; fair AI/rivals; brief post-hit cushion (`i-frames ≥ 0.4 s`) in survival action.
-- **Hard fail:** Instant unavoidable deaths < 10 s or forever-flat difficulty; frozen/teleporting AI; skill fails to separate outcomes.
-- **Verify:** simulation (when using `logic.js`, with a real `config` milestone for endless modes) + playtesting exercising core movement/collision/combat and self-tests.
+Start with room to practice a turn, dodge or jump. Increase pressure through spacing, timing or combinations. A close recovery should leave a recognizable opportunity for a better move next time.
 
-### Progression & Variable Rewards (`progression-rng`)
-*Examples: chest/loot RPGs, incremental clickers, collection builders, idle/tycoon loops.*
-- **Driver:** Rapid anticipation cadence + milestone power jumps + qualitative rule unlocks.
-- **Target bar:** Noticeable early progression every ≤ 20–30 s; pity protection softens dry streaks; balanced sources and sinks; qualitative unlocks alongside numeric growth.
-- **Hard fail:** Repetitive tapping wall with zero feedback; `NaN`/`Infinity` overflow; trivial instant max-out.
-- **Verify:** simulation or self-tests checking milestone unlocks, finite numbers, pity bounds, and terminal/session goals.
+Compare early, on-time and late inputs. Look for unavoidable hits, delayed recovery or opponents that teleport into position. For score play compare survival or milestones at equal elapsed time. Check the [feedback sequence](game-feel-craft.md) around both success and failure.
 
-### Sandbox, Exploration & Interactive Worlds (`sandbox-explore`)
-*Examples: open-world 3D islands/cities, free driving/flight, voxel building/destruction, narrative adventure / visual novel, cozy simulation.*
-- **Driver:** Curiosity, spatial agency, tactile world response, discovery landmarks, and player-directed goals (or branching story choices) — **never force a fake countdown loss timer onto an open exploration or cozy world**.
-- **Target bar:** Immediate visual landmarks drawing the eye; responsive traversal/interaction physics (walk, fly, drive, enter spaces, manipulate objects) that behave consistently with player intuition; meaningful world reaction or discovery/mission hooks; clear mode/control indicator.
-- **Hard fail:** Unplayable physical breaks (falling through terrain, walking/flying through solid walls/actors, `NaN` entity disappearance, trapped camera inside interiors/vehicles); dead non-interactive scenery masquerading as interactive space; stuck loading overlay or leaked inputs before entry.
-- **Verify:** validation (ESM graph + CSP) + playtesting running **project self-tests** (verifying 3–5 world invariants: collision/physics, space/camera traversal, finite entity state, key interaction/reset, loading-to-play lifecycle) + multi-point labeled screenshot inspection across entry, exploration, and key interactions.
+### Progression and random rewards (`progression-rng`)
 
-## 4. Compact Genre Modifiers (Apply Only When Relevant)
+Make an upgrade change the next decision. For example, an extra worker can open a second route while a storage upgrade lets the player postpone a trip. Expose the trade-off before spending. Use [economy checks](game-design-system.md#balance-resources-and-rewards) for droughts, caps and runaway growth.
 
-- **Platformer:** Coyote time (~0.1 s), jump buffer (~0.1 s), variable jump height, lead camera, checkpoint + exit; pixel art uses `image-rendering: pixelated`.
-- **One-button / hypercasual:** Single bound verb (tap/click/Space/Enter), unmistakable timing cue vs hazard, tightening window, instant restart ≤ 2 s.
-- **Racing:** Clear track landmarks, competitive AI lines, live rank/lap readout, enter/hold/release drift recovery.
-- **Horror / escape:** Chained spatial clues, readable light/dark contrast, telegraphed threat cues, touch-reachable interactions.
-- **Visual novel (`story`):** Consistent character/scene illustration, tap-to-complete / tap-to-advance dialogue box, ≥ 3 stateful choices, ≥ 2 endings, backlog, readable `390×844` layout.
-- **Co-op survival (existing multiplayer):** Distinct enemy roles, Boss telegraph, ally revive ring, `?room=` auto-join verified via playtesting.
-- **Playable Ad:** Follows [game-playable-ad.md](game-playable-ad.md) overrides.
+Compare ordinary and unlucky runs through the first meaningful upgrade. Check empty inventory, insufficient currency, full storage and the highest supported value. Repeated actions should continue to produce understandable results.
+
+### Exploration and open worlds (`sandbox-explore`)
+
+Use a visible landmark to suggest a destination and a change in the world to acknowledge arrival. Give the player a reason to revisit an earlier route. For a branching story, reveal the consequence of a prior choice in a later scene.
+
+Test reachable and unreachable paths, camera escape from tight spaces and returning from an interaction. Use a discovery, construction, mission or story outcome appropriate to the design. Preserve open-ended play when no win or loss is intended.
+
+## Genre-specific probes
+
+| Genre | Situation to exercise |
+| --- | --- |
+| Platformer | Leave a ledge at speed, jump just before landing, vary hold time, miss a landing and resume from a checkpoint. |
+| One-button action | Hold through a restart, then release and press again. Check that the new round receives only the intended action. |
+| Racing | Enter, hold and release a drift. Compare route landmarks, rival lines, checkpoint order, laps and rank. |
+| Horror or escape | Follow spatial clues in both light and shadow. Check that warnings and required interactions remain perceptible. |
+| Narrative | Distinguish completing a line from advancing it. Follow each meaningful branch to an outcome and verify remembered choices. |
+| Co-op survival | Compare threat cues and ally recovery from the viewpoints of both players. Verify shared outcomes using the [LAN checks](game-flow.md#choose-evidence-by-behavior). |
+
+For an explicitly requested [playable ad](game-playable-ad.md), adapt the loop to a short session with a clear first action and a distinct ending.

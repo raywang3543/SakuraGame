@@ -11,7 +11,7 @@ Start with the approved [forms and part map](game-3d-modeling.md). The deliverab
 | Dense irregular surface | Simplify in stages, then repair boundaries, flat patches and thin features | Ridge lines, contact plane and exposed undercuts |
 | Directly modeled final form | Preserve intentional planes and shading breaks | Facet rhythm from actual camera angles |
 
-Compare high and runtime meshes in common coordinates. Overlay profile and cross sections from the closest view and a grazing angle. Preserve negative spaces and an edge that breaks the skyline. Move shallow inset relief into the bake if lighting alone can describe it. A normal map cannot reopen a filled handle.
+When a high-detail source exists, overlay its outline and cross sections with the runtime mesh in common coordinates. Check the closest view and a grazing angle. Preserve negative spaces and edges that break the skyline. A normal map cannot reopen a filled handle.
 
 ## 2. Clean and test the topology
 
@@ -38,6 +38,6 @@ Place cuts along concealed, natural or low-distortion boundaries. A cylinder can
 
 Fix final triangle diagonals, UV set, smoothing, custom normals and tangent convention before the final projection. Inspect the shaded triangulated result at rest and in motion. Preserve those choices through runtime delivery. A changed diagonal can alter interpolation even when the outline is identical.
 
-For the hinged chest, keep the latch face unique if it carries text. Shared guards can reuse an island when wear and occlusion match. Test rear hinge shading at full travel and inspect the inner lid at reduced resolution.
+For a repeated guard with unique markings, share only the areas with identical wear and occlusion. Choose a single receiver for coincident samples during [projection](game-3d-baking.md#1-identify-sources-and-receivers). Inspect the result at reduced resolution.
 
-Hand off the mesh, material regions, overlap policy, projection groups and tangent convention to [baking](game-3d-baking.md). For a direct-shaded asset proceed to [materials](game-3d-materials.md). Revisit the affected UVs and bakes after changing geometry, shading splits or island layout.
+Hand off material regions, overlap policy, projection groups and tangent convention. For a direct-shaded asset proceed to [materials](game-3d-materials.md). After changes use the [rebake checks](game-3d-baking.md#4-diagnose-before-repainting) to identify affected maps.

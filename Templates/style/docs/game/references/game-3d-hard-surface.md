@@ -50,4 +50,4 @@ Review with plain shading and a long moving reflection. Check flat areas for wav
 
 Return to the fitted master. Remove support edges that only shape the high surface. Reduce radial segments against the nearest oblique view. Retain open gaps, silhouette bevels, visible backs and all necessary pivots. Combine fixed parts only where visibility and control permit. Repeat the sweep with the runtime geometry and interaction boundaries.
 
-Hand off the assembled transforms, controlled parts, repeated units and projection pairs to [topology and UV preparation](game-3d-topology-uv.md) and [baking](game-3d-baking.md). Recheck the open lid for false shadows from its closed pose.
+Pass the controlled parts, local transforms and swept clearances to [motion preparation](game-3d-animation.md#prepare-the-model-and-clips). A rigid pivot can use a simple transform. Follow [topology and UV preparation](game-3d-topology-uv.md) for the runtime mesh and [baking](game-3d-baking.md) for selected relief. Verify the exported pivots through the same travel.

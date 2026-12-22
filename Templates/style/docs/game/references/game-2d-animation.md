@@ -1,52 +1,40 @@
-> See [reference sources and licenses](../../../../../Skills/plan-game/references/art-references.md#参考库索引与来源).
+# 2D sprite animation
 
-# 2D Sprite Animation (Video-to-Spritesheet Pipeline)
+Start from the approved action, camera and [art direction](game-stylization.md). Follow [2D asset selection](../../../../../Skills/plan-game/references/art-references.md#2d-games) for formats, reuse and production methods. For pixel art assess [sprite stacking](../../../../../Skills/plan-game/references/art-references.md#sprite-stacking-in-2d-pixel-art-games) first.
 
-Use for animated 2D characters, objects, and effects. Embed the game's `design/style.md` direction in every prompt; discover live image/video/background-removal capabilities first.
+## Choose the representation
 
-**Why video → frames:** Generating independent frames per pose causes silhouette drift ("boiling"). Animating ONE approved key-pose image with a first-frame video model preserves character identity across frames.
+| Motion | Useful approach |
+| --- | --- |
+| A sign swings, a wheel turns or a panel slides | Separate parts at their pivots and animate their local transforms in Dart. Specify the rest position, limits and easing. |
+| A character changes silhouette | Draw or generate aligned key poses from the same reference. Add breakdowns for weight transfer, impact and recovery. |
+| A vehicle changes direction or pitch | Evaluate the top-down footprint and height data against the stacking rules. Check clearance and independent parts at every required angle. |
+| A complex motion needs many changing contours | When the approved method uses video, extract selected frames into a sheet during production. |
+| A brief sparkle, trail or pulse | Compare a small frame set with time-driven particles or a shader at peak density. |
 
-## 1. Choose the Route
+For conventional art, reuse suitable approved sources or work from the specified concept crops. When the [2D selection rules](../../../../../Skills/plan-game/references/art-references.md#2d-games) call for `svg-make`, follow the [SVG and PNG workflow](../../../../../Skills/implement-game/references/assets.md#create-2d-images-with-svg-make). Keep editable inputs in the production workspace. Drive the final exported parts and frames from game state.
 
-| Available Capabilities | Route |
-|---|---|
-| Image + first-frame video models live | Full key-pose → video → frame extraction → alpha → grid pipeline below |
-| Image model only (or short fast-turnaround sprites) | Generate 2–4 key poses (idle, action peak, hit) as edits referencing the same source sprite (`remove-background` or native `background:"transparent"`), then tween/squash/flip in code |
-| No media model / declined | Code-drawn Canvas/SVG sprites + procedural motion ([game-procedural-animation.md](game-procedural-animation.md)) |
+## Design a pose sequence
 
-## 2. Hard Rules (Known Failure Modes)
+Mark the reference point, facing, contact phase, frame duration and loop or final pose. Keep the complete silhouette inside a common canvas with room for the widest pose. For a walk, compare left contact, compression, passing pose and right contact. For a strike, reserve time for anticipation, a clear contact frame and a readable recovery.
 
-- **Never crop the subject:** Full body in frame with visible top/bottom margin at every stage. A clipped key pose or video frame cannot be fixed downstream — regenerate within the approved budget (max 2 retries/stage).
-- **Use only live-discovered model IDs & parameters** (never pass fixed `ratio` with a first-frame video input; omit `ratio` or pass `"adaptive"`).
-- **Close loops in frame selection, not the prompt:** First-frame video models cannot lock an end frame. Find the best start→end match in code, keep both endpoints during selection, and drop the duplicate last frame at sheet assembly for loops.
-- **Key alpha per frame** (never across the raw video).
+Choose timing from the action. An economical pixel walk might begin with 8–12 frames at 8–12 frames per second. A larger painted character can use more intermediate poses. Change exposure times to strengthen the contact or settle. Advance by elapsed game time and check animation against actual movement speed.
 
-## 3. Pipeline Stages
+## Extract frames when video is the source
 
-1. **Source & Key-Pose Image (image edit referencing source):**
-   - Put the subject in the action's **characteristic mid/peak phase** (`idle` relaxed stance, `walk/run` mid-stride, `attack` wind-up, `jump` crouch, `cast` gathered energy).
-   - Demand full body with top/bottom margin and a **flat uniform chroma-key background** whose hue never appears on the subject (video frames cannot carry alpha, so do not request transparent PNGs for Stage 2→3 video inputs; for static/key-pose-only sprites without video, prefer native `background:"transparent"` or live `remove-background`).
-2. **First-Frame Video Generation:**
-   - Pass the Stage-2 key pose in `references`, shortest clip duration covering one full cycle (~4–5 s), `720p`, `ratio: "adaptive"` (or omit), `generate_audio: false` where supported.
-   - **Prompt = ONE motion verb + mandatory negative lock block:**
-     - *Camera lock:* `camera locked, no camera movement, no zoom, subject stays fully in frame, plain static background`.
-     - *Prop/action inertia:* `the character performs ONLY this action, nothing else happens` (if holding a weapon/tool during locomotion, explicitly keep it inert).
-     - *Facing lock:* `the subject keeps facing the SAME direction for the entire video — never turns around` (except when the action itself is a turn).
-   - Inspect at explicit timestamps (start/mid/end) before proceeding.
-3. **In-Browser Frame Extraction & Selection:**
-   - Never decode 5 s of full-res 720p frames into memory (~420 MiB) or block boot indefinitely: keep the static sprite as an immediate fallback, attach load/seek timeouts, scan downscaled grayscale frames (e.g. `96×96`) to find a real motion cycle with minimal start/end seam error, then decode only the selected `frame_count` timestamps at sprite size.
-   - **Frame counts:** idle/breathing `8–16`; pixel walk/run `8–12`; HD walk/run `16–24`; attack/hit/jump `10–20`; fluid FX `24–48` (default `25`). Keep pixel art strictly `8–16` frames at `8–12 fps` and downscale with **nearest-neighbor** only to prevent shimmer.
-4. **Per-Frame Alpha & Grid Assembly:**
-   - Remove the key-color background per frame (chroma distance + 1–2 px soft edge + despill; clear enclosed background holes as well as corners), or use live `remove-background` for small key-pose sets.
-   - Crop ALL frames to their **union non-transparent bounding box** (per-frame cropping causes jitter), pad to a uniform bottom-center-anchored cell, drop the final duplicate frame for loops, and pack into a near-square grid (`≤ 4096 px` per side; downscale cells rather than dropping frames).
+1. Use a clear key pose at the correct scale. Keep framing, background, facing and camera fixed unless the action requires a turn. Request one action and preserve any held prop. Choose a key color absent from the subject if transparency needs extraction.
+2. Inspect beginning, middle and end. Reject clipping and unintended camera motion. Compare a low-resolution sequence to find a complete cycle, then decode the selected frames at delivery resolution. Compare position and direction at the seam and remove a duplicated endpoint only for loops.
+3. Extract alpha per frame. Clear enclosed holes, remove color spill and preserve designed edge softness. Inspect hair, thin equipment and gaps between limbs against contrasting backgrounds.
+4. Compute a common crop from the union of visible bounds. Preserve authored offsets inside uniform padded cells with a stable pivot. Record grid order, dimensions and timings. Use nearest-neighbor sampling for pixel art.
 
-## 4. Failure Recovery
+## Verify the delivered motion
 
-| Symptom | Root Cause | Fix |
-|---|---|---|
-| Subject clipped / drifting | Tight key pose or missing camera lock | Add margin in Stage 2 + strengthen camera lock |
-| Sprite jitters in-game | Per-frame crop instead of union bbox | Re-crop all frames to union bounding box |
-| Loop jumps or stalls 1 beat | Bad seam window or duplicate last frame | Re-run loop-seam search; drop last frame on loops |
-| Color halo / holes in matte | Key color present on subject or no despill | Switch Stage-2 key color away from subject palette + despill |
-| Subject turns around mid-clip | Missing facing lock | Add explicit facing lock to video prompt |
-| Pixel sprite shimmers | Too many frames or bilinear smoothing | Cap to `8–12` frames, nearest-neighbor downscale only |
+Follow [asset integration](../../../../../Skills/implement-game/references/assets.md#runtime-integration) and the [2D host guide](../../../../../Books/packages/engine2d.md). Inspect the packaged animation at play size during start, loop, interruption and restart.
+
+| Symptom | First check |
+| --- | --- |
+| Stationary feet bounce | Compare the crop, ground anchor and cell offset across frames. |
+| A loop pauses for a beat | Compare endpoint duplication, frame durations and the wrap index. |
+| Pixel edges shimmer | Check sampling, nonintegral scale and camera alignment. |
+| A colored fringe appears | Examine the matte and spill around the silhouette before compositing. |
+| The attack and consequence disagree | Align the visible contact with the simulation event under different display rates. |

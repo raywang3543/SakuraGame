@@ -1,52 +1,30 @@
-> See [source and execution notes](../../../../../Skills/plan-game/references/art-references.md#参考库索引与来源).
+# Character, controls and camera
 
-# 3C Interaction and Functional-Visual Contracts
+Choose the profile that matches the interaction in each state. A real-time game may also have a discrete equipment screen. Record the primary profile in the [core design](../../../../../Skills/plan-game/references/plan-contract.md#game-designmd) and map each promised input method through the [control tables](../../../../../Skills/plan-game/references/plan-contract.md#ui-control-mappings). Use [GameInput](../../../../../Books/packages/GameInput.md) for input adaptation.
 
-Apply **only the section** matching your game's control and camera profile. Translate its principles into 3–5 concrete project invariants in `design/plan.md` and project self-tests.
-
-| Profile | Section | Typical Games |
-|---|---|---|
-| Discrete click, tap, drag, or turn input | [`#discrete-ui`](#discrete-ui) | Tile/match puzzles, card/deckbuilders, board, narrative, idle |
-| Continuous 2D movement, aim, or physics | [`#realtime-2d`](#realtime-2d) | Platformers, survivors/roguelikes, merge physics, `.io`, one-button |
-| Continuous 3D movement, driving, exploration, or aim | [`#realtime-3d`](#realtime-3d) | 3D open worlds/sandboxes, shooters, racing, flight, 3D arenas |
-
----
+| Profile | Useful for |
+| --- | --- |
+| [discrete-ui](#discrete-ui) | Cards, tiles, turn choices and drag targets |
+| [realtime-2d](#realtime-2d) | Moving, aiming, jumping or stacking in a plane |
+| [realtime-3d](#realtime-3d) | Traversing, driving, flying or aiming in depth |
 
 ## discrete-ui
 
-- **Readability & occlusion clarity:** Interactive cards/tiles clearly pop above the table surface. Partially covered board tiles remain scannable (clear staggered peek + muted dimming rather than opaque black squares), while genuinely buried stacks stay hidden until revealed.
-- **Focused gaze-zone readouts:** Anchor primary constraints (energy/cost, tray capacity, enemy intent with icon + bold value + timing) in one scannable slot that updates synchronously on input.
-- **Responsive input & layout:** Touch targets ≥ 48–56 px with clean spacing; drag actions preview snap slots; zero double-submits or silent > 500 ms input locks; no clipped numbers or overflow at `390×844` under peak HUD density.
-- **Verify:** Use a movement threshold of 0 in playtesting, capture active peak-density `390×844` screenshots, and run solvability/balance sweeps in simulation or local Node. Lookup trigger: constructive solvable puzzle dealing → [game-lookup.md](game-lookup.md).
-
----
+- Distinguish selected, available, obstructed and hidden objects at peak density. Leave enough of a partly covered tile visible to infer its role. Keep truly hidden information concealed.
+- Place related costs, capacity and consequences where the player makes the choice. Use the [permitted interface](../../../../../Books/QualityStandards.md#clean-gameplay-visuals) and check the smallest supported view with the longest labels.
+- Define focus order, preview, commit, cancel and invalid-drop behavior. Verify that a double tap or a second pointer cannot commit twice. Check cancellation when the pointer leaves the playfield or focus changes.
+- For a board without an avatar, verify the affected cell, remaining moves and resulting board. Compare the same move using every selected input path.
 
 ## realtime-2d
 
-- **Forgiving physics & fixed-step stability:** Player hurtbox slightly smaller than visual sprite; platformers include coyote time (~80–120 ms) and jump buffering (~100 ms); fixed-step simulation prevents framerate-dependent speed or wall tunneling; boundaries slide cleanly instead of snagging.
-- **Visual separation & telegraphs:** Foreground actors separate unmistakably from muted backgrounds via silhouettes and role contrast; hazards telegraph before impact.
-- **Input hygiene:** Clear opposing directional keys, reset held state on blur/visibility change (never dropping `Shift` dash modifiers), and avoid stuck states across keyboard/touch transitions.
-- **Verify:** Exercise movement and hazard/boundary interactions in playtesting (`scriptedMovement` + self-tests), and inspect desktop + `390×844` framing.
-
----
+- Define the collider, visible outline, floor contact and camera lead separately. Match forgiving regions to the action. Check narrow platforms, high speeds, moving surfaces and corner collisions.
+- Use [starting values](../../../../../Skills/plan-game/references/mechanics.md#controls-camera-and-space) for jump grace and buffering where relevant. Test a press just before landing and just after leaving a ledge. Compare short and long holds.
+- Define how opposing directions combine. Preserve held modifiers while directions change. Clear held input on focus loss or cancellation. Decide whether a pause consumes queued actions.
+- Repeat a route at different display rates. Compare travel distance and collision results. Inspect sprite anchors, edge visibility and warnings at the intended scale.
 
 ## realtime-3d
 
-Design 3D controls, space, and visuals from **player intuition first** so every movement state, camera angle, and world object obeys one coherent physical reality:
-
-- **Unified spatial & physical self-consistency:**
-  - All traversal modes (walk, sprint, jump, flight, vehicles) respect solid world boundaries — never skip collision in flight or let actors pass cleanly through other actors, solid props (pillars, barriers, trees, bollards) or terrain.
-  - Vertical transitions match intuition: avoid jarring unintentional auto-climbing over tall obstacles, and resolve wall/barrier contact with smooth tangential sliding rather than dead stops or trapped geometry.
-  - Keep entity coordinates and velocities finite (`NaN`/`Infinity` guards on AI, physics and spawn defaults) and damp knocked/dynamic objects to rest.
-- **Build spaces for both actor AND camera:**
-  - Any enterable structure, doorway, bridge clearance, or vehicle interior must be sized from the player's collision volume plus third-person camera clearance (flush thresholds, unobstructed interiors/clearances).
-  - Camera follow stays smoothly damped with a stable horizon; inside tight interiors or vehicles, clamp or pull the camera within local bounds so it never clips through walls/pillars or blocks the sightline.
-  - Adapt portrait (`aspect < 1`) FOV/distance on startup and resize so the hero, focal objective, and surroundings remain framed without dead margins.
-- **Combat, steering & visual readability:**
-  - Aim/melee offers fair forgiveness (mild hitbox/reticle magnetism), immediate hit confirmation (< 50 ms flash + audio + reaction), and automatic recoil/drift recovery.
-  - Establish clear luminance hierarchy (`ground < obstacles < heroes & focal signals`) with intentional tone mapping/exposure, readable silhouettes at camera distance, and high-contrast scrims behind transient center callouts.
-  - **Same-frame visual consistency:** When upgrading a focal hero or hero vehicle to high fidelity, check neighboring primary-sightline assets (other vehicles, water craft, infrastructure, landmarks) so crude placeholder blocks do not break immersion right next to the hero.
-- **Verify:**
-  - Encode the game's 3–5 highest-risk 3D invariants (boundary/actor/prop collisions, finite entity states, space/camera clearances, core combat/interaction transitions, loading-overlay unmount) in **project self-tests**.
-  - Run consolidated playtesting scripts exercising real hazards (wall graze, aim/fire, vehicle/interior entry) with labeled screenshots at key moments and inspect for camera clipping, floating geometry, texture stretching, and HUD clearance.
-  - **Lookup trigger:** Non-trivial 3D capsule slide, arcade drift state machines, FPS recoil/aim math, or custom Three.js shaders → [game-lookup.md](game-lookup.md).
+- Size passages from the actor, gear and camera envelope. Test walking, jumping, flying and vehicle movement independently. Check wall sliding, slope limits and unintentional climbs. Keep positions and velocities finite during spawning and knockback.
+- Damp the follow point and camera rotation. Test a reversal under a low ceiling, crossing an opponent at close range and backing into a corner. Pull the camera clear without exposing the backs of walls. Recheck framing on resize and in each planned orientation.
+- For guided aim or steering, define acquisition, release and recovery. Compare valid targets at the edge of range, behind cover and on different elevations. Keep hit decisions in the simulation.
+- Use [environment checks](game-3d-environment-modeling.md) for traversal, [motion checks](game-3d-animation.md#verify-motion-in-play) for actors and [device-specific checks](../../../../../Skills/plan-game/references/acceptance.md#on-device-xr-testing) for XR. Resolve uncertain physics through [targeted research](game-lookup.md).

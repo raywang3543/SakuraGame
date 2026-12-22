@@ -1,39 +1,43 @@
-> See [reference sources and licenses](../../../../../Skills/plan-game/references/art-references.md#reference-library-and-sources).
-
 # 3D animation for SakuraGame
 
 Use this guide for characters, creatures, vehicles and moving props in Flutter Web games. Start with the action through the gameplay camera. Define the pose that signals intent, the instant of contact and the recovery the player can act on. Check the silhouette from behind as well as from the front when the camera follows the actor.
 
 ## Choose the motion source
 
-Follow [plugin selection](../../../../../Skills/plan-game/references/plugins.md#package-selection). Keep [engine3d](../../../../../Books/packages/engine3d.md#choose-an-animation-path) as the 3D host. Select a path for each actor or moving part.
+Use the [package selection rules](../../../../../Skills/plan-game/references/plugins.md#package-selection) and [engine animation paths](../../../../../Books/packages/engine3d.md#choose-an-animation-path) for each moving object. A simple transform or one looping clip can use the engine directly without an animation graph. For blended or articulated work covered by the selection rules, the application adds `GameAnimation3D`, which depends on `engine3d`.
 
-| Motion | Authoring and runtime |
+| Example | What to specify |
 | --- | --- |
-| Static model, simple transform or one looping clip | Use a static node, animate its local transform around the intended pivot, or play the clip with the engine's `AnimationPlayer`. These cases alone need no animation plugin. |
-| Locomotion blending, state transitions, procedural joints, masked layers, combined GLB and procedural motion or two-bone IK | Add [GameAnimation3D](../../../../../Books/packages/GameAnimation3D.md) alongside the engine. Use one graph per actor with a separate player for each layer. |
-| A creature or machine with linked parts | Use the [procedural motion examples](game-procedural-animation.md) to design axes, amplitudes and phases. Apply the same selection rules to imported clips and procedural joints. |
+| Hinged lid | Local pivot, travel limits, easing and clearance. Apply a direct node transform. |
+| A single looping flag clip | Clip name, cycle length and seam. Use the engine's `AnimationPlayer`. |
+| A runner aiming during a gait change | Contact phases and interruption priority. Use a graph to blend the gait and mask the aiming layer. |
+| A creature with linked limbs | Use [procedural motion](game-procedural-animation.md) to design local axes, phases and support. Bind the driven joints in the graph. |
 
-Record package names and local dependencies in `plugin-plan.md`. Put model and motion specifications in `art-plan.md`, then map them to features, simulation steps and checks in `development-plan.md`. Use the existing [3D production brief](../../../../../Skills/plan-game/references/3d-model-planning.md#animated-models) and asset IDs.
+Record the decisions in the [animated model brief](../../../../../Skills/plan-game/references/3d-model-planning.md#animated-models).
 
 ## Prepare the model and clips
+
+Select the steps that match the asset. A rigid part needs a pivot and travel check. For a deforming character also assess the skeleton, skin and attachments.
 
 1. **Choose representative poses.** Prioritize actors, gear and landmarks by screen size, interaction and reuse. Follow the [3D art rules](../../../../../Skills/plan-game/references/art-references.md#3d-games) for sources and method. If a humanoid needs a rigging reference, use a full-body front view in a symmetric neutral A or T pose with hands empty and limbs separated. Keep a separate action reference for balance, weight transfer and reach.
 2. **Build the hierarchy.** Give the simulation an unbound parent for world placement and facing. Name the driven joints and sockets uniquely. Record local axes, bind pose, scale and which node carries root motion. Prefer in-place locomotion when the simulation handles travel. For authored displacement, account for it exactly once. Check the skin at maximum flexion and extension, including clothing and armor.
 3. **Fit attachments.** Parent held gear to a hand socket with a local grip offset. Test the grip during turns, recoil and interruption. For a two-handed prop, choose a driving hand and use the other hand as a follower. Check surface detail, light response and silhouette alongside the character in the target camera.
-4. **Prepare each action.** Use compatible full-body motion for weight shifts, attacks, reactions and falls. Retarget incompatible skeletons before export. Match support phases across gaits and mark contact, release and recovery. Specify loop seams, whether a one-shot holds its end pose, and how the next action takes over. Use IK for contact correction within the chain's reach.
-5. **Check the actual export.** Follow [animated GLB checks](../../../../../Skills/implement-game/references/assets.md#animated-glb-checks). Resolve the exported names, inspect durations and sample the first, contact and final poses. The graph adapter accepts named local translation, rotation and scale tracks. Separate unsupported channels before binding. Load the final registered [GameAsset](../../../../../Books/packages/GameAsset.md) copy in the game.
+4. **Prepare each action.** Use compatible full-body motion for weight shifts, attacks, reactions and falls. Retarget incompatible skeletons before export. Match support phases across gaits and mark contact, release and recovery. Specify loop seams, whether a one-shot holds its end pose, and how the next action takes over. When using IK, keep contact corrections within the chain's reach.
+5. **Check the actual export.** Apply the [animated GLB checks](../../../../../Skills/implement-game/references/assets.md#animated-glb-checks) to the selected path. Inspect the first, contact and final poses on the packaged model.
 
 ## Drive motion in Dart
 
-Use the [walk, run and aim example](../../../../../Books/packages/GameAnimation3D.md#blend-glb-and-procedural-motion) for graph setup and the [motion contracts](../../../../../Books/packages/GameAnimation3D.md#motion-contracts) for blending, markers and IK.
+For direct engine playback update only the intended transform or clip. Keep world placement and action outcomes in the simulation. Sample movement from simulation velocity so repeated display frames between ticks do not toggle the gait.
 
-- **Load and bind.** After loading an actor in `SceneHost.prepareScene`, bind its clips and extra joints before playback. Give each controlled node one writer. Keep an independent rig, graph and mutable pose buffers for each actor.
-- **Step once.** In `onTick`, update the simulation, publish velocity and action state, then call `rig.apply(graph.advance(dt))` once per simulation step with seconds. All cameras and stereo views share the result. Use simulation velocity for gait. At high display rates two rendered frames may share the same simulation position.
-- **Blend deliberately.** Match stride distance and cycle time to movement speed. Align support phases before using `syncPhase`. Apply transitions when their conditions change. Calling `play` every tick restarts the timeline. List every locally driven joint in a mask and choose a stable reference for additive offsets.
-- **Apply constraints last.** For two-bone IK use a directly connected chain with unit scale on the upper and lower joints. Express the target and bend pole in the upper joint's parent space. Fade weight at contact and release. Check straight, folded and unreachable positions for a bend reversal or pop.
-- **Keep rules in the simulation.** Use markers for presentation cues. Filter callbacks from inactive layers as needed. A layer at zero weight can still emit markers. Keep damage, collision, movement and network state independent of sampling frequency.
-- **Pause and replace.** Stop advancing game time on pause. Release old callbacks and actor references on scene replacement. If retaining nodes, restore the bind pose with `rig.reset()` and recreate the graph for fresh clocks. Copy a returned pose before retaining it for comparison.
+### Actors using GameAnimation3D
+
+Use the [walk, run and aim example](../../../../../Books/packages/GameAnimation3D.md#blend-glb-and-procedural-motion) and [motion contracts](../../../../../Books/packages/GameAnimation3D.md#motion-contracts) for API details. Apply these steps only to actors driven by a graph.
+
+- Bind each actor after loading, before playback. Give each joint one writer. Give each actor its own graph and each layer its own player.
+- Call `rig.apply(graph.advance(dt))` once per simulation step with `dt` in seconds. Apply the output before drawing. Share the result across cameras and stereo views.
+- Match stride to speed and align support phases before synchronizing transitions. Avoid restarting a clip on every tick. Check which local joints each layer changes.
+- For two-bone IK, use a directly connected chain with unit scale on the first two joints. Apply IK after blending. Convert target and pole into the upper joint's parent space. Fade corrections at contact and release. Inspect folded and unreachable poses for bend reversals.
+- Use markers for presentation. Filter cues from inactive layers. Preserve hit timing when sampling slows down. On restart discard old callbacks and clocks and restore any retained nodes before rebinding.
 
 ## Verify motion in play
 

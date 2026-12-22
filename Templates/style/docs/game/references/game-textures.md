@@ -1,32 +1,20 @@
-> See [reference sources and licenses](../../../../../Skills/plan-game/references/art-references.md#参考库索引与来源).
+# Repeating textures and surface maps
 
-# Seamless Textures & PBR Maps
+Use this guide for surfaces that repeat across floors, walls, roads or modular parts. Follow the [art plan](../../../../../Skills/plan-game/references/art-references.md#specifications-by-project) for source, scale and use. For a unique model surface use [UV preparation](game-3d-topology-uv.md) and [material design](game-3d-materials.md). For a skybox inspect neighboring faces and corners in the assembled view.
 
-Use for tileable ground, wall, floor, track, or skybox textures and derived PBR maps (`map`, `normalMap`, `roughnessMap`). Embed the game's `design/style.md` direction in English prompts. Discover live edit-capable image models first; if no generation model is available or declined, synthesize seamless tiles procedurally with wrap-around noise/fBm and still run Step 2–3.
+## Make the repeat continuous
 
-## 1. Seamless Edit (When Generating From a Reference)
+1. Start with a licensed or original reference. Select an evenly lit, sharp area with little perspective distortion. Establish the physical spacing of bricks, planks or grain. Check both axes before editing.
+2. Repeat the sample in a 2×2 grid. Offset by half its width and height to bring the seams through the center. Align structural lines and repair the join locally. For irregular surfaces try a narrow feathered transition. Preserve the surrounding pattern and reverse the offset.
+3. Check the center, edges and corners at native size. Then view a long strip at a grazing angle and from gameplay distance. Look for obvious repeats, color steps, blurred ghosts and disconnected outlines.
+4. Compare mean color change across a wrapping edge with ordinary neighbor differences along the same axis. A high ratio suggests a seam. When the interior is nearly uniform inspect the absolute difference. A matching mean can still hide a broken mortar line.
 
-- Pick the sharpest square region of the reference (avoid perspective or depth-of-field blur). Skip generation if the tile is already seamless (wrap-edge difference / interior neighbor difference `≤ 1.3`).
-- Submit an edit referencing the library asset (`references: [{ assetId, versionId }]`), passing only parameters listed by live discovery (crop/scale to power-of-two in code if the model does not accept square sizing):
-  > *Reproduce the attached image as faithfully as possible: the SAME `{MATERIAL}`, same colors, lighting, shapes and detail. Make only the minimal adjustments needed for a perfectly seamless tileable texture where left continues into right and top continues into bottom with no visible seam. Flat even lighting, no shadows, no restyling.*
-  - Add alignment wording for structured tiles/bricks/planks, anti-repetition wording for periodic previews, or watermark removal for stock inputs.
-- Inspect side-by-side against the reference. Cap retries at 1 within approved budget; if structured seams survive, switch to the offset-inpaint pass below instead of rerolling.
+## Choose surface data by use
 
-### Offset-Inpaint Pass (For Stubborn Structured Seams)
+- **2D lights.** Follow [2D material planning](../../../../../Skills/plan-game/references/art-references.md#2d-material-and-lighting-requirements) for relief and highlights. Use [Material2D](../../../../../Books/thirdParty/material2d.md) and the [engine2d lighting conventions](../../../../../Books/packages/engine2d.md#2d-lighting) where selected. Use the dedicated slice normals for stacked sprites.
+- **2D terrain.** Follow [tilemap requirements](../../../../../Skills/plan-game/references/art-references.md#2d-tilemap-requirements). Compare adjacent brushes, corners and decorations under the planned camera and light movement.
+- **3D surfaces.** Decide the physical finish and [map meanings](game-3d-materials.md#2-build-the-surface-in-layers) first. Project known geometry using [baking](game-3d-baking.md) where appropriate. Keep texture orientation and density consistent at [modular joins](game-3d-environment-modeling.md#3-assign-surface-detail).
 
-1. Roll the tile 50% on both axes so the old edge seams form a center cross, import as a reference, and prompt the edit model to **replace damaged/cut elements along the center horizontal and vertical lines with complete sharp elements** (never say "smooth/repair the seam" — that causes blurry ghosts).
-2. **Never trust the model's full output:** edit models subtly repaint outside the cross and cause color drift or smears. Composite in code by taking **only a feathered ~20% band around the center cross** from the edit, keeping the rolled original elsewhere, then roll back 50%.
+For a 3D material with an evenly colored relief and a known relation between brightness and height, a luminance-derived height field can provide a starting approximation. For 2D sprite stacking derive heights from the [object structure](../../../../../Skills/implement-game/references/assets.md#sprite-stacking-in-2d-pixel-art-games). Sample across opposite edges when computing gradients. Check convex and concave details under a moving light. Painted marks and cast shadows can create false relief. Choose roughness from the finish and observed highlights independently of height.
 
-## 2. Deterministic Post-Process & PBR Derivation (In Code)
-
-Load version-specific media into an offscreen canvas once at load time (cache results; never recompute per frame):
-
-1. **Trim & resize:** Trim ~4% blurred outer border on generated outputs and rescale to a power-of-two size (`256` or `512`).
-2. **Palette lock (optional):** Match per-channel color stats back to the reference if the edit drifted.
-3. **Seam cross-fade:** Offset 50% on both axes and cosine-blend a narrow `8–12%` band across the center seams with the unshifted tile (keep narrow on structured bricks/planks).
-4. **Wrap-around PBR maps:** Compute height from lightly blurred luminance, Sobel normal map with toroidal wrap sampling, and roughness from inverted contrast-stretched height (stone/earth) or constant (metal/plastic). Apply with `THREE.RepeatWrapping` (`SRGBColorSpace` on albedo only; linear on normal/roughness).
-
-## 3. Verification
-
-- Check the tile repeated `2×2` **and at 1:1 (100% zoom) across wrap junctions and center** — downscaled previews hide translucent smears and interior patch ghosts.
-- Confirm wrap-edge mean pixel delta / interior neighbor delta `≤ 1.3`, and record asset IDs and seam quality in `design/assets.csv`.
+Prepare final maps during [asset production](../../../../../Skills/implement-game/references/assets.md#asset-directories). Recheck the packaged copy after resizing, filtering, compression and lighting changes. Compare seams at multiple distances and during movement.

@@ -1,6 +1,6 @@
 # 3D model production
 
-Use this guide to take a design from reference to a playable model. Start with the [planning guide](../../../../../Skills/plan-game/references/3d-model-planning.md) for the asset brief. Use the [model review guide](game-3d-model-review.md) to decide when work can advance and what to repeat after a change.
+Use this guide to take a design from reference to a playable model. Start with the [asset brief](../../../../../Skills/plan-game/references/3d-model-planning.md). Use [model review](game-3d-model-review.md) to decide when work can advance and what to repeat after a change. Follow [3D model production](../../../../../Skills/implement-game/references/assets.md#3d-model-production) for the implementation handoff.
 
 ## Choose a route
 
@@ -14,7 +14,7 @@ Choose by the closest permitted view, the hardest action and the number visible 
 | Faceted prop with broad color regions | Blockout → refine the final mesh directly → intentional shading and color regions | Outline and face breaks read at play size |
 | Existing model or variant | Inspect scale, visible surfaces, mesh, material and motion against the brief → repair from the earliest failed check | The most demanding view and action match the new use |
 
-A sculpt, separate high mesh and unique projection bake each need a visible purpose. For direct modeling, combine stages that resolve the same risk. Record which check proves the result. A reused prop that now opens needs a fresh interior and hinge assessment.
+A sculpt, separate high mesh and unique projection bake each need a visible purpose. Combine stages that resolve the same risk and record how to verify the result. For reused assets check [source and format](game-model-sourcing.md#verify-and-deliver) before planning repairs.
 
 ## 1. Read the design and map the parts
 
@@ -22,16 +22,16 @@ Gather evidence for shape, size, construction, use and finish. Pick one trusted 
 
 Sketch a **logical part tree**. Mark the load-bearing body, moving or interchangeable pieces, repeated units and surface decoration. Describe hidden areas as observed, inferred or never exposed. Include the underside if the object can tumble. Identify the open state before closing the shell.
 
-For a hinged chest, the body carries the rim and fixed hinge leaves. The lid carries its lining and rotating leaves. The latch releases before the lid moves. Opening exposes the inner walls, rear edge and underside of the lid. These decisions precede any detailed mesh separation.
+For articulated assets identify the [motion source](game-3d-animation.md#choose-the-motion-source) early. Distinguish the placement node, driven parts and attachment points. Test the most demanding contact or pose before surface detail.
 
 ## 2. Blockout (白模) and primary proportion
 
 1. Establish ground, facing, centerline and interaction height. Place a scale reference such as the character's hand or full body.
-2. Represent the largest masses with simple volumes. Reserve empty space for the grip, openings, joints and movement. Mark the broad cut between body and lid.
+2. Represent the largest masses with simple volumes. Reserve empty space for the grip, openings, joints and movement.
 3. Compare front, side, top and three-quarter views. Check the black silhouette, then inspect a neutral shaded view for volume. Match the intended camera before changing the shape to fit a perspective drawing.
 4. Place the blockout among neighboring objects. Try the minimum and maximum camera distances and a rough motion. Correct scale, balance, occlusion and access while edits are cheap.
 
-Advance when the object reads by outline, fits the world and leaves room for its action. Record a few ratios such as lid height to overall height and handle span to hand width. Keep them with the comparison views.
+Advance when the object reads by outline, fits the world and leaves room for its action. Record a few ratios such as handle span to hand width. Keep them with the comparison views.
 
 ## 3. Mid-poly master (中模) and proportion refinement (定比例)
 
@@ -50,14 +50,14 @@ Refine transitions, cross sections and thickness before dense edge work. Resolve
 
 Separate physical pieces once their interfaces are understood. Rough moving blocks can be independent earlier. Keep a mapping between four decisions.
 
-| Decision | Split where | Chest example |
+| Decision | Split where | What to retain |
 | --- | --- | --- |
-| Authoring | Construction, reuse, surface continuity or independent revision demands it | One corner guard repeated on the body |
-| Motion | A part rotates, detaches, deforms or changes state independently | Lid and latch have different axes |
-| Projection | Nearby high surfaces might project onto the wrong receiver | Isolate lid relief from the rim |
-| Runtime | Movement, replacement, visibility or rendering cost requires separate control | Fixed guards can share the body while the lid remains controllable |
+| Authoring | Construction, reuse, surface continuity or independent revision demands it | Editable sources and instance relationships |
+| Motion | A part rotates, detaches, deforms or changes state independently | Pivot, parent and motion limits |
+| Projection | Nearby high surfaces might project onto the wrong receiver | Source and receiver pairs in common coordinates |
+| Runtime | Movement, replacement, visibility or rendering cost requires separate control | Independent control and culling boundaries |
 
-Refine each part in isolation, then compare both an exploded view and the assembled object. Check seats, clearances, pivots, joint limits and the full swept volume. Use the [hard-surface example](game-3d-hard-surface.md) for an assembly test. Preserve the editable master, part identities and common alignment through dependent work.
+Use the [hinged chest assembly](game-3d-hard-surface.md#3-prove-the-assembly) to see how the four decisions interact. Preserve the editable master, part identities and common alignment through dependent work.
 
 ## 5. Detail and runtime branches
 
