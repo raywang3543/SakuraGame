@@ -22,7 +22,7 @@ SakuraGame is an open-source Flutter framework for building games with AI agents
 | [Nine game modules](Books/packages/) | Flame 2D and Flutter Scene 3D share asset, audio, and input plugins. Add level configuration, behavior trees, multiplayer synchronization, or XR interactions as needed. |
 | Editable assets | Even without specialized generative models, agents can compose scores and export MusicXML and MIDI, synthesize effects, draw SVGs, generate material maps, and build and light scenes procedurally. |
 | [Independent review](Books/QualityStandards.md) | A fresh reviewer plays each build submitted for review, listens to the mix, and checks performance. Fixes require a new review. Each major scene must score at least 95/100 for both visuals and audio, with at least 90/100 per applicable dimension. The default benchmark requires an average of at least 60 FPS at 1080p with VSync off, plus a separate 10-minute run with shipping settings. |
-| [Six visual tools](Books/thirdParty/) | Agents can adjust parameters in bulk over MCP. You can edit behavior trees, maps, and vegetation, preview material lighting in real time, and audition music and sound effects. |
+| [Seven visual tools](Books/thirdParty/) | Agents can adjust parameters in bulk over MCP. You can edit pixel animations, behavior trees, maps, and vegetation, preview material lighting in real time, and audition music and sound effects. |
 | [Reusable effects](Templates/style/catalog/briefs/briefs.json) | Turn techniques from external references or your projects into standalone demos with screenshots and source code. The library includes 16 demos. Smaller models can reuse shaders and animation code from frontier models to reproduce effects under the same rendering conditions. |
 | [GameHub library](GameHub/README.md) | Browse covers, preview theme music, search, and filter by 2D or 3D in a web interface designed for large screens. Return from full-screen play without losing your place. |
 | [Local publishing and multiplayer](Books/packages/GameNet.md) | After acceptance, one prompt authorizes the agent to publish to your local GameHub. Everyone on your home network can play in a browser without installing updates on each device. With signaling configured, multiplayer games support 2–4 players in the browser, WebRTC synchronization, and reconnection. |
@@ -31,7 +31,7 @@ SakuraGame is an open-source Flutter framework for building games with AI agents
 
 ## Clone the full project
 
-The main repository and all six tool repositories are public and available over HTTPS.
+The main repository and all seven tool repositories are public and available over HTTPS.
 
 ### First checkout
 
@@ -41,7 +41,7 @@ cd SakuraGame
 git submodule status --recursive
 ```
 
-This checks out BehaviorTrees, MidiConverter, PlinkFX, VegetationStudio, Material2D, and DualGridTiles under `ThirdParty/` at the commits pinned by the main repository. The last command lists the six submodules and their checked-out commits.
+This checks out BehaviorTrees, MidiConverter, PlinkFX, VegetationStudio, Material2D, DualGridTiles, and [Piskel](https://github.com/raywang3543/piskel) under `ThirdParty/` at the commits pinned by the main repository. The last command lists the seven submodules and their checked-out commits.
 
 [Material2D](Books/thirdParty/material2d.md) generates material maps from ordinary images and previews lighting in real time. [DualGridTiles](Books/thirdParty/dualgridtiles.md) lets you edit dual-grid terrain and export map assets for engine2d.
 
@@ -76,11 +76,11 @@ When migrating from npm, move the tool's old `node_modules` aside before install
 
 After installing dependencies, run `pnpm run client` from any tool's root directory. You can also use `./start-client.sh` or `start-client.bat` on Windows. The first launch downloads and verifies Electron as needed. Web-only use requires no Electron setup.
 
-The `ThirdParty/.shared-electron` marker tells the six submodules to share `ThirdParty/.electron/<version>/<platform>-<arch>/`. Standalone clones use their own `.electron/` directories. Git ignores these directories. Manually packaged standalone apps still bundle their own runtime.
+The `ThirdParty/.shared-electron` marker tells the desktop tools to share `ThirdParty/.electron/<version>/<platform>-<arch>/`. Standalone clones use their own `.electron/` directories. Git ignores these directories. Manually packaged standalone apps still bundle their own runtime.
 
-When upgrading, run `pnpm install --frozen-lockfile` in each tool directory. If you have launched a desktop client before, pnpm may retain the old extracted runtime. Close the client, move its old `node_modules` aside, reinstall, and remove the backup once you have verified the installation. To check all six clients, install dependencies for the other five tools and run `pnpm run setup:desktop` in `ThirdParty/BehaviorTrees`. Then run `node Tools/test-electron-runtime.mjs` from the SakuraGame root to check the shared path, actual versions, and any leftover runtimes.
+When upgrading, run `pnpm install --frozen-lockfile` in each tool directory. If you have launched a desktop client before, pnpm may retain the old extracted runtime. Close the client, move its old `node_modules` aside, reinstall, and remove the backup once you have verified the installation. To check the shared path, run `node -p "require('electron')"` in each installed tool directory. In Piskel, run `pnpm run client:test` to check the local editor and its launchers.
 
-When upgrading Electron, update the version, `patches/electron.patch`, and lockfile in all six repositories together. Each repository includes its own patch for standalone installation.
+When upgrading Electron, update the version, `patches/electron.patch`, and lockfile in all desktop tools together. Each repository includes its own patch for standalone installation.
 
 ## Deploy the game library
 

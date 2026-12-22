@@ -28,7 +28,7 @@ This section applies only when developing or modifying games under `project/`.
 | `Books/` | Game quality standards, third-party tool guides (`Books/thirdParty/`), and project plugin guides (`Books/packages/`). |
 | `Skills/` | Project skills, scripts, and references. |
 | `GDDs/` | Commercial game design documents and supporting deliverables, organized by project. |
-| `ThirdParty/` | Six third-party tools included as Git submodules. |
+| `ThirdParty/` | Seven third-party tools included as Git submodules. |
 | `GameHub/` | The game library website and serving directory for published web games. |
 | `GameClient/` | Client project. The client opens the library served by `GameHub/` in a WebView. |
 | `Templates/` | Template projects and resources for creating games. |

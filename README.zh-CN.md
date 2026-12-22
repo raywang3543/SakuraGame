@@ -22,7 +22,7 @@ SakuraGame 是基于 Flutter 的开源 AI 游戏开发框架。**从需求确认
 | [九个游戏模块](Books/packages/) | Flame 2D 与 Flutter Scene 3D 共用资源、音频和输入插件，按需接入关卡配置、行为树 AI、多人同步和 XR 空间交互。 |
 | 可编辑的游戏资产 | 没有专用生成模型时，AI 也能编写乐谱并导出 MusicXML 和 MIDI、合成音效、绘制 SVG、生成材质贴图，以及用程序搭建场景和调整光照。 |
 | [独立验收](Books/QualityStandards.md) | 每轮由新的审查 Agent 试玩、回听混音并核对性能，返修后重新验收。各主要场景的美术和音频须分别达到 95 分，单项至少 90 分。默认性能基准要求在 1080p、关闭垂直同步时平均至少达到 60 FPS，正式配置另测 10 分钟。 |
-| [六款可视化工具](Books/thirdParty/) | AI 通过 MCP 批量调整参数，你可以在编辑器中修改行为树、地图和植被，实时预览材质光照，试听音乐和音效。 |
+| [七款可视化工具](Books/thirdParty/) | AI 通过 MCP 批量调整参数，你可以制作像素动画，编辑行为树、地图和植被，实时预览材质光照，试听音乐和音效。 |
 | [可复用的效果库](Templates/style/catalog/briefs/briefs.json) | 将外部参考或项目中的技法做成独立演示，保留截图和源码。库中已有 16 项示例。小参数模型可复用前沿模型写好的着色器和动画逻辑，在相同渲染条件下复现效果。 |
 | [GameHub 游戏库](GameHub/README.md) | 在适合大屏的网页中浏览封面、试听主题曲、按名称搜索或按 2D、3D 筛选。退出全屏游戏后保留浏览位置。 |
 | [本地发布与联机](Books/packages/GameNet.md) | 验收通过后，一句话即可授权 AI 发布到本地 GameHub。家人通过局域网用浏览器访问，服务端统一更新，无需逐台安装。联机作品配好信令服务后，支持 2 至 4 人通过 WebRTC 联机、同步对局和断线重连。 |
@@ -31,7 +31,7 @@ SakuraGame 是基于 Flutter 的开源 AI 游戏开发框架。**从需求确认
 
 ## 克隆完整项目
 
-主仓库和六个工具仓库均已公开，可以直接用 HTTPS 克隆。
+主仓库和七个工具仓库均已公开，可以直接用 HTTPS 克隆。
 
 ### 首次克隆
 
@@ -41,7 +41,7 @@ cd SakuraGame
 git submodule status --recursive
 ```
 
-这会把 BehaviorTrees、MidiConverter、PlinkFX、VegetationStudio、Material2D 和 DualGridTiles 检出到 `ThirdParty/`，使用主仓库锁定的提交。最后一条命令会列出六个子模块及当前检出的提交。
+这会把 BehaviorTrees、MidiConverter、PlinkFX、VegetationStudio、Material2D、DualGridTiles 和 [Piskel](https://github.com/raywang3543/piskel) 检出到 `ThirdParty/`，使用主仓库锁定的提交。最后一条命令会列出七个子模块及当前检出的提交。
 
 [Material2D](Books/thirdParty/material2d.md) 可从普通图片生成材质贴图并实时预览光照。[DualGridTiles](Books/thirdParty/dualgridtiles.md) 可编辑双网格地形并导出 engine2d 地图资源包。
 
@@ -59,7 +59,7 @@ git submodule update --init --recursive
 
 ### 安装工具依赖
 
-建议使用 Node.js 24 和 pnpm 10.30.1。六个工具可以单独克隆、安装和运行。每个仓库保留自己的 `pnpm-lock.yaml` 和 `node_modules`，同一用户在同一磁盘上默认复用 pnpm 存储。只需安装要用的工具，例如 Material2D。
+建议使用 Node.js 24 和 pnpm 10.30.1。七个工具可以单独克隆、安装和运行。每个仓库保留自己的 `pnpm-lock.yaml` 和 `node_modules`，同一用户在同一磁盘上默认复用 pnpm 存储。只需安装要用的工具，例如 Material2D。
 
 ```sh
 cd ThirdParty/Material2D
@@ -76,11 +76,11 @@ pnpm start
 
 安装依赖后，在任一工具根目录运行 `pnpm run client`，也可使用 `./start-client.sh` 或 Windows 的 `start-client.bat`。首次启动按需下载并校验 Electron。仅使用网页时无需准备 Electron。
 
-六个子模块通过父目录的 `ThirdParty/.shared-electron` 标记共用 `ThirdParty/.electron/<版本>/<平台>-<架构>/`。单独克隆的工具会使用自己仓库的 `.electron/`。这些目录均由 Git 忽略。手动打包的独立应用仍自带运行时。
+七个子模块通过父目录的 `ThirdParty/.shared-electron` 标记共用 `ThirdParty/.electron/<版本>/<平台>-<架构>/`。单独克隆的工具会使用自己仓库的 `.electron/`。这些目录均由 Git 忽略。手动打包的独立应用仍自带运行时。
 
-从旧版本升级后，在各工具中执行 `pnpm install --frozen-lockfile`。如果之前已启动过桌面端，pnpm 可能保留旧的解压目录。关闭桌面客户端后，可移走该工具旧的 `node_modules` 再安装，验证成功后清理备份。检查全部六个客户端前，先安装其他五个工具的依赖，并在 `ThirdParty/BehaviorTrees` 执行 `pnpm run setup:desktop`。然后在 SakuraGame 根目录运行 `node Tools/test-electron-runtime.mjs`，可检查共享路径、实际版本和旧运行时残留。
+从旧版本升级后，在各工具中执行 `pnpm install --frozen-lockfile`。如果之前已启动过桌面端，pnpm 可能保留旧的解压目录。关闭桌面客户端后，可移走该工具旧的 `node_modules` 再安装，验证成功后清理备份。在已安装依赖的各工具目录运行 `node -p "require('electron')"` 可核对共享路径。在 `ThirdParty/piskel/` 运行 `pnpm run client:test` 可检查编辑器和启动脚本。
 
-升级 Electron 时，同步更新六个仓库的版本、`patches/electron.patch` 和锁文件。每个仓库自带补丁，以便独立安装。
+升级 Electron 时，同步更新七个仓库的版本、`patches/electron.patch` 和锁文件。每个仓库自带补丁，以便独立安装。
 
 ## 部署游戏库
 

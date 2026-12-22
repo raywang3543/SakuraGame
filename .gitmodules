@@ -22,3 +22,7 @@
 	path = ThirdParty/DualGridTiles
 	url = https://github.com/raywang3543/DualGridTiles.git
 	branch = main
+[submodule "ThirdParty/piskel"]
+	path = ThirdParty/piskel
+	url = https://github.com/raywang3543/piskel.git
+	branch = main
