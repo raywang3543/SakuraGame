@@ -16,20 +16,24 @@ Place assets in `packages/GameAsset/assets/` in the generated project. In the pa
 
 `AssetRef` accepts category-relative paths including subdirectories. For example, `AssetRef(AssetCategory.model3d, 'levels/start.glb')` maps to `assets/3d/models/levels/start.glb` in the package and the full Flutter asset key `packages/game_asset/assets/3d/models/levels/start.glb`. Empty segments, `.`, `..`, absolute paths, URIs, backslashes, control characters and `.gitkeep` cause an `ArgumentError`. [Path implementation](../../Templates/project/packages/GameAsset/lib/src/asset_paths.dart)
 
-### 2D materials and map assets
+<a id="2d-materials-and-map-assets"></a>
+
+### 2D animation, materials and map assets
 
 Organize finished SakuraGame assets as shown below. Preserve relative paths when copying from `project/arts/` to `project/packages/GameAsset/assets/`. Reuse existing base image keys.
 
 | Tool | Example output paths | Loading |
 | --- | --- | --- |
+| [Piskel](../thirdParty/piskel.md) | `2d/atlases/spark/pulse/sheet.png`, `2d/atlases/spark/pulse/sheet.json` | Use `AssetCategory.atlas` for both. Read the PNG with `GameImageCache.load` and JSON with `GameAssets.loadText` as in the [Flame example](engine2d.md#piskel-frame-animation). Keep the ZIP outside the package. |
 | [Material2D](../thirdParty/material2d.md) | `2d/sprites/materials/courtyard.png`, `2d/sprites/materials/courtyard_engine2d.png` | Use `AssetCategory.sprite` and load both images with `GameImageCache`. Draw the base as in the [engine2d lighting example](engine2d.md#normal-maps-specular-highlights-and-light-height) and pass the packed texture to `NormalSurface`. |
 | [DualGridTiles](../thirdParty/dualgridtiles.md) | `2d/atlases/maps/forest/map.json` | Build the path with `AssetCategory.atlas` and pass the full `bundleKey` to [DualGridAsset.load](engine2d.md#dualgrid-maps). The loader reads individual PNG or lossless WebP files relative to the manifest. |
 
-Merge the files or subdirectories in use into GameAsset's `pubspec.yaml`. Keep existing declarations. The example map key is `packages/game_asset/assets/2d/atlases/maps/forest/map.json`. In directory mode, register each image subdirectory. Omit `decorations/` if there are no decorations. For ZIP exports, register only the ZIP and pass its asset key.
+Merge the files or subdirectories in use into GameAsset's `pubspec.yaml`. Keep existing declarations. The example map key is `packages/game_asset/assets/2d/atlases/maps/forest/map.json`. In directory mode, register each image subdirectory. Omit `decorations/` if there are no decorations. For DualGridTiles ZIP exports, register only the ZIP and pass its asset key.
 
 ```yaml
 flutter:
   assets:
+    - assets/2d/atlases/spark/pulse/
     - assets/2d/sprites/materials/
     - assets/2d/atlases/maps/forest/map.json
     - assets/2d/atlases/maps/forest/tilesets/

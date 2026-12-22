@@ -17,7 +17,8 @@ The Flutter toolchain was checked on 2026-12-19. Other versions come from the 20
 - Use **Flutter SDK stable 3.50.3** (bundled Dart 3.14.3) where possible. The template requires Dart `>=3.13.4 <4.0.0`. Also satisfy each game's Flutter constraints. Packages using Material components must declare a direct dependency on `material_ui` and import `package:material_ui/material_ui.dart`.
 - **Python 3.12.x** is recommended. The local version was 3.12.16. Run creation, remake and publication scripts with `python3`. The `audio-make` skill requires Python 3.12 or later and the dependencies in `Skills/audio-make/requirements.txt`.
 - **Node.js 24.x** is recommended. Locally verified versions were Node.js 24.22.1, npm 11.19.1 and pnpm 10.30.1. `GameHub` continues to use npm.
-- All six tools under `ThirdParty/` specify `pnpm@10.30.1`. Install pnpm with `npm install --global pnpm@10.30.1` if needed. Run `pnpm install --frozen-lockfile` in each required tool's root and check the shared store with `pnpm store path`. [BehaviorTrees](thirdParty/behaviortrees.md) installs only MCP dependencies by default. Run `pnpm run mcp:test` for a self-test. Web and desktop launchers install additional dependencies automatically. The classic editor has its own npm and gulp 3 toolchain.
+- The tools under `ThirdParty/` specify `pnpm@10.30.1`. Install pnpm with `npm install --global pnpm@10.30.1` if needed. Run `pnpm install --frozen-lockfile` in each required tool's root and check the shared store with `pnpm store path`. [BehaviorTrees](thirdParty/behaviortrees.md) installs only MCP dependencies by default. Run `pnpm run mcp:test` for a self-test. Web and desktop launchers install additional dependencies automatically. The classic editor has its own npm and gulp 3 toolchain.
+- [Piskel](../ThirdParty/piskel/README.md#dependency-profiles) installs runtime dependencies by default and builds on demand. Run `pnpm run setup:runtime` after testing to drop local development dependencies.
 
 To serve prebuilt web games, the server needs only Node.js and the npm dependencies for `GameHub`. Have a browser available for development and playtesting.
 
@@ -155,6 +156,7 @@ Initialize submodules and prepare Node.js 24 and pnpm 10.30.1 as described above
 | `ThirdParty\MidiConverter` | `start-service.bat [port]`, `start-client.bat` | Web defaults to 7002. Desktop accepts Electron arguments. |
 | `ThirdParty\Material2D` | `start-service.bat [port]`, `start-client.bat` | Web defaults to 7010. Development uses 7009. [Material tool guide](thirdParty/material2d.md) |
 | `ThirdParty\DualGridTiles` | `start-service.bat [port]`, `start-client.bat` | Web defaults to 7011. Static serving requires only Node.js 24. [Dual-grid editor guide](thirdParty/dualgridtiles.md) |
+| `ThirdParty\piskel` | `start-service.bat [port]`, `start-client.bat` | Web defaults to 7012. The desktop client loads assets locally. For MCP run `node mcp/server.mjs` from the tool directory. [Piskel MCP setup and workflow](thirdParty/piskel.md) |
 | `ThirdParty\PlinkFX` | `start-service.bat [port]`, `start-client.bat [link]` | Web defaults to 7003. Desktop accepts quoted sound links. |
 | `ThirdParty\VegetationStudio` | `start-service.bat web`, `start-service.bat mcp [arguments]`, `start-client.bat` | Web defaults to 7006. MCP and desktop launchers are also available. |
 

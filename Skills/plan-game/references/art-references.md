@@ -75,6 +75,15 @@ For pixel games select methods per [sprite stacking](#sprite-stacking-in-2d-pixe
 
 **Plan images and motion separately.** Specify parts, pivots, key poses, frame order and seams in art. Describe Dart state-driven translation, rotation, scaling, frames, parallax and particles in development. Consider shaders for dynamic lights. Keep UI layout, dynamic text and interaction in code. Test triggers, timing, anchors and loops in-game. Control logic needs no art files.
 
+#### 2D frame animation
+
+Choose per action using the [sprite animation guide](../../../Templates/style/docs/game/references/game-2d-animation.md). Preserve specified methods and approved reusable clips. After the stacking assessment, prefer [Piskel MCP](../../../Books/thirdParty/piskel.md) for new or edited pixel sequences with changing silhouettes, such as a run, strike or burst. Plan direct pixel drawing or import of aligned poses from the selected image workflow. Keep static art, rigid part transforms, skeletal motion and procedural effects on their existing paths. Stack slices represent height. Never play them as a timeline.
+
+Check whether the source needs smooth alpha or independent frame durations. Piskel imports binary pixel alpha and uses one FPS. Keep an alpha-preserving workflow for soft edges. For holds, plan repeated frames or explicit playback timing in Dart. Check the local MCP tool list during planning and defer drawing and export to implementation.
+
+- In `art-plan.md` specify the source, common cell size, facing, pivot in pixels, ordered poses, frame count, FPS, contact frames and loop or final pose. Register the [two runtime files](plan-contract.md#art-planmd) per action.
+- In `development-plan.md` map states and inputs to [Flame playback](../../../Books/packages/engine2d.md#piskel-frame-animation). Define movement, event timing, interruption, recovery and restart. Include [checks in play](acceptance.md#select-checks-by-gameplay-and-platform). Piskel is an authoring tool and needs no Flutter dependency.
+
 #### 2D material and lighting requirements
 
 Identify surfaces needing light-responsive relief or highlights by major scene. Read [Material2D](../../../Books/thirdParty/material2d.md) where relevant. Define base, lit area, texture and highlight strength in `art-plan.md`. Prefer evenly lit bases without baked shadows. Schedule a matching `_engine2d.png` from Material2D. Use a light layer alone for simple ambient color or spots. Use [sprite stacking](#sprite-stacking-in-2d-pixel-art-games) for slice normals.
@@ -131,7 +140,7 @@ Embed available generated originals registered under `references/art/` by scene 
 
 | Asset | Planning details |
 | --- | --- |
-| 2D sprites and animation | Silhouette, consistent view and scale, frame size, transparency, foot or pivot alignment, states, loops, atlas order and pixel scaling. Plan small sets of key poses frame by frame. For necessary video extraction specify shared anchors, single action, fixed camera and facing, margins, solid keying background and uniform crop. Use nearest-neighbor scaling for pixel frames. Test edges, seams and jitter. |
+| 2D sprites and animation | Silhouette, consistent view and scale, frame size, transparency, foot or pivot alignment, states, loops, atlas order and pixel scaling. Select a [frame animation method](#2d-frame-animation) per action and plan small sets of key poses frame by frame. For necessary video extraction specify shared anchors, single action, fixed camera and facing, margins, solid keying background and uniform crop. Use nearest-neighbor scaling for pixel frames. Test edges, seams and jitter. |
 | 3D models and motion | Identify focal items, priority and reuse count. Describe method, geometry or mesh, connections, silhouette, size, units, colors and materials. Define axes, sockets, ground contact and states for moving parts. Test recognition, scale, motion and performance at gameplay distance. |
 | Tiles and textures | Purpose, pixels, repeating edges, texel density and color, normal or roughness needs. Use flat-lit references for scene lighting. Check native size and 2×2 tiling for continuity. Distinguish map functions. |
 | Parametric and nonhuman motion | For vehicles, doors, joints and regular loops specify state-driven positions, axes, phase and rhythm. Define part poses and switching conditions for articulated motion. |

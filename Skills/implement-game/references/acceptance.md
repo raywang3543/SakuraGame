@@ -29,10 +29,13 @@ Improve the weakest scene first. Check readability at peak density, edge inputs,
 2. Listen back and apply the [audio scoring and disqualification criteria](../../../Books/QualityStandards.md#audio-scoring-and-disqualification-criteria) per scene. Check disqualifiers and record scores, applicable weights, totals, and reasoning. Mark missing recording or playback Unverified. For intentional silence verify the channel, silence throughout, and playability.
 3. Locate defects and adjust production, triggers, or mixing within budget. Record, listen, and score again on the same route. Check related scenes. Keep version, self-assessment, and raw evidence. Independent review requires its own recording and playback.
 
-### 2D materials and map tests
+<a id="2d-materials-and-map-tests"></a>
+
+## 2D asset tests
 
 Test only planned assets. Compare `project/arts/`, GameAsset copies, and final web build files. Verify package keys and real loading from the normal entry. Retain visuals by acceptance ID. Check dense-scene frame rate and resource disposal and reloading after restarts or transitions.
 
+- **[Piskel](../../../Books/thirdParty/piskel.md).** Verify that the packaged PNG and JSON match the planned action, frame order, rectangles and durations. Play at target size over contrasting backgrounds. Capture the trigger, contact and wrap or completion in sequence. Measure pivot drift and event timing against the plan. Check for clipping, shimmer and edge bleed. Interrupt and restart where supported and check that poses and events reset.
 - **Material2D.** Move a light or toggle `normalLightingEnabled` temporarily at a fixed angle. Compare relief direction, highlight spread, and shadow detail. Restore planned settings and recapture. Check map alignment, overexposure, and character and HUD readability during camera movement.
 - **DualGridTiles.** Traverse varied terrain, decorations, and boundaries on the planned route. Check seams, layer order, movement, and obstacles. For runtime editing, change corners and verify adjacent tiles, collisions, and applicable material updates.
 

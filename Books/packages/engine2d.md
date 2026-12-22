@@ -47,6 +47,33 @@ EngineHost create2dHost() => EngineHost(
 
 Return a fresh `World` from each scene factory. Call `game.switchScene('level')` from menu events or game logic after loading. [Game source](../../Templates/project/packages/engine2d/lib/src/engine_game.dart) · [Host source](../../Templates/project/packages/engine2d/lib/src/engine_host.dart)
 
+## Piskel frame animation
+
+Sync each [Piskel MCP atlas](../thirdParty/piskel.md#sync-and-play) and register its directory in [GameAsset](GameAsset.md#2d-materials-and-map-assets). Use the two category-relative paths below. Flame reads the JSON frame map in insertion order and converts each integer duration from milliseconds to seconds.
+
+```dart
+import 'dart:convert';
+
+import 'package:game_asset/game_asset.dart';
+import 'package:kinetic_engine_2d/engine_2d.dart';
+
+Future<SpriteAnimationComponent> loadPulse(
+  GameAssets assets,
+  GameImageCache images,
+) async {
+  const path = 'spark/pulse';
+  final image = await images.load(AssetRef(AssetCategory.atlas, '$path/sheet.png'));
+  final text = await assets.loadText(AssetRef(AssetCategory.atlas, '$path/sheet.json'));
+  final data = jsonDecode(text) as Map<String, dynamic>;
+  final animation = SpriteAnimation.fromAsepriteData(image, data)..loop = true;
+  return SpriteAnimationComponent(animation: animation);
+}
+```
+
+In the world's `onLoad()`, call `await add(await loadPulse(assets, images))` with a scene-owned cache. For pixel art set `atlasFilterQuality: FilterQuality.none` on `EngineGame` and keep sprite sampling nearest-neighbor. Align the planned pivot to the world position, accounting for cell size and scale. Give each actor its own component and let Flame advance its ticker once per update.
+
+For a one-shot set `animation.loop = false` and choose a final pose, removal or transition. Reset the ticker on replay. Drive gameplay events from the simulation and verify visible contact at the planned time. Remove consumers before disposing of the shared image cache.
+
 ## 2D lighting
 
 [Module entry point](../../Templates/project/packages/engine2d/lib/lighting.dart) · [Firefly Courtyard demo](../../Templates/style/catalog/briefs/apidemo/lib/lighting2D/court.dart)

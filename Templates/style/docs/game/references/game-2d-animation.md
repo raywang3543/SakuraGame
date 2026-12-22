@@ -20,6 +20,12 @@ Mark the reference point, facing, contact phase, frame duration and loop or fina
 
 Choose timing from the action. An economical pixel walk might begin with 8–12 frames at 8–12 frames per second. A larger painted character can use more intermediate poses. Change exposure times to strengthen the contact or settle. Advance by elapsed game time and check animation against actual movement speed.
 
+## Edit pixel sequences in Piskel
+
+Follow the [selection rules](../../../../../Skills/plan-game/references/art-references.md#2d-frame-animation) and [Piskel MCP workflow](../../../../../Skills/implement-game/references/assets.md#2d-frame-by-frame-animation-with-piskel) for changing pixel silhouettes. Draw directly or import aligned frames. Compare adjacent poses with onion skin and inspect the full strip with `preview`. Hold a planted foot in place relative to the ground as the body moves. Reserve repeated frames for deliberate holds.
+
+Piskel uses one FPS and converts imported pixels to binary alpha. Keep soft edges in a workflow that preserves them. Compare the exported sequence with the game at actual speed, including the last-to-first transition for loops. Test one-shots through their exit state.
+
 ## Extract frames when video is the source
 
 1. Use a clear key pose at the correct scale. Keep framing, background, facing and camera fixed unless the action requires a turn. Request one action and preserve any held prop. Choose a key color absent from the subject if transparency needs extraction.

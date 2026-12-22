@@ -45,6 +45,8 @@ This checks out BehaviorTrees, MidiConverter, PlinkFX, VegetationStudio, Materia
 
 [Material2D](Books/thirdParty/material2d.md) generates material maps from ordinary images and previews lighting in real time. [DualGridTiles](Books/thirdParty/dualgridtiles.md) lets you edit dual-grid terrain and export map assets for engine2d.
 
+[Piskel](ThirdParty/piskel/README.md) is a local pixel and animation editor under `ThirdParty/piskel/` with a web service on port 7012, an Electron client and a stdio MCP server. See the [Piskel workflow](Books/thirdParty/piskel.md) for frame editing, atlas export and Flame playback.
+
 ### Existing checkout
 
 If you used a plain `git clone`, run this from the repository root.
@@ -71,6 +73,8 @@ pnpm start
 When migrating from npm, move the tool's old `node_modules` aside before installing from the lockfile. Repeat the install if a submodule update changes the lockfile.
 
 [BehaviorTrees](Books/thirdParty/behaviortrees.md) installs only the dependencies for local MCP use by default. Run `pnpm run mcp:test` in `ThirdParty/BehaviorTrees` to check the six tools. The web and desktop launchers install additional dependencies as needed. Use `pnpm run setup:cli` for the CLI or `pnpm run setup:dev` for the full development environment. Build the classic editor in `apps/editor-classic` separately with its original npm workflow.
+
+[Piskel](ThirdParty/piskel/README.md#dependency-profiles) installs Web, Electron and MCP runtime dependencies by default. Its launchers temporarily add build tools when the editor needs rebuilding. Tests and lint install the full development profile. Run `pnpm run setup:runtime` in `ThirdParty/piskel/` after development to remove those tools.
 
 ### Share the Electron runtime
 

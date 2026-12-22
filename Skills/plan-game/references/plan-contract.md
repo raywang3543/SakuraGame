@@ -104,6 +104,7 @@ For [sprite-stack-make](art-references.md#sprite-stacking-in-2d-pixel-art-games)
 
 Also use identical paths relative to `project/arts/` in the table and `asset-scope.art` for the following 2D resources. Follow [asset directories](../../../Books/packages/GameAsset.md#2d-materials-and-map-assets). Describe production parameters, project JSON, and previews only in specifications.
 
+- For [Piskel MCP](art-references.md#2d-frame-animation) register `2d/atlases/<asset>/<action>/sheet.png` (PNG) and its sibling `sheet.json` (JSON) separately. Associate both with the same action. Describe the frame sequence on the image row and its order and timing on the metadata row. Exclude the editable project, previews and transport ZIP.
 - For [Material2D](art-references.md#2d-material-and-lighting-requirements) register the drawn base and combined map separately, e.g. `2d/sprites/materials/courtyard.png` and `2d/sprites/materials/courtyard_engine2d.png`. Describe their pairing and lit areas. Register shared bases once. Omit production-only inputs.
 - For [DualGridTiles](art-references.md#2d-tilemap-requirements) register one game asset bundle per map, e.g. `2d/atlases/maps/forest.zip` (ZIP). Specify atlases, layers, and decorations. Avoid duplicate entries for internal files.
 

@@ -45,6 +45,7 @@ For the following assets, read the corresponding guide under [`Books/thirdParty/
 
 | Deliverable | Tool guidance |
 | --- | --- |
+| 2D frame-by-frame animation | For new or edited pixel sequences, apply the [frame animation rules](references/art-references.md#2d-frame-animation). Plan Piskel MCP for suitable actions, paired PNG and JSON exports, and state-driven playback in Flame. |
 | 2D materials and lighting | Assess lighting per scene. For relief or specular highlights, follow the [material and lighting requirements](references/art-references.md#2d-material-and-lighting-requirements). Prefer Material2D for combined maps and plan in-game lights separately. |
 | 2D tilemaps | For new or edited maps, plan terrain, atlases, and decorations under the [tilemap requirements](references/art-references.md#2d-tilemap-requirements). Use DualGridTiles during implementation to produce and export the game asset ZIP. |
 | 3D environments | For new environments, follow the [scene requirements](references/art-references.md#3d-environment-requirements). Prefer Vegetation Studio for applicable models and lighting. If [Flutter Scene Editor](../../Books/thirdParty/flutter-scene-editor.md) is present, it can handle further assembly, editing, and export. |

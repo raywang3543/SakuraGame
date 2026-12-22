@@ -40,7 +40,7 @@ Use this table to locate likely impacts. Trace actual references and feature IDs
 | 8 Single-player / LAN | `network`, rooms and disconnection, network plugins, integration, and multiplayer checks. Remove online-only rules and fields for single-player. |
 | 9 Inputs | Update [control mapping](plan-contract.md#ui-control-mappings) columns for selected inputs. Check bindings, instructions, integration, and required tests individually. Verify mandatory plugins and update selections, purposes, or dependencies. |
 
-For changes to dimension, art style, camera, or object movement, reassess assets under [2D pixel art stacking rules](art-references.md#sprite-stacking-in-2d-pixel-art-games). Update `asset-scope.art`, the asset table, integration, and tests together.
+For changes to dimension, art style, camera, or object movement, reassess affected assets under the [2D pixel art stacking rules](art-references.md#sprite-stacking-in-2d-pixel-art-games) and [frame animation rules](art-references.md#2d-frame-animation). Update `asset-scope.art`, the asset table, integration, and tests together.
 
 Always check [mandatory plugins](plugins.md#mandatory-plugins) first. Fill gaps and synchronize acceptance criteria. For others check only affected packages and local dependencies under the [selection rules](plugins.md). Consult the [deliverable contract](plan-contract.md) for relevant art, audio, configuration, AI, or review constraints.
 
