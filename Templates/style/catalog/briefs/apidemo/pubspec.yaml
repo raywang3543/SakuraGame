@@ -46,6 +46,7 @@ flutter:
     - ../coralCay.webp
     - ../lighting2D.webp
     - ../spriteStack.webp
+    - ../yanhuiFord.webp
     - assets/voxelWoodland/
     - lib/vikingLongship/textures/
     - lib/giantTreehouse/assets/
@@ -56,3 +57,11 @@ flutter:
     - lib/paperCourier/assets/
     - lib/lighting2D/assets/
     - lib/spriteStack/assets/
+    - lib/yanhuiFord/map/
+    - lib/yanhuiFord/map/painting/
+    - lib/yanhuiFord/map/decorations/
+    - lib/yanhuiFord/map/lighting/
+    - lib/yanhuiFord/normals/
+  shaders:
+    - lib/yanhuiFord/shaders/wash.frag
+    - lib/yanhuiFord/shaders/relief_prop.frag

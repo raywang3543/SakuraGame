@@ -18,6 +18,7 @@ import 'tugSpirit/main.dart' as tug_spirit;
 import 'vikingLongship/main.dart' as viking_longship;
 import 'voxelWoodland/main.dart' as voxel_woodland;
 import 'water/main.dart' as water;
+import 'yanhuiFord/main.dart' as yanhui_ford;
 
 // A packaged Dart app cannot import a source file by its path at runtime.
 // Widget configurations are const. Scene state only mounts on navigation.
@@ -85,6 +86,11 @@ const scenes = <String, (String, Widget, {VoidCallback launch})>{
     '沙丘拉力 · 精灵堆叠',
     sprite_stack.SpriteStackDemo(),
     launch: sprite_stack.main,
+  ),
+  'yanhuiFord': (
+    '墨战 · 雁回渡',
+    yanhui_ford.YanhuiFord(),
+    launch: yanhui_ford.main,
   ),
 };
 

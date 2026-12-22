@@ -40,11 +40,52 @@ Test only planned assets. Compare `project/arts/`, GameAsset copies, and final w
 
 Profile the busiest playable scene and the same scene late in a session. Relate frame spikes to simulation, draw calls per frame, buffer allocation, texture uploads, pixel count, compositing and resource lifetimes. Change one factor at a time where possible. Record the measured benefit, memory cost and visual trade-offs of each retained change.
 
-- **Static batching and instancing.** Batch compatible static geometry by material and spatial cell to retain frustum culling. Share repeated meshes and instance identical parts. Preserve seams, silhouettes, transparency order, collision and destructible parts. For 2D, check atlas use, visible tiles and cached static layers.
-- **Lighting.** Compare baked vertex occlusion or lightmaps and cached static shadows against real-time costs. Check texture memory and invalidate caches when lights or casters change. Preserve moving shadows, contact, material detail and readability. Avoid applying the same lighting twice.
-- **Per-frame work.** Cull before expensive updates where safe. Reuse bounded buffers and scratch space. Release replaced meshes, textures, listeners and timers on transitions and restarts. Verify live counts return to the expected range. Preserve simulation, effects and entity counts.
-- **3D presentation.** Check the actual backend. For a single WebGPU view with costly full-frame uploads, compare [SceneHost](../../../Books/packages/engine3d.md#public-api) with `flutterCanvas` and `domCanvas`. Keep Flutter composition for multi-view or dependent Flutter filters. Test WebGL 2 fallback, input alignment and complete browser captures including HUD. A browser exposing WebGPU alone does not prove the active backend.
-- **Frame pacing and resolution.** Check inherited hosts and explicit overrides. Keep the [3D template defaults](../../../Books/packages/engine3d.md#public-api) unless the design calls for a change. With `maxFrameRate: null` the host does not cap rendering. Adaptive resolution targets 60 FPS and scales each 3D axis from 70% to 100% of base with gradual recovery. Keep HUD, input, lighting and quality tiers stable. Check scale changes for oscillation, reallocation spikes and blur. Compare simulation speed, input and timers at different refresh rates, including above 60 Hz where available.
+For 2D, check atlas use, visible tiles and cached static layers. In both dimensions, skip unnecessary work, reuse bounded buffers and release replaced resources. Preserve simulation, effects and entity counts.
+
+### 3D optimization priorities
+
+**P0 includes every technique with either no visual impact or very high potential performance gains.** These priorities describe optimization order only. Reviewers grade issue severity separately.
+
+1. **Complete P0 first.** Apply every applicable P0 technique in scope, even if the baseline meets the frame rate target. Start with the lossless group, then apply the remaining high-impact techniques with the safeguards below. Verify existing implementations in play. Record a concrete reason for each inapplicable or unsupported item. Mark missing verification as Unverified.
+2. **Remeasure before escalating.** Compare the complete P0 result with the baseline on the same route at fixed resolution and under shipping settings. If the planned targets hold, stop. Otherwise select only techniques that address a measured remaining bottleneck, preferring P1, then P2, then P3. Skip unrelated techniques and stop once the gap closes.
+3. **Verify each change.** Compare matching views and motion under normal load, peak load and recovery. Keep demonstrated gains that preserve [visual quality](../../../Books/QualityStandards.md#rendering-optimization-and-visual-checks), gameplay and resource budgets. Adjust or revert ineffective or harmful changes and retest. Hand off each P0 outcome and each attempted P1–P3 change with its reason, before/after measurements and visual evidence or the reason evidence is unavailable.
+
+#### P0 — Apply all applicable techniques
+
+The first eight techniques should preserve the rendered result. Check the actual release backend and asset loader before relying on engine features.
+
+| Technique | Application and checks |
+| --- | --- |
+| Frustum culling | Cull outside each camera's view before expensive visual updates. Include animated bounds, shadow casters and other active views. |
+| GPU instancing | Share repeated meshes and instance compatible copies. Check draw calls, transforms, materials and per-instance state. |
+| Static batching | Batch by material and spatial cell to retain culling. Preserve seams, silhouettes, transparency order and collision. Keep dynamic and destructible parts separate. |
+| Resource lifetime | Release replaced meshes, textures, listeners and timers on transitions and restarts. Verify live counts return to the expected range. |
+| Per-frame work | Reuse bounded buffers and scratch space. Avoid redundant updates and uploads. Check allocations and frame spikes late in play. |
+| Lossless GLB optimization | Deduplicate equivalent data and remove proven unused data. Preserve named nodes, sockets, skins, clips and runtime references. Verify loading and playback without quantization or simplification. |
+| Web presentation | For costly single-view WebGPU uploads compare [SceneHost](../../../Books/packages/engine3d.md#public-api) `flutterCanvas` and `domCanvas`. Keep Flutter composition for multiple views or dependent filters. Verify the active backend, WebGL 2 fallback, input alignment and full-page captures including HUD. |
+| Occlusion culling | Skip only fully hidden geometry when reliable occluders exist. Render uncertain cases. Test moving cameras, opening doors, disocclusion and the cost of visibility tests. |
+
+The following three also belong to P0 for their very high potential gains. Protect visible detail when applying them.
+
+| Technique | Application and checks |
+| --- | --- |
+| Baked lighting and cached shadows | For static lighting compare baked vertex occlusion, lightmaps or cached static shadows with real-time costs. Check texture memory, invalidate caches on light or caster changes and avoid double lighting. Preserve moving shadows, ground contact and material detail. |
+| Level of detail (LOD) | For models seen at different sizes, select detail by projected size. Keep full detail up close. Check silhouettes, materials, animation and switching during camera movement. Prevent popping and repeated switching near thresholds. |
+| Adaptive resolution | Check inherited hosts and overrides. Keep [template defaults](../../../Books/packages/engine3d.md#public-api) unless the design specifies otherwise. With `maxFrameRate: null` rendering is uncapped and adaptation targets 60 FPS. Scale only 3D width and height from 70% to 100% as load requires. Preserve native HUD, input alignment, lighting and quality settings. Check blur, oscillation, reallocations and gradual recovery. Verify simulation, input and timers across refresh rates including above 60 Hz where available. Keep the fixed benchmark at actual 1920×1080 throughout. |
+
+#### P1–P3 — Select by remaining bottleneck
+
+| Priority | Technique and trigger | Verification |
+| --- | --- | --- |
+| P1 | Merge compatible materials or atlas textures for excessive material switches and draw calls. | Check sampling, mip seams, tiling and transparency. |
+| P1 | Set texture size and GPU memory budgets for memory or upload pressure. | Match visible detail to screen coverage and inspect close-ups. |
+| P1 | Allocate triangle budgets by screen coverage and reuse when geometry dominates frame cost. | Protect focal silhouettes, joints and near-camera detail. |
+| P1 | Evaluate KTX2 / Basis for texture memory, bandwidth or loading pressure. | Verify runtime format support, fallback, memory, normal maps, gradients and alpha edges. |
+| P2 | Evaluate Meshopt for large mesh transfers or slow loading. | Check decoder support, transfer size, decode time, precision and peak memory. Measure frame rate separately. |
+| P2 | Compare Draco as an alternative when geometry dominates download size. | Verify runtime decoding, startup cost and quantization error on the same meshes. |
+| P2 | Optimize bones and skin weights when skinning dominates. | Check joint deformation, attachments and full action sequences. |
+| P2 | Reduce distant animation update frequency for crowds with costly pose updates. | Preserve simulation, hit timing and feedback. Check motion continuity. |
+| P3 | Use automatic mesh simplification only for persistent geometry bottlenecks after safer options. | Preserve originals. Compare silhouettes, UVs, normals and deformation at gameplay distances. |
 
 ## Browser performance tests
 

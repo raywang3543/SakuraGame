@@ -110,6 +110,8 @@ Use this structure for measured results. Apply [verdict rules](../SKILL.md#verdi
 | --- | --- | --- | --- | --- |
 | <Build and window> | <Mean / peak> | <Mean / peak> | <Mean / peak> | <Comparable checkpoints, retained resources, raw samples> |
 
+<For 3D optimization, summarize P0 results including exclusions and reversions. Link the measurements after P0 and explain any P1–P3 choices and their effects.>
+
 <Explain before/after differences, same-camera quality and HUD checks, thermal or measurement interference, monitoring overhead, release diagnostics status, extended testing if triggered, and remaining gaps. Link original captures and independent recalculations.>
 
 ## Acceptance results

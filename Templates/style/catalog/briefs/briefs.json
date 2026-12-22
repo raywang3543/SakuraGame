@@ -78,5 +78,10 @@
     "description": "沙丘拉力。Flame 与 engine2d 将俯视像素车和高度图生成的 24 张水平切片从下到上堆叠，演示 360° 精灵堆叠（Sprite Stacking）。拖动调整朝向和俯角，滚轮或双指缩放。点 Normals 切换法线光照，点 Layers 将切片拆成每组 6 层的四组，点 Reset 复位。",
     "codePath": "apidemo/lib/spriteStack/main.dart",
     "screenshotPath": "spriteStack.webp"
+  },
+  "yanhuiFord": {
+    "description": "《墨战》雁回渡。青灰色的河水穿过松林与山石，浅滩泛起碎光，岸边芦苇轻摆，柳叶随风斜落。沿用原版水墨地表和景物，按高度网格投影，用法线贴图、烘焙阴影和水面着色器表现日照与波光。拖动平移，滚轮或双指缩放，双击复位。",
+    "codePath": "apidemo/lib/yanhuiFord/main.dart",
+    "screenshotPath": "yanhuiFord.webp"
   }
 }
