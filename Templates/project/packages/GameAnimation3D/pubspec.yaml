@@ -1,0 +1,16 @@
+name: game_animation_3d
+description: Optional animation graphs, layered motion and IK for SakuraGame 3D games.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.13.4
+  flutter: '>=3.47.0'
+dependencies:
+  kinetic_engine_3d:
+    path: ../engine3d
+  vector_math: ^2.4.4
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

@@ -100,6 +100,10 @@ Under Priorities and specifications in `art-plan.md` give rationale, sources or 
 
 ### 3D games
 
+Before specifying a new or modified model, follow [3D model planning](3d-model-planning.md). Read the [modeling sequence](../../../Templates/style/docs/game/references/game-3d-modeling.md) and [model review checkpoints](../../../Templates/style/docs/game/references/game-3d-model-review.md) once per planning pass. Use the [guide selection table](3d-model-planning.md#1-select-the-work-by-risk) to read only the specialties needed by each asset family. Combine them for mixed assets, such as a creature with articulated armor. Select topology and UV, baking or material guidance only for work the asset needs.
+
+In `art-plan.md` record the route, applicable stages, critical fit or pose and adopted reference IDs per family, with exceptions by asset. Carry observable checks, views and evidence into `development-plan.md`. For unchanged reuse or format conversion alone, plan checks for scale, appearance, motion and compatibility in the intended scene. Revisit production guidance if repairs are needed.
+
 List standalone characters, enemies, vehicles, weapons and dedicated interactive props. Use `.glb` and format `GLB`. Describe scenes and editor grass, trees, soil and rocks under environment requirements.
 
 1. **Specified methods** take precedence. Deliver GLB models.
@@ -109,6 +113,8 @@ List standalone characters, enemies, vehicles, weapons and dedicated interactive
 Specify geometry, materials, hierarchy, silhouette, proportions, dimensions, pivot and motions per model. Include actionable modeling and export details for the chosen method.
 
 ## 3D environment requirements
+
+For new or modified terrain, vegetation, rocks or modular structures, apply the [3D model planning rules](#3d-games) and read [environment modeling](../../../Templates/style/docs/game/references/game-3d-environment-modeling.md). For placement or lighting changes alone, go directly to the scene requirements below.
 
 For new environments read [Vegetation Studio MCP](../../../Books/thirdParty/foliage-mass-prototype.md) and check availability per [Flutter Scene Editor](../../../Books/thirdParty/flutter-scene-editor.md). Plan these steps by scene. Build during implementation.
 

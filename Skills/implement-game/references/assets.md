@@ -25,6 +25,25 @@ Use [audio planning](../../plan-game/references/audio-planning.md) for source, m
 
 Follow `art-plan.md` direction, asset tables and reference IDs. Prioritize requested methods and formats. Preserve reused originals. Follow [planned methods](../../plan-game/references/art-references.md#2d-games) for new 2D images. If generation is unavailable or unusable, default to `svg-make` for ordinary images and top-down stack sources. Record reasons and source paths and preserve style, size, states and runtime names. Honor locked methods.
 
+For 3D assets follow [3D model production](#3d-model-production) for the work involved. Skip this branch for 2D assets.
+
+### 3D model production
+
+Before creating, repairing or modifying a model, read the [modeling sequence](../../../Templates/style/docs/game/references/game-3d-modeling.md) and [model review checkpoints](../../../Templates/style/docs/game/references/game-3d-model-review.md). Start from the approved route and reference IDs in `art-plan.md`. For older plans or newly discovered defects, use the [guide selection table](../../plan-game/references/3d-model-planning.md#1-select-the-work-by-risk) to identify the affected work within scope. For unchanged reuse or conversion alone, verify the delivered model in context and enter production only if a repair is needed.
+
+Read the matching guides before each applicable task. Combine rows for mixed assets and reuse guidance across a family.
+
+| Work | Guide and check |
+| --- | --- |
+| Rigid forms, mechanical parts or armor | [Hard surfaces](../../../Templates/style/docs/game/references/game-3d-hard-surface.md). Check proportions, part separation, fit and full travel on the mid-poly master before adding high detail. |
+| Characters, creatures or deforming layers | [Organic modeling](../../../Templates/style/docs/game/references/game-3d-organic-modeling.md). Test landmark proportions, contacts and extreme poses before fixing the mesh. |
+| Modular buildings, terrain, rocks or vegetation | [Environment modeling](../../../Templates/style/docs/game/references/game-3d-environment-modeling.md). Prove a representative assembly, ground contact and traversal before repeating it. |
+| Runtime mesh, simplification, shading splits or UV changes | [Topology and UVs](../../../Templates/style/docs/game/references/game-3d-topology-uv.md). Check silhouette, deformation, texture coverage and cost at the planned distances. |
+| Detail projection or rebaking | [Baking](../../../Templates/style/docs/game/references/game-3d-baking.md). Check source and receiver pairs, seams and moving occluders. |
+| Surface creation or changes | [Materials](../../../Templates/style/docs/game/references/game-3d-materials.md). Compare material response and state cues under planned lighting. |
+
+Apply the relevant checkpoints as work proceeds. A directly shaded prop can skip high-to-low baking. After a fix, repeat the affected and dependent checks, then verify all planned views and actions in the running game. Hand off current-build evidence under the existing acceptance IDs. Keep production studies out of runtime assets.
+
 ### 2D tilemaps
 
 1. **Build the map.** Prepare a 4×4 PNG atlas of uniform tiles per [DualGridTiles](../../../Books/thirdParty/dualgridtiles.md). Under `Tools/Agent/` create with `create_project` or load an existing project. Edit terrain, brushes and decorations with `apply_operations` or save project JSON from the editor. Corner coordinates include right and bottom edges. Use tile coordinates for cells.
@@ -61,6 +80,8 @@ Register files by type under `flutter.assets`, `flutter.shaders` or `flutter.fon
 <a id="3d-场景"></a>
 
 ## 3D scenes
+
+Apply [3D model production](#3d-model-production) to any models created or changed during scene assembly. For layout or lighting alone continue with scene integration.
 
 Arrange terrain, placement, lighting, camera references, spawns, walkable areas and collisions for each scene. Follow the sequence below for new work and check integration directly for existing exports.
 
