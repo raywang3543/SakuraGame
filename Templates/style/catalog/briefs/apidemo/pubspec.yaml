@@ -18,6 +18,7 @@ dependencies:
   kinetic_engine_2d:
     path: ../../../../project/packages/engine2d
   vector_math: ^2.4.4
+  web: ^1.1.2
 
 dev_dependencies:
   flutter_test:
@@ -47,7 +48,9 @@ flutter:
     - ../lighting2D.webp
     - ../spriteStack.webp
     - ../yanhuiFord.webp
+    - ../adaptiveMusic.webp
     - assets/voxelWoodland/
+    - lib/adaptiveMusic/audio/
     - lib/vikingLongship/textures/
     - lib/giantTreehouse/assets/
     - lib/tidelightIsle/assets/

@@ -83,5 +83,10 @@
     "description": "《墨战》雁回渡。青灰色的河水穿过松林与山石，浅滩泛起碎光，岸边芦苇轻摆，柳叶随风斜落。沿用原版水墨地表和景物，按高度网格投影，用法线贴图、烘焙阴影和水面着色器表现日照与波光。拖动平移，滚轮或双指缩放，双击复位。",
     "codePath": "apidemo/lib/yanhuiFord/main.dart",
     "screenshotPath": "yanhuiFord.webp"
+  },
+  "adaptiveMusic": {
+    "description": "北钟城区动态分轨配乐。六条音轨共用一条播放线，以 102.4 秒为周期同步循环。点击从城区漫步到战斗高潮的六种场景，听《越过钟楼》和《城墙之下》如何在 420 毫秒内通过音量渐变衔接。开启自动演示可每四小节切换一次。点击波形跳转，拖动推子自由混音，点击场景恢复预设。",
+    "codePath": "apidemo/lib/adaptiveMusic/main.dart",
+    "screenshotPath": "adaptiveMusic.webp"
   }
 }

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
 
+import 'adaptiveMusic/main.dart' as adaptive_music;
 import 'coralCay/main.dart' as coral_cay;
 import 'fourSeasons/main.dart' as four_seasons;
 import 'giantTreehouse/main.dart' as giant_treehouse;
@@ -91,6 +92,11 @@ const scenes = <String, (String, Widget, {VoidCallback launch})>{
     '墨战 · 雁回渡',
     yanhui_ford.YanhuiFord(),
     launch: yanhui_ford.main,
+  ),
+  'adaptiveMusic': (
+    '动态分轨配乐',
+    adaptive_music.AdaptiveMusic(),
+    launch: adaptive_music.main,
   ),
 };
 
