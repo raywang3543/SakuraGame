@@ -20,3 +20,7 @@
 需要分屏时可用 `SceneHost.viewsBuilder` 传入多台相机及各自的视口，与 `camera` 互斥。普通游戏无需设置。双目和头部追踪由可选的 GameXR 提供，engine3d 无需依赖它。
 
 单相机网页游戏可显式选择 `webPresentation: ScenePresentation.domCanvas`，将 3D 帧送到独立画布，省去每帧上传到 Flutter 的开销。默认仍用 `ScenePresentation.flutterCanvas`。直接显示不参与 Flutter 上层滤镜和组件截图，WebGL 2 下额外的画布可能增加开销。启用前请在目标浏览器中比较，截图应采集完整网页。
+
+## VegetationStudio 地形
+
+调用 `scene_export_glb` 时设置 `includeTerrain: true`，将 GLB 和对应的地形 JSON 一起登记为资源。用 `await VegetationTerrain.loadAsset(path)` 加载一次，或用 `VegetationTerrain.fromJson(source)` 解析文本。以地块中心为原点、米为单位，调用 `heightAt(x, z)`、`normalAt(x, z)` 和 `slopeDegreesAt(x, z)` 查询地表高度、朝上的三角面单位法线和坡度角。越界返回 `null`。模型经过变换时需换算局部坐标，物理碰撞体需单独配置。

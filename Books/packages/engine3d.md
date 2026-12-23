@@ -42,6 +42,7 @@ The entry point re-exports all of `package:flutter_scene/scene.dart`. Common API
 | Scenes, views and nodes | `Scene`, `SceneGraph`, `SceneView`, `SceneTickCallback`, `Node` |
 | Models, meshes and textures | `loadScene()`, `releaseScene()`, `Node.fromGlbAsset()`, `Node.fromGlbBytes()`, `Mesh`, `MeshComponent`, `Texture2D`, `loadTexture()` |
 | Cameras and lighting | `Camera`, `PerspectiveCamera`, `OrthographicCamera`, `DirectionalLight`, `PointLight`, `SpotLight` |
+| VegetationStudio terrain | `VegetationTerrain.fromJson()`, `loadAsset()`, `heightAt()`, `normalAt()`, `slopeDegreesAt()` |
 | VegetationStudio scene lighting | `VegetationSceneLighting.fromJson()`, `loadAsset()`, `applyTo()`, `backgroundColor` |
 | Materials and animation | `Material`, `PhysicallyBasedMaterial`, `UnlitMaterial`, `EnvironmentMap`, `Animation`, `AnimationClip`, `AnimationPlayer` |
 
@@ -50,6 +51,23 @@ The entry point re-exports all of `package:flutter_scene/scene.dart`. Common API
 Use a node transform for a simple moving part such as a hinged lid. A single looping GLB clip can use `AnimationPlayer` directly. For locomotion blending, state transitions, procedural joints, masked layers, mixed GLB and procedural motion or two-bone IK, follow [plugin selection](../../Skills/plan-game/references/plugins.md#package-selection) and add [GameAnimation3D](GameAnimation3D.md) to the app alongside `engine3d`. The engine has no dependency on the animation package.
 
 Bind each actor after loading in `prepareScene`. Keep placement on an unbound parent and give each animated joint one writer. In `onTick`, advance the graph once per simulation step using seconds, apply the pose before drawing and share it across views. Release the actor's graph and node references with its scene. See the [walk, run and aim example](GameAnimation3D.md#blend-glb-and-procedural-motion).
+
+### Sample VegetationStudio terrain
+
+Register the [matching GLB and terrain JSON](../thirdParty/foliage-mass-prototype.md#terrain-height-editing) as assets. Load the GLB as usual. Use `VegetationTerrain.loadAsset(path, bundle: optionalBundle)` or `VegetationTerrain.fromJson(source)` for the adjacent `.terrain.json`. The parser checks version 1, positive `size` in metres, `resolution` samples per side and a square array of signed millimetres in `heightsMm`. Malformed input throws `FormatException`.
+
+```dart
+// Load once during scene preparation.
+final terrain = await VegetationTerrain.loadAsset('$assetStem.terrain.json');
+
+// Query in the movement loop. Handle out-of-bounds movement in the game.
+double? standingHeight(double x, double z, double footOffset) {
+  final y = terrain.heightAt(x, z);
+  return y == null ? null : y + footOffset;
+}
+```
+
+Use tile-local coordinates centred on the origin with +Y up. Convert positions to and from local space if the GLB is moved, rotated or scaled. `heightAt(x, z)` returns metres, `normalAt(x, z)` returns an upward unit face normal and `slopeDegreesAt(x, z)` returns the slope from horizontal. All three return `null` outside the closed tile or for non-finite coordinates. Samples use the GLB triangle split from upper right to lower left, with +X across columns and +Z down rows. The grid represents one elevation per point. Handle walls, overhangs, bridges and physics collisions separately.
 
 ### Import VegetationStudio lighting
 
@@ -120,6 +138,7 @@ Templates/project/packages/engine3d/
 │   ├── engine_3d.dart
 │   └── src/
 │       ├── scene_host.dart
-│       └── vegetation_scene_lighting.dart
+│       ├── vegetation_scene_lighting.dart
+│       └── vegetation_terrain.dart
 └── pubspec.yaml
 ```

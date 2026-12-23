@@ -5,3 +5,4 @@ export 'package:flutter_scene/scene.dart';
 
 export 'src/scene_host.dart';
 export 'src/vegetation_scene_lighting.dart';
+export 'src/vegetation_terrain.dart';

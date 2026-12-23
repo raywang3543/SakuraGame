@@ -7,7 +7,7 @@
 | Workbench | Web path | Purpose |
 | --- | --- | --- |
 | Tree Studio | `/broadleaf.html`, also the main entry point | Start from tree, bamboo, vine, lotus, grass or flower presets. Adjust seed, branch skeleton, canopy, leaves, normals, materials and wind. Supports local edits and LOD. |
-| Scene Studio | `/scene.html` | Place vegetation and rocks, compose against a reference image, brush grass and paint terrain. Open built-in examples or use your own presets. |
+| Scene Studio | `/scene.html` | Place vegetation and rocks, compose against a reference image, sculpt terrain, brush grass and paint materials. Open built-in examples or use your own presets. |
 | AI workbench | `/ai.html` | Import references to arrange multipart plants and edit component parameters, textures, poses and colors. |
 | Rock Studio | `/rock.html` | Generate and adjust stylized rocks. Switch between painterly and cel-shaded materials, preview gray models or wireframes and export GLB. |
 | Clay Studio | `/clay.html` | Edit clay-style assets with fused canopy volumes, branch skeletons, declarative geometry blueprints and QEM mesh simplification. |
@@ -40,6 +40,14 @@ pnpm install --frozen-lockfile
 2. **Reusable assets.** Save a preset or export JSON for future edits. Optimize to the desired LOD and export GLB for import into the target engine. Use split exports where available to edit textures and models separately.
 3. **Environment assembly.** Open Scene Studio and place library assets. Adjust position, rotation and scale. Import a reference and paint ground and grass layers. Optionally include Three.js lighting JSON on export. Desktop writes it beside the GLB. Web offers a ZIP containing both.
 4. **Send to Blender.** The bundled `blender/vegetation_studio_bridge.py` lets the workbench send the active asset to an available local Blender bridge. Choose `lookdev` for rendering or `raw` for an unmodified import. [Scene export and lighting](https://github.com/raywang3543/VegetationStudio/blob/be2de2d784adc25720503ac1090dbb0310883111/README.md#%E5%9C%A8-threejs-%E4%B8%AD%E5%8A%A0%E8%BD%BD%E5%9C%BA%E6%99%AF%E5%92%8C%E5%85%89%E7%85%A7) · [Blender bridge](https://github.com/raywang3543/VegetationStudio/blob/deb3dd63db8162a18c5cc9f36a476a9b9750144b/blender/vegetation_studio_bridge.py)
+
+### Terrain height editing
+
+In local Scene Studio choose a grass tile, press **H** and drag to raise, lower, smooth or flatten. Adjust strength and radius in the inspector. Hold Shift to reverse elevation changes. Press **T** for material painting and **B** for grass. Grass follows the mesh and unlocked objects retain their vertical offset at the pivot. Check the bases of large objects on steep slopes. Scene JSON preserves the editable grid. See the [heightmap workflow](../../ThirdParty/VegetationStudio/README.md#sculpt-terrain-in-scene-studio) for grayscale PNG import and export.
+
+For example, call `scene_grass_and_terrain` with `{"heightAction":"flatten","x":-2,"z":1,"heightOptions":{"target":1.25,"radius":2,"strength":1}}`. Use `heightAction: "sample"` at the same point to read the resulting height in metres. The target applies at full brush weight and the edge fades toward the surrounding ground.
+
+The GLB includes the shaped surface. To sample it in [engine3d](../packages/engine3d.md#sample-vegetationstudio-terrain), export terrain JSON from the height panel without changing the scene, or set `includeTerrain: true` on the same MCP export. Preserve the GLB transform and pair both files after every edit.
 
 ## MCP integration and usage
 
@@ -93,8 +101,8 @@ The local server exposes **31 tools** via `tools/list`. Prefer server-accessible
 | Scene | `scene_add_item` | Required `presetId`. Optionally specify position, rotation, scale and vine host `hostItemId`. |
 | Scene | `scene_update_item` | Required object `id`. Change transform or host, remove the object or send it to Tree Studio. |
 | Scene | `scene_set_reference` | Set `imagePath` to a local image or URL, optionally adjust comparison mode and opacity, or pass `clear`. |
-| Scene | `scene_grass_and_terrain` | Edit grass and terrain with `grassAction`, `terrainAction` and coordinates. Supports `rvt` and wind settings. |
-| Scene | `scene_export_glb` | Write scene GLB. With `includeLighting: true` also write adjacent lighting JSON and return `lightingPath`. |
+| Scene | `scene_grass_and_terrain` | Use `grassAction` for grass, `terrainAction` for materials and `heightAction` for raise, lower, smooth, flatten, reset or sample. Set `x`, `z` and `heightOptions` with radius (0.2–8 m), strength (0.01–1) and target (−8 to 8 m). |
+| Scene | `scene_export_glb` | Write scene GLB. With `includeLighting: true` also write adjacent lighting JSON and return `lightingPath`. Set `includeTerrain: true` for the matching `terrainPath`. |
 | Rock | `rock_control` | Accept `presetId`, `style`, `lighting`, `camera` and `params`. Return rock specification and statistics. |
 | Clay | `clay_list_presets` | List built-in and custom presets, blueprint templates, primitives and parameter definitions. Use `includeParamSchema: false` for shorter output. |
 | Clay | `clay_load_preset` | Load by `presetId`, `templateId` or `savedId` with optional seed, lighting, camera and view. |

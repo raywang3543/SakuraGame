@@ -20,3 +20,7 @@ Within a scene tick, poll the gamepad and publish input with [GameInput](../Game
 For split screen, pass multiple cameras and viewports via `SceneHost.viewsBuilder`, mutually exclusive with `camera`. Ordinary games can omit it. Optional GameXR supplies stereo and head tracking without adding a dependency to engine3d.
 
 Single-camera web games may set `webPresentation: ScenePresentation.domCanvas` to send frames directly to a separate canvas and avoid per-frame Flutter uploads. The default remains `ScenePresentation.flutterCanvas`. Flutter filters and widget screenshots exclude the separate canvas. On WebGL 2 an extra canvas may cost more. Compare on target browsers first and capture full-page screenshots.
+
+## VegetationStudio terrain
+
+Export GLB and terrain JSON together with `scene_export_glb` and `includeTerrain: true`. Register both assets. Load the companion file once using `await VegetationTerrain.loadAsset(path)` or parse text with `VegetationTerrain.fromJson(source)`. In tile-local metres, use `heightAt(x, z)`, `normalAt(x, z)` and `slopeDegreesAt(x, z)` for elevation, upward face normal and slope. All return `null` outside the tile. Apply the model transform separately and configure physics colliders as needed.
