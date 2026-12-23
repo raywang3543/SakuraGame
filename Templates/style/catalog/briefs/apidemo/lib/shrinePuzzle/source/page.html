@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>春日神社 · 立体拼图</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#123c42;color:#fff6df;font:15px/1.5 "PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden;user-select:none;touch-action:none;--line:#f7edc43d;--gold:#ffdc9b}
+#sky,canvas{position:fixed;inset:0;width:100%;height:100%}
+#sky{background:radial-gradient(ellipse at 46% 40%,#8caaa0 0%,#487e7c 35%,#20545b 62%,#0a2735 98%)}
+canvas{display:block}#fx{pointer-events:none}
+header,footer{position:fixed;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none}
+header{top:0;padding:clamp(18px,3.4vh,38px) 3.3vw 34px;background:linear-gradient(#092c3b9e,transparent)}
+footer{bottom:0;padding:40px 3.3vw max(24px,4vh);background:linear-gradient(transparent,#0522319c)}
+button{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:inherit;border:1px solid var(--line);padding:0 16px;height:43px;background:#123941b3;font:inherit;font-size:14px;letter-spacing:.04em;border-radius:24px;backdrop-filter:blur(14px);cursor:pointer;transition:.18s}
+button:hover,button.on{background:#34615f;border-color:#fff2c7a6}button:active{transform:scale(.96)}button:disabled{opacity:.43;cursor:default}
+button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.icon{width:43px;padding:0}.actions,.logo{display:flex;align-items:center;gap:10px}
+.logo{gap:14px}.seal{background:#c35039;width:43px;height:46px;border:1px solid #ffceb2a8;border-radius:11px;display:grid;place-items:center;box-shadow:0 4px 16px #521f212c}
+h1{font:600 clamp(21px,2vw,32px)/1.15 "Songti SC",serif;letter-spacing:.16em;margin:0}
+small{color:#fff4d1be;font:10px/1.5 system-ui;letter-spacing:.27em;margin-top:6px;display:block}
+#progress{position:absolute;left:50%;transform:translateX(-50%);text-align:center;font:15px Georgia;color:#eae6d4}
+#progress b{font-size:27px;color:var(--gold);font-weight:400;margin-right:5px}
+#track{display:flex;gap:5px;margin-top:7px}i{width:15px;height:4px;border-radius:5px;background:#dbded746}i.lit{background:#ffda90;box-shadow:0 0 7px #ffe6a752}
+#sound{color:var(--gold)}
+#start{background:#ffdc9e;color:#352d22;font-weight:600;font-size:17px;letter-spacing:.15em;min-width:188px;height:54px;box-shadow:0 6px 32px #1c2a2c42,inset 0 1px #fff7cf;border-color:#ffecbe}
+#start:hover{background:#ffedc9}
+#middle{position:fixed;bottom:max(23px,4vh);left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center;pointer-events:none;text-shadow:0 2px 9px #082831}
+#tip{font-size:14px;letter-spacing:.08em;margin:0 0 12px}
+#toast{position:fixed;top:14%;left:50%;transform:translateX(-50%);color:#fff4d3;text-shadow:0 2px 8px #092b32;white-space:nowrap;font-size:16px;letter-spacing:.16em;pointer-events:none}
+[hidden]{display:none!important}
+@media(max-width:760px),(max-height:560px){.logo{gap:8px}small,.wide{display:none}h1{font-size:19px;letter-spacing:.07em}
+.seal{width:32px;height:36px}.seal svg{width:26px}button{height:38px;font-size:13px;padding:0 11px;gap:5px}.icon{width:38px;padding:0}
+#progress b{font-size:21px}#track{gap:3px;margin-top:4px}i{width:7px;height:3px}
+.actions{gap:6px}header{padding:15px 3vw 24px}footer{padding:14px 3vw 16px}
+#middle{bottom:17px}#tip{font-size:12px;letter-spacing:.04em}body.play #middle{bottom:54px}
+#start{height:45px;min-width:152px;font-size:15px}#toast{font-size:13px;top:10%}}
+@media(max-width:480px){.seal{display:none}#sound{max-width:113px;padding:0 9px;font-size:12px}#sound svg{width:16px}header .actions{gap:4px}#progress{left:45%}}
+#turn.on{background:#ffdc9e;color:#352d22}
+#progress .wide{font:12px system-ui;margin-left:4px}
+#toast{top:12.2%;font-size:14px}
+@media(max-width:1000px),(max-height:560px){body.play #middle{bottom:61px} #toast{top:10%}}
+@media(max-width:410px){footer button{font-size:12px;padding:0 9px}#turn svg,#look svg{display:none}#progress{left:41%}}
+@media(max-width:360px){#sound svg,.logo small{display:none}#track i{width:5px}#progress{left:42%}#sound{font-size:11px}footer button{padding:0 7px}#demo svg{display:none}}
+</style>
+<canvas id="sky"></canvas><canvas id="view"></canvas><canvas id="fx"></canvas>
+<header>
+<div class="logo"><div class="seal"><svg width="33" height="33" viewBox="0 0 36 36" fill="#fff3cd"><path d="M2 5Q18 9 34 5L32 10Q18 13 4 10Z M5 15H31V18H5Z M10 10L8 31H12L13 10M23 10L24 31H28L26 10M17 10H19V16H17Z"/></svg></div><div><h1>春日神社</h1><small>立体拼图　·　十片</small></div></div>
+<div id="progress" hidden><b id="count">0</b> / 9 <span class="wide">次拼合</span><div id="track"></div></div>
+<div class="actions">
+<button id="sound" title="切换音乐和音效"><svg viewBox="0 0 24 24"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="17" rx="3" ry="2.4"/><ellipse cx="17" cy="15" rx="3" ry="2.4"/></svg><span id="layer">开启声音</span></button>
+<button class="icon" id="restart" title="重新打散" aria-label="重新打散" hidden><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+</div></header>
+<div id="toast" role="status"></div>
+<footer id="tools" hidden>
+<div class="actions"><button id="look"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>原貌</button>
+<button id="undo" class="icon" title="撤回拼合" aria-label="撤回拼合"><svg viewBox="0 0 24 24"><path d="M9 5l-6 6 6 6M3 11h10q8 0 8 8"/></svg></button></div>
+<div class="actions"><button id="turn" title="切换移动与旋转模式" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 9a8 8 0 1 1 1 8M5 4v5h5"/><path d="M9 13h6m-3-3v6"/></svg><span>旋转</span></button>
+<button id="home" class="icon" title="查看全部" aria-label="查看全部"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg></button>
+<button id="demo"><svg viewBox="0 0 24 24"><path d="M10 3Q10 12 2 12Q10 12 10 21Q10 12 18 12Q10 12 10 3M19 2v6m-3-3h6"/></svg>示范拼合</button></div></footer>
+<div id="middle"><div id="tip">正在展开庭院…</div><button id="start" hidden>开始拼图</button></div>
+<script>/*LICENSES*/</script>
+<script id="model" type="application/octet-stream">__GLB__</script>
+<script>__BUNDLE__</script>
+</html>

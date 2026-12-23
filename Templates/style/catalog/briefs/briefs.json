@@ -88,5 +88,10 @@
     "description": "北钟城区动态分轨配乐。六条音轨共用一条播放线，以 102.4 秒为周期同步循环。点击从城区漫步到战斗高潮的六种场景，听《越过钟楼》和《城墙之下》如何在 420 毫秒内通过音量渐变衔接。开启自动演示可每四小节切换一次。点击波形跳转，拖动推子自由混音，点击场景恢复预设。",
     "codePath": "apidemo/lib/adaptiveMusic/main.dart",
     "screenshotPath": "adaptiveMusic.webp"
+  },
+  "shrinePuzzle": {
+    "description": "将神社庭院的十片随机打散，任选相邻两片靠近拼合。每组共享位置和朝向，可整组移动、旋转或与另一组拼接。左拖移动，右拖旋转，触屏可切换模式。接缝亮起星光，卡扣声与金色光波伴随每次拼合，音乐随九次连接逐层展开。",
+    "codePath": "apidemo/lib/shrinePuzzle/main.dart",
+    "screenshotPath": "shrinePuzzle.webp"
   }
 }

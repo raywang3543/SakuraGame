@@ -31,6 +31,7 @@ flutter:
     - flutter_scene_generated/
     - assets/app_icon.png
     - ../briefs.json
+    - lib/shrinePuzzle/play.html
     - ../water.webp
     - ../sakuraCrossing.webp
     - ../tugSpirit.webp
@@ -49,6 +50,7 @@ flutter:
     - ../spriteStack.webp
     - ../yanhuiFord.webp
     - ../adaptiveMusic.webp
+    - ../shrinePuzzle.webp
     - assets/voxelWoodland/
     - lib/adaptiveMusic/audio/
     - lib/vikingLongship/textures/

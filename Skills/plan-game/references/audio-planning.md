@@ -16,7 +16,7 @@ Choose a source and format for each item.
 
 - **Effect prompts.** Describe the event, recognizable timbre, pitch or intensity changes, duration, tail, and intended sound.
 
-For `audio-make` include timbre and rhythm suggestions by event to guide short scores. A confirmation could use two quick ascending xylophone notes with a slightly stronger second note and natural decay.
+For `audio-make` describe the attack, material, movement and decay of each event. Suggest synth layers, permitted samples or short scored accents as appropriate. A confirmation could use two quick ascending xylophone notes with a slightly stronger second note and natural decay.
 
 For playable games, default to one looping track and effects where gameplay needs feedback. Explicitly note intentional silence or excluded music in the relevant section.
 

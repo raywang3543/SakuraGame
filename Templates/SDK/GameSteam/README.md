@@ -97,9 +97,3 @@ Future<void> startSteam() async {
 - For your own AppID use `await client.submitAchievement('PUBLISHED_API_NAME')`. Pass `clear: true` to clear it. A true result means StoreStats accepted the request. Verify persistence separately after signing back in.
 - Check `state.error` for missing runtimes, login or AppID errors. Run Steam and the game as the same OS user at the same privilege level.
 - Leaderboards, Steam Cloud APIs, lobbies, payments and server verification are outside this integration. Keep Steam calls off the web path.
-
-## Tests
-
-Run `python3 -B -m unittest discover -s Templates/SDK/GameSteam/tests` from the repository root. Packaging tests simulate native tools and signing. Verify actual builds on each host separately.
-
-From this package run `flutter pub get`, `dart analyze` and `flutter test -r expanded`. The Dart tests use mock interfaces and leave account data untouched.

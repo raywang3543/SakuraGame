@@ -1,11 +1,13 @@
 ---
 name: audio-make
-description: Create game and UI effects by researching PlinkFX, writing original short scores, and exporting WAV. Study reference scores before composing original music unless instructed otherwise. Listen to, score, and report on each track without automatically reworking low scores. Supports game BGM, full soundtracks, exploration and boss music, looping, adaptive layers, reviews, music21 and thesession.org searches, accompaniment, transposition, and conversion of ABC, MusicXML, or MIDI to audio and notation.
+description: Design game and UI effects with original PlinkFX recipes, WAV samples, optional scored layers and multitrack mixing. Study reference scores before composing original music unless instructed otherwise. Listen to, score, and report on each track without automatically reworking low scores. Supports game BGM, full soundtracks, exploration and boss music, looping, adaptive layers, reviews, music21 and thesession.org searches, accompaniment, transposition, and conversion of ABC, MusicXML, or MIDI to audio and notation.
 ---
 
-# Score pipeline (audio-make)
+# Game music and sound effects (audio-make)
 
-Turn a description or score into six deliverable types — **final MusicXML, SVG sheet music, WAV, MIDI, MP3, and Report.md**. By default, the pipeline removes source, arranged, and repaired intermediates and per-step JSON reports before completion.
+For music, turn a description or score into six deliverable types — **final MusicXML, SVG sheet music, WAV, MIDI, MP3, and Report.md**. By default, the pipeline removes source, arranged, and repaired intermediates and per-step JSON reports before completion.
+
+For event effects, use the [independent stereo WAV pipeline](#create-event-sounds). It produces a WAV and a production report. All score setup, arrangement, six-file delivery and music review rules below apply to music.
 
 ## Choose the task and music guides
 
@@ -32,7 +34,7 @@ Combine guides as needed. All paths are relative to this skill.
 
 For game music, complete an internal design brief using scene descriptions and research. Natural language is sufficient. No mandatory configuration or step-by-step approval is needed. `--manifest` controls only SoundFont selection and peak targets. For a full OST, share research, establish an original theme, then write, render, and review each track.
 
-For fully orchestrated sources, default to `pipeline.py --input`. Avoid duplicate `--harmonize`, `--vary`, introductions, endings, or rewriting protected parts. After rendering, listen and score according to 08. Append to the existing `Report.md`, preserving technical results and all six deliverable types. Multipart scores can support layering designs. The current pipeline renders a full mix without automatic WAV stem export or in-engine switching.
+For fully orchestrated sources, default to `pipeline.py --input`. Avoid duplicate `--harmonize`, `--vary`, introductions, endings, or rewriting protected parts. After rendering, listen and score according to 08. Append to the existing `Report.md`, preserving technical results and all six deliverable types. Multipart scores can support layering designs. The music pipeline renders a full mix without automatic WAV stem export or in-engine switching.
 
 ## Pipeline
 
@@ -56,7 +58,7 @@ Render audio from the **repaired** score so playback matches the notation. Deliv
 
 ## Portability
 
-The score rendering pipeline requires **only Python and pip packages**. PlinkFX research runs separately before composing effects. Normal rendering requires no system fluidsynth, ffmpeg, or brew commands. It avoids machine-specific paths like `~/Library`, `~/.fluidsynth`, and `/usr/share/sounds`. Use skill-local SoundFonts or `MSP_SOUNDFONT`.
+The score rendering pipeline requires **only Python and pip packages**. Only effect tracks synthesized with PlinkFX need its built CLI and Node. Normal rendering requires no system fluidsynth, ffmpeg, or brew commands. It avoids machine-specific paths like `~/Library`, `~/.fluidsynth`, and `/usr/share/sounds`. Use skill-local SoundFonts or `MSP_SOUNDFONT`.
 
 | Stage | Implementation | Details |
 | --- | --- | --- |
@@ -96,10 +98,11 @@ Treat requests to search the skill's music library as searches of the **built-in
 
 1. **Search for a matching effect.** Use the trigger, material, and desired feedback to search by category and English keywords with PlinkFX MCP `list_sounds` (`category`, `query`) or the installed CLI. If no exact match exists, broaden categories, try synonyms, or seek separate attack, body, and tail references.
 2. **Extract useful characteristics.** Inspect the closest candidate's recipe and measurements with `show_sound(name="coin-soft")` and `measure_sound(sound="coin-soft")` or CLI equivalents. Substitute the chosen name. Account for trigger frequency. For repeated coin pickups, for example, study a quick rising pair of notes and shorten the tail to reduce overlap. Names or descriptions alone are insufficient.
-3. **Compose independently.** Design new timbre, pitch contour, rhythm, dynamics, and decay. Write a short score. Run `python3 scripts/pipeline.py --input <source-score> --name <effect-name>` from the skill directory without a filename extension in the name. Set extra decay with `--tail-seconds`. Use PlinkFX only for reference. Never deliver its presets or renders directly.
-4. **Review the result.** Check WAV duration, attack, and tail. Listen at the event cadence. Compare duration and loudness with PlinkFX `measure <output.wav> --like <reference>` and check clipping or cut tails with `check <output.wav> --cat <category>`. Adjust the score or rendering, rerender, and retest as needed. Append the PlinkFX name, characteristics studied, original changes, and findings to `Report.md`. Disclose missing listening checks.
+3. **Design independent layers.** Follow [Event sound mixing](references/event-sounds.md). Choose original PlinkFX recipes for synthesized attacks, sweeps, textures and tails, permitted local WAVs for sampled detail and optional original short scores or MIDI for pitched accents. Combine only the layers needed. Keep catalogue presets and their renders as references. Do not convert synthesized or sampled layers to MIDI.
+4. **Mix and render.** Write an event JSON manifest and run `python3 scripts/sfx/pipeline.py --input <event.json> --name <effect>`. Edit timing, pitch, speed, balance and effects in the manifest and rerender as needed. A scored layer may use the existing score tools for arrangement first. Keep music on `scripts/pipeline.py`.
+5. **Review the final WAV.** Inspect stereo loudness, true peak, timing and warnings in `Report.md`. When available, compare the mono fold-down with PlinkFX `measure <output.wav> --like <reference>` and run `check <output.wav> --cat <category>`. Listen at the event cadence. Check attack, overlap, tail and mix with gameplay. Resolve problems and repeat. Record sources, reference characteristics and original decisions in manifest `notes`. Update the listening section after the last render and disclose any missing checks.
 
-For a soft coin pickup, try `list_sounds(category="pickup", query="coin")`, then inspect a chosen recipe and measurements. CLI equivalents include `list pickup`, `show coin-soft`, and `measure coin-soft --json`. If tools or suitable references are unavailable, document attempts and limitations and compose from requirements without inventing references. Respect explicit source restrictions or requests to avoid references.
+For a soft coin pickup, try `list_sounds(category="pickup", query="coin")`, then inspect a chosen recipe and measurements. CLI equivalents include `list pickup`, `show coin-soft`, and `measure coin-soft --json`. Respect explicit source restrictions and requests to skip references. If references are unavailable, record the limitation and design from the brief with available sources.
 
 ## Compose an original score from a description
 
@@ -293,7 +296,8 @@ audio-make/
 │   ├── compose.py         # Arrangement
 │   ├── repair_render.py   # scoreproof repair, report and SVG
 │   ├── render_audio.py    # MIDI → WAV (tinysoundfont) → MP3 (lameenc)
-│   └── pipeline.py        # Main entry point
+│   ├── pipeline.py        # Music entry point
+│   └── sfx/               # Independent event WAV pipeline, effects and metering
 ├── assets/
 │   └── soundfonts/
 │       ├── basic/
@@ -301,6 +305,7 @@ audio-make/
 │       └── advanced/              # Optional FluidR3_GM_GS, TimGM6mb, SGM_V2_01, Arachno
 ├── references/
 │   ├── game-music/        # Eight guides and ATTRIBUTION.md
+│   ├── event-sounds.md    # Event manifest and mixing guide
 │   ├── compose-ops.md     # Arrangement parameters
 │   ├── scoreproof.md      # API and report fields
 │   ├── thesession-api.md  # API and ABC header construction

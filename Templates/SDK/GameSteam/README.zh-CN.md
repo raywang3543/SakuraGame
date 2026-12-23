@@ -100,10 +100,4 @@ Future<void> startSteam() async {
 - 运行库缺失、未登录或 AppID 不匹配时检查 `state.error`。应用与 Steam 应使用同一系统用户、同一权限级别。不要打包 steam_appid.txt。
 - 本版未实现排行榜、云存档 API、联机大厅、交易或服务端验证。Web 可编译，但不应在 Web 调用 Steam。
 
-## 测试
-
-在仓库根目录执行 `python3 -B -m unittest discover -s Templates/SDK/GameSteam/tests` 检查打包流程。测试会模拟原生工具和签名，实机仍需单独验证。
-
-在本包目录执行 `flutter pub get`、`dart analyze`、`flutter test -r expanded`。测试使用模拟接口，不写在线账号。
-
 [Flutter 插件](https://pub.dev/packages/flutter_steamworks) · [Steamworks API](https://partner.steamgames.com/doc/sdk/api?l=schinese) · [Spacewar](https://partner.steamgames.com/doc/sdk/api/example)
