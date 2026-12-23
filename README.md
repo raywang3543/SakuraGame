@@ -26,7 +26,7 @@ SakuraGame is an open-source Flutter framework for building games with AI agents
 | [Reusable effects](Templates/style/catalog/briefs/briefs.json) | Turn techniques from external references or your projects into standalone demos with screenshots and source code. The library includes 16 demos. Smaller models can reuse shaders and animation code from frontier models to reproduce effects under the same rendering conditions. |
 | [GameHub library](GameHub/README.md) | Browse covers, preview theme music, search, and filter by 2D or 3D in a web interface designed for large screens. Return from full-screen play without losing your place. |
 | [Local publishing and multiplayer](Books/packages/GameNet.md) | After acceptance, one prompt authorizes the agent to publish to your local GameHub. Everyone on your home network can play in a browser without installing updates on each device. With signaling configured, multiplayer games support 2–4 players in the browser, WebRTC synchronization, and reconnection. |
-| [Cross-platform builds](Skills/release-game/SKILL.md) | Publish one project to the web, build an Android APK, iOS IPA, macOS app, or Windows client, or export a Bilibili Toy web project and ZIP. |
+| [Cross-platform builds](Skills/release-game/SKILL.md) | Publish one project to the web, build an Android APK, iOS IPA, macOS app, Windows client, or [Steam build for Windows and macOS](Templates/SDK/GameSteam/README.md), or export a Bilibili Toy web project and ZIP. |
 | [Input across devices](Books/packages/GameInput.md) | Map virtual joysticks, touch buttons, keyboards, and standard web gamepads to game actions. Configure stick dead zones, support gamepad hot plugging, and bind mouse clicks and drags as needed. |
 
 ## Clone the full project

@@ -26,7 +26,7 @@ SakuraGame 是基于 Flutter 的开源 AI 游戏开发框架。**从需求确认
 | [可复用的效果库](Templates/style/catalog/briefs/briefs.json) | 将外部参考或项目中的技法做成独立演示，保留截图和源码。库中已有 16 项示例。小参数模型可复用前沿模型写好的着色器和动画逻辑，在相同渲染条件下复现效果。 |
 | [GameHub 游戏库](GameHub/README.md) | 在适合大屏的网页中浏览封面、试听主题曲、按名称搜索或按 2D、3D 筛选。退出全屏游戏后保留浏览位置。 |
 | [本地发布与联机](Books/packages/GameNet.md) | 验收通过后，一句话即可授权 AI 发布到本地 GameHub。家人通过局域网用浏览器访问，服务端统一更新，无需逐台安装。联机作品配好信令服务后，支持 2 至 4 人通过 WebRTC 联机、同步对局和断线重连。 |
-| [跨平台打包](Skills/release-game/SKILL.md) | 同一工程可发布到 Web，打包为 Android APK、iOS IPA、macOS 和 Windows 应用，或导出 Bilibili Toy（B 站小玩法）工程与 ZIP 包。 |
+| [跨平台打包](Skills/release-game/SKILL.md) | 同一工程可发布到 Web，打包为 Android APK、iOS IPA、macOS 和 Windows 应用、[Steam 版（Windows 和 macOS）](Templates/SDK/GameSteam/README.zh-CN.md)，或导出 Bilibili Toy（B 站小玩法）工程与 ZIP 包。 |
 | [多设备操作](Books/packages/GameInput.md) | 将虚拟摇杆、触控按钮、键盘和浏览器标准手柄映射到游戏动作，支持摇杆死区与手柄热插拔。鼠标点击和拖动可按玩法绑定。 |
 
 ## 克隆完整项目

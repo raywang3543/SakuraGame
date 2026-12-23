@@ -1,13 +1,13 @@
 ---
 name: release-game
-description: Package the current SakuraGame Flutter game locally as an Android APK, iOS IPA, macOS app, Windows client, or Bilibili Toy web project and ZIP. Save per-game outputs under Releases and report missing signing materials. Evaluate Toy leaderboard and monthly support integration separately, only on explicit request.
+description: Package the current SakuraGame Flutter game locally as an Android APK, iOS IPA, macOS app, Windows client, Bilibili Toy web project and ZIP, or Steam build for Windows x64 or macOS. Save per-game outputs under Releases and report missing signing materials. Evaluate Toy leaderboard and monthly support integration separately, only on explicit request.
 ---
 
 # Package a game release
 
 ## 1. Select a platform
 
-Respect a specified platform. Otherwise first ask “Which platform should I package this game for?” in the user's language as a single-choice question. Offer **Android, iOS, macOS, Windows, Bilibili Toy** in that order. Wait for the answer before inspecting the environment, reading the project, or running scripts. Never pick a default or build all platforms at once.
+Respect a specified platform. Otherwise first ask “Which platform should I package this game for?” in the user's language as a single-choice question. Offer **Android, iOS, macOS, Windows, Bilibili Toy, Steam Windows, Steam macOS** in that order. If only Steam is specified, offer just its two desktop targets. Wait for the answer before inspecting the environment, reading the project, or running scripts. Never pick a default. Run each explicitly requested target separately on its matching host.
 
 | Choice | `--platform` | Local output |
 | --- | --- | --- |
@@ -16,6 +16,8 @@ Respect a specified platform. Otherwise first ask “Which platform should I pac
 | macOS | `macos` | Developer ID signed .app without notarization |
 | Windows | `windows` | ZIP with signed EXE, DLLs, data, and other runtime files |
 | Bilibili Toy | `toy` | Compiled `web/` and identical ZIP with root `index.html` and relative asset paths |
+| Steam Windows | `steam-windows` | Windows x64 ZIP with signed EXE, Steamworks DLL, Flutter plugin and game data |
+| Steam macOS | `steam-macos` | Developer ID signed .app with Steam runtime and entitlements, without notarization |
 
 ## 2. Identify the project and signing materials
 
@@ -34,6 +36,7 @@ Prepare only the selected platform's materials. If signing is missing, expired, 
 - **macOS** requires a Mac, Xcode, and a Developer ID Application certificate and private key in Keychain. Set `SAKURA_APPLE_CERT_SHA1` for multiple certificates.
 - **Windows** requires a Windows host, Visual Studio desktop C++ tools, and Windows SDK SignTool on PATH. Import the code-signing certificate and private key into the current user's Personal store. Set `SAKURA_WINDOWS_CERT_SHA1` to the SHA-1 fingerprint. Use SHA-256 as the signing digest.
 - **Bilibili Toy** requires no native signing or platform login. Export the web project and ZIP locally only. Skip uploading, previewing on the platform, and submitting for review.
+- **Steam Windows and Steam macOS** use the signing requirements of their respective native platforms. Also follow the [Steam steps](#adapt-steam-releases) below.
 
 ## 3. Adapt Bilibili Toy releases (toy only)
 
@@ -64,6 +67,15 @@ Use [ToyCharge](../../Templates/SDK/bilibiliToy/lib/toy/charge.dart) in the sepa
 - **Confirmation.** Subscribe to `onChargeUnlockChange` after the first query and unsubscribe on exit. Notifications cover only the latest queried tier. Confirm eligibility only when `unlocked == true`. Opening or closing checkout grants nothing. Preserve progress and basic gameplay on cancellation, logout, denied authorization, rate limits, preview environments, or missing SDK. Allow manual refresh without polling or full-page reloads.
 - **After building.** Mock the SDK in a browser. Verify amounts, click counts, unchanged state on cancellation, eligibility on return, error recovery, and unsubscribe on exit. Never test with real charges. Record entry point, tier in fen, entitlements, simulated coverage, and unverified device behavior.
 
+## Adapt Steam releases
+
+Only for `steam-windows` or `steam-macos`, read the [GameSteam guide](../../Templates/SDK/GameSteam/README.md), [staging script](../../Templates/SDK/GameSteam/steam_release.py) and [entry point](../../Templates/SDK/GameSteam/tool/steam_main.dart.in). Leave ordinary desktop, web and mobile releases on their original paths.
+
+1. **Identify the AppID.** Use the game's confirmed decimal Steam AppID on both systems. Ask if missing. Use Spacewar 480 only for explicitly requested tests. Never infer it from the project slug, package ID or example. Packaging alone does not authorize achievement writes, payments, publication or Steam account changes.
+2. **Check the host.** On Windows x64 set `STEAM_API_DLL` to the official win64 `steam_api64.dll` and check SignTool and the signing identity. On macOS check Xcode, CocoaPods and the Developer ID Application identity. Confirm the game has a desktop runner and a compatible `lib/main.dart`. For an archived game, use a separate workspace with its directory copied to `project/` and preserve local dependencies and the manifest.
+3. **Build from the repository root.** Run section 4 with `--platform steam-windows --steam-app-id <id>` or `--platform steam-macos --steam-app-id <id>`. For a separate workspace add `--workspace <root> --output-dir Releases`. The script stages GameSteam and its launcher only in the temporary copy. Keep any game-specific work in a separate release copy. Check existing startup code for conflicting AppIDs, custom bindings, zones or duplicate initialization. Reuse the same session. Never overwrite game code or shared templates to force integration.
+4. **Verify.** Confirm the signed EXE, plugin, DLL and data in the Windows ZIP or the signed macOS bundle, embedded dylib and Steam entitlements. Exclude `steam_appid.txt`. Report the selected AppID, output, signature and remaining verification. For runtime verification with a logged-in Steam client, check the `GAME_STEAM` diagnostic against the requested ID, connection and online state, then confirm game startup and exit. Report untested hosts and client checks separately. Apple notarization and SteamPipe upload are outside this skill.
+
 ## 4. Build and deliver
 
 Replace `android` with the selected platform. Run from the repository root. Windows users can substitute `py -3` for `python3`.
@@ -72,8 +84,8 @@ Replace `android` with the selected platform. Run from the repository root. Wind
 python3 -B Skills/release-game/scripts/release_game.py --platform android
 ```
 
-Users running the script directly in a terminal may omit `--platform` to see the same five choices. Set `--workspace` to the workspace root containing `project/`.
+Users running the script directly in a terminal may omit `--platform` to see the same seven choices. Set `--workspace` to the workspace root containing `project/`.
 
-Save each successful build separately in `Releases/<projectSlug>/<platform>/<timestamp>/` at the repository root. Use the manifest's `projectSlug` or the supplied `--project-slug`. The script defaults to `Releases/` in the workspace. For a separate release copy, pass `--output-dir Releases` from the repository root to retain outputs in the repository. Honor a requested alternative location with the same nested structure.
+AppID 480 uses the dedicated platform directory `steam-windows-test` or `steam-macos-test`. Label these packages as test-only. Save each successful build separately in `Releases/<projectSlug>/<platform>/<timestamp>/` at the repository root. Use the manifest's `projectSlug` or the supplied `--project-slug`. The script defaults to `Releases/` in the workspace. For a separate release copy, pass `--output-dir Releases` from the repository root to retain outputs in the repository. Honor a requested alternative location with the same nested structure.
 
 Check this run's outputs before delivery. Native targets require an APK, IPA, .app, or Windows ZIP named with the full package ID. Toy requires `web/index.html`, matching assets, and `<package-name>.zip`. Report the platform, full package name, signing status, and absolute output paths, including both web directory and ZIP for Toy. On failure, identify the failed step and missing items. Never cite old packages. This skill builds locally only. It does not install, publish to GameHub, archive, or replace the working project.

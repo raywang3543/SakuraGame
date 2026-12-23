@@ -1,0 +1,28 @@
+// Generated only in the Steam release copy.
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/widgets.dart';
+import 'package:game_steam/game_steam.dart';
+
+import 'main.dart' as game;
+
+Future<void> _connect() async {
+  const id = int.fromEnvironment('STEAM_APP_ID');
+  // A game with its own startup integration owns its connection and reporting.
+  if (GameSteam.instance.requestedAppId == id) return;
+  WidgetsFlutterBinding.ensureInitialized();
+  final status = await GameSteam.instance.connect(id);
+  debugPrint('GAME_STEAM ${jsonEncode(status.toJson())}');
+}
+
+void main(List<String> args) {
+  // Preserve the original library, its parts and desktop startup arguments.
+  final Function start = game.main;
+  if (start is void Function(List<String>)) {
+    start(args);
+  } else {
+    (start as void Function())();
+  }
+  unawaited(_connect());
+}

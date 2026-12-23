@@ -1,0 +1,16 @@
+name: game_steam
+description: Steamworks desktop sessions, diagnostics and achievements for SakuraGame.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ^3.13.4
+  flutter: '>=3.50.3'
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_steamworks: 0.0.4
+  ffi: ^2.2.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

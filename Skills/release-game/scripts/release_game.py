@@ -27,10 +27,11 @@ from web_metadata import set_web_metadata
 PLATFORMS = {
     'android': 'Android', 'ios': 'iOS', 'macos': 'macOS',
     'windows': 'Windows', 'toy': 'Bilibili Toy',
+    'steam-windows': 'Steam Windows', 'steam-macos': 'Steam macOS',
 }
 
 # --workspace may contain just project/. Always use the SDK from the script repository.
-TOY_SDK = Path(__file__).resolve().parents[3] / 'Templates/SDK/bilibiliToy'
+SDK_ROOT = Path(__file__).resolve().parents[3] / 'Templates/SDK'
 
 ANDROID_KEYSTORE = 'sakuraGame-release.jks'
 ANDROID_ALIAS = 'SakuraGame'
@@ -43,11 +44,11 @@ ANDROID_PROPERTIES = (
 )
 
 
-def load_toy_sdk():
-    entry = TOY_SDK / 'toy_web.py'
+def load_sdk(relative):
+    entry = SDK_ROOT / relative
     if not entry.is_file():
-        raise ValueError(f'Bilibili Toy build script missing: {entry}')
-    spec = importlib.util.spec_from_file_location('toy_web', entry)
+        raise ValueError(f'Platform build script missing: {entry}')
+    spec = importlib.util.spec_from_file_location(entry.stem, entry)
     sdk = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(sdk)
     return sdk
@@ -245,7 +246,7 @@ def one_output(root, pattern):
     return matches[0]
 
 
-def build(app, platform, package, plan, properties, certificate):
+def build(app, platform, package, plan, properties, certificate, *, steam=None, app_id=None, dll=None):
     title = plan.get('title') or package
     if not isinstance(title, str):
         raise ValueError('The title in manifest.json must be a string.')
@@ -254,12 +255,16 @@ def build(app, platform, package, plan, properties, certificate):
     options = []
     if plan.get('dimension') in ('2d', '3d'):
         options.append(f'--dart-define=GAME_DIMENSION={plan["dimension"]}')
+    if steam:
+        options.extend(steam.stage(app, platform, app_id))
+        if dll:
+            environment['STEAM_API_DLL'] = str(dll)
 
     if platform == 'android':
         configure_android(app, package, title)
         environment['SAKURA_ANDROID_PROPERTIES'] = str(properties)
     elif platform in ('ios', 'macos'):
-        options.extend(configure_apple(app, platform, package, title))
+        options.extend(configure_apple(app, platform, package, title, steam=steam is not None))
     elif platform == 'windows':
         replace_setting(app / 'windows/CMakeLists.txt', r'set\(BINARY_NAME\s+"[^"]+"\)',
                         f'set(BINARY_NAME "{package}")')
@@ -268,7 +273,7 @@ def build(app, platform, package, plan, properties, certificate):
                              ('OriginalFilename', package + '.exe'), ('CompanyName', 'SakuraGame')]:
             replace_setting(resource, rf'VALUE "{field}", "[^"]*"', f'VALUE "{field}", "{value}"')
     elif platform == 'toy':
-        toy = load_toy_sdk()
+        toy = load_sdk('bilibiliToy/toy_web.py')
         toy.stage_dart(app)
         options.extend(toy.BUILD_OPTIONS)
         index = app / 'web/index.html'
@@ -290,10 +295,18 @@ def build(app, platform, package, plan, properties, certificate):
     if platform == 'ios':
         return one_output(output, 'ios/ipa/*.ipa')
     if platform == 'macos':
-        return one_output(output, 'macos/Build/Products/Release/*.app')
+        bundle = one_output(output, 'macos/Build/Products/Release/*.app')
+        if steam:
+            steam.verify_macos(bundle, package)
+        return bundle
     if platform == 'windows':
-        exe = one_output(output, f'windows/*/runner/Release/{package}.exe')
+        arch = 'x64' if steam else '*'
+        exe = one_output(output, f'windows/{arch}/runner/Release/{package}.exe')
+        if steam:
+            steam.finish_windows(exe.parent, dll)
         subprocess.run(['signtool', 'sign', '/fd', 'SHA256', '/sha1', certificate, str(exe)], check=True)
+        if steam:
+            subprocess.run(['signtool', 'verify', '/pa', str(exe)], check=True)
         folder = exe.parent
     else:
         folder = output / 'web'
@@ -303,10 +316,21 @@ def build(app, platform, package, plan, properties, certificate):
 
 def release(args, platform):
     workspace = args.workspace.resolve()
-    if platform in ('ios', 'macos') and sys.platform != 'darwin':
+    steam = None
+    app_id = dll = None
+    target = platform.removeprefix('steam-')
+    if platform.startswith('steam-'):
+        steam = load_sdk('GameSteam/steam_release.py')
+        app_id = steam.validate_app_id(args.steam_app_id)
+        print(f'Steam AppID: {app_id}' + (' (Spacewar test only)' if app_id == 480 else ''), flush=True)
+    elif args.steam_app_id is not None:
+        raise ValueError('--steam-app-id requires --platform steam-windows or steam-macos.')
+    if target in ('ios', 'macos') and sys.platform != 'darwin':
         raise ValueError('Packaging for iOS and macOS requires a Mac with Xcode.')
-    if platform == 'windows' and sys.platform != 'win32':
+    if target == 'windows' and sys.platform != 'win32':
         raise ValueError('Packaging for Windows requires Windows with Visual Studio Desktop development with C++.')
+    if steam and target == 'windows':
+        dll = steam.windows_runtime(os.environ.get('STEAM_API_DLL'))
     project = workspace / 'project'
     temporary = workspace / 'Tools/Agent'
     temporary.mkdir(parents=True, exist_ok=True)
@@ -319,7 +343,7 @@ def release(args, platform):
             package = package_name(slug)
             print(f'Platform: {PLATFORMS[platform]}  Package: {package}', flush=True)
             properties = android_signing(source, package, args) if platform == 'android' else None
-            certificate = windows_certificate() if platform == 'windows' else None
+            certificate = windows_certificate() if target == 'windows' else None
             if not shutil.which('flutter'):
                 raise ValueError('Flutter SDK missing. Add flutter to PATH.')
             staged = Path(staging) / 'project'
@@ -327,9 +351,11 @@ def release(args, platform):
         if legacy:
             prepare = Path(__file__).resolve().parents[2] / 'implement-game/scripts/prepare_config.py'
             subprocess.run([sys.executable, '-B', str(prepare), '--project', str(staged)], check=True)
-        artifact = build(app, platform, package, plan, properties, certificate)
+        artifact = build(app, target, package, plan, properties, certificate,
+                         steam=steam, app_id=app_id, dll=dll)
         root = args.output_dir or workspace / 'Releases'
-        directory = root.expanduser().resolve() / slug / platform
+        channel = platform + '-test' if app_id == 480 else platform
+        directory = root.expanduser().resolve() / slug / channel
         directory.mkdir(parents=True, exist_ok=True)
         destination = directory / datetime.now().strftime('%Y%m%d-%H%M%S-%f')
         result = destination / (package + artifact.suffix)
@@ -351,6 +377,7 @@ def main():
     parser.add_argument('--platform', choices=PLATFORMS, help='Select interactively if omitted')
     parser.add_argument('--workspace', type=Path, default=Path.cwd(), help='SakuraGame repository root')
     parser.add_argument('--project-slug', help='Override projectSlug from the manifest')
+    parser.add_argument('--steam-app-id', help='Required for Steam targets. 480 is for Spacewar tests only')
     parser.add_argument('--android-key-properties', type=Path, help='Path to Android release signing properties')
     parser.add_argument('--generate-android-signing', action='store_true',
                         help='Generate and save missing Android signing files only with explicit user approval')

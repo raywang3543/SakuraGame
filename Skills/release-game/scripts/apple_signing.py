@@ -101,7 +101,7 @@ def configure_runner(root, settings):
     project.write_text(text[:block.start(1)] + body + text[block.end(1):], encoding='utf-8')
 
 
-def configure_apple(app, platform, package, title):
+def configure_apple(app, platform, package, title, *, steam=False):
     certificates = identities(platform)
     options = []
     settings = {'PRODUCT_BUNDLE_IDENTIFIER': package, 'CODE_SIGN_STYLE': 'Manual'}
@@ -116,6 +116,9 @@ def configure_apple(app, platform, package, title):
             raise ValueError('Multiple Developer ID Application identities found. Set SAKURA_APPLE_CERT_SHA1.')
         label, team = next(iter(certificates.values()))
         settings['ENABLE_HARDENED_RUNTIME'] = 'YES'
+        if steam:
+            settings.update(ENABLE_APP_SANDBOX='NO', CODE_SIGN_ENTITLEMENTS='Runner/Release.entitlements',
+                            CODE_SIGN_INJECT_BASE_ENTITLEMENTS='NO')
     settings.update(DEVELOPMENT_TEAM=team, CODE_SIGN_IDENTITY=label)
     root = app / platform
     configure_runner(root, settings)
