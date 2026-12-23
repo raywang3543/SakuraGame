@@ -37,6 +37,16 @@ Use the [3D animation guide](../../../Templates/style/docs/game/references/game-
 - **In `art-plan.md`**, name the GLB, rig and bind pose. Sketch the parent chain with exact, unique joint and socket names, local axes, scale, grip offsets and the node reserved for world motion. Identify shared skeletons and any retargeting needed before export. List source clips and procedural channels by action, duration, loop or end pose, foot or hand contact phases, layer masks and additive reference poses. For IK specify upper, lower and tip joints, target, pole, coordinate space and reachable range.
 - **In `plugin-plan.md`**, record the selected runtime packages and their roles. **In `development-plan.md`**, map inputs and simulation states to clips, blend parameters, transition times, interruption priorities and marker handling. Identify who writes each joint, how placement and root motion interact, and when visual sampling may slow down. Include [export checks](../../implement-game/references/assets.md#animated-glb-checks) and [in-game motion tests](acceptance.md#3d-motion-checks).
 
+For each actor choose [contact and secondary motion](../../../Templates/style/docs/game/references/game-3d-animation.md#contact-and-secondary-motion) by the visible problem. Record the following where used.
+
+| Feature | Art plan | Development and acceptance |
+| --- | --- | --- |
+| Retargeting | Map source to target joints, compare rest axes and proportions | Specify root travel scale, unsupported channels and a reference pose comparison |
+| Foot and hand IK | Support points, sole offsets, bend poles, grip sockets and contact windows | Name the ground provider, slope limit, lock and release rules, maximum slip and response to a missed sample |
+| Look At, FABRIK, CCD and full-body IK | Identify forward axes, joint chains, effectors and permitted angles | Specify target spaces, competing weights, root travel limit, reach tolerance and iteration budget |
+| Spring Bone / Dynamic Bone | Mark fixed roots, driven links and body colliders for hair, hems, capes, tails or accessories | Specify stiffness, damping, gravity, radius, angular limits, reset conditions and acceptable settling time |
+| Ragdoll | Mark physical branch, joint masses, swing limits and body extent | Define impulse, ground and obstacles, recovery blend, interruption and ownership of gameplay collision |
+
 For example, a runner who can aim while moving needs matching left and right support phases across walk and run. Name the joints affected by aiming, identify the hand socket and define what happens if a hit interrupts the raise. Check that the planted foot stays in place and the grip survives the interruption.
 
 ## 3. Worked example for an interactive chest

@@ -52,6 +52,12 @@ Compare the exported file with the [planned rig and actions](../../plan-game/ref
 2. **Inspect motion data.** Resolve each clip by its exported name. Check positive duration, finite transforms, consistent scale signs, loop boundaries, contact phases and the final pose of one-shots. For [GameAnimation3D](../../../Books/packages/GameAnimation3D.md#motion-contracts) pass only named local translation, rotation and scale tracks to `SceneRig3D.clip`. Separate morph weights and property paths and verify their planned playback independently. Check exact mask names and any extra procedural joints. For two-bone IK verify direct parentage, nonzero lengths and unit scale on the upper and lower joints.
 3. **Verify the packaged copy.** Sync the final GLB and dependencies per [asset directories](#asset-directories). Register the files in GameAsset, load via the [model key](../../../Books/packages/GameAsset.md) in the Web build and exercise all planned actions. Check the real camera, contacts, attachments, interruptions and restart per [motion checks](../../plan-game/references/acceptance.md#3d-motion-checks). After any repair repeat the export, reload and affected checks.
 
+### IK and dynamic bone setup
+
+Use the [animation package guide](../../../Books/packages/GameAnimation3D.md#constraints-and-dynamics) and [contact workflow](../../../Templates/style/docs/game/references/game-3d-animation.md#contact-and-secondary-motion). Bind intermediate parents, verify unit scale, nonzero link lengths and parentage, compare reference poses after retargeting and check local forward axes. Overlay poles, sole points, goal positions and collision proxies on the exported rig. Drive planted feet from the matching terrain or a platform query. Check the hierarchy after loading the packaged GLB.
+
+Order the selected solvers after blending. Resolve shared targets together, then gaze, contacts and secondary motion as the plan requires. Give ragdoll ownership during knockdown and fade back to the recovery clip. Reset simulated state on replacement or teleport. Verify the [motion cases](../../plan-game/references/acceptance.md#3d-motion-checks) before delivery.
+
 ### 2D tilemaps
 
 1. **Build the map.** Prepare a 4×4 PNG atlas of uniform tiles per [DualGridTiles](../../../Books/thirdParty/dualgridtiles.md). Under `Tools/Agent/` create with `create_project` or load an existing project. Edit terrain, brushes and decorations with `apply_operations` or save project JSON from the editor. Corner coordinates include right and bottom edges. Use tile coordinates for cells.

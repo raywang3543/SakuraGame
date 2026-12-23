@@ -37,3 +37,12 @@ For idle motion try a small breathing cycle, a slow head turn or a ripple near t
 
 - Inspect different phases, for example `0.0, 0.23, 0.41, 0.68, 0.87`, so repeated samples do not hide oscillations. Inspect consecutive frames at release and landing. Follow the [in-game motion checks](game-3d-animation.md#verify-motion-in-play).
 - Compare each segment with its parent during the fastest turn. A displaced joint suggests a pivot or hierarchy error. A planted foot that drifts suggests a mismatch between gait phase and ground speed.
+
+## Dynamic bones and ragdolls
+
+Use authored waves for repeating motion. For motion that must respond to acceleration, use [GameAnimation3D](../../../../../Books/packages/GameAnimation3D.md#constraints-and-dynamics) after animation and contact correction. Use metres, seconds and radians. Update the actor transform before solving so a moving attachment has inertia.
+
+- Start with the attachment and one trailing chain. Increase stiffness for faster return, damping for less overshoot and gravity for sag. Limit swing at each link. After a sharp turn the tips should lag, then settle without stretching. Inspect sudden reversal, crouch and stop.
+- Fit sphere or capsule proxies to the chest, hips and limbs. Bind moving proxies to the corresponding joint. Cover the visible thickness with particle radii and place enough joints to avoid long links crossing thin objects. Check overlap from the side and back at maximum bend. Use planes for floors.
+- For a ragdoll, choose one connected subtree, put mass at joints and simulate its root as well as its limbs. Compare a central hit and an off-centre hit. Check branching shoulders and hips, floor contact, settling and a blended return. Use engine rigid bodies when props must receive an equal reaction.
+- Compare the same motion at 30, 60 and 120 Hz, with a pause, long frame, teleport and restart. Keep a separate simulation per actor and remove stale velocity on discontinuities. Check the largest visible crowd before reducing detail.

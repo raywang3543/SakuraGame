@@ -44,6 +44,12 @@ For each relevant feature, specify the actor, input sequence, camera, load, expe
 | --- | --- |
 | Start, accelerate, turn, stop and cross a loop seam | Check grounded feet relative to the support surface. Set a maximum drift in world units or screen pixels for the planted phase. No unintended slide, hovering, penetration, alternating idle frames or joint snaps. |
 | Combine movement with aiming or an attack, interrupt at peak reach and recover | The correct state wins. Check masked joints, additive drift, clothing and grip through the transition. Test reachable and unreachable IK targets. Preserve bone lengths and bend direction without popping. |
+| Retarget and compare the reference pose and a full stride | Verify target link lengths, grip, facing and a single source of travel |
+| Cross slopes and steps, stop at an edge and enter swing | Check sole contact, planted drift, knee direction, normal alignment and release when no support is found |
+| Track a moving target and extend a chain through maximum reach | Check gaze limits, FABRIK or CCD residual, elbow direction, joint limits and continuity on return |
+| Reach with both hands while feet support the body | Check simultaneous full-body targets, root travel and compromise when one goal moves out of range |
+| Turn, crouch and stop with dynamic hair, cloth strips or accessories | Inspect lag, recovery, joint length and collider penetration at each planned frame rate and after teleport |
+| Trigger a ragdoll and recover, then interrupt recovery | Check impulse direction, ground contact, joint limits, blend continuity and reset without stale velocity |
 | Drive two actors independently, pause, resume and restart | Changing one actor leaves the other unchanged. Clocks follow the pause rules. A new round starts with the intended pose and no stale callbacks or duplicated markers. |
 | Compare full and reduced sampling on the same route where supported | Specify distance bands, sampling intervals and marker times or simulation steps. Confirm identical event order, counts and hit outcomes. Inspect approach and retreat for visible jumps and late feedback. |
 

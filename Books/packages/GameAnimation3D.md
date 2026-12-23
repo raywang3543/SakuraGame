@@ -1,6 +1,6 @@
 # GameAnimation3D
 
-[GameAnimation3D](../../Templates/project/packages/GameAnimation3D/) is an optional Dart package for [engine3d](engine3d.md). Use it for 3D locomotion, action transitions, procedural joints, layering or two-bone IK. A static model, a simple transform or a single looping clip can stay on the engine's direct APIs. 2D games skip this package.
+[GameAnimation3D](../../Templates/project/packages/GameAnimation3D/) is an optional Dart package for [engine3d](engine3d.md). Use it for 3D locomotion, action transitions, procedural joints, layering, retargeting, IK and bone dynamics. A static model, a simple transform or a single looping clip can stay on the engine's direct APIs. 2D games skip this package.
 
 ## Integration
 
@@ -77,6 +77,50 @@ Create an actor in `SceneHost.prepareScene` after loading the model. In `onTick`
 - **Layers.** Evaluate in list order. Override blends toward the sampled local pose. Additive applies rotation relative to a reference, plus position and scale differences. The reference defaults to rest. A mask selects exact joint names. Include descendants explicitly to animate their local transforms. Children still inherit parent movement.
 - **IK.** Pass `TwoBoneIK3D(...).solve` in the graph's ordered `modifiers`. Supply three directly connected joints, with unit scale on the first two. Convert the target and bend pole into the upper joint's parent space. Adjust `weight` for contact transitions. The [solver](../../Templates/project/packages/GameAnimation3D/lib/src/ik.dart) clamps unreachable targets and preserves bone lengths.
 - **Cost.** Build once per actor and reuse motions and pose buffers. `advance` returns a borrowed pose. Use `copy()` for snapshots. For distant actors set `sampleInterval` in seconds after measuring cost. A skipped sample returns null, so `apply` holds the last pose while clocks and events continue. Pass `force: true` for an immediate visual update. Keep full-rate sampling for contact-critical poses.
+
+## Constraints and dynamics
+
+Bind all intermediate parents. Build a `Skeleton3D` from a map of joint name to direct parent name, with `null` for each root, or use `rig.skeleton()` on a connected selection. Use unit joint scales and nonzero lengths. Supply the unbound parent's world translation and unit rotation through `skeleton.origin` and `skeleton.orientation` each tick. Use metres, radians, seconds and +Y up. `skeleton.world(pose)` resolves the current positions and rotations. Targets and colliders below use world space unless attached to a joint. The original `TwoBoneIK3D` still takes upper-parent coordinates.
+
+| Task | Interface and limits |
+| --- | --- |
+| Transfer a motion | `Retarget3D(source, target, sourceRest, targetRest, mapping)` maps target names to source names. Call `apply(sourcePose, output)` or wrap a clip with `motion(clip)`. It transfers rest-relative orientation in rig space and preserves target offsets. Optionally set `rootScale` for root translation. Bake morphs and topology changes separately. |
+| Aim or gaze | `LookAtIK3D(skeleton, joint: ..., target: ..., forward: ..., maxAngle: ...)` rotates the chosen local forward axis toward the target within a cone about the animated direction. Use several weighted passes for spine, neck and eyes. |
+| Reach | `ChainIK3D(skeleton, chain: ..., target: ..., method: IKMethod3D.fabrik)` accepts a direct chain including its end point. Choose `IKMethod3D.ccd` for cyclic coordinate descent. Adjust the pole, iteration cap, tolerance and joint limits. |
+| Full-body IK | `FullBodyIK3D(skeleton, root: ..., goals: [...])` fits several `IKGoal3D(joint, target, weight: ...)` targets through shared ancestors. Set `maxRootShift` to bound pelvis travel. Zero pins the root. Higher goal weights favour that contact when targets conflict. Set an optional world-space `pole` on a goal for a straight limb folding inward. |
+| Foot IK | `FootIK3D` tracks the animated ankle or pins its horizontal support with `planted`. Set contact `weight`, sole offset, knee pole, slope and correction bounds. A missed or steep sample releases the lock. Use a separate instance per foot. For uneven floors, pass both feet to `FootPlacement3D(skeleton, pelvis: ..., feet: ..., maxDrop: ...)` and use its `solve` instead of separate foot callbacks. This lowers the pelvis only as far as needed for leg reach, within the limit. |
+| Spring Bone / Dynamic Bone | `SpringBone3D(skeleton, chain: ...)` simulates trailing joints with a fixed attachment, gravity, stiffness, damping, angular limits and collision radius. Use a chain per strip of hair, skirt, cape or tail. |
+| Collision | Pass `BoneCollider3D.sphere`, `.capsule` or `.plane` to a dynamics solver. A named `joint` makes coordinates local to the animated collider. Contacts constrain joint particles. Set link density and radius to match visible thickness. |
+| Ragdoll | `Ragdoll3D(skeleton, root: ...)` simulates the selected subtree with joint masses, distance constraints, angular limits and collision proxies. Enter at the current pose, call `impulse(joint, impulseVector)` and fade `weight` toward zero over the recovery clip. Gameplay collision and two-way rigid-body interaction remain in the game's physics simulation. |
+
+Use `limits` to map joint names to maximum angular deviation from the incoming pose for IK, or from the initial pose for ragdolls. For spring chains set `maxAngle` relative to the animated link. Dynamic solvers default to steps of 1/120 second with at most 12 substeps per call. They discard excess time after a long frame. Use a positive mass in kilograms, damping in inverse seconds and stiffness in inverse seconds squared. Weight zero clears dynamic history and releases foot locks. Call `reset()` on teleport, restart and rig replacement. A zero time step holds dynamics. Keep contact-critical actors at full sampling. Each actor owns its skeleton and solver instances.
+
+### Plant a foot and simulate a tail
+
+This example assumes a connected rig, a tile at the world origin and an animated character with the named joints. Update the pole, actor transform and gait contact values before advancing. For transformed terrain or moving platforms supply a custom `GroundHit3D?` callback that converts the hit and normal to world space.
+
+```dart
+final skeleton = rig.skeleton();
+final foot = FootIK3D(
+  skeleton, upper: 'Thigh.L', lower: 'Shin.L', tip: 'Ankle.L',
+  pole: Vector3(0, 0.5, 1), ground: terrainGround3D(terrain),
+  soleOffset: 0.07,
+);
+final tail = SpringBone3D(
+  skeleton, chain: ['Tail0', 'Tail1', 'Tail2'],
+  colliders: [BoneCollider3D.sphere(Vector3.zero(), 0.15, joint: 'Hip')],
+);
+final graph = AnimationGraph3D(
+  rig.rest, layers, modifiers: [foot.solve], timedModifiers: [tail.step],
+);
+void tick(double dt, bool support, double contactWeight) {
+  foot.planted = support;
+  foot.weight = contactWeight;
+  rig.apply(graph.advance(dt));
+}
+```
+
+Pose-only `solve(Pose3D)` callbacks run after layers in `modifiers`. Then `timedModifiers` run in list order with the pose and elapsed seconds since the last visual sample. A skipped frame advances clocks and defers these callbacks. Apply the resulting pose once. Keep a knockdown branch under one solver's control and reset any suspended secondary chains before resuming.
 
 ## Verification
 

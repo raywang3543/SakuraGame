@@ -9,6 +9,9 @@ part 'pose.dart';
 part 'motion.dart';
 part 'state.dart';
 part 'ik.dart';
+part 'skeleton.dart';
+part 'constraints.dart';
+part 'dynamics.dart';
 
 double _unit(double value) {
   if (!value.isFinite) throw ArgumentError.value(value);
@@ -41,6 +44,9 @@ class MotionLayer3D {
 
 typedef PoseModifier3D = void Function(Pose3D pose);
 
+/// Receives elapsed simulation time including visually skipped steps.
+typedef TimedPoseModifier3D = void Function(Pose3D pose, double seconds);
+
 /// One graph per actor. Calling advance always advances clocks and markers,
 /// even when visual sampling is throttled for distant actors.
 class AnimationGraph3D {
@@ -48,10 +54,12 @@ class AnimationGraph3D {
     Pose3D rest,
     Iterable<MotionLayer3D> layers, {
     Iterable<PoseModifier3D> modifiers = const [],
+    Iterable<TimedPoseModifier3D> timedModifiers = const [],
   }) : _rest = rest.copy(),
        _output = rest.copy(),
        _scratch = rest.copy(),
        layers = List.unmodifiable(layers),
+       timedModifiers = List.unmodifiable(timedModifiers),
        modifiers = List.unmodifiable(modifiers) {
     final players = <MotionPlayer3D>{};
     for (final layer in this.layers) {
@@ -67,6 +75,8 @@ class AnimationGraph3D {
 
   final List<MotionLayer3D> layers;
   final List<PoseModifier3D> modifiers;
+  final List<TimedPoseModifier3D> timedModifiers;
+  double _pendingTime = 0;
   final Pose3D _rest, _output, _scratch;
   double _sinceSample = 0;
   bool _sampled = false;
@@ -81,6 +91,7 @@ class AnimationGraph3D {
     for (final layer in layers) {
       layer.player._advance(dt);
     }
+    _pendingTime += dt;
     _sinceSample += dt;
     if (_sampled && !force && _sinceSample + 1e-12 < sampleInterval) {
       return null;
@@ -110,6 +121,10 @@ class AnimationGraph3D {
     for (final modify in modifiers) {
       modify(_output);
     }
+    for (final modify in timedModifiers) {
+      modify(_output, _pendingTime);
+    }
+    _pendingTime = 0;
     return _output;
   }
 }

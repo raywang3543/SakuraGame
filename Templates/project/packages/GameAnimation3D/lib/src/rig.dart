@@ -51,6 +51,23 @@ class SceneRig3D {
   final Map<String, Node> _nodes;
   final Pose3D rest;
 
+  /// Bind every intermediate transform. Roots must share one external frame.
+  Skeleton3D skeleton() {
+    final names = {for (final entry in _nodes.entries) entry.value: entry.key};
+    final external = {
+      for (final node in _nodes.values)
+        if (!names.containsKey(node.parent)) node.parent,
+    };
+    if (external.length != 1) {
+      throw ArgumentError(
+        'Bind intermediate parents or use separate skeletons',
+      );
+    }
+    return Skeleton3D({
+      for (final e in _nodes.entries) e.key: names[e.value.parent],
+    });
+  }
+
   /// Bind the union of imported track targets and extra procedural joints.
   factory SceneRig3D.forClips(
     Node root,

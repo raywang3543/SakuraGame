@@ -90,6 +90,10 @@ The following three also belong to P0 for their very high potential gains. Prote
 | P2 | If profiling shows costly crowd poses, compare distant actors at full rate and a measured [visual sampling interval](#distant-actor-sampling). | Preserve simulation, hit timing, markers and feedback. Check motion continuity and transitions between distances. |
 | P3 | Use automatic mesh simplification only for persistent geometry bottlenecks after safer options. | Preserve originals. Compare silhouettes, UVs, normals and deformation at gameplay distances. |
 
+### Contact and dynamics tests
+
+For [IK, secondary motion and falls](../../../Books/packages/GameAnimation3D.md#constraints-and-dynamics), save matching playback with corrections on and off. Measure end-point error, support slip, maximum collision penetration and settling time against the plan. Check pose continuity at contact changes, reversals, hits, recovery, pause and respawn. Compare 30, 60 and 120 Hz and a long frame with the same inputs. Measure solver time and actor counts before changing iteration limits or sampling.
+
 ### Distant actor sampling
 
 For [GameAnimation3D](../../../Books/packages/GameAnimation3D.md#motion-contracts), baseline `graph.sampleInterval = 0` and only increase the interval in seconds for distant actors with a measured benefit. Keep nearby and contact-critical poses at full rate. Continue calling `rig.apply(graph.advance(dt))` once per simulation step. A skipped sample returns `null` and leaves the previous pose visible while clocks and markers advance. For an immediate refresh on approach use `force: true` in that step's existing `advance` call.

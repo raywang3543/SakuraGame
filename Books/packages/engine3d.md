@@ -48,7 +48,7 @@ The entry point re-exports all of `package:flutter_scene/scene.dart`. Common API
 
 ### Choose an animation path
 
-Use a node transform for a simple moving part such as a hinged lid. A single looping GLB clip can use `AnimationPlayer` directly. For locomotion blending, state transitions, procedural joints, masked layers, mixed GLB and procedural motion or two-bone IK, follow [plugin selection](../../Skills/plan-game/references/plugins.md#package-selection) and add [GameAnimation3D](GameAnimation3D.md) to the app alongside `engine3d`. The engine has no dependency on the animation package.
+Use a node transform for a simple moving part such as a hinged lid. A single looping GLB clip can use `AnimationPlayer` directly. For locomotion blending, state transitions, procedural joints, masked layers, mixed GLB and procedural motion, retargeting, IK, secondary motion or ragdolls, follow [plugin selection](../../Skills/plan-game/references/plugins.md#package-selection) and add [GameAnimation3D](GameAnimation3D.md) to the app alongside `engine3d`. The engine has no dependency on the animation package.
 
 Bind each actor after loading in `prepareScene`. Keep placement on an unbound parent and give each animated joint one writer. In `onTick`, advance the graph once per simulation step using seconds, apply the pose before drawing and share it across views. Release the actor's graph and node references with its scene. See the [walk, run and aim example](GameAnimation3D.md#blend-glb-and-procedural-motion).
 
@@ -67,7 +67,7 @@ double? standingHeight(double x, double z, double footOffset) {
 }
 ```
 
-Use tile-local coordinates centred on the origin with +Y up. Convert positions to and from local space if the GLB is moved, rotated or scaled. `heightAt(x, z)` returns metres, `normalAt(x, z)` returns an upward unit face normal and `slopeDegreesAt(x, z)` returns the slope from horizontal. All three return `null` outside the closed tile or for non-finite coordinates. Samples use the GLB triangle split from upper right to lower left, with +X across columns and +Z down rows. The grid represents one elevation per point. Handle walls, overhangs, bridges and physics collisions separately.
+Use tile-local coordinates centred on the origin with +Y up. Convert positions to and from local space if the GLB is moved, rotated or scaled. `heightAt(x, z)` returns metres, `normalAt(x, z)` returns an upward unit face normal and `slopeDegreesAt(x, z)` returns the slope from horizontal. All three return `null` outside the closed tile or for non-finite coordinates. Samples use the GLB triangle split from upper right to lower left, with +X across columns and +Z down rows. The grid represents one elevation per point. Handle walls, overhangs, bridges and physics collisions separately. For foot planting use [terrainGround3D and FootIK3D](GameAnimation3D.md#constraints-and-dynamics) in the animation package.
 
 ### Import VegetationStudio lighting
 
