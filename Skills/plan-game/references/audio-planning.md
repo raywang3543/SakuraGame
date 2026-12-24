@@ -2,7 +2,13 @@
 
 In `audio-plan.md`, list every music and effect file by target filename with “Use and expected effect.” Separate music and effects or list files directly for short plans. Register identical final filenames in `asset-scope.audio`.
 
-For games with music, mark one representative loopable track as library background music. Write its path relative to GameAsset's `assets/shared/audio/` into `mainBgm` in `manifest.json`, e.g. `music/island-run.mp3` or `orchard.mp3`. Match the final package location. MP3, WAV, and OGG are supported. Synchronize track, filename, and directory changes. Omit the field without music.
+Choose the music GameHub loops when a player selects the game in this order.
+
+1. Use the same track as the game's start screen (cover, title screen or opening menu). A track that starts after the first player interaction still counts. For an existing game, check which asset the screen uses before carrying forward an older `mainBgm` value.
+2. Only when the game has no start screen or that screen has no music, select another representative loopable track from the game.
+3. If the game has no music, omit `mainBgm`.
+
+Identify the GameHub track in `audio-plan.md` and set `mainBgm` in `manifest.json` to its exact packaged path relative to GameAsset's `assets/shared/audio/`, e.g. `music/Title.mp3`. MP3, WAV, and OGG are supported. Keep the plan, asset list and manifest in sync when the start-screen track or its path changes.
 
 Choose a source and format for each item.
 

@@ -1,11 +1,13 @@
 ---
 name: publish-game
-description: Publish the current project as a new game on GameHub. Prepare metadata and icons, build and deploy, install icons, archive the project, verify publication, and clear Tools/Agent/.
+description: Build and deploy a GameHub release, archive its source, and verify the published files and identifiers.
 ---
 
 # Publish a game
 
-Check the current version's report against the [game quality standards](../../Books/QualityStandards.md) and [acceptance rules](../review-game/SKILL.md#verdicts). Confirm individual evidence for [mandatory plugins](../plan-game/references/plugins.md#mandatory-plugins), art and audio verdicts for each major scene, and other required checks. Begin these five steps only after an overall pass and explicit user approval to publish. For missing, incomplete, mismatched, Blocked, or Pending verification reports, resume review under the [review time limit](../review-game/SKILL.md#review-time-limit). Deliver a fresh verdict and wait for [publication approval](../../AGENTS.md#feedback-retesting-and-publication). Apply the same process to new and restored projects.
+Start when the user authorizes publication. The calling workflow handles acceptance before handoff. Do not request or evaluate review reports, start or resume `review-game`, or run game tests during publication. This includes playthroughs, input checks, visual scoring, audio playback, performance checks, networking tests and device tests. These boundaries apply to new games and remakes.
+
+Check release inputs during preparation and verify the published result once in step 5. If a publishing step fails, address that failure and retry only the affected steps. A publication result describes deployment and archiving only.
 
 ## 1. Prepare release metadata and verify icons
 
@@ -13,14 +15,14 @@ Read `project/plans/manifest.json` first and check the current game's metadata.
 
 - **Name** comes from `title`.
 - **Description** comes from `originalDescription`.
-- **Type** comes from `dimension`, either `2d` or `3d`. Keep XR games in `3d`. Verify [on-device tests for each mode](../plan-game/references/acceptance.md#on-device-xr-testing) in the report. For cross-device WebXR, include the trusted HTTPS entry point and verified devices and browsers at handoff.
-- **Library background music** comes from `mainBgm`. For games with music, verify the audio plan and path relative to GameAsset's `assets/shared/audio/`, such as `music/theme.mp3`. Omit for games without music. The script checks the file after building. After archiving, focus the new library card and confirm the selected track loops.
+- **Type** comes from `dimension`, either `2d` or `3d`. Keep XR games in `3d`.
+- **Library background music** comes from `mainBgm`. Use a path relative to GameAsset's `assets/shared/audio/`, such as `music/theme.mp3`. Omit for games without music. The build script validates the path and checks that the packaged file exists and is nonempty.
 
-Resolve missing manifests or invalid fields in planning first. Honor the user's release-specific slug, game ID, and icon. Otherwise apply these rules.
+Report any missing manifest or invalid release fields as metadata errors. Honor the user's release-specific slug, game ID, and icon. Otherwise apply these rules.
 
 - **Slug.** Choose a unique URL segment starting with a lowercase letter and containing only lowercase letters, digits, and hyphens. Avoid the reserved path `icons`. If taken, choose another. Preserve the original `projectSlug` in `manifest.json` until just before archiving in step 4.
 - **Game ID.** Generate a UUID for this release, for example with `python3 -c 'from uuid import uuid4; print(uuid4())'`. Keep it for later steps.
-- **Icon.** Use built-in ImageGen to create a square transparent icon matching the game's theme. Export the same image as `512 × 512` files `icon.png` and `icon.webp` in a dedicated staging directory under `Tools/Agent/`. Check appearance, dimensions, and actual transparency in both files. Keep the verified directory for installation in step 3. Do not create `GameHub/apps/<slug>/` early.
+- **Icon.** Use built-in ImageGen to create a square transparent icon matching the game's theme. Export the same image as `512 × 512` files `icon.png` and `icon.webp` in a dedicated staging directory under `Tools/Agent/`. Check both files for the required dimensions and transparency. Keep the verified directory for installation in step 3. Do not create `GameHub/apps/<slug>/` early.
 
 Once the slug and game ID are known, run this from the repository root. The script reads the manifest and creates `project/.build-deployment.json`.
 
@@ -44,7 +46,7 @@ Build and deploy with the slug from step 1.
 python3 -B Skills/publish-game/scripts/publish_game.py "$slug"
 ```
 
-The script reads `.build-deployment.json` from step 1, updates the web entry title and description, builds the Flutter web release, and deploys it to `GameHub/apps/<slug>/`. Open `http://localhost:9000/<slug>/` in the running GameHub and confirm the game loads. If necessary, start the service with `./GameHub/start.sh --no-openbrowser`.
+The script reads `.build-deployment.json` from step 1, updates the web entry title and description, builds the Flutter web release, and deploys it to `GameHub/apps/<slug>/`. It checks the entry file and its base URL before deployment.
 
 ## 3. Install icons
 
@@ -54,7 +56,7 @@ Install both verified icons using the slug and staging directory from step 1.
 python3 -B Skills/publish-game/scripts/install_icon.py "$slug" "$staging_dir"
 ```
 
-The script installs both files in `GameHub/apps/<slug>/icons/` and preserves Flutter's existing `Icon-*.png`. It stops on filename conflicts. Inspect those files first. Refresh the library, verify the card loads `/<slug>/icons/icon.webp`, and check that `/<slug>/icons/icon.png` is accessible. The archive script checks both files.
+The script installs both files in `GameHub/apps/<slug>/icons/` and preserves Flutter's existing `Icon-*.png`. It stops on filename conflicts. Inspect those files first. The archive script checks both files.
 
 ## 4. Clean up and archive
 
@@ -74,7 +76,7 @@ The script identifies final exports by GameAsset keys and file contents in this 
 
 Before moving the project to `Products/`, the script automatically removes the following items.
 
-- Project-root `review/`, including reports, recordings, screenshots, logs, and test snapshots. Complete prepublication checks first. Keep temporary publication checks in `Tools/Agent/`. Never write check records back into the archived source.
+- Project-root `review/`, including reports, recordings, screenshots, logs, and test snapshots. Keep temporary publication records in `Tools/Agent/`. Never write them back into the archived source.
 - Build output, dependency caches, coverage, and test directories at the project root, in the app, and in each Dart package, including `build/`, `.dart_tool/`, `coverage/`, `test/`, `tests/`, `integration_test/`, and `test_driver/`.
 - Android tests and build caches, Apple platform Pods, Flutter platform temporary files, and local IDE output.
 
@@ -82,7 +84,13 @@ The script stages cleanup targets, moves the project to `Products/<slug>/`, and 
 
 ## 5. Verify publication and clear temporary files
 
-After a successful archive, check the library card, icon, and applicable music. Enter the game and verify playability, game ID, and source archive path. Confirm that the UUID's slug in `Products/index.json`, the release record's `name`, and `projectSlug` in `Products/<slug>/plans/manifest.json` all agree. Keep diagnostic materials until publication or verification failures are resolved.
+After archiving, verify the release once using files and HTTP requests without executing the game. Use the running GameHub address, normally `http://localhost:9000`. If necessary, start it with `./GameHub/start.sh --no-openbrowser`.
+
+- Fetch the library HTML and confirm the card for the release UUID links to `/<slug>/` and references `/<slug>/icons/icon.webp`. If `mainBgm` is set, confirm its URL matches the packaged path.
+- Fetch `/<slug>/` and confirm the response is the release HTML with the expected base URL. Check that the deployed web entry scripts and both icon URLs return successful HTTP responses. Use file metadata or HTTP HEAD for optional music. Do not play it.
+- Confirm `GameHub/apps/<slug>/.build-deployment.json` contains the release UUID, `name` and `publishedAt`. Verify that `Products/index.json` maps the UUID to that name and that `Products/<slug>/` contains the source and a matching `projectSlug` in `plans/manifest.json`.
+
+Keep diagnostic materials until publication or verification failures are resolved.
 
 **After every successful publication check, clear all of `Tools/Agent/` again, even if it was cleared after acceptance.** Stop this task's temporary verification processes and keep the main GameHub running. [Release the workspace and clean up](../../AGENTS.md#temporary-workspace-and-cleanup). Keep subsequent files from this check out of the cleared directory.
 

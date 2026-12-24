@@ -39,7 +39,7 @@ Prioritize existing plugin capabilities. Plan additional implementation in the m
 
 Use the [2D art rules](references/art-references.md#2d-games) to choose production methods for new images. For 2D pixel art, [assess each asset for sprite stacking](references/art-references.md#sprite-stacking-in-2d-pixel-art-games). Plan to use [sprite-stack-make](../sprite-stack-make/SKILL.md) by default during implementation for suitable assets. For ordinary images and stack source images viewed from above, default to [svg-make](../svg-make/SKILL.md) and PNG export when an image generator or readable concept art is missing. Drive animation with runtime code. Limit planning to production specifications and acceptance criteria.
 
-Use the [audio planning rules](references/audio-planning.md) to specify reuse sources, production methods, formats, and listening requirements by scene.
+Use the [audio planning rules](references/audio-planning.md) to specify reuse sources, production methods, formats, and listening requirements by scene. For GameHub, set `mainBgm` to the game's start-screen music. Choose another representative loop only if the start screen has no music or the game has no start screen. Omit `mainBgm` if the game has no music.
 
 For the following assets, read the corresponding guide under [`Books/thirdParty/`](../../Books/thirdParty/), check local tools and available MCP capabilities, and plan around supported output formats.
 
