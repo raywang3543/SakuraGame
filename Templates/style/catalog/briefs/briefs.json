@@ -89,9 +89,9 @@
     "codePath": "apidemo/lib/adaptiveMusic/main.dart",
     "screenshotPath": "adaptiveMusic.webp"
   },
-  "shrinePuzzle": {
-    "description": "将神社庭院的十片随机打散，任选相邻两片靠近拼合。每组共享位置和朝向，可整组移动、旋转或与另一组拼接。左拖移动，右拖旋转，触屏可切换模式。接缝亮起星光，卡扣声与金色光波伴随每次拼合，音乐随九次连接逐层展开。",
-    "codePath": "apidemo/lib/shrinePuzzle/main.dart",
-    "screenshotPath": "shrinePuzzle.webp"
+  "shrineShell": {
+    "description": "Dart 实时生成神社与纹理，Flutter Scene 展示沿屋顶、墙面和庭院曲面切出的十片薄片。任意相邻碎片都能吸附，拼好的组合可继续拖动、旋转和拼接。点左上角切换、放大三张参考图。拼合时接缝点亮，配乐随进度逐层加入。",
+    "codePath": "apidemo/lib/shrineShell/main.dart",
+    "screenshotPath": "shrineShell.webp"
   }
 }

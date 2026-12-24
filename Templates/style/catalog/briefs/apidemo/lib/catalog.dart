@@ -13,7 +13,7 @@ import 'paperCity/main.dart' as paper_city;
 import 'paperCourier/main.dart' as paper_courier;
 import 'qingchengRain/main.dart' as qingcheng_rain;
 import 'sakuraCrossing/main.dart' as sakura_crossing;
-import 'shrinePuzzle/main.dart' as shrine_puzzle;
+import 'shrineShell/main.dart' as shrine_shell;
 import 'spriteStack/main.dart' as sprite_stack;
 import 'tidelightIsle/main.dart' as tidelight_isle;
 import 'tugSpirit/main.dart' as tug_spirit;
@@ -99,10 +99,10 @@ const scenes = <String, (String, Widget, {VoidCallback launch})>{
     adaptive_music.AdaptiveMusic(),
     launch: adaptive_music.main,
   ),
-  'shrinePuzzle': (
-    '春日神社 · 立体拼图',
-    shrine_puzzle.ShrinePuzzle(),
-    launch: shrine_puzzle.main,
+  'shrineShell': (
+    '春日神社 · 曲面拼图',
+    shrine_shell.ShrineShell(),
+    launch: shrine_shell.main,
   ),
 };
 

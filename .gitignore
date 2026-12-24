@@ -9,6 +9,8 @@ Tools/Agent/
 !/PVs/.gitkeep
 /Releases/*
 !/Releases/.gitkeep
+/GDDs/*
+!/GDDs/.gitkeep
 __pycache__/
 *.py[cod]
 
