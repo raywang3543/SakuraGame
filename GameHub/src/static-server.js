@@ -12,7 +12,6 @@ const pem = require('pem');
 const mime = require('./mime');
 const Template = require('./templates');
 const { servePortal } = require('./portal');
-const { attachRooms, setRoomSeat } = require('./qimeng-room');
 
 const _defaultTemplate = Handlebars.compile(Template.page_dafault);
 const _404TempLate = Handlebars.compile(Template.page_404);
@@ -109,9 +108,6 @@ class StaticServer {
      * @memberof StaticServer
      */
     responseFile(stat, pathName, req, res) {
-        if (this.portal && pathName === path.resolve('qimeng-puzzle', 'index.html')) {
-            setRoomSeat(req, res);
-        }
         // 设置响应头
         const contentType = mime.lookup(pathName);
         const contentEncoding = mime.encoding(pathName);
@@ -310,7 +306,6 @@ class StaticServer {
         const params = [callback];
         if (me.protocal === 'https') params.unshift(options);
         const server = protocal.createServer(...params).listen(me.port);
-        if (me.portal) attachRooms(server, process.cwd(), me.protocal === 'https');
         server.on('listening', function () { // 执行这块代码说明端口未被占用
             if (isPostBeUsed) {
                 me.logUsedPort(oldPort, me.port);

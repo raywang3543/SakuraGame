@@ -9,6 +9,13 @@ This section applies only when developing or modifying games under `project/`.
 - **In-game visuals take top priority in game reviews.** Aim for the gameplay visuals of leading commercial games in the same genre. Apply the [art scoring and disqualification criteria](Books/QualityStandards.md#art-scoring-and-disqualification-criteria) to each scene. A single major scene below standard blocks acceptance. The [audio scoring and disqualification criteria](Books/QualityStandards.md#audio-scoring-and-disqualification-criteria), gameplay, performance, and all other required checks must also pass.
 - Plan implementation, polish, and developer testing around the [active development time budget](Books/QualityStandards.md#active-development-time). Follow that section's wrap-up procedure when time runs out. Keep the quality bar unchanged. Track development and independent review time separately.
 
+## Direct-only multiplayer
+
+- All new games, remakes, updates and releases must use direct client-to-client connections for gameplay. Use GameNet with WebRTC DataChannels. One player client hosts the match and resolves game actions.
+- Never build, deploy, launch or depend on a separate game server, including a local background process, a game-specific GameHub endpoint or a hosted authority. Never relay gameplay traffic through WebSocket, TURN or any other intermediary, even as a fallback. If a direct connection fails, tell the players and offer retry or exit.
+- The standard GameNet signaling service may only handle room discovery, membership and WebRTC negotiation. It must never receive gameplay inputs, snapshots or match decisions. Do not create a custom signaling server. Leave relay disabled.
+- Verify the direct data path with two clients and check host departure and connection failure. Apply these constraints during planning, implementation, review and publication, including when older plans or skill examples describe other transports.
+
 ## General conventions
 
 - Use the language of the user's request for all agent conversations, including questions, options, recommendations, confirmations, progress updates, and final answers. Follow an explicit language preference first. A skill name or code snippet in English does not change the conversation language. Use localized wording for fixed prompts and keep identifiers, commands, paths, and literal interface labels intact. The bundled scripts use English for prompts, diagnostics, and generated interface text.
