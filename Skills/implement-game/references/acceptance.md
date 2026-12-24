@@ -23,6 +23,14 @@ Improve the weakest scene first. Check readability at peak density, edge inputs,
 3. For each gap, record scene, camera, frame or timestamp, visible problem, and remedy. Address disqualifiers and weak dimensions first. After changing assets, rendering, camera, or animation, recapture with the same view, input, and timing. Retain before/after comparisons and results. Check other scenes and performance for regressions.
 4. Rescore after changes. Keep fixing below-standard results within budget. Diagnose stalls and try alternatives. Identify the final version and separate self-assessment from original footage at handoff.
 
+### Modular environment tests
+
+For each affected 3D scene, follow the [planned checks](../../plan-game/references/acceptance.md#modular-environment-checks) from the normal entry. Record build, scene, camera, lighting, route and any seed or layout identifier under the existing checks.
+
+1. Inspect the long run and its end, corners, tiled junctions and transitions in scope. Compare close and overview shots from available angles. Check alignment, intentional joints, shade and texture continuity, and variation at landmark, building and prop scales.
+2. Traverse planned openings and seams in both supported directions and try blocked edges. Verify camera clearance and collision against visible boundaries. For display scenes use the available rotations, zooms or fixed views. Capture applicable movement, light changes and detail switches in sequence to expose flicker, leaks and popping.
+3. Link views and timestamps to the densest [performance test](#browser-performance-tests). After fixes, repeat the affected route and check other scenes sharing the changed kit, material or generator. Hand off current-build visuals, actions and measurements with reproduction settings.
+
 ## In-game audio tests
 
 1. Follow `audio-plan.md` and the acceptance route. Record the actual player mix from the normal entry point. Map tracks, events, key actions, dense mixes, transitions, results, and restarts to timestamps. Include every applicable natural loop seam.

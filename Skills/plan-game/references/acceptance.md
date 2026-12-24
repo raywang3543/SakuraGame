@@ -23,7 +23,7 @@ Below the mandatory table in `game-design.md`, list the checks required by the [
 
 ## Select checks by gameplay and platform
 
-Require the corresponding checks for every 2D tool, action and platform in scope. Verify actual asset loading in the Web build and collect visual and performance evidence in the busiest scenes as planned. For animated 3D models include the [motion checks](#3d-motion-checks).
+Require the corresponding checks for every tool, action and platform in scope. Verify actual asset loading in the Web build and collect visual and performance evidence in the busiest scenes as planned. Include [modular environment checks](#modular-environment-checks) and [motion checks](#3d-motion-checks) for applicable 3D scenes and models.
 
 - **2D frame animation**. For [Piskel and other frame sequences](art-references.md#2d-frame-animation), specify the trigger, playback speed, planted foot or pivot, contact event and expected loop seam or final pose. Define acceptable drift and timing error at gameplay scale. Include interruption, recovery and restart where applicable. Require current-build frame sequences or video.
 - **Material2D lighting**. For [packed textures](art-references.md#2d-material-and-lighting-requirements), specify lit surfaces, camera, expected shading, relief direction and highlight extent before and after lighting changes. With fixed lights, compare normal mapping on and off from one angle. Check alignment, overexposure and target readability.
@@ -35,6 +35,14 @@ Require the corresponding checks for every 2D tool, action and platform in scope
 - **Viewport and legibility**. List test sizes for target orientations and devices. A portrait baseline of 390×844 can test peak density, HUD, safe areas, touch targets and key text. Fill the usable viewport with gameplay. Lightweight games can target first input within about one second of visual readiness and comprehension within three seconds. Heavy games need real progress, input isolation until ready, an explicit start and overlay removal on start.
 - **Assets, audiovisuals and accessibility**. Check paths, licenses and fallbacks. Inspect lighting, animation, materials, feedback and camera in relevant gameplay frames. Check reduced motion, rapid full-screen flashes, muted play and Web audio activation by gesture. Check for overlapping loops after restart. Separate browser automation evidence from findings requiring device touch, listening and hands-on play.
 - **LAN**. Define room creation and joining, player count, host and guest views, authority and synchronization. Verify reconnection, exit and host departure. Multiple tabs on one machine alone cannot demonstrate cross-device LAN play.
+
+## Modular environment checks
+
+Under existing visual, gameplay and performance checks in `development-plan.md`, use the [scene plan](art-references.md#3d-environment-requirements) to define a reproducible inspection per affected scene. Include only applicable cases.
+
+- **Before expansion.** For new or changed kits and layouts, name the [sample assembly](../../../Templates/style/docs/game/references/game-3d-environment-modeling.md#test-a-standard-room-or-representative-section), variant swaps and expected alignment, openings and material continuity. Specify any intermediate evidence needed.
+- **In play.** Name the start, camera, light, route or view sequence, and seed or saved layout for generated scenes. Include a long run, bend or corner, a four-panel junction and a border where present. Define expected sight lines, intentional joints and accessible or blocked points. For a display model use available player views and interactions.
+- **Evidence.** Require current-build views and action frames or recordings showing continuous joins without unintended gaps, flicker, leaks or clipping. Link the densest view and applicable detail transitions to the performance route. Identify the landmarks and variation that should remain readable at play size.
 
 ## 3D motion checks
 

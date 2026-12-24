@@ -125,7 +125,7 @@ For animated assets record the [rig and clip requirements](3d-model-planning.md#
 
 ## 3D environment requirements
 
-For new or modified terrain, vegetation, rocks or modular structures, apply the [3D model planning rules](#3d-games) and read [environment modeling](../../../Templates/style/docs/game/references/game-3d-environment-modeling.md). For placement or lighting changes alone, go directly to the scene requirements below.
+For new or modified terrain, vegetation, rocks or modular structures, apply the [3D model planning rules](#3d-games). Read [environment modeling](../../../Templates/style/docs/game/references/game-3d-environment-modeling.md) for these assets and for new or changed modular layouts using existing pieces. For placement or lighting changes alone, cover only the affected scene requirements and checks below.
 
 For new environments read [Vegetation Studio MCP](../../../Books/thirdParty/foliage-mass-prototype.md) and check availability per [Flutter Scene Editor](../../../Books/thirdParty/flutter-scene-editor.md). Plan these steps by scene. Build during implementation.
 
@@ -133,6 +133,12 @@ For new environments read [Vegetation Studio MCP](../../../Books/thirdParty/foli
 2. **Additional editing.** When available, Flutter Scene Editor can start from these models and lights. Document layout, material, camera and lighting adjustments and final files and dependencies here. Specify packaging, loading and lighting in development. Otherwise use existing integration. Put collisions and triggers in implementation modules.
 
 After the asset table in `art-plan.md` add Scene environment requirements in prose for the map editor. Describe terrain silhouettes, zones and connections, landmarks, sight lines, vegetation, rock distribution, light and atmosphere for actual gameplay and cameras. Define traversal, occlusion and visibility. Describe elements within the overall environment.
+
+For modular environments record shared decisions once per kit here. Reference them by scene and describe local exceptions. Keep internal pieces and prototypes out of the runtime asset table unless independently delivered.
+
+- **Layout.** Identify linear runs (二方连续), paths and tiled fields (四方连续) as applicable. Give spacing, axes, corners, borders and transitions. Describe how the sample expands into buildings and blocks, where repetition breaks and which landmarks, entrances and views need manual placement.
+- **Kit.** Specify units, grid and subdivisions, pivots, snap rules, orientation, connection profiles and ownership of shared edges. Identify structural, opening, corner and surface parts by name and size. Give interchangeable variants, texture directions and density, and the representative room or section to prove before expansion.
+- **Implementation handoff.** In `development-plan.md` specify placement or generation settings, exclusions and reproducibility, collision, shared materials, instancing or batching and detail transitions as applicable. Link the [modular environment checks](acceptance.md#modular-environment-checks) to these scenes. For unchanged assembled scenes, plan integration checks against the available views.
 
 Embed available generated originals registered under `references/art/` by scene here. Describe relevant features in text even without images.
 
@@ -142,7 +148,7 @@ Embed available generated originals registered under `references/art/` by scene 
 | --- | --- |
 | 2D sprites and animation | Silhouette, consistent view and scale, frame size, transparency, foot or pivot alignment, states, loops, atlas order and pixel scaling. Select a [frame animation method](#2d-frame-animation) per action and plan small sets of key poses frame by frame. For necessary video extraction specify shared anchors, single action, fixed camera and facing, margins, solid keying background and uniform crop. Use nearest-neighbor scaling for pixel frames. Test edges, seams and jitter. |
 | 3D models and motion | Identify focal items, priority and reuse count. Describe method, geometry or mesh, connections, silhouette, size, units, colors and materials. Define axes, sockets, ground contact and states for moving parts. Test recognition, scale, motion and performance at gameplay distance. |
-| Tiles and textures | Purpose, pixels, repeating edges, texel density and color, normal or roughness needs. Use flat-lit references for scene lighting. Check native size and 2×2 tiling for continuity. Distinguish map functions. |
+| Tiles and textures | Purpose, pixels, repeating edges, texel density and color, normal or roughness needs. Use flat-lit references for scene lighting. Plan [native-size strip or 2×2 tests](../../../Templates/style/docs/game/references/game-textures.md#make-the-repeat-continuous) by repeat direction. Distinguish map functions. |
 | Parametric and nonhuman motion | For vehicles, doors, joints and regular loops specify state-driven positions, axes, phase and rhythm. Define part poses and switching conditions for articulated motion. |
 | UI and effects | Define type, dimensions, safe areas and response at peak density and target orientation. Combine color with shape or motion for hazards, targets and interactions. |
 

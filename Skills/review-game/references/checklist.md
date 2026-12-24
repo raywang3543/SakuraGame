@@ -28,6 +28,15 @@ Start with checks in `project/plans/game-design.md` and `project/plans/developme
 - [ ] Justify exclusions from plans and recalculate each total with applicable weights. Check scene and dimension thresholds and disqualifiers individually. Never round up to pass or average scenes. List failures and retest scenes.
 - [ ] **Visual clarity**. Compare [permitted UI](../../../Books/QualityStandards.md#clean-gameplay-visuals) against screenshots by state, including first screen, play, dialogs and results. Flag unrequested overlays.
 
+### Modular environments
+
+For 3D scenes with repeated assemblies, independently follow the [planned route or views](../../plan-game/references/acceptance.md#modular-environment-checks) in the current Web build. Apply the relevant [environment checks](../../../Templates/style/docs/game/references/game-3d-environment-modeling.md) to authored and generated layouts.
+
+- [ ] **Joins.** Inspect a linear run through its end, bends, inside and outside corners, openings, tiled junctions and borders where present. Check for accumulated drift, doubled faces, exposed backs, texture scale changes, flicker and light leaks. Compare intentional reveals and staggered courses with the plan.
+- [ ] **Composition.** Check landmark silhouettes at a distance, façade rhythm at play size and close detail where visible. Confirm that variants preserve alignment, routes and sight lines. Look for distracting repeated marks or identical prop clusters. Check the densest view and applicable detail switches against [performance evidence](#browser-performance).
+- [ ] **Interaction.** Try passable and blocked points, camera turns and moving parts at joins. Check for snagging, invisible barriers, clipping or gaps. For display scenes inspect the views and manipulations players can access.
+- [ ] **Evidence and retest.** Link the scene, camera, lighting, layout or seed, actions and timestamps to current screenshots and sequences. Verify planned sample evidence separately. Apply the existing art dimensions and gameplay criteria. Mark missing required evidence Unverified. On retest revisit the original join and affected uses of the same kit, material or generator.
+
 ## Audio review
 
 - [ ] **Firsthand listening**. The reviewer records and listens to actual build output per [listening requirements](../SKILL.md#firsthand-listening). List tracks, events, transitions and loops against `audio-plan.md`, `development-plan.md` and user requests. Cover planned devices, counts and retest paths. Record and listen even for silent games.

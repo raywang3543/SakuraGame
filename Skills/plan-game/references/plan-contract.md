@@ -108,7 +108,7 @@ Also use identical paths relative to `project/arts/` in the table and `asset-sco
 - For [Material2D](art-references.md#2d-material-and-lighting-requirements) register the drawn base and combined map separately, e.g. `2d/sprites/materials/courtyard.png` and `2d/sprites/materials/courtyard_engine2d.png`. Describe their pairing and lit areas. Register shared bases once. Omit production-only inputs.
 - For [DualGridTiles](art-references.md#2d-tilemap-requirements) register one game asset bundle per map, e.g. `2d/atlases/maps/forest.zip` (ZIP). Specify atlases, layers, and decorations. Avoid duplicate entries for internal files.
 
-For 3D add [environment requirements](art-references.md#3d-environment-requirements) after the table. Describe each scene's regions, landmarks, and gameplay-relevant environment elements for the map editor. Embed original concept images by scene where available.
+For 3D add [environment requirements](art-references.md#3d-environment-requirements) after the table. Describe each scene's regions, landmarks, and gameplay-relevant environment elements for the map editor. For modular layouts include the shared kit, repeat directions, transitions and sample assembly. Reference the same scenes in the [development checks](acceptance.md#modular-environment-checks). Embed original concept images by scene where available.
 
 ## config-plan.md
 

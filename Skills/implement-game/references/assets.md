@@ -37,7 +37,7 @@ Read the matching guides before each applicable task. Combine rows for mixed ass
 | --- | --- |
 | Rigid forms, mechanical parts or armor | [Hard surfaces](../../../Templates/style/docs/game/references/game-3d-hard-surface.md). Check proportions, part separation, fit and full travel on the mid-poly master before adding high detail. |
 | Characters, creatures or deforming layers | [Organic modeling](../../../Templates/style/docs/game/references/game-3d-organic-modeling.md). Test landmark proportions, contacts and extreme poses before fixing the mesh. |
-| Modular buildings, terrain, rocks or vegetation | [Environment modeling](../../../Templates/style/docs/game/references/game-3d-environment-modeling.md). Prove a representative assembly, ground contact and traversal before repeating it. |
+| Modular buildings, terrain, rocks or vegetation | [Environment modeling](../../../Templates/style/docs/game/references/game-3d-environment-modeling.md). Check ground contact and applicable traversal. Follow [modular assembly](#modular-assembly) before repeating parts. |
 | Runtime mesh, simplification, shading splits or UV changes | [Topology and UVs](../../../Templates/style/docs/game/references/game-3d-topology-uv.md). Check silhouette, deformation, texture coverage and cost at the planned distances. |
 | Detail projection or rebaking | [Baking](../../../Templates/style/docs/game/references/game-3d-baking.md). Check source and receiver pairs, seams and moving occluders. |
 | Surface creation or changes | [Materials](../../../Templates/style/docs/game/references/game-3d-materials.md). Compare material response and state cues under planned lighting. |
@@ -103,7 +103,7 @@ Register files by type under `flutter.assets`, `flutter.shaders` or `flutter.fon
 
 ## 3D scenes
 
-Apply [3D model production](#3d-model-production) to any models created or changed during scene assembly. For layout or lighting alone continue with scene integration.
+Apply [3D model production](#3d-model-production) to models created or changed during scene assembly. For new or changed modular layouts, including those made from reused pieces, follow [modular assembly](#modular-assembly) during layout. For unchanged assembled scenes or lighting alone, verify the affected views directly in play.
 
 Arrange terrain, placement, lighting, camera references, spawns, walkable areas and collisions for each scene. Follow the sequence below for new work and check integration directly for existing exports.
 
@@ -112,6 +112,12 @@ Arrange terrain, placement, lighting, camera references, spawns, walkable areas 
 3. **Integrate.** Save scene and build/runtime dependencies under `project/arts/` in a scene directory, then copy to GameAsset with paths intact. New scenes can use `project/packages/GameAsset/assets/3d/models/scenes/<scene>/`. For direct GLB declare models and companion files under GameAsset's `flutter.assets` and load with its keys. For `.fscene` follow [scene compilation and loading](../../../Books/thirdParty/flutter-scene-editor.md#scene-compilation-and-loading).
 
 Per [3D engine rules](../../../Books/packages/engine3d.md) verify scale, coordinates, materials and light type, position, color and intensity. Explicitly convert Three.js lighting JSON to supported fields. Check layout, lighting, reachability, contact and visibility through the actual camera.
+
+### Modular assembly
+
+1. **Build a sample.** Use the planned grid, snap points and rotations to assemble a [standard room or section](../../../Templates/style/docs/game/references/game-3d-environment-modeling.md#test-a-standard-room-or-representative-section) in the chosen editor or generator. Exercise the actual run, bend, corner, tiled patch and termination types in scope. Swap compatible variants without nudging or stretching. Check opening clearance, collision, UV scale, [texture repeats](../../../Templates/style/docs/game/references/game-textures.md#make-the-repeat-continuous), lighting and shadows. Correct the shared piece or placement rule and repeat the sample until it fits.
+2. **Expand in stages.** Follow the [layout sequence](../../../Templates/style/docs/game/references/game-3d-environment-modeling.md#expand-from-room-to-district). Check accumulated drift at the last bay and perimeter. Verify generator exclusions and manual edits after regeneration. Keep the layout or its reproduction settings with the appropriate scene or project source. Check landmarks, repeated silhouettes and local variation through the gameplay camera.
+3. **Verify the integrated result.** Apply the [3D optimization priorities](acceptance.md#3d-optimization-priorities). Recheck boundaries, lighting, visibility and collision after export, batching and detail changes. Run the [in-game tests](acceptance.md#modular-environment-tests) and hand off any planned sample evidence separately from runtime assets.
 
 ## Behavior trees
 

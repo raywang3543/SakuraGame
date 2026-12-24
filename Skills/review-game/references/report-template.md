@@ -35,6 +35,8 @@ Use this structure for measured results. Apply [verdict rules](../SKILL.md#verdi
 
 <Per scene give weighted sum, applicable weight sum, result, disqualifier evidence and verdict. Cite plans for exclusions and identify gaps for Unverified.>
 
+<For [modular environments](checklist.md#modular-environments), identify the route or views, lighting and layout or seed. Cite timestamps for joins, variation, visibility and relevant movement. Link collision and peak-load findings to the corresponding checks. List affected scenes for retest.>
+
 ## Play log
 
 - Player and version <current reviewer task name or ID, initial or repeat, build ID>
