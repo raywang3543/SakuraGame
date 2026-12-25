@@ -274,6 +274,7 @@ def build(app, platform, package, plan, properties, certificate, *, steam=None, 
             replace_setting(resource, rf'VALUE "{field}", "[^"]*"', f'VALUE "{field}", "{value}"')
     elif platform == 'toy':
         toy = load_sdk('bilibiliToy/toy_web.py')
+        uv_assets = toy.stage_uv_assets(app)
         toy.stage_dart(app)
         options.extend(toy.BUILD_OPTIONS)
         index = app / 'web/index.html'
@@ -310,7 +311,7 @@ def build(app, platform, package, plan, properties, certificate, *, steam=None, 
         folder = exe.parent
     else:
         folder = output / 'web'
-        toy.finish_toy_web(folder)
+        toy.finish_toy_web(folder, uv_assets)
     return Path(shutil.make_archive(str(output / package), 'zip', root_dir=folder))
 
 

@@ -10,6 +10,91 @@ BRIDGE = ROOT / 'assets/toy-safe-area.js'
 BUILD_OPTIONS = ('--no-web-resources-cdn', '--dart-define=BILIBILI_TOY=true')
 
 
+def stage_uv_assets(app):
+    """Rename UV buffers before Flutter generates its length-prefixed manifests."""
+    project = app.parent.parent if app.parent.name == 'apps' else app.parent
+    packages = [app, *sorted((project / 'packages').glob('*/'))]
+    moves = {}
+    targets = set()
+    for package in packages:
+        assets = package / 'assets'
+        files = [p for p in assets.rglob('*') if p.suffix.lower() == '.uv' and p.is_file()]
+        if not files:
+            continue
+        prefix = Path('assets')
+        if package != app:
+            pubspec = (package / 'pubspec.yaml').read_text(encoding='utf-8')
+            name = re.search(r'''(?m)^name:\s*['"]?(\w+)''', pubspec)
+            if not name:
+                raise ValueError(f'Cannot determine Flutter package name for {package}')
+            prefix /= Path('packages') / name[1]
+        for source in files:
+            dest = source.with_suffix('.bin')
+            output = prefix / dest.relative_to(package)
+            if dest.exists() or output.as_posix().casefold() in targets:
+                raise ValueError(f'Toy UV asset collision: {source} -> {dest}')
+            targets.add(output.as_posix().casefold())
+            moves[source] = (dest, output)
+    if not moves:
+        return {}
+
+    # Only change asset strings, including Dart interpolation such as '$id.uv'.
+    # Leave identifiers (mesh.uv), shaders and unrelated file extensions alone.
+    names = {source.name for source in moves}
+    literal = re.compile(r"""(['"`])([^'"`\r\n]*?\.[uU][vV])\1""")
+
+    def update(match):
+        quote, value = match.groups()
+        filename = value.rsplit('/', 1)[-1]
+        if filename in names or '$' in filename or filename.lower() == '.uv':
+            return quote + value[:-3] + '.bin' + quote
+        return match[0]
+
+    for package in packages:
+        pubspec = package / 'pubspec.yaml'
+        if pubspec.is_file():
+            original = text = pubspec.read_text(encoding='utf-8')
+            for source, (dest, _) in moves.items():
+                if source.is_relative_to(package):
+                    key = re.escape(source.relative_to(package).as_posix())
+                    text = re.sub(r'''(?m)(-\s+(?:path:\s*)?['"]?)''' + key + r'''(?=['"]?\s*(?:#|$))''',
+                                  lambda m: m[1] + dest.relative_to(package).as_posix(), text)
+            if text != original:
+                pubspec.write_text(text, encoding='utf-8')
+        for folder in (package / 'lib', package / 'assets', package / 'web'):
+            for path in folder.rglob('*'):
+                if path.suffix not in {'.dart', '.json', '.html', '.js', '.mjs'} or not path.is_file():
+                    continue
+                text = path.read_text(encoding='utf-8')
+                if '.uv' not in text.lower():
+                    continue
+                updated = literal.sub(update, text)
+                if text != updated:
+                    path.write_text(updated, encoding='utf-8')
+    for source, (dest, _) in moves.items():
+        source.rename(dest)
+    print(f'Toy: staged {len(moves)} UV buffers as .bin')
+    return {output: dest for dest, output in moves.values()}
+
+
+def verify_uv_assets(folder, staged):
+    remaining = next((p for p in folder.rglob('*') if p.suffix.lower() == '.uv' and p.is_file()), None)
+    if remaining:
+        raise ValueError(f'Toy cannot serve .uv assets: {remaining}')
+    if not staged:
+        return
+    assets = folder / 'assets'
+    raw = (assets / 'AssetManifest.bin').read_bytes()
+    encoded = (assets / 'AssetManifest.bin.json').read_text(encoding='utf-8')
+    if raw != base64.b64decode(json.loads(encoded), validate=True):
+        raise ValueError('Toy Flutter asset manifests disagree')
+    for output, source in staged.items():
+        key = output.relative_to('assets').as_posix().encode()
+        path = folder / output
+        if key not in raw or not path.is_file() or path.read_bytes() != source.read_bytes():
+            raise ValueError(f'Missing or changed Toy UV asset: {output}')
+
+
 def stage_dart(app):
     """Install the adapter in the disposable Flutter build copy only."""
     target = app / 'lib/toy'
@@ -46,7 +131,8 @@ def prepare_entry(html):
     return re.sub(r'</head>', lambda _: script + '</head>', html, count=1, flags=re.I)
 
 
-def finish_toy_web(folder):
+def finish_toy_web(folder, uv_assets=None):
+    verify_uv_assets(folder, uv_assets)
     index = folder / 'index.html'
     html = index.read_text(encoding='utf-8')
     if 'sakuraWatchToySafeArea' not in html or b'sakuraWatchToySafeArea' not in (folder / 'main.dart.js').read_bytes():

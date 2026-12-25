@@ -71,6 +71,66 @@ class ToyWebTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'ToySafeArea'):
             toy_web.finish_toy_web(web)
 
+    def test_uv_buffers_and_loaders_are_staged_before_flutter(self):
+        app = self.root / 'apps/game'
+        package = self.root / 'packages/GameAsset'
+        for folder in (app / 'lib', app / 'assets', package / 'assets/3d/textures'):
+            folder.mkdir(parents=True)
+        (package / 'pubspec.yaml').write_text('name: game_asset\nflutter:\n  assets:\n    - assets/3d/textures/\n')
+        (package / 'assets/3d/textures/L01.uv').write_bytes(b'\x00\xff')
+        spec = app / 'pubspec.yaml'
+        spec.write_text('flutter:\n  assets:\n    - "assets/map.UV" # coordinates\n')
+        (app / 'assets/map.UV').write_bytes(b'map')
+        loader = app / 'lib/content.dart'
+        loader.write_text("load('$id.uv', mesh.uv, 'map.UV', 'normal.uv.png', 'other.uv');")
+        index = package / 'assets/index.json'
+        index.write_text('["3d/textures/L01.uv"]')
+        staged = toy_web.stage_uv_assets(app)
+        self.assertEqual(set(staged), {Path('assets/packages/game_asset/assets/3d/textures/L01.bin'),
+                                       Path('assets/assets/map.bin')})
+        self.assertEqual((package / 'assets/3d/textures/L01.bin').read_bytes(), b'\x00\xff')
+        self.assertEqual(loader.read_text(), "load('$id.bin', mesh.uv, 'map.bin', 'normal.uv.png', 'other.uv');")
+        self.assertIn('"assets/map.bin" # coordinates', spec.read_text())
+        self.assertEqual(json.loads(index.read_text()), ['3d/textures/L01.bin'])
+        self.assertEqual(toy_web.stage_uv_assets(app), {})
+
+    def test_uv_collision_preserves_both_files(self):
+        assets = self.root / 'game/assets'
+        assets.mkdir(parents=True)
+        (assets / 'map.uv').write_bytes(b'coordinates')
+        (assets / 'map.bin').write_bytes(b'other')
+        with self.assertRaisesRegex(ValueError, 'collision'):
+            toy_web.stage_uv_assets(assets.parent)
+        self.assertEqual((assets / 'map.bin').read_bytes(), b'other')
+        self.assertEqual((assets / 'map.uv').read_bytes(), b'coordinates')
+
+    def test_uv_output_checks_bytes_and_both_manifests_without_shaders(self):
+        web = self.root / 'web'
+        assets = web / 'assets'
+        assets.mkdir(parents=True)
+        source = self.root / 'map.bin'
+        source.write_bytes(b'coordinates')
+        output = assets / 'map.bin'
+        output.write_bytes(source.read_bytes())
+        staged = {output.relative_to(web): source}
+        binary, encoded = assets / 'AssetManifest.bin', assets / 'AssetManifest.bin.json'
+        binary.write_bytes(b'map.bin')
+        encoded.write_text(json.dumps(base64.b64encode(binary.read_bytes()).decode()))
+        toy_web.verify_uv_assets(web, staged)
+        output.write_bytes(b'damaged')
+        with self.assertRaisesRegex(ValueError, 'changed'):
+            toy_web.verify_uv_assets(web, staged)
+        output.write_bytes(source.read_bytes())
+        binary.write_bytes(b'map.uv')
+        with self.assertRaisesRegex(ValueError, 'disagree'):
+            toy_web.verify_uv_assets(web, staged)
+        encoded.write_text(json.dumps(base64.b64encode(binary.read_bytes()).decode()))
+        with self.assertRaisesRegex(ValueError, 'Missing'):
+            toy_web.verify_uv_assets(web, staged)
+        (web / 'unhandled.uv').touch()
+        with self.assertRaisesRegex(ValueError, 'unhandled.uv'):
+            toy_web.finish_toy_web(web)
+
     def test_toy_updates_scene_shader_manifests(self):
         web = self.root
         (web / 'index.html').write_text(toy_web.prepare_entry('<head></head>'))
