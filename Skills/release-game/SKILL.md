@@ -50,6 +50,12 @@ Only for `--platform toy`, read the [Toy SDK guide](../../Templates/SDK/bilibili
 6. **Check the ZIP budget.** Measure every Toy build. If over budget or optimization was requested, follow the [optimization workflow](references/bilibili-toy-optimization.md) in the separate copy, rebuild and verify the final ZIP against `web/`. Record the size, remaining budget, quality trade-offs and reproducible steps. Never label an oversized build as meeting the target.
 7. **Verify and deliver.** Compare zero and asymmetric insets (for example at 844 × 390, left 54, top 48, right 18, bottom 26), live changes, rotation recovery, and SDK absence. Test menus, instructions, game start, pause, and touch targets. Verify background coverage, clipping, and crosshair alignment with projections. Restrict SDK doubles to browser tests and exclude them from packages. Save screenshots distinguishing simulated and physical-device coverage. Verify ZIP and web files individually. Save only replayable game changes from the separate copy as `toy-source.patch`, excluding shared SDK files. Keep it with the release record outside the ZIP in this release directory. For requested uploads, separately use the `toy` skill for preflight, preview, and submission.
 
+### Required input safety and optional AI chat
+
+For every Toy release, follow [required input safety](../../Templates/SDK/bilibiliToy/README.md#required-input-safety) before building. Keep the automatic `checkInputSafety` bridge and its startup support probe. Identify every free-text submission, including custom controls and paste. Check the exact submitted text once before saving, displaying to others or forwarding to AI. Only a positive result permits submission. Test rejection, SDK absence, login failure and rate limiting. If there is no free text, document that finding and verify startup sends no text. Never submit dummy content. The packaging check verifies bridge presence only.
+
+Use [AI chat](../../Templates/SDK/bilibiliToy/README.md#optional-ai-chat) only for requested gameplay. Keep credentials in the publishing dashboard. Use SDK doubles in tests to verify that failed checks prevent chat and that quota errors never trigger automatic retries.
+
 ### Leaderboard integration
 
 Use [ToyLeaderboard](../../Templates/SDK/bilibiliToy/lib/toy/leaderboard.dart) in the separate copy only, following the [leaderboard guide](../../Templates/SDK/bilibiliToy/README.md#integrate-leaderboards). The script supplies the SDK. Integrate real results events and UI in the game.

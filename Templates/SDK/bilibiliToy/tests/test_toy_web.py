@@ -71,6 +71,25 @@ class ToyWebTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'ToySafeArea'):
             toy_web.finish_toy_web(web)
 
+    def test_text_bridge_is_mandatory_even_without_dart_text_fields(self):
+        toy_web.stage_dart(self.root)
+        for name in ('text.dart', 'text_web.dart', 'text_stub.dart'):
+            path = Path('lib/toy') / name
+            self.assertEqual((self.root / path).read_bytes(), (toy_web.ROOT / path).read_bytes())
+        with self.assertRaisesRegex(ValueError, '重复订阅'):
+            toy_web.prepare_entry('<head><script>window.sakuraToyText = fn</script></head>')
+        html = toy_web.prepare_entry('<head></head>')
+        self.assertEqual(html.count('toy-sdk.js'), 1)
+        self.assertIn('toy.llmChat(', html)
+        (self.root / 'main.dart.js').write_bytes(b'window.sakuraWatchToySafeArea')
+        index = self.root / 'index.html'
+        for token in ('sakuraToyText', 'toy.checkInputSafety('):
+            index.write_text(html.replace(token, 'missing'))
+            with self.assertRaisesRegex(ValueError, 'checkInputSafety'):
+                toy_web.finish_toy_web(self.root)
+        index.write_text(html)
+        toy_web.finish_toy_web(self.root)
+
     def test_uv_buffers_and_loaders_are_staged_before_flutter(self):
         app = self.root / 'apps/game'
         package = self.root / 'packages/GameAsset'

@@ -12,6 +12,43 @@
 
 The [packaging script](toy_web.py) copies [lib/toy/](lib/toy/) into the same directory in the temporary Flutter app. For analysis or debugging before building, copy the directory to a separate release copy. Debug web builds with `--dart-define=BILIBILI_TOY=true` and verify the bridge in the script-generated web package. Exclude shared files from game patches.
 
+## Required input safety
+
+Every Toy build must include [checkInputSafety](https://www.bilibili.com/toy/publish/sdk#api-checkinputsafety). Packaging stages [ToyText](lib/toy/text.dart) and verifies the web bridge. After loading the SDK, the bridge probes `toy.isSupport('checkInputSafety')`. No extra initialization is needed. Games without free text stop here. Never add placeholder submissions or input fields to satisfy this requirement. A capability probe cannot approve content or change the platform watermark.
+
+For games accepting free text, review every submission path including chat, comments, paste and custom input controls. Call `ToyText.checkInputSafety` before saving, sharing or forwarding player text. Disable duplicate submissions while waiting and use exactly the checked value. Check edited text again. See [_TextDemo](example/main.dart).
+
+```dart
+import 'toy/text.dart';
+
+Future<String> submitNote(String value, Future<void> Function(String) save) async {
+  final text = value.trim();
+  if (text.isEmpty) return 'Enter a note';
+  try {
+    final result = await ToyText.checkInputSafety(text: text, scene: 'note.send');
+    if (result == ToyInputSafety.rejected) return 'Please edit your note';
+    if (!result.passed) return 'Unable to check. Try again later';
+  } on ArgumentError {
+    return 'Please shorten your note';
+  } on ToyTextException catch (e) {
+    return e.type == 'not_logged_in' ? 'Sign in first' : 'Unable to check. Try again later';
+  }
+  await save(text);
+  return 'Saved';
+}
+```
+
+- Send 1–16384 UTF-8 bytes in `text`. The optional `scene` accepts 1–64 characters from `A-Za-z0-9_.:-`. Combine fields from one submission where possible. Avoid per-keystroke checks, polling and automatic retries.
+- Only `status == 'ok'` with `passed == true` grants approval. Request edits on rejection. Keep drafts and block submission on unavailable or malformed results, missing SDK, login errors or rate limits (`307044`). Keep other gameplay available. Query support via `ToyText.supportsInputSafety()`.
+
+## Optional AI chat
+
+For [llmChat](https://www.bilibili.com/toy/publish/sdk#api-llmchat), the creator configures credentials, enables the Toy and sets quotas under AI 接口 in the publishing dashboard. The creator pays for requests. Keep credentials out of the game. Players must sign in. Author previews cannot use chat. `ToyText.supportsChat()` checks API availability only.
+
+- After an explicit chat action and approval of new player text, call `ToyText.llmChat(messages: [(role: ToyChatRole.user, content: text)], maxTokens: 128)`. The method accepts the whole conversation and does not repeat the input check. Supply 1–50 nonblank messages from `system`, `user` or `assistant`, including at least one user message. Combined content must fit 20000 UTF-16 code units. Optional limits are 1–2048 for `maxTokens` and 0–2 for `temperature`.
+- The non-streaming `ToyChatReply` contains `content`, `finishReason`, `usage.inputTokens` and `usage.outputTokens`. The platform checks incoming messages. Constrain and review generated output in the game.
+- Invalid parameters throw `ArgumentError`. Platform failures use `ToyTextException` with `type`, `code`, `message` and `llmCode`. Handle `no_credential`, `not_login`, `rate_limited`, `up_quota_exceeded` and `content_rejected`. Avoid automatic paid retries and logging player text.
+
 ## Integrate leaderboards
 
 In the separate release copy's `lib/main.dart` import `toy/leaderboard.dart`. Leaderboards and safe areas share one SDK. The packaging script copies the [Dart interface](lib/toy/leaderboard.dart) and embeds the bridge. The game defines scoring and UI and must submit scores explicitly. Run the [example](example/main.dart) for the top ten and personal rank.
@@ -72,8 +109,8 @@ Only on explicit user request, import [`toy/charge.dart`](lib/toy/charge.dart) i
 - Run these regression tests from the repository root.
 
 ```sh
-python3 -B -m unittest discover -s Skills/release-game/tests
 python3 -B -m unittest discover -s Templates/SDK/bilibiliToy/tests
+dart --enable-asserts Templates/SDK/bilibiliToy/tests/text_test.dart
 dart --enable-asserts Templates/SDK/bilibiliToy/tests/leaderboard_test.dart
 dart --enable-asserts Templates/SDK/bilibiliToy/tests/charge_test.dart
 node --test Templates/SDK/bilibiliToy/tests/*.test.mjs

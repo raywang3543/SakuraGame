@@ -101,7 +101,8 @@ def stage_dart(app):
     target.mkdir(parents=True, exist_ok=True)
     for name in ('safe_area.dart', 'watch_stub.dart', 'watch_web.dart',
                  'leaderboard.dart', 'rank_stub.dart', 'rank_web.dart',
-                 'charge.dart', 'charge_stub.dart', 'charge_web.dart'):
+                 'charge.dart', 'charge_stub.dart', 'charge_web.dart',
+                 'text.dart', 'text_stub.dart', 'text_web.dart'):
         source = ROOT / 'lib/toy' / name
         data = source.read_bytes()
         path = target / name
@@ -114,7 +115,8 @@ def stage_dart(app):
 
 def prepare_entry(html):
     if any(token in html for token in ('sakuraWatchToySafeArea', 'sakuraToyRank',
-                                       'sakuraToyCharge', 'sakuraWatchToyCharge', 'toy-sdk.js')):
+                                       'sakuraToyCharge', 'sakuraWatchToyCharge',
+                                       'sakuraToyText', 'toy-sdk.js')):
         raise ValueError('网页已有 Toy SDK，请先合并为打包脚本统一接入，避免重复订阅。')
     viewport = re.compile(r"""<meta\s+[^>]*?\bname\s*=\s*["']viewport["'][^>]*>""", re.I)
     if not viewport.search(html):
@@ -138,6 +140,10 @@ def finish_toy_web(folder, uv_assets=None):
     if 'sakuraWatchToySafeArea' not in html or b'sakuraWatchToySafeArea' not in (folder / 'main.dart.js').read_bytes():
         raise ValueError('Toy 构建缺少安全区接入。请在独立发布副本中用 ToySafeArea 包裹交互层，'
                          '参见 Templates/SDK/bilibiliToy/example/main.dart 和 release-game 技能。')
+    # The bridge is required even when Dart drops unused text APIs in a game
+    # without free text. Submission sites must still be reviewed individually.
+    if 'sakuraToyText' not in html or 'toy.checkInputSafety(' not in html:
+        raise ValueError('Toy 构建缺少必接的 checkInputSafety 桥接。请使用当前版本的 Toy SDK。')
     # The Toy host serves the entry in a subdirectory, including previews.
     html = re.sub(r"""<base\s+href=["'][^"']*["']\s*/?>""", '', html, flags=re.I)
     index.write_text(html, encoding='utf-8')

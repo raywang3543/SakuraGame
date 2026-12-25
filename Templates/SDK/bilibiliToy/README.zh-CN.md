@@ -12,6 +12,43 @@
 
 [打包脚本](toy_web.py) 将 [lib/toy/](lib/toy/) 复制到临时 Flutter 应用的同名目录。若要在构建前单独分析或调试，可先将该目录复制到独立发布副本，调试 Web 时使用 `--dart-define=BILIBILI_TOY=true`，实际桥接验证使用脚本生成的 Web 包。不要把这些公共文件写入游戏补丁。
 
+## 必接的玩家输入检测
+
+每个 Toy 包都必须接入 [checkInputSafety](https://www.bilibili.com/toy/publish/sdk#api-checkinputsafety)。打包时自动复制 [ToyText](lib/toy/text.dart) 并检查网页桥接。官方 SDK 加载后，桥接用 `toy.isSupport('checkInputSafety')` 探测支持情况。无需额外初始化。没有自由文本的游戏到此为止，无需增加输入框或发送测试文本。能力探测无法代替真实提交的检测，也无法控制平台水印。
+
+有自由文本时，逐一检查昵称、留言、聊天、粘贴和自定义输入界面。在每个提交入口调用 `ToyText.checkInputSafety`，只允许通过检测的那份文本进入存档、公开展示或后续请求。检测期间禁止重复提交，内容改变后重新检测。参考[示例中的 _TextDemo](example/main.dart)。
+
+```dart
+import 'toy/text.dart';
+
+Future<String> submitNote(String value, Future<void> Function(String) save) async {
+  final text = value.trim();
+  if (text.isEmpty) return '请输入留言';
+  try {
+    final result = await ToyText.checkInputSafety(text: text, scene: 'note.send');
+    if (result == ToyInputSafety.rejected) return '请修改留言';
+    if (!result.passed) return '暂时无法检测，请稍后重试';
+  } on ArgumentError {
+    return '请输入更短的留言';
+  } on ToyTextException catch (e) {
+    return e.type == 'not_logged_in' ? '请先登录' : '暂时无法检测，请稍后重试';
+  }
+  await save(text);
+  return '已保存';
+}
+```
+
+- `text` 为 1 至 16384 个 UTF-8 字节。可选的 `scene` 为 1 至 64 个字符，仅允许字母、数字和 `_.:-`，例如 `chat.send`。同次提交的多个字段可合并检测，禁止逐键检测、轮询和自动重试。
+- 只有 `status == 'ok'` 且 `passed == true` 才通过。拒绝时提示修改，不可用、响应异常、未登录、限流（`307044`）或 SDK 缺失时保留草稿并阻止提交。其他玩法继续可用。`ToyText.supportsInputSafety()` 可用于查询支持情况。
+
+## 按需接入 AI 对话
+
+[llmChat](https://www.bilibili.com/toy/publish/sdk#api-llmchat) 由作者在发布后台「AI 接口」配置密钥、开启作品权限并设置额度。费用由作者承担。不要将密钥放入游戏。需要玩家登录，作者预览不可用。`ToyText.supportsChat()` 只检查接口支持情况，无法验证配额和授权。
+
+- 在玩家明确发起对话并且新输入检测通过后调用 `ToyText.llmChat(messages: [(role: ToyChatRole.user, content: text)], maxTokens: 128)`。该方法接收完整的消息列表，不会自动重复调用输入检测。支持 `system`、`user`、`assistant` 三种角色，1 至 50 条非空消息，至少一条用户消息，合计最多 20000 个 UTF-16 码元。可选 `maxTokens` 范围为 1 至 2048，`temperature` 为 0 至 2。
+- 非流式返回 `ToyChatReply`，字段包括 `content`、`finishReason`、`usage.inputTokens` 和 `usage.outputTokens`。平台审核传入消息，模型输出由游戏负责约束和检查。
+- 参数错误抛出 `ArgumentError`。平台错误通过 `ToyTextException` 保留 `type`、`code`、`message` 和 `llmCode`。处理 `no_credential`、`not_login`、`rate_limited`、`up_quota_exceeded`、`content_rejected` 等情况。不要自动重发计费请求或记录玩家原文。
+
 ## 接入排行榜
 
 在独立发布副本的 `lib/main.dart` 中导入 `toy/leaderboard.dart`。排行榜与安全区共用一个 SDK，打包脚本会复制 [Dart 接口](lib/toy/leaderboard.dart) 并嵌入桥接。游戏自行决定计分规则和界面，接入后不会自动上报。可运行[示例](example/main.dart)查看前十名和个人排名。
@@ -72,8 +109,8 @@ Future<List<ToyRankItem>> weeklyTopTen() => ToyLeaderboard.getRankList(
 - 在仓库根目录运行以下回归测试。
 
 ```sh
-python3 -B -m unittest discover -s Skills/release-game/tests
 python3 -B -m unittest discover -s Templates/SDK/bilibiliToy/tests
+dart --enable-asserts Templates/SDK/bilibiliToy/tests/text_test.dart
 dart --enable-asserts Templates/SDK/bilibiliToy/tests/leaderboard_test.dart
 dart --enable-asserts Templates/SDK/bilibiliToy/tests/charge_test.dart
 node --test Templates/SDK/bilibiliToy/tests/*.test.mjs

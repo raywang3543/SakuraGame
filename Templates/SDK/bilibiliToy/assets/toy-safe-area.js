@@ -2,6 +2,7 @@
 (() => {
   const listeners = new Set();
   let latest, unsubscribe, connected = false, suspended = false;
+  let safetySupport;
   let revision = 0;
   const valid = n => Number.isFinite(n) && n >= 0;
 
@@ -27,9 +28,20 @@
     }
   }
 
+  async function supports(toy, method) {
+    if (typeof toy?.[method] !== 'function') return false;
+    try {
+      return await toy.isSupport(method) === true;
+    } catch {
+      return false;
+    }
+  }
+
   function connect() {
     if (!window.toy || connected || suspended) return;
     connected = true;
+    // A capability probe only. Never submit test text on behalf of a player.
+    safetySupport = supports(window.toy, 'checkInputSafety');
     try {
       unsubscribe = window.toy.onContainerChange(publish);
     } catch {
@@ -50,6 +62,7 @@
     suspended = true;
     ++revision;
     connected = false;
+    safetySupport = undefined;
     unsubscribe?.();
     unsubscribe = undefined;
   });
@@ -59,7 +72,7 @@
   });
 
   // Share the async SDK load with the foreground. A failed container query
-  // (e.g. on desktop) says nothing about leaderboard or charge support.
+  // (e.g. on desktop) says nothing about other SDK methods.
   let loading;
   if (window.toy) {
     connect();
@@ -88,17 +101,39 @@
     if (!methods.has(method) || typeof toy[method] !== 'function') {
       return {error: 'unsupported'};
     }
+    return invoke(() => toy[method](params));
+  }
+
+  async function invoke(request) {
     try {
-      return {data: await toy[method](params)};
+      return {data: await request()};
     } catch (error) {
       // Error properties are not enumerable. Preserve them for Dart callers.
       return {
         error: error?.type || 'unknown',
         code: error?.code,
+        ...(error?.llmCode ? {llmCode: error.llmCode} : {}),
         message: error?.message || String(error),
       };
     }
   }
+
+  const textMethods = new Set(['checkInputSafety', 'llmChat']);
+  window.sakuraToyText = async (method, params) => {
+    if (!window.toy) await loading;
+    const toy = window.toy;
+    if (!toy || suspended) return {error: 'unavailable'};
+    const ability = method === 'isSupport' ? params?.ability : method;
+    if (!textMethods.has(ability)) return {error: 'unsupported'};
+    const safety = ability === 'checkInputSafety';
+    const supported = await (safety ? (safetySupport ??= supports(toy, ability))
+                                    : supports(toy, ability));
+    if (window.toy !== toy || suspended) return {error: 'unavailable'};
+    if (safety && !supported) safetySupport = undefined;
+    if (method === 'isSupport') return {data: supported};
+    if (!supported) return {error: 'unsupported'};
+    return invoke(() => safety ? toy.checkInputSafety(params) : toy.llmChat(params));
+  };
 
   const rankMethods = new Set([
     'submitScore', 'getRankList', 'getRankInfo', 'getMyRank', 'clearScore',
