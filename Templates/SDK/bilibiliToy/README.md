@@ -49,6 +49,44 @@ For [llmChat](https://www.bilibili.com/toy/publish/sdk#api-llmchat), the creator
 - The non-streaming `ToyChatReply` contains `content`, `finishReason`, `usage.inputTokens` and `usage.outputTokens`. The platform checks incoming messages. Constrain and review generated output in the game.
 - Invalid parameters throw `ArgumentError`. Platform failures use `ToyTextException` with `type`, `code`, `message` and `llmCode`. Handle `no_credential`, `not_login`, `rate_limited`, `up_quota_exceeded` and `content_rejected`. Avoid automatic paid retries and logging player text.
 
+## Check follows and video interactions
+
+Import [toy/interaction.dart](lib/toy/interaction.dart) in the separate Toy release copy when requested. The bridge shares the existing SDK load. Both methods are read-only and run only on demand. They require login and do not open a user data consent dialog. Use the Bilibili app or desktop web. External mobile browsers return `unsupported`.
+
+- [`ToyInteraction.getAuthorRelation()`](https://www.bilibili.com/toy/publish/sdk#api-getauthorrelation) returns `ToyAuthorRelation` for the **current Toy creator**. Only `status == 'ok'` provides `data` with `isFollowing`, `isAuthor`, `isOldFan`, `hasFanMedal` and `isCharging`. Optional fields are `followTime`, `fanMedalName`, `fanMedalLevel` and `isFanMedalActive`. For a monthly price threshold use [ToyCharge](#integrate-creator-support).
+- [`ToyInteraction.getVideoUserActions`](https://www.bilibili.com/toy/publish/sdk#api-getvideouseractions) checks the creator's videos, including collaborations. Pass exactly one list of 1–50 entries, either `aids: [aid]` or `videos: [ToyVideoRef.bvid(bvid), ToyVideoRef.aid(aid)]`. Use positive JS-safe integers and case-sensitive BV IDs. Invalid arguments throw `ArgumentError` before any call.
+- `ToyVideoUserActions` contains the overall `status` and immutable `items`. For `ok` or `partial`, match each item by `aid` or `bvid` since the SDK can merge duplicates. The optional `ref` echoes a requested video reference. Only an item's own `ok` supplies `liked`, `coinCount` and `favorited`. Failed items retain their status, such as `author_mismatch`, `video_not_found` or `video_invisible`, with null actions. Other overall statuses yield an empty list.
+
+Treat `false` as unmet and `null` as unknown. Handle `unauthorized`, `denied`, `unsupported` and unavailable hosts separately. `ToyInteractionException` preserves `type`, `code` and `message` for SDK failures, including rate limit code `307044`. Missing bridges and non-Toy builds throw `unavailable`. Malformed query responses throw `invalid_response`.
+
+### Open profiles and videos and unlock on return
+
+For navigation alone, use `ToyInteraction.openSpace(mid: mid)` or `ToyInteraction.openVideo(bvid: bvid)`. Both call [toy.navigate](https://www.bilibili.com/toy/publish/sdk#api-navigate). Pass a decimal UID string or a case-sensitive BV ID. Full URLs and other invalid arguments throw `ArgumentError`. Call directly from the tap handler before any `await`. If the SDK is still loading, invite a new tap later. A successful request only confirms navigation was accepted. Players choose whether to follow or like.
+
+Use [ToyInteractionUnlock](lib/toy/interaction_unlock.dart) to recheck on return. The default requires following the current Toy creator. This example also requires liking a video the creator published or co-authored. For likes alone, set both `requireFollow: false` and `likeBvid`.
+
+```dart
+import 'toy/interaction.dart';
+
+ToyInteractionUnlock createBonus({
+  required String bvid,
+  required bool saved,
+  required void Function() grantOnce,
+  required void Function() redraw,
+}) => ToyInteractionUnlock(
+  likeBvid: bvid,
+  initiallyUnlocked: saved,
+  onUnlock: grantOnce,
+  onChanged: redraw,
+);
+```
+
+1. Create `bonus` once in `initState`. Bind the follow button to `() => bonus.openSpace(mid: mid)` with the current Toy creator's UID. Bind the like button to `bonus.openVideo`, which uses the same BV ID as the check. Use `onChanged` to display `busy`, `following`, `liked` and `error`.
+2. When the page becomes visible after being hidden or returns from the browser cache after navigation, the controller checks the required conditions once. Only successful checks with all required values explicitly `true` in that round trigger `onUnlock`. Keep a manual button bound to `bonus.check` for missing return events, page recreation or delayed updates. Avoid polling and automatic retries.
+3. Each instance unlocks at most once. Persist the grant once per player and reward ID and restore it via `initiallyUnlocked`. Call `bonus.dispose()` on teardown or when changing players or rules to stop listening and ignore late responses. Preserve progress and keep basic content playable without interaction per the [Toy FAQ](https://www.bilibili.com/opus/1241171666570051585). Client checks are suitable for optional extras only.
+
+The [Flutter example](example/main.dart) checks following alone by default and keeps its reward in memory. Build it with `--dart-define=TOY_DEMO_MID=<creator-UID>` to enable the profile button and `--dart-define=TOY_DEMO_BVID=<creator-BV-ID>` to add the video button and like condition.
+
 ## Integrate leaderboards
 
 In the separate release copy's `lib/main.dart` import `toy/leaderboard.dart`. Leaderboards and safe areas share one SDK. The packaging script copies the [Dart interface](lib/toy/leaderboard.dart) and embeds the bridge. The game defines scoring and UI and must submit scores explicitly. Run the [example](example/main.dart) for the top ten and personal rank.
@@ -111,6 +149,7 @@ Only on explicit user request, import [`toy/charge.dart`](lib/toy/charge.dart) i
 ```sh
 python3 -B -m unittest discover -s Templates/SDK/bilibiliToy/tests
 dart --enable-asserts Templates/SDK/bilibiliToy/tests/text_test.dart
+dart --enable-asserts Templates/SDK/bilibiliToy/tests/interaction_test.dart
 dart --enable-asserts Templates/SDK/bilibiliToy/tests/leaderboard_test.dart
 dart --enable-asserts Templates/SDK/bilibiliToy/tests/charge_test.dart
 node --test Templates/SDK/bilibiliToy/tests/*.test.mjs

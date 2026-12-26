@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'toy/charge.dart';
+import 'toy/interaction.dart';
 import 'toy/leaderboard.dart';
 import 'toy/safe_area.dart';
 import 'toy/text.dart';
@@ -23,6 +24,7 @@ void main() {
                 children: [
                   Text('安全区 $insets'),
                   const _TextDemo(),
+                  const _InteractionDemo(),
                   const _RankDemo(),
                   // 仅作示例。实际接入使用用户指定的包月档位，单位为分。
                   const _ChargeDemo(minPrice: 600),
@@ -120,6 +122,95 @@ class _TextDemoState extends State<_TextDemo> {
       Text(result),
     ],
   );
+}
+
+// 仅用于演示。未指定作者视频时只查询关注状态。
+class _InteractionDemo extends StatefulWidget {
+  const _InteractionDemo();
+
+  @override
+  State<_InteractionDemo> createState() => _InteractionDemoState();
+}
+
+class _InteractionDemoState extends State<_InteractionDemo> {
+  static const mid = String.fromEnvironment('TOY_DEMO_MID');
+  static const bvid = String.fromEnvironment('TOY_DEMO_BVID');
+  late final ToyInteractionUnlock bonus;
+  bool extraCharacter = false;
+
+  @override
+  void initState() {
+    super.initState();
+    bonus = ToyInteractionUnlock(
+      likeBvid: bvid.isEmpty ? null : bvid,
+      initiallyUnlocked: extraCharacter,
+      onUnlock: () {
+        // 实际游戏按玩家和奖励 ID 保存，重复写入也只解锁一次。
+        extraCharacter = true;
+      },
+      onChanged: () => setState(() {}),
+    );
+  }
+
+  @override
+  void dispose() {
+    bonus.dispose();
+    super.dispose();
+  }
+
+  String failure(ToyInteractionException error) {
+    if (error.code == 307044) return '请求频繁，请稍后再试';
+    return switch (error.type) {
+      'unauthorized' || 'not_logged_in' => '请登录后再检测',
+      'unsupported' => '请在 B 站 App 或电脑端检测',
+      'invalid_param' => '请核对作者 UID 或视频 BV 号',
+      'author_mismatch' ||
+      'video_not_found' ||
+      'video_invisible' => '请核对作者视频和可见性',
+      _ => '暂时无法确认，请稍后重新检测',
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (extraCharacter) return const Text('额外角色已解锁');
+    return Column(
+      children: [
+        Text(bvid.isEmpty ? '关注作者解锁额外角色' : '关注作者并点赞指定视频，解锁额外角色'),
+        Wrap(
+          children: [
+            TextButton(
+              onPressed: mid.isEmpty || bonus.busy || bonus.following == true
+                  ? null
+                  : () => bonus.openSpace(mid: mid),
+              child: Text(switch (bonus.following) {
+                true => '已关注',
+                false => mid.isEmpty ? '未关注' : '去关注',
+                null => mid.isEmpty ? '关注状态待检测' : '前往作者主页',
+              }),
+            ),
+            if (bvid.isNotEmpty)
+              TextButton(
+                onPressed: bonus.busy || bonus.liked == true
+                    ? null
+                    : bonus.openVideo,
+                child: Text(switch (bonus.liked) {
+                  true => '已点赞',
+                  false => '去点赞',
+                  null => '前往指定视频',
+                }),
+              ),
+            TextButton(
+              onPressed: bonus.busy ? null : bonus.check,
+              child: const Text('重新检测'),
+            ),
+          ],
+        ),
+        if (bonus.busy) const Text('请稍候…'),
+        if (bonus.error case final error?) Text(failure(error)),
+      ],
+    );
+  }
 }
 
 class _ChargeDemo extends StatefulWidget {

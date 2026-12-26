@@ -58,6 +58,26 @@ class ToyWebTest(unittest.TestCase):
             toy_web.stage_dart(self.root)
         self.assertEqual(custom.read_text(), 'custom')
 
+    def test_interaction_adapter_is_staged_once_and_preserves_customizations(self):
+        toy_web.stage_dart(self.root)
+        for name in ('interaction.dart', 'interaction_unlock.dart',
+                     'interaction_stub.dart', 'interaction_web.dart'):
+            path = Path('lib/toy') / name
+            self.assertEqual((self.root / path).read_bytes(), (toy_web.ROOT / path).read_bytes())
+        html = toy_web.prepare_entry('<head></head>')
+        for token in ('toy-sdk.js', 'sakuraToyInteraction', 'sakuraWatchToyReturn', 'getVideoUserActions'):
+            self.assertEqual(html.count(token), 1)
+        self.assertIn('getAuthorRelation', html)
+        self.assertIn("'navigate'", html)
+        for name in ('sakuraToyInteraction', 'sakuraWatchToyReturn'):
+            with self.assertRaisesRegex(ValueError, '重复订阅'):
+                toy_web.prepare_entry(f'<head><script>window.{name} = fn</script></head>')
+        custom = self.root / 'lib/toy/interaction.dart'
+        custom.write_text('custom')
+        with self.assertRaisesRegex(ValueError, 'interaction.dart'):
+            toy_web.stage_dart(self.root)
+        self.assertEqual(custom.read_text(), 'custom')
+
     def test_toy_preserves_viewport_and_detects_missing_foreground(self):
         web = self.root
         html = toy_web.prepare_entry(

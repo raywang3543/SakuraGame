@@ -49,6 +49,44 @@ Future<String> submitNote(String value, Future<void> Function(String) save) asyn
 - 非流式返回 `ToyChatReply`，字段包括 `content`、`finishReason`、`usage.inputTokens` 和 `usage.outputTokens`。平台审核传入消息，模型输出由游戏负责约束和检查。
 - 参数错误抛出 `ArgumentError`。平台错误通过 `ToyTextException` 保留 `type`、`code`、`message` 和 `llmCode`。处理 `no_credential`、`not_login`、`rate_limited`、`up_quota_exceeded`、`content_rejected` 等情况。不要自动重发计费请求或记录玩家原文。
 
+## 查询关注与视频互动
+
+按需在独立 Toy 发布副本中导入 [toy/interaction.dart](lib/toy/interaction.dart)。两个接口共用现有 SDK，只在调用时查询，不会自动关注、点赞、投币或收藏。需要登录，不弹出用户数据确认框。支持 B 站 App 和电脑网页端，外部手机浏览器返回 `unsupported`。
+
+- [`ToyInteraction.getAuthorRelation()`](https://www.bilibili.com/toy/publish/sdk#api-getauthorrelation) 返回当前玩家与**当前 Toy 作者**的关系 `ToyAuthorRelation`。仅 `status == 'ok'` 时提供 `data`，包含关注 `isFollowing`、本人 `isAuthor`、老粉 `isOldFan`、粉丝勋章 `hasFanMedal` 和包月充电 `isCharging`。可选字段为 `followTime`、`fanMedalName`、`fanMedalLevel`、`isFanMedalActive`。判断具体充电档位请用 [ToyCharge](#接入充电)。
+- [`ToyInteraction.getVideoUserActions`](https://www.bilibili.com/toy/publish/sdk#api-getvideouseractions) 查询作者本人或参与联合投稿的视频。传 `aids: [aid]` 或 `videos: [ToyVideoRef.bvid(bvid), ToyVideoRef.aid(aid)]`，两种写法二选一，每批 1 至 50 项。aid 必须为 JS 安全范围内的正整数，BV 号区分大小写。参数错误会在请求前抛出 `ArgumentError`。
+- 返回的 `ToyVideoUserActions` 包含整体 `status` 与只读 `items`。整体为 `ok` 或 `partial` 时，按 `aid` 或 `bvid` 匹配目标，避免 SDK 合并重复视频后下标错位。`ref` 可回显传入的视频标识。仅单项状态为 `ok` 时，点赞 `liked`、投币数 `coinCount` 和收藏 `favorited` 才有值。失败项保留 `author_mismatch`、`video_not_found`、`video_invisible` 等状态，互动字段为 `null`。其他整体状态返回空列表。
+
+`false` 表示条件未满足，`null` 表示无法确认。区分未登录 `unauthorized`、拒绝授权 `denied`、不支持 `unsupported` 和服务不可用。平台异常 `ToyInteractionException` 保留 `type`、`code`、`message`，包括限流码 `307044`。非 Toy 构建或桥接缺失时抛出 `unavailable`，查询成功但响应格式异常时抛出 `invalid_response`。
+
+### 跳转主页和视频并在返回时解锁
+
+只需打开页面时，调用 `ToyInteraction.openSpace(mid: mid)` 或 `ToyInteraction.openVideo(bvid: bvid)`。两者通过 [toy.navigate](https://www.bilibili.com/toy/publish/sdk#api-navigate) 跳转，分别接收纯数字 UID 字符串和区分大小写的 BV 号。不要传完整网址。参数无效时抛出 `ArgumentError`。在玩家点击回调中直接调用，前面不要加 `await`。SDK 未就绪时请提示玩家稍后再点。跳转成功只表示请求已受理，关注、点赞仍由玩家操作。
+
+需要返回后自动复查时，使用 [ToyInteractionUnlock](lib/toy/interaction_unlock.dart)。默认只要求关注当前 Toy 作者。下面的示例还要求点赞作者投稿或参与联合投稿的指定视频。只要求点赞时，同时设置 `requireFollow: false` 和 `likeBvid`。
+
+```dart
+import 'toy/interaction.dart';
+
+ToyInteractionUnlock createBonus({
+  required String bvid,
+  required bool saved,
+  required void Function() grantOnce,
+  required void Function() redraw,
+}) => ToyInteractionUnlock(
+  likeBvid: bvid,
+  initiallyUnlocked: saved,
+  onUnlock: grantOnce,
+  onChanged: redraw,
+);
+```
+
+1. 在 `initState` 中创建一次 `bonus`。把“去关注”绑定到 `() => bonus.openSpace(mid: mid)`，传当前 Toy 作者 UID。把“去点赞”绑定到 `bonus.openVideo`，它使用与查询相同的 BV 号。用 `onChanged` 刷新 `busy`、`following`、`liked` 和 `error`。
+2. 跳转后，页面从隐藏恢复可见或从浏览器缓存恢复时，控制器复查一次全部所需条件。仅当本次查询都成功且条件均为 `true` 时才触发 `onUnlock`。保留“重新检测”按钮，绑定 `bonus.check`，供客户端未发出返回事件、页面重建或状态尚未同步时使用。不轮询、不自动重试。
+3. 每个实例最多触发一次解锁。游戏按玩家和奖励 ID 去重保存，重建时用 `initiallyUnlocked` 恢复。销毁界面、更换玩家或规则时调用 `bonus.dispose()`，停止监听并忽略迟到的响应。按 [Toy 官方 FAQ](https://www.bilibili.com/opus/1241171666570051585) 保留无需互动即可体验的基础内容，查询失败时保留进度。前端判断只用于附加体验。
+
+[Flutter 示例](example/main.dart) 默认只检测关注，奖励仅保存在内存中。构建示例时用 `--dart-define=TOY_DEMO_MID=<作者UID>` 启用主页按钮，用 `--dart-define=TOY_DEMO_BVID=<作者视频BV号>` 增加视频按钮和点赞条件。
+
 ## 接入排行榜
 
 在独立发布副本的 `lib/main.dart` 中导入 `toy/leaderboard.dart`。排行榜与安全区共用一个 SDK，打包脚本会复制 [Dart 接口](lib/toy/leaderboard.dart) 并嵌入桥接。游戏自行决定计分规则和界面，接入后不会自动上报。可运行[示例](example/main.dart)查看前十名和个人排名。
@@ -111,6 +149,7 @@ Future<List<ToyRankItem>> weeklyTopTen() => ToyLeaderboard.getRankList(
 ```sh
 python3 -B -m unittest discover -s Templates/SDK/bilibiliToy/tests
 dart --enable-asserts Templates/SDK/bilibiliToy/tests/text_test.dart
+dart --enable-asserts Templates/SDK/bilibiliToy/tests/interaction_test.dart
 dart --enable-asserts Templates/SDK/bilibiliToy/tests/leaderboard_test.dart
 dart --enable-asserts Templates/SDK/bilibiliToy/tests/charge_test.dart
 node --test Templates/SDK/bilibiliToy/tests/*.test.mjs

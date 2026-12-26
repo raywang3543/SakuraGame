@@ -34,5 +34,5 @@ For a new game or remake, you approve the project plan before implementation and
 | Task | Skill | What it does |
 | --- | --- | --- |
 | Publish to GameHub | [publish-game](publish-game/SKILL.md) | Builds and deploys the web game to [GameHub](../GameHub/README.md), installs its icons, archives the project in `Products/` and verifies the playable link and game ID. |
-| Build a local package | [release-game](release-game/SKILL.md) | Saves the selected platform's build under `Releases/`. Options include an Android APK, iOS IPA, macOS app, Windows ZIP or a Bilibili Toy web project and ZIP. |
+| Build a local package | [release-game](release-game/SKILL.md) | Saves the selected platform's build under `Releases/`. Options include an Android APK, iOS IPA, macOS app, Windows ZIP or a Bilibili Toy web project and ZIP. For Toy, see [interaction checks, navigation and unlocking on return](../Templates/SDK/bilibiliToy/README.md#check-follows-and-video-interactions). |
 | Create a trailer | [pv-make](pv-make/SKILL.md) | Edits gameplay footage into an MP4 trailer. For an optional Bilibili submission, it prepares two covers, seeks separate approvals for the final cut and submission details, and links an existing Toy game after platform approval. |

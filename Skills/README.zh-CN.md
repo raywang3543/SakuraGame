@@ -34,5 +34,5 @@
 | 想做什么 | 技能 | 作用与产物 |
 | --- | --- | --- |
 | 发布到 GameHub | [publish-game](publish-game/SKILL.md) | 构建网页版游戏并部署到 [GameHub 游戏库](../GameHub/README.zh-CN.md)，安装图标，将工程归档到 `Products/`，核验游戏链接和游戏 ID。 |
-| 在本地打包 | [release-game](release-game/SKILL.md) | 按所选平台生成 Android APK、iOS IPA、macOS 应用、Windows ZIP，或 Bilibili Toy（B 站小玩法）网页工程与 ZIP 包，保存到 `Releases/`。 |
+| 在本地打包 | [release-game](release-game/SKILL.md) | 按所选平台生成 Android APK、iOS IPA、macOS 应用、Windows ZIP，或 Bilibili Toy（B 站小玩法）网页工程与 ZIP 包，保存到 `Releases/`。Toy 可按需接入[关注与视频互动查询、页面跳转和返回解锁](../Templates/SDK/bilibiliToy/README.zh-CN.md#查询关注与视频互动)。 |
 | 制作游戏宣传片 | [pv-make](pv-make/SKILL.md) | 将实机录像剪辑成 MP4 宣传片。若选择投稿 B 站，还会制作两张封面，分别请你确认成片和投稿信息，待平台审核通过后关联已有的小玩法。 |

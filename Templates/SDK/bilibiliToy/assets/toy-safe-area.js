@@ -94,14 +94,14 @@
   }
 
   async function call(methods, method, params) {
-    // Never queue a cashier launch. It must run in the original click event.
-    if (!window.toy && method !== 'openChargePanel') await loading;
+    // Opening pages and checkout requires the original click's user activation.
+    if (!window.toy && method !== 'openChargePanel' && method !== 'navigate') await loading;
     const toy = window.toy;
     if (!toy || suspended) return {error: 'unavailable'};
     if (!methods.has(method) || typeof toy[method] !== 'function') {
       return {error: 'unsupported'};
     }
-    return invoke(() => toy[method](params));
+    return invoke(() => method === 'getAuthorRelation' ? toy[method]() : toy[method](params));
   }
 
   async function invoke(request) {
@@ -139,6 +139,41 @@
     'submitScore', 'getRankList', 'getRankInfo', 'getMyRank', 'clearScore',
   ]);
   window.sakuraToyRank = (method, params) => call(rankMethods, method, params);
+
+  const interactionMethods = new Set(['getAuthorRelation', 'getVideoUserActions', 'navigate']);
+  window.sakuraToyInteraction = async (method, params) => {
+    if (method === 'navigate') {
+      const {type, id} = params ?? {};
+      if (typeof id !== 'string' || !(
+        (type === 'space' && /^[1-9]\d{0,19}$/.test(id)) ||
+        (type === 'video' && /^BV1[0-9A-Za-z]{9}$/.test(id))
+      )) return {error: 'invalid_param'};
+      return call(interactionMethods, method, {type, id});
+    }
+    return call(interactionMethods, method, params);
+  };
+
+  // Arm only for a deliberate trip. A focus event alone is not a return.
+  window.sakuraWatchToyReturn = listener => {
+    if (suspended || typeof document === 'undefined') return null;
+    let away = false;
+    const leave = () => { away = true; };
+    const resume = () => {
+      if (!away || suspended || document.visibilityState !== 'visible') return;
+      stop();
+      listener();
+    };
+    const change = () => document.visibilityState === 'hidden' ? leave() : resume();
+    const stop = () => {
+      document.removeEventListener('visibilitychange', change);
+      window.removeEventListener('pagehide', leave);
+      window.removeEventListener('pageshow', resume);
+    };
+    document.addEventListener('visibilitychange', change);
+    window.addEventListener('pagehide', leave);
+    window.addEventListener('pageshow', resume);
+    return stop;
+  };
 
   const chargeMethods = new Set(['getChargeUnlock', 'openChargePanel']);
   window.sakuraToyCharge = (method, params) => call(chargeMethods, method, params);

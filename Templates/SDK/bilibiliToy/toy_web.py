@@ -102,6 +102,8 @@ def stage_dart(app):
     for name in ('safe_area.dart', 'watch_stub.dart', 'watch_web.dart',
                  'leaderboard.dart', 'rank_stub.dart', 'rank_web.dart',
                  'charge.dart', 'charge_stub.dart', 'charge_web.dart',
+                 'interaction.dart', 'interaction_unlock.dart',
+                 'interaction_stub.dart', 'interaction_web.dart',
                  'text.dart', 'text_stub.dart', 'text_web.dart'):
         source = ROOT / 'lib/toy' / name
         data = source.read_bytes()
@@ -116,6 +118,7 @@ def stage_dart(app):
 def prepare_entry(html):
     if any(token in html for token in ('sakuraWatchToySafeArea', 'sakuraToyRank',
                                        'sakuraToyCharge', 'sakuraWatchToyCharge',
+                                       'sakuraToyInteraction', 'sakuraWatchToyReturn',
                                        'sakuraToyText', 'toy-sdk.js')):
         raise ValueError('网页已有 Toy SDK，请先合并为打包脚本统一接入，避免重复订阅。')
     viewport = re.compile(r"""<meta\s+[^>]*?\bname\s*=\s*["']viewport["'][^>]*>""", re.I)
