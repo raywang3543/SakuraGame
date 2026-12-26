@@ -50,11 +50,11 @@ cd packages/GameNet
 dart run bin/signaling_server.dart 8787 127.0.0.1 http://127.0.0.1:8080
 ```
 
-Arguments are the port, bind address and optional cross-origin web Origin, in that order. Omit the last argument for same-origin pages and APIs. The CLI accepts one exact cross-origin page Origin. For games on multiple sites, proxy `/signal/` on each site or allow the intended origins at a shared gateway. For LAN tests, bind to a reachable interface and use that address on clients. Deploy signaling and the web page under one HTTPS origin. The server keeps rooms and signaling queues in memory with a default lease of 60 seconds. The server disables relay by default.
+Arguments are the port, bind address and optional cross-origin web Origin, in that order. Omit the last argument for same-origin pages and APIs. The CLI accepts one exact cross-origin page Origin. For games on multiple sites, proxy `/signal/` on each site or allow the intended origins at a shared gateway. For LAN tests, bind to a reachable interface and use that address on clients. Deploy signaling and the web page under one HTTPS origin. The server keeps rooms and signaling queues in memory with a default lease of 60 seconds. The server always provides WebSocket relay. Remove any relay flags from older startup commands.
 
-Clients in this project try WebRTC first on each connection and reconnection. When the server starts with `--enable-relay` and both clients allow relay, the host selects WebSocket if the direct connection fails or takes longer than two seconds. Otherwise the connection stays direct-only.
+Clients always advertise WebSocket fallback when creating, joining or rejoining a room. Each connection starts with WebRTC. The host switches to WebSocket if the direct connection fails or is still pending after two seconds. This deadline is fixed. Reconnecting starts a new direct attempt.
 
-Build with `--dart-define=ENABLE_RELAY=false` to disable fallback by default. An explicit `relayAfter: null` disables it for a session. A custom timeout must be positive and below `handshakeTimeout`. Use a trusted relay because it can read game messages. Reverse proxies must allow WebSocket upgrades at `wire` under the signaling path. Use WSS with HTTPS.
+Use a trusted relay because it can read game messages. Reverse proxies must allow WebSocket upgrades at `wire` under the signaling path. Use WSS with HTTPS.
 
 ## Host integration
 

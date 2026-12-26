@@ -7,10 +7,7 @@ abstract final class GameNetConfig {
   static const handshakeTimeout = Duration(seconds: 12);
   static const heartbeatInterval = Duration(seconds: 15);
   static const peerTimeout = Duration(seconds: 8);
-  static const Duration? relayAfter =
-      bool.fromEnvironment('ENABLE_RELAY', defaultValue: true)
-      ? Duration(seconds: 2)
-      : null;
+  static const directConnectTimeout = Duration(seconds: 2);
 
   /// Resolve the deployment's signaling endpoint without using page parameters.
   static Uri signalingUri({Uri? base, String address = signal}) {

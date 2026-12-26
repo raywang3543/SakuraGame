@@ -7,10 +7,9 @@ import 'messages.dart';
 
 /// Manages the HTTP registration, lease and poll for one session.
 final class SessionSignaling {
-  SessionSignaling(this._client, {required this.relay});
+  SessionSignaling(this._client);
 
   final SignalingClient _client;
-  final bool relay;
   RoomMembership? _member;
   Future<RoomMembership>? _registering;
   Timer? _heartbeat;
@@ -22,28 +21,19 @@ final class SessionSignaling {
 
   Future<RoomMembership> create(RoomSpec spec) {
     final id = newCredential();
-    return _register(
-      () => _client.createRoom(spec, requestId: id, relay: relay),
-    );
+    return _register(() => _client.createRoom(spec, requestId: id));
   }
 
   Future<RoomMembership> join(String roomId) {
     final id = newCredential();
-    return _register(
-      () => _client.joinRoom(roomId, requestId: id, relay: relay),
-    );
+    return _register(() => _client.joinRoom(roomId, requestId: id));
   }
 
   Future<RoomMembership> resume(Duration remaining) async {
     final previous = _member!;
     final id = _resumeRequestId ??= newCredential();
     final restored = await _register(
-      () => _client.joinRoom(
-        previous.roomId,
-        resume: previous,
-        requestId: id,
-        relay: relay,
-      ),
+      () => _client.joinRoom(previous.roomId, resume: previous, requestId: id),
       remaining: remaining,
     );
     _resumeRequestId = null;

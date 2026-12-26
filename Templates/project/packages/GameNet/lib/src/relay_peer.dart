@@ -3,12 +3,13 @@ import 'dart:convert';
 
 import 'package:web_socket_channel/web_socket_channel.dart';
 
+import 'network_config.dart';
 import 'protocol.dart';
 import 'signaling/client.dart';
 import 'signaling/messages.dart';
 import 'transport.dart';
 
-/// Used only when the server and both members explicitly enabled fallback.
+/// Each connection starts with WebRTC and falls back to WebSocket.
 /// The host commits one path before the game handshake. A later disconnect
 /// goes through normal session recovery with a fresh connection generation.
 final class RelayPeer implements NetPeer {
@@ -18,13 +19,12 @@ final class RelayPeer implements NetPeer {
     required this.member,
     required this.guestId,
     required this.generation,
-    required Duration relayAfter,
     required void Function(PeerSignal) onSignal,
   }) {
     // The session may be closed before it starts awaiting opened.
     _open.future.ignore();
     if (member.isHost) {
-      _deadline = Timer(relayAfter, () => select(true));
+      _deadline = Timer(GameNetConfig.directConnectTimeout, () => select(true));
     }
     _peer = Future.sync(
       () => direct.create(

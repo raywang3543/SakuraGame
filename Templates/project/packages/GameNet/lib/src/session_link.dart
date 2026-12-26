@@ -22,7 +22,7 @@ final class SessionLink {
   final SignalingClient _signaling;
   final int Function() _now;
   final void Function(SessionLink, String) _onFailure;
-  late final Future<NetPeer> _peer;
+  late final RelayPeer _peer;
   NetTransport? _channel;
   StreamSubscription<String>? _subscription;
   Timer? _deadline;
@@ -52,7 +52,6 @@ final class SessionLink {
   Future<void> connect({
     required NetPeerFactory peers,
     required Duration handshakeTimeout,
-    required Duration? relayAfter,
     required void Function() onOpen,
     required void Function(String) onMessage,
   }) async {
@@ -60,24 +59,16 @@ final class SessionLink {
       handshakeTimeout,
       () => _fail('Connection or game handshake timed out'),
     );
-    _peer = Future.sync(() {
-      if (relayAfter != null) {
-        return RelayPeer(
-          direct: peers,
-          signaling: _signaling,
-          member: _member,
-          guestId: _member.isHost ? key.memberId : _member.memberId,
-          generation: key.generation,
-          relayAfter: relayAfter,
-          onSignal: _queueOutgoing,
-        );
-      }
-      return peers.create(initiator: _member.isHost, onSignal: _queueOutgoing);
-    });
     try {
-      final peer = await _peer;
-      if (_closed) return;
-      final channel = await peer.opened;
+      _peer = RelayPeer(
+        direct: peers,
+        signaling: _signaling,
+        member: _member,
+        guestId: _member.isHost ? key.memberId : _member.memberId,
+        generation: key.generation,
+        onSignal: _queueOutgoing,
+      );
+      final channel = await _peer.opened;
       if (_closed) return;
       _channel = channel;
       _lastReceived = _now();
@@ -116,11 +107,7 @@ final class SessionLink {
   void negotiate(SignalEvent event) {
     // Relay selection must bypass stalled RTC operations in the signal queue.
     if (!_member.isHost && event.viaRelay != null) {
-      unawaited(
-        _peer.then<void>((peer) {
-          if (!_closed && peer is RelayPeer) peer.select(event.viaRelay!);
-        }, onError: (Object _) {}),
-      );
+      if (!_closed) _peer.select(event.viaRelay!);
       return;
     }
     final signal = event.signal;
@@ -128,8 +115,7 @@ final class SessionLink {
     _incoming = _incoming.then((_) async {
       if (_closed) return;
       try {
-        final peer = await _peer;
-        if (!_closed) await peer.receiveSignal(signal);
+        await _peer.receiveSignal(signal);
       } catch (error) {
         _fail('WebRTC negotiation failed: $error');
       }
@@ -172,7 +158,7 @@ final class SessionLink {
     if (_inspecting) return;
     _inspecting = true;
     try {
-      final candidates = await (await _peer).selectedCandidates();
+      final candidates = await _peer.selectedCandidates();
       if (_closed) return;
       _localIce = candidates.local;
       _remoteIce = candidates.remote;
@@ -217,7 +203,7 @@ final class SessionLink {
       // A failed stream must not prevent disposal of its peer.
     }
     try {
-      await (await _peer).close();
+      await _peer.close();
     } catch (_) {
       // Factory or transport already failed.
     }

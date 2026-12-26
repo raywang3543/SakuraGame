@@ -82,7 +82,7 @@ def ios_signing(package, certificates):
     return next(iter(matches.values()))
 
 
-def configure_runner(root, settings):
+def configure_runner(root, settings, *, network=False):
     # Change only the app Release configuration. Preserve project settings, RunnerTests and Flutter Assemble.
     project = root / 'Runner.xcodeproj/project.pbxproj'
     text = project.read_text(encoding='utf-8')
@@ -94,6 +94,20 @@ def configure_runner(root, settings):
         raise ValueError(f'Cannot locate the {root.name} Runner Release configuration. Check the Xcode project structure.')
     block = runner[0]
     body = block[1]
+    if network and root.name == 'macos':
+        existing = re.search(r'^\s*CODE_SIGN_ENTITLEMENTS\s*=\s*([^;]+);', body, re.MULTILINE)
+        relative = settings.get('CODE_SIGN_ENTITLEMENTS') or (
+            existing[1].strip().strip('"') if existing else 'Runner/Release.entitlements')
+        relative = relative.removeprefix('$(SRCROOT)/').removeprefix('$(PROJECT_DIR)/')
+        path = (root / relative).resolve()
+        if '$' in relative or not path.is_relative_to(root.resolve()):
+            raise ValueError(f'Cannot safely stage macOS Release entitlements: {relative}')
+        values = plistlib.loads(path.read_bytes()) if path.is_file() else {}
+        # Sandboxed WebRTC and STUN need both directions for UDP.
+        values['com.apple.security.network.client'] = True
+        values['com.apple.security.network.server'] = True
+        path.write_bytes(plistlib.dumps(values, sort_keys=False))
+        settings['CODE_SIGN_ENTITLEMENTS'] = relative
     for key, value in settings.items():
         body = re.sub(rf'^\s*{key}\s*=.*?;\n?', '', body, flags=re.MULTILINE)
         value = value.replace('\\', '\\\\').replace('"', '\\"')
@@ -101,7 +115,7 @@ def configure_runner(root, settings):
     project.write_text(text[:block.start(1)] + body + text[block.end(1):], encoding='utf-8')
 
 
-def configure_apple(app, platform, package, title, *, steam=False):
+def configure_apple(app, platform, package, title, *, steam=False, network=False):
     certificates = identities(platform)
     options = []
     settings = {'PRODUCT_BUNDLE_IDENTIFIER': package, 'CODE_SIGN_STYLE': 'Manual'}
@@ -121,7 +135,7 @@ def configure_apple(app, platform, package, title, *, steam=False):
                             CODE_SIGN_INJECT_BASE_ENTITLEMENTS='NO')
     settings.update(DEVELOPMENT_TEAM=team, CODE_SIGN_IDENTITY=label)
     root = app / platform
-    configure_runner(root, settings)
+    configure_runner(root, settings, network=network)
     info = root / 'Runner/Info.plist'
     data = plistlib.loads(info.read_bytes())
     data['CFBundleDisplayName'] = title

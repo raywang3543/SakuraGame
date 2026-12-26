@@ -71,11 +71,11 @@ Import `package:game_net/game_net.dart` for the core and `package:game_net_flutt
 | `RoomSpec` | Fields matching constructor parameters, `tickRate`, `toJson()`, `RoomSpec.fromJson(json)`, `matches(other)` | Read, serialize and compare the full room contract. |
 | `TickSettings` | `TickSettings({rate = 30, snapshotInterval = 3, inputLead = 3, predictionWindow = 12, history = 120, maxCatchUp = 5, interpolationDelay = 6})`, corresponding fields, `toJson()`, `TickSettings.fromJson(json)` | Set ticks per second. Remaining values in ticks or steps specify snapshot interval, input lead, prediction window, history length, catch-up limit per update and remote interpolation delay. |
 | `GameNet` | `GameNet.createSession<S>({required gameId, required simulationVersion, protocolVersion = 1, required simulation, required codec, allowNewGuest})` | Flutter entry point. Creates a fresh signaling client and WebRTC factory per session using the shared configuration. |
-| `GameNetConfig` | `signalingUri()`, `iceServers()`, `signalingTimeout`, `relayAfter`, `reconnectGrace`, `handshakeTimeout`, `heartbeatInterval`, `peerTimeout` | [Shared client settings](../../Templates/project/packages/GameNet/lib/src/network_config.dart). The low-level constructors use the same timing defaults. |
-| `NetSession<S>` | `NetSession({required gameId, required simulationVersion, protocolVersion = 1, required signaling, required peers, required simulation, required codec, allowNewGuest, relayAfter, reconnectGrace, handshakeTimeout, heartbeatInterval, peerTimeout})` | Create a match session with `SignalingClient`, `NetPeerFactory`, `NetSimulation<S>` and `SnapshotCodec<S>`. The last four durations default to 60, 12, 15 and 8 seconds respectively. |
+| `GameNetConfig` | `signalingUri()`, `iceServers()`, `signalingTimeout`, `directConnectTimeout`, `reconnectGrace`, `handshakeTimeout`, `heartbeatInterval`, `peerTimeout` | [Shared client settings](../../Templates/project/packages/GameNet/lib/src/network_config.dart). The low-level constructors use the same timing defaults. |
+| `NetSession<S>` | `NetSession({required gameId, required simulationVersion, protocolVersion = 1, required signaling, required peers, required simulation, required codec, allowNewGuest, reconnectGrace, handshakeTimeout, heartbeatInterval, peerTimeout})` | Create a match session with `SignalingClient`, `NetPeerFactory`, `NetSimulation<S>` and `SnapshotCodec<S>`. The last four durations default to 60, 12, 15 and 8 seconds respectively. |
 | `NetSession<S>` | `bool Function()? allowNewGuest`, `NetSession.admissionClosed` | Called by the host during a new guest handshake. Allow by default. Returning `false` rejects with this constant. Reserved-slot reconnections still require valid recovery credentials and generation. |
 | `NetSession<S>` | `int connectedMask`, `int reservedMask` | Host bitmasks report online and occupied slots, including reserved slots in the latter. Bit i represents slot i. The low bit represents the host. Both return 0 for guests. |
-| `NetSession<S>` | `Duration? relayAfter` | Defaults to 2 seconds unless built with `--dart-define=ENABLE_RELAY=false`. An explicit `null` keeps the session direct-only. An explicit duration overrides the build default and must be positive and below `handshakeTimeout`. |
+| `GameNetConfig` | `directConnectTimeout` | Fixed at 2 seconds. The overall session `handshakeTimeout` must exceed this deadline to allow time for fallback. |
 | `NetSession<S>` | `Future<String> createRoom(RoomSpec spec)`, `Future<void> joinRoom(String roomId)`, `Future<void> close()` | Create or join from idle. `joinRoom()` waits for handshake and initial state. Use a new session for the next match after leaving. |
 | `NetSession<S>` | `submitInput(NetInput input)`, `pauseInput()`, `resume()`, `reconnect()` | Accept local input only when active and input is unsuspended. Pausing clears input and connected guests send neutral messages. Resume to accept fresh input. Guests can explicitly reestablish an existing connection. |
 | `NetSession<S>` | `status`, `statusChanges`, `roomId`, `roomSpec`, `slot`, `isHost`, `error`, `signalingError`, `confirmedTick` | Read progress, identity, room settings and diagnostics. The state stream broadcasts subsequent changes. |
@@ -109,16 +109,16 @@ Import `package:game_net/game_net.dart` for the core and `package:game_net_flutt
 | `WebRtcPeerFactory` | `const WebRtcPeerFactory({iceServers = const []})`, `iceServers`, `create(...)` | Factory implementation from the Flutter subpackage. |
 | `PeerSignal`, `SignalKind` | `PeerSignal(kind, payload)`, `kind`, `payload`, `toJson()`, `PeerSignal.fromJson(json)` | Represent `offer`, `answer` and `ice` negotiation messages. |
 | `SignalingClient` | `SignalingClient(Uri base, {http.Client? client, Duration timeout = const Duration(seconds: 15)})`, `timeout`, `close()` | Maintain one HTTP client per match and dispose of it on close. |
-| `SignalingClient` | `createRoom(spec, {requestId, relay = false})`, `joinRoom(roomId, {resume, requestId, relay = false})`, `renewRoom(host)`, `leaveRoom(member, {guestId, generation})`, `closeRoom(host)` | Register, join, resume with prior membership, renew or leave. Use `requestId` to deduplicate retries of creation and join requests. |
+| `SignalingClient` | `createRoom(spec, {requestId})`, `joinRoom(roomId, {resume, requestId})`, `renewRoom(host)`, `leaveRoom(member, {guestId, generation})`, `closeRoom(host)` | Register, join, resume with prior membership, renew or leave. Use `requestId` to deduplicate retries of creation and join requests. |
 | `SignalingClient` | `sendSignal(from, peerId, generation, signal)`, `readSignals(member, cursor)` | Send negotiation messages to a peer or read events from a cursor. |
-| `SignalingClient` | `selectTransport(host, guestId, generation, viaRelay: ...)`, `relayUri` | The host selects the route for connections that negotiated relay support. WebSocket URLs retain the signaling path prefix. |
+| `SignalingClient` | `selectTransport(host, guestId, generation, viaRelay: ...)`, `relayUri` | The host selects the route for each guest connection. WebSocket URLs retain the signaling path prefix. |
 | `RoomMembership` | `roomId`, `memberId`, `hostId`, `credential`, `generation`, `spec`, `isHost`, `relayEnabled`, constructor, `fromJson()`, `toJson()` | Carry identity, credentials, connection generation and room configuration. |
 | `SignalEvent` | `SignalEvent(cursor, peerId, generation, signal, {left = false, relayEnabled = false, viaRelay})`, corresponding fields, `fromJson()`, `toJson()` | On join events `relayEnabled` indicates relay availability. On route events `viaRelay` is Boolean. On other events it is `null`. |
 | `SignalingException`, `newCredential([int bytes = 24])` | `SignalingException(status, message)`, `status`, `message`, `transient` | Report signaling errors. Network issues, HTTP 429 and server errors are transient. The helper generates URL-safe random request IDs. |
 
 ### HTTP signaling service
 
-After resolving dependencies, go to the `GameNet` package directory and run `dart run bin/signaling_server.dart [port] [bind-address] [allowed-web-origin] [--enable-relay]`. The default address is `127.0.0.1:8787`. The third argument accepts a web Origin for direct cross-origin access. Authenticated HTTP endpoints require Bearer credentials and the `X-GameNet-Generation` header. Create and join JSON bodies must include a `requestId` of at least 22 characters. [Server API source](../../Templates/project/packages/GameNet/bin/signaling_server.dart)
+After resolving dependencies, go to the `GameNet` package directory and run `dart run bin/signaling_server.dart [port] [bind-address] [allowed-web-origin]`. The default address is `127.0.0.1:8787`. The third argument accepts a web Origin for direct cross-origin access. Authenticated HTTP endpoints require Bearer credentials and the `X-GameNet-Generation` header. Create and join JSON bodies must include a `requestId` of at least 22 characters. [Server API source](../../Templates/project/packages/GameNet/bin/signaling_server.dart)
 
 | Endpoint | Purpose |
 | --- | --- |
@@ -126,26 +126,26 @@ After resolving dependencies, go to the `GameNet` package directory and run `dar
 | `POST /rooms/{id}/join` | Request admission. Supply previous credentials and generation to reconnect. |
 | `POST /rooms/{id}/signals` | Use `peerId` and `generation` to forward `signal`. |
 | `GET /rooms/{id}/signals?after=<cursor>` | Long-poll signaling events addressed to the current member. |
-| `POST /rooms/{id}/transport` | With relay enabled, the host submits `peerId`, `generation` and `viaRelay`. Repeating the same selection within a generation is allowed. |
-| `GET /wire` | With relay enabled, upgrade to WebSocket and authenticate in the first message. |
+| `POST /rooms/{id}/transport` | The host submits `peerId`, `generation` and `viaRelay`. Repeating the same selection within a generation is allowed. |
+| `GET /wire` | Upgrade to WebSocket and authenticate in the first message. Pairing requires a relay selection for this connection generation. |
 | `POST /rooms/{id}/heartbeat` | Renew the host's room lease. |
 | `DELETE /rooms/{id}/members/{memberId}` | Leave voluntarily or let the host remove a guest. Optionally specify the target `generation` query parameter. |
 | `DELETE /rooms/{id}` | Let the host delete the room and pending signals. |
 
 When a guest leaves over both HTTP and the game channel, the server briefly keeps departure records per room (up to 16 for 5 seconds). Duplicate requests succeed when member ID, credentials and generation all match. Departure, room deletion and reconnection wake authenticated old long polls with empty lists. Subsequent requests still require authentication.
 
-### Optional WebSocket relay
+### WebSocket relay fallback
 
-The server disables relay by default. Start the service in the workspace's GameNet package directory when needed. The last address is the actual web page Origin.
+The signaling server always provides WebSocket relay. Remove relay flags from existing startup commands and omit the former relay argument to `serveSignaling()`. Start the service in the workspace's GameNet package directory when needed. The last address is the actual web page Origin.
 
 ```sh
-dart run bin/signaling_server.dart 8787 127.0.0.1 http://127.0.0.1:8080 --enable-relay
+dart run bin/signaling_server.dart 8787 127.0.0.1 http://127.0.0.1:8080
 ```
 
-- Relay requires `--enable-relay` or `serveSignaling(enableRelay: true)` on the server. Host and guest sessions with a non-null `relayAfter` declare `relay: true` when creating, joining and reconnecting. If the server or either client opts out, only direct connections are used.
-- The host tries direct connectivity first and selects relay on failure or if the connection remains unready at the host deadline. Choose once per guest per generation. After a drop, reconnect normally and select again. With relay, the `stats.peers` fields `localIce` and `remoteIce` both read `websocket`. The host retains simulation and decision authority.
+- Clients always declare `relay: true` when creating, joining and reconnecting. Each session starts the same fallback logic without checking for older peers.
+- The host tries direct connectivity first and selects relay on failure or if the connection remains unready after two seconds. Choose once per guest per generation. After a drop, reconnect normally and select again. With relay, the `stats.peers` fields `localIce` and `remoteIce` both read `websocket`. The host retains simulation and decision authority.
 - Browser Origin must match the configuration or be same-origin if unspecified. The first text message contains `roomId`, `guestId`, `generation`, `credential` and `senderGeneration` with a 1 KiB limit. The URL contains no credentials. Pair by room, guest and generation with one connection per side and a 9-second timeout. After `paired`, exchange UTF-8 text up to `maxPacketBytes` (64 KiB) per message. Each server instance accepts at most 192 relay connections.
-- The relay can read game data. Enable it only in trusted environments and deploy with HTTPS/WSS. Reverse proxies must forward long polls and WebSocket upgrades. For a client using `https://example.test/signal/`, forward `/signal/wire` to `/wire` on the server and configure the public page Origin.
+- The relay can read game data. Use a trusted service and deploy with HTTPS/WSS. Reverse proxies must forward long polls and WebSocket upgrades. For a client using `https://example.test/signal/`, forward `/signal/wire` to `/wire` on the server and configure the public page Origin.
 
 ## Application integration
 
@@ -176,7 +176,7 @@ Future<String> openFrameRoom<S>(NetSession<S> session) => session.createRoom(
 - For third-party hosting or a shared public endpoint, set `--dart-define=GAMENET_SIGNAL=https://net.example.test/signal/` in the common build configuration and substitute the actual URL. Native clients require an absolute URL. Omit credentials, query and fragment. HTTPS pages require HTTPS signaling. Rebuild every client after changing build settings.
 - The bundled CLI accepts one exact cross-origin page Origin. For pages on several origins use same-origin proxies or configure the public gateway to allow the intended origins. The endpoint must be reachable from every game.
 - By default the adapter uses local ICE candidates. Optionally set `--dart-define=GAMENET_STUN=stun:net.example.test:3478` to one STUN endpoint. STUN helps discover addresses for direct connections.
-- For direct-only builds set `--dart-define=ENABLE_RELAY=false` and leave server relay disabled. On connection failure offer retry or exit.
+- WebSocket fallback is built into every network session. When upgrading, remove old relay overrides from build commands and session, create-room and join-room calls. If both transports fail, offer retry or exit.
 
 ### Migrating existing games
 

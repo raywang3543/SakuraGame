@@ -89,20 +89,16 @@ final class NetSession<S> {
     required this.simulation,
     required this.codec,
     this.allowNewGuest,
-    this.relayAfter = GameNetConfig.relayAfter,
     this.reconnectGrace = GameNetConfig.reconnectGrace,
     this.handshakeTimeout = GameNetConfig.handshakeTimeout,
     this.heartbeatInterval = GameNetConfig.heartbeatInterval,
     this.peerTimeout = GameNetConfig.peerTimeout,
   }) {
-    if (relayAfter != null &&
-        (relayAfter!.isNegative ||
-            relayAfter == Duration.zero ||
-            relayAfter! >= handshakeTimeout)) {
+    if (handshakeTimeout <= GameNetConfig.directConnectTimeout) {
       throw ArgumentError.value(
-        relayAfter,
-        'relayAfter',
-        'Must be positive and below handshakeTimeout',
+        handshakeTimeout,
+        'handshakeTimeout',
+        'Must exceed the direct connection timeout',
       );
     }
   }
@@ -111,10 +107,6 @@ final class NetSession<S> {
   /// authenticate its recovery key and generation in HostRoom.attach.
   final bool Function()? allowNewGuest;
   static const admissionClosed = 'Room admission closed';
-
-  /// This project's clients allow fallback after two seconds by default.
-  /// An explicit null disables it. The server and both clients must agree.
-  final Duration? relayAfter;
 
   /// Bit zero is the host. These read-only masks are zero on guests.
   int get connectedMask => _host?.connectedMask ?? 0;
@@ -137,10 +129,7 @@ final class NetSession<S> {
   final _confirmations = StreamController<NetConfirmation>.broadcast();
   final _links = <GuestConnection, SessionLink>{};
   final _eventIds = <String, int>{};
-  late final _registration = SessionSignaling(
-    signaling,
-    relay: relayAfter != null,
-  );
+  late final _registration = SessionSignaling(signaling);
   RoomMembership? get _membership => _registration.member;
   NetStatus _status = NetStatus.idle;
   HostRoom<S>? _host;
@@ -318,12 +307,12 @@ final class NetSession<S> {
     _upstream = _newLink((
       memberId: member.hostId,
       generation: member.generation,
-    ), member.relayEnabled);
+    ));
     _registration.listen(_handleSignalEvent, heartbeatInterval);
     _ensureTimer();
   }
 
-  SessionLink _newLink(GuestConnection key, bool relayEnabled) {
+  SessionLink _newLink(GuestConnection key) {
     final member = _membership!;
     final link = SessionLink(key, member, signaling, () => _now, _drop);
     _links[key] = link;
@@ -331,7 +320,6 @@ final class NetSession<S> {
       link.connect(
         peers: peers,
         handshakeTimeout: handshakeTimeout,
-        relayAfter: relayEnabled && member.relayEnabled ? relayAfter : null,
         onMessage: (message) => _read(link, message),
         onOpen: () {
           if (!_owns(link) || member.isHost) return;
@@ -370,7 +358,7 @@ final class NetSession<S> {
       for (final link in obsolete) {
         _drop(link, 'Superseded negotiation', unregister: false);
       }
-      if (!_links.containsKey(key)) _newLink(key, event.relayEnabled);
+      if (!_links.containsKey(key)) _newLink(key);
       return;
     }
     _links[key]?.negotiate(event);

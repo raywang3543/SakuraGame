@@ -51,7 +51,9 @@ Prepare only the selected platform's materials. If signing is missing, expired, 
 
 Apply the choice before the first build. For offline edits, Toy adaptations or archived sources, prepare a separate workspace under `Tools/Agent/` with the complete `project/` layout, local dependencies and manifest. Use a clean copy per target. For Toy, follow section 3 step 1 before applying the choice. Never edit the original project or shared templates.
 
-**Enabled** — Keep the game's network menus, rooms, invitations, dependencies and gameplay. Verify that the app uses [GameNet](../../Books/packages/GameNet.md) with the supplied build settings. On every platform, keep GameNet's default WebRTC connection with WebSocket relay fallback. Report missing multiplayer implementation or hardcoded overrides before building. Verify two-client play, relay fallback and host departure. Report any untested runtime checks.
+**Enabled** — Keep the game's network menus, rooms, invitations, dependencies and gameplay. Verify that the app uses [GameNet](../../Books/packages/GameNet.md) with the supplied build settings. On every platform, use GameNet's built-in WebSocket fallback when WebRTC fails or is still connecting after two seconds. Report missing multiplayer implementation or hardcoded overrides before building. Verify two-client play, relay fallback and host departure. Report any untested runtime checks.
+
+With `--network on`, the script adds network permissions in the temporary build copy before signing. Android declares `android.permission.INTERNET` and `android.permission.ACCESS_NETWORK_STATE` in the main manifest. macOS and Steam macOS set `com.apple.security.network.client` and `com.apple.security.network.server` in the Release entitlements for [bidirectional UDP](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.security.network.client). Preserve the platform's sandbox settings and other entitlements. Check the merged Android manifest or signed macOS entitlements when verifying a build. With `--network off`, leave existing permissions untouched.
 
 **Disabled** — Apply these edits in the release copy only. Games without network multiplayer need no source changes. The script omits the addresses but cannot rewrite game-specific Dart code or menus.
 
@@ -119,7 +121,7 @@ python3 -B Skills/release-game/scripts/release_game.py --platform android --netw
   --workspace Tools/Agent/release-android --output-dir Releases
 ```
 
-Direct terminal use prompts for omitted platform, network mode and applicable addresses. The workspace root contains `project/`. With `--network on`, pass only `GAMENET_SIGNAL` and `GAMENET_STUN` as network Dart defines. Leave `ENABLE_RELAY` unset to inherit GameNet's default. With `--network off`, omit both addresses. Record the selected mode, applicable endpoints, source adaptations and verification results with each delivery.
+Direct terminal use prompts for omitted platform, network mode and applicable addresses. The workspace root contains `project/`. With `--network on`, pass only `GAMENET_SIGNAL` and `GAMENET_STUN` as network Dart defines. GameNet handles fallback without a separate build option. With `--network off`, omit both addresses. Record the selected mode, applicable endpoints, source adaptations and verification results with each delivery.
 
 AppID 480 uses the dedicated platform directory `steam-windows-test` or `steam-macos-test`. Label these packages as test-only. Save each successful build separately in `Releases/<projectSlug>/<platform>/<timestamp>/` at the repository root. Use the manifest's `projectSlug` or the supplied `--project-slug`. The script defaults to `Releases/` in the workspace. For a separate release copy, pass `--output-dir Releases` from the repository root to retain outputs in the repository. Honor a requested alternative location with the same nested structure.
 

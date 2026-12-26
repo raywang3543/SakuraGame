@@ -10,11 +10,10 @@ import 'package:game_net/src/transport.dart';
 import 'relay_server.dart';
 
 Future<void> main(List<String> args) async {
-  args = List.of(args);
-  final enableRelay = args.remove('--enable-relay');
   if (args.length > 3 || args.any((arg) => arg.startsWith('--'))) {
     stderr.writeln(
-      'Usage: dart run bin/signaling_server.dart [port] [bind-address] [allowed-web-origin] [--enable-relay]',
+      'Usage: dart run bin/signaling_server.dart [port] [bind-address] '
+      '[allowed-web-origin]',
     );
     exitCode = 64;
     return;
@@ -23,7 +22,6 @@ Future<void> main(List<String> args) async {
   final host = args.length > 1 ? args[1] : '127.0.0.1';
   final server = await serveSignaling(
     address: host,
-    enableRelay: enableRelay,
     port: port,
     allowedOrigin: args.length > 2 ? args[2] : null,
   );
@@ -38,27 +36,26 @@ Future<HttpServer> serveSignaling({
   int port = 8787,
   String? allowedOrigin,
   RoomRegistry? registry,
-  bool enableRelay = false,
   Duration pollWait = const Duration(seconds: 8),
 }) async {
   final rooms = registry ?? RoomRegistry();
   final server = await HttpServer.bind(address, port);
-  final relay = enableRelay ? RelayServer(rooms, allowedOrigin) : null;
+  final relay = RelayServer(rooms, allowedOrigin);
   final timer = Timer.periodic(const Duration(seconds: 1), (_) {
     rooms.sweep();
-    relay?.sweep();
+    relay.sweep();
   });
   server.listen(
     (request) {
-      if (relay != null && request.uri.path == '/wire') {
+      if (request.uri.path == '/wire') {
         unawaited(relay.accept(request));
         return;
       }
-      unawaited(_handle(request, rooms, allowedOrigin, pollWait, enableRelay));
+      unawaited(_handle(request, rooms, allowedOrigin, pollWait));
     },
     onDone: () {
       timer.cancel();
-      relay?.close();
+      relay.close();
       rooms.clear();
     },
   );
@@ -70,7 +67,6 @@ Future<void> _handle(
   RoomRegistry rooms,
   String? allowedOrigin,
   Duration wait,
-  bool enableRelay,
 ) async {
   final response = request.response;
   response.headers
@@ -95,9 +91,7 @@ Future<void> _handle(
       }
       response.statusCode = 204;
     } else {
-      response.write(
-        jsonEncode(await _route(request, rooms, wait, enableRelay)),
-      );
+      response.write(jsonEncode(await _route(request, rooms, wait)));
     }
   } on SignalingException catch (error) {
     response.statusCode = error.status;
@@ -127,7 +121,6 @@ Future<JsonObject> _route(
   HttpRequest request,
   RoomRegistry rooms,
   Duration wait,
-  bool enableRelay,
 ) async {
   final path = request.uri.pathSegments;
   final method = request.method;
@@ -144,11 +137,7 @@ Future<JsonObject> _route(
   if (path.length == 1 && method == 'POST') {
     final json = await _readBody(request);
     return rooms
-        .create(
-          RoomSpec.fromJson(readObject(json['spec'])),
-          _requestId(json),
-          relay: enableRelay && json['relay'] == true,
-        )
+        .create(RoomSpec.fromJson(readObject(json['spec'])), _requestId(json))
         .toJson();
   }
   if (path.length < 2) {
@@ -158,16 +147,8 @@ Future<JsonObject> _route(
   switch ((method, path.skip(2).toList())) {
     case ('POST', ['join']):
       final json = await _readBody(request);
-      return rooms
-          .join(
-            id,
-            _requestId(json),
-            token,
-            generation,
-            relay: enableRelay && json['relay'] == true,
-          )
-          .toJson();
-    case ('POST', ['transport']) when enableRelay:
+      return rooms.join(id, _requestId(json), token, generation).toJson();
+    case ('POST', ['transport']):
       final json = await _readBody(request);
       final viaRelay = json['viaRelay'];
       if (viaRelay is! bool) {
