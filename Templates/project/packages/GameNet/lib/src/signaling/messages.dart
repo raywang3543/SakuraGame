@@ -19,7 +19,6 @@ final class RoomMembership {
     required this.credential,
     required this.generation,
     required this.spec,
-    this.relayEnabled = false,
   });
 
   factory RoomMembership.fromJson(JsonObject json) => RoomMembership(
@@ -29,13 +28,11 @@ final class RoomMembership {
     credential: readId(json['credential'], 'member credential'),
     generation: readInt(json['generation'], 'connection generation', min: 1),
     spec: RoomSpec.fromJson(readObject(json['spec'])),
-    relayEnabled: json['relay'] == true,
   );
 
   final String roomId, memberId, hostId, credential;
   final int generation;
   final RoomSpec spec;
-  final bool relayEnabled;
   bool get isHost => memberId == hostId;
 
   JsonObject toJson() => {
@@ -45,7 +42,6 @@ final class RoomMembership {
     'credential': credential,
     'generation': generation,
     'spec': spec.toJson(),
-    if (relayEnabled) 'relay': true,
   };
 }
 
@@ -56,7 +52,6 @@ final class SignalEvent {
     this.generation,
     this.signal, {
     this.left = false,
-    this.relayEnabled = false,
     this.viaRelay,
   });
 
@@ -73,7 +68,6 @@ final class SignalEvent {
       readInt(json['generation'], 'generation', min: 1),
       signal == null ? null : PeerSignal.fromJson(readObject(signal)),
       left: json['left'] == true,
-      relayEnabled: json['relay'] == true,
       viaRelay: viaRelay as bool?,
     );
   }
@@ -81,7 +75,7 @@ final class SignalEvent {
   final int cursor, generation;
   final String peerId;
   final PeerSignal? signal;
-  final bool left, relayEnabled;
+  final bool left;
 
   /// Host selection for this generation. Null for ordinary signaling events.
   final bool? viaRelay;
@@ -92,7 +86,6 @@ final class SignalEvent {
     'generation': generation,
     'signal': signal?.toJson(),
     if (left) 'left': true,
-    if (relayEnabled) 'relay': true,
     if (viaRelay != null) 'viaRelay': viaRelay,
   };
 }

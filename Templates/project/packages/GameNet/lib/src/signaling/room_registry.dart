@@ -24,7 +24,7 @@ final class RoomRegistry {
 
   int get roomCount => _rooms.length;
 
-  RoomMembership create(RoomSpec spec, String requestId, {bool relay = false}) {
+  RoomMembership create(RoomSpec spec, String requestId) {
     sweep();
     final previous = _rooms[_creationRequests[requestId]];
     if (previous != null) {
@@ -44,7 +44,6 @@ final class RoomRegistry {
       roomId = newCredential(6).toLowerCase();
     }
     final room = _Room(roomId, requestId, spec, _now() + lease.inMicroseconds);
-    room.host.relayEnabled = relay;
     _rooms[roomId] = room;
     _creationRequests[requestId] = roomId;
     return room.membership(room.host);
@@ -54,9 +53,8 @@ final class RoomRegistry {
     String roomId,
     String requestId,
     String? credential,
-    int? generation, {
-    bool relay = false,
-  }) {
+    int? generation,
+  ) {
     final room = _room(roomId);
     final now = _now();
     if (credential != null) {
@@ -71,7 +69,6 @@ final class RoomRegistry {
       if (generation != guest.generation) _stale();
       _checkQueue(room.host);
       guest.generation++;
-      guest.relayEnabled = relay && room.host.relayEnabled;
       guest.viaRelay = null;
       guest.relaySides = 0;
       guest.events.clear();
@@ -93,7 +90,6 @@ final class RoomRegistry {
     }
     _checkQueue(room.host);
     final guest = _Member(newCredential(8))
-      ..relayEnabled = relay && room.host.relayEnabled
       ..joinRequest = requestId
       ..pendingUntil = now + negotiationLifetime.inMicroseconds;
     room.members[guest.id] = guest;
@@ -113,8 +109,11 @@ final class RoomRegistry {
     final room = _room(roomId);
     _host(room, token, senderGeneration);
     final guest = room.members[guestId];
-    if (guest == null || guest == room.host || !guest.relayEnabled) {
-      throw const SignalingException(403, 'Relay was not negotiated');
+    if (guest == null || guest == room.host) {
+      throw const SignalingException(
+        403,
+        'Invalid guest for transport selection',
+      );
     }
     if (guest.generation != generation) _stale();
     if (guest.viaRelay == viaRelay) return;
@@ -378,8 +377,6 @@ final class RoomRegistry {
         generation ?? peer.generation,
         signal,
         left: left,
-        relayEnabled:
-            signal == null && !left && peer.relayEnabled && viaRelay == null,
         viaRelay: viaRelay,
       ),
       expiresAt: _now() + eventLifetime.inMicroseconds,
@@ -407,7 +404,6 @@ final class _Room {
     credential: member.token,
     generation: member.generation,
     spec: spec,
-    relayEnabled: member.relayEnabled,
   );
 }
 
@@ -420,7 +416,6 @@ final class _Member {
   int? pendingUntil;
   String? joinRequest;
   bool reading = false;
-  bool relayEnabled = false;
   bool? viaRelay;
   int relaySides = 0;
   final events = Queue<({SignalEvent event, int expiresAt})>();

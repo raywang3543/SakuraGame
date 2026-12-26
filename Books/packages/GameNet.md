@@ -112,8 +112,8 @@ Import `package:game_net/game_net.dart` for the core and `package:game_net_flutt
 | `SignalingClient` | `createRoom(spec, {requestId})`, `joinRoom(roomId, {resume, requestId})`, `renewRoom(host)`, `leaveRoom(member, {guestId, generation})`, `closeRoom(host)` | Register, join, resume with prior membership, renew or leave. Use `requestId` to deduplicate retries of creation and join requests. |
 | `SignalingClient` | `sendSignal(from, peerId, generation, signal)`, `readSignals(member, cursor)` | Send negotiation messages to a peer or read events from a cursor. |
 | `SignalingClient` | `selectTransport(host, guestId, generation, viaRelay: ...)`, `relayUri` | The host selects the route for each guest connection. WebSocket URLs retain the signaling path prefix. |
-| `RoomMembership` | `roomId`, `memberId`, `hostId`, `credential`, `generation`, `spec`, `isHost`, `relayEnabled`, constructor, `fromJson()`, `toJson()` | Carry identity, credentials, connection generation and room configuration. |
-| `SignalEvent` | `SignalEvent(cursor, peerId, generation, signal, {left = false, relayEnabled = false, viaRelay})`, corresponding fields, `fromJson()`, `toJson()` | On join events `relayEnabled` indicates relay availability. On route events `viaRelay` is Boolean. On other events it is `null`. |
+| `RoomMembership` | `roomId`, `memberId`, `hostId`, `credential`, `generation`, `spec`, `isHost`, constructor, `fromJson()`, `toJson()` | Carry identity, credentials, connection generation and room configuration. |
+| `SignalEvent` | `SignalEvent(cursor, peerId, generation, signal, {left = false, viaRelay})`, corresponding fields, `fromJson()`, `toJson()` | On route events `viaRelay` is Boolean. On other events it is `null`. |
 | `SignalingException`, `newCredential([int bytes = 24])` | `SignalingException(status, message)`, `status`, `message`, `transient` | Report signaling errors. Network issues, HTTP 429 and server errors are transient. The helper generates URL-safe random request IDs. |
 
 ### HTTP signaling service
@@ -142,7 +142,7 @@ The signaling server always provides WebSocket relay. Remove relay flags from ex
 dart run bin/signaling_server.dart 8787 127.0.0.1 http://127.0.0.1:8080
 ```
 
-- Clients always declare `relay: true` when creating, joining and reconnecting. Each session starts the same fallback logic without checking for older peers.
+- Clients and servers assume WebSocket fallback is available. Room creation, joining and reconnection exchange no relay capability flag. Upgrade both sides together, as older servers may reject transport selection without the former flag.
 - The host tries direct connectivity first and selects relay on failure or if the connection remains unready after two seconds. Choose once per guest per generation. After a drop, reconnect normally and select again. With relay, the `stats.peers` fields `localIce` and `remoteIce` both read `websocket`. The host retains simulation and decision authority.
 - Browser Origin must match the configuration or be same-origin if unspecified. The first text message contains `roomId`, `guestId`, `generation`, `credential` and `senderGeneration` with a 1 KiB limit. The URL contains no credentials. Pair by room, guest and generation with one connection per side and a 9-second timeout. After `paired`, exchange UTF-8 text up to `maxPacketBytes` (64 KiB) per message. Each server instance accepts at most 192 relay connections.
 - The relay can read game data. Use a trusted service and deploy with HTTPS/WSS. Reverse proxies must forward long polls and WebSocket upgrades. For a client using `https://example.test/signal/`, forward `/signal/wire` to `/wire` on the server and configure the public page Origin.

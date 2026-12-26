@@ -102,11 +102,10 @@ def network_options(args):
     return [f'--dart-define=GAMENET_SIGNAL={signal}', f'--dart-define=GAMENET_STUN={stun}']
 
 
-def add_android_network_permissions(app):
-    manifest = app / 'android/app/src/main/AndroidManifest.xml'
+def add_android_network_permissions(manifest, content):
     android = 'http://schemas.android.com/apk/res/android'
     try:
-        document = minidom.parseString(manifest.read_bytes())
+        document = minidom.parseString(content)
     except ExpatError as error:
         raise ValueError(f'Invalid {manifest}: {error}') from error
     root = document.documentElement
@@ -126,7 +125,7 @@ def add_android_network_permissions(app):
         node.setAttributeNS(android, 'android:name', name)
         root.insertBefore(node, application)
         root.insertBefore(document.createTextNode('\n    '), application)
-    manifest.write_bytes(document.toxml(encoding='utf-8'))
+    return document.toxml(encoding='utf-8')
 
 
 def package_name(slug):
@@ -158,12 +157,14 @@ def copy_project(project, source, destination):
     return destination / source.relative_to(project)
 
 
-def replace_setting(path, pattern, value):
+def updated_settings(path, replacements):
+    """Apply all substitutions in memory and validate each template match before writing."""
     content = path.read_text(encoding='utf-8')
-    updated, count = re.subn(pattern, lambda _: value, content, flags=re.MULTILINE)
-    if count != 1:
-        raise ValueError(f'Expected one matching template setting. Check {path.name} for {pattern}')
-    path.write_text(updated, encoding='utf-8')
+    for pattern, value in replacements:
+        content, count = re.subn(pattern, lambda _: value, content, flags=re.MULTILINE)
+        if count != 1:
+            raise ValueError(f'Expected one matching template setting. Check {path.name} for {pattern}')
+    return content
 
 
 def configured_keystore(properties):
@@ -253,13 +254,9 @@ def android_signing(source, package, args):
     return properties
 
 
-def configure_android(app, package, title):
+def configure_android(app, package, title, *, network):
     gradle = app / 'android/app/build.gradle.kts'
-    # Preserve namespace and MainActivity package. Only applicationId determines the installation ID.
-    replace_setting(gradle, r'applicationId\s*=\s*"[^"]+"', f'applicationId = "{package}"')
-    replace_setting(gradle, r'signingConfig\s*=\s*signingConfigs\.getByName\("debug"\)',
-                    'signingConfig = signingConfigs.getByName("sakuraRelease")')
-    replace_setting(gradle, r'^    buildTypes\s*\{', '''    signingConfigs {
+    signing = '''    signingConfigs {
         create("sakuraRelease") {
             val config = file(requireNotNull(System.getenv("SAKURA_ANDROID_PROPERTIES")))
             val props = Properties()
@@ -276,13 +273,38 @@ def configure_android(app, package, title):
         }
     }
 
-    buildTypes {''')
-    text = gradle.read_text(encoding='utf-8')
+    buildTypes {'''
+    # Preserve namespace and MainActivity package. Only applicationId determines the installation ID.
+    text = updated_settings(gradle, [
+        (r'applicationId\s*=\s*"[^"]+"', f'applicationId = "{package}"'),
+        (r'signingConfig\s*=\s*signingConfigs\.getByName\("debug"\)',
+         'signingConfig = signingConfigs.getByName("sakuraRelease")'),
+        (r'^    buildTypes\s*\{', signing),
+    ])
     if 'import java.util.Properties' not in text:
-        gradle.write_text('import java.util.Properties\n\n' + text, encoding='utf-8')
+        text = 'import java.util.Properties\n\n' + text
     manifest = app / 'android/app/src/main/AndroidManifest.xml'
     label = escape(title, {'"': '&quot;'})
-    replace_setting(manifest, r'android:label="[^"]*"', f'android:label="{label}"')
+    xml = updated_settings(manifest, [(r'android:label="[^"]*"', f'android:label="{label}"')]).encode('utf-8')
+    if network:
+        xml = add_android_network_permissions(manifest, xml)
+    gradle.write_text(text, encoding='utf-8')
+    manifest.write_bytes(xml)
+
+
+def configure_windows(app, package, steam):
+    cmake = app / 'windows/CMakeLists.txt'
+    text = updated_settings(cmake, [(r'set\(BINARY_NAME\s+"[^"]+"\)', f'set(BINARY_NAME "{package}")')])
+    if steam:
+        text += steam.WINDOWS_CMAKE
+    resource = app / 'windows/runner/Runner.rc'
+    fields = {'InternalName': package, 'ProductName': package,
+              'OriginalFilename': package + '.exe', 'CompanyName': 'SakuraGame'}
+    values = updated_settings(resource, [
+        (rf'VALUE "{field}", "[^"]*"', f'VALUE "{field}", "{value}"') for field, value in fields.items()
+    ])
+    cmake.write_text(text, encoding='utf-8')
+    resource.write_text(values, encoding='utf-8')
 
 
 def windows_certificate():
@@ -308,7 +330,7 @@ def one_output(root, pattern):
     return matches[0]
 
 
-def build(app, platform, package, plan, properties, certificate, *, network, steam=None, app_id=None, dll=None):
+def build(app, platform, package, plan, properties, certificate, *, flutter, network, steam=None, app_id=None, dll=None):
     title = plan.get('title') or package
     if not isinstance(title, str):
         raise ValueError('The title in manifest.json must be a string.')
@@ -323,20 +345,13 @@ def build(app, platform, package, plan, properties, certificate, *, network, ste
             environment['STEAM_API_DLL'] = str(dll)
 
     if platform == 'android':
-        configure_android(app, package, title)
-        if network:
-            add_android_network_permissions(app)
+        configure_android(app, package, title, network=bool(network))
         environment['SAKURA_ANDROID_PROPERTIES'] = str(properties)
     elif platform in ('ios', 'macos'):
         options.extend(configure_apple(app, platform, package, title, steam=steam is not None,
                                        network=bool(network)))
     elif platform == 'windows':
-        replace_setting(app / 'windows/CMakeLists.txt', r'set\(BINARY_NAME\s+"[^"]+"\)',
-                        f'set(BINARY_NAME "{package}")')
-        resource = app / 'windows/runner/Runner.rc'
-        for field, value in [('InternalName', package), ('ProductName', package),
-                             ('OriginalFilename', package + '.exe'), ('CompanyName', 'SakuraGame')]:
-            replace_setting(resource, rf'VALUE "{field}", "[^"]*"', f'VALUE "{field}", "{value}"')
+        configure_windows(app, package, steam)
     elif platform == 'toy':
         toy = load_sdk('bilibiliToy/toy_web.py')
         uv_assets = toy.stage_uv_assets(app)
@@ -353,7 +368,7 @@ def build(app, platform, package, plan, properties, certificate, *, network, ste
     else:
         raise ValueError(f'Unsupported release platform: {platform}')
 
-    subprocess.run([shutil.which('flutter'), 'build', target, '--release', *options],
+    subprocess.run([flutter, 'build', target, '--release', *options],
                    cwd=app, env=environment, check=True)
     output = app / 'build'
     if platform == 'android':
@@ -411,7 +426,8 @@ def release(args, platform):
             print(f'Platform: {PLATFORMS[platform]}  Package: {package}', flush=True)
             properties = android_signing(source, package, args) if platform == 'android' else None
             certificate = windows_certificate() if target == 'windows' else None
-            if not shutil.which('flutter'):
+            flutter = shutil.which('flutter')
+            if not flutter:
                 raise ValueError('Flutter SDK missing. Add flutter to PATH.')
             staged = Path(staging) / 'project'
             app = copy_project(project, source, staged)
@@ -419,7 +435,7 @@ def release(args, platform):
             prepare = Path(__file__).resolve().parents[2] / 'implement-game/scripts/prepare_config.py'
             subprocess.run([sys.executable, '-B', str(prepare), '--project', str(staged)], check=True)
         artifact = build(app, target, package, plan, properties, certificate,
-                         network=network, steam=steam, app_id=app_id, dll=dll)
+                         flutter=flutter, network=network, steam=steam, app_id=app_id, dll=dll)
         root = args.output_dir or workspace / 'Releases'
         channel = platform + '-test' if app_id == 480 else platform
         directory = root.expanduser().resolve() / slug / channel

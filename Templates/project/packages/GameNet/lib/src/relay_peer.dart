@@ -21,8 +21,6 @@ final class RelayPeer implements NetPeer {
     required this.generation,
     required void Function(PeerSignal) onSignal,
   }) {
-    // The session may be closed before it starts awaiting opened.
-    _open.future.ignore();
     if (member.isHost) {
       _deadline = Timer(GameNetConfig.directConnectTimeout, () => select(true));
     }
@@ -42,6 +40,8 @@ final class RelayPeer implements NetPeer {
   final String guestId;
   final int generation;
   late final Future<NetPeer> _peer;
+  late final _directOpened = _peer.then((peer) => peer.opened);
+  NetTransport? _directChannel;
   final _open = Completer<NetTransport>();
   Timer? _deadline;
   bool? _relay;
@@ -54,7 +54,7 @@ final class RelayPeer implements NetPeer {
 
   Future<void> _watchDirect() async {
     try {
-      await (await _peer).opened;
+      _directChannel = await _directOpened;
       if (member.isHost) select(false);
     } catch (_) {
       if (member.isHost) select(true);
@@ -86,7 +86,8 @@ final class RelayPeer implements NetPeer {
         await wire.pair(member, guestId, generation);
         transport = wire;
       } else {
-        transport = await (await _peer).opened;
+        // The host's choice can reach a guest before its channel opens.
+        transport = _directChannel ?? await _directOpened;
       }
       if (!_closed) _open.complete(transport);
     } catch (error, stack) {

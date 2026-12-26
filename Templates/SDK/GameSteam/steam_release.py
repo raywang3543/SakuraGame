@@ -11,6 +11,7 @@ ENTRY = 'lib/game_steam_main.dart'
 ENTITLEMENTS = ('com.apple.security.cs.disable-library-validation',
                 'com.apple.security.cs.allow-dyld-environment-variables')
 SANDBOX = 'com.apple.security.app-sandbox'
+WINDOWS_CMAKE = '\nif(MSVC)\n  target_compile_options(flutter_steamworks_plugin PRIVATE /utf-8)\nendif()\n'
 
 
 def validate_app_id(value):
@@ -67,16 +68,13 @@ def stage(app, platform, app_id):
     stage_dependency(app)
     shutil.copyfile(ROOT / 'tool/steam_main.dart.in', app / ENTRY)
     options = [f'--target={ENTRY}', f'--dart-define=STEAM_APP_ID={app_id}']
-    if platform == 'windows':
-        with (app / 'windows/CMakeLists.txt').open('a', encoding='utf-8') as file:
-            file.write('\nif(MSVC)\n  target_compile_options(flutter_steamworks_plugin PRIVATE /utf-8)\nendif()\n')
-    elif platform == 'macos':
+    if platform == 'macos':
         file = app / 'macos/Runner/Release.entitlements'
         values = plistlib.loads(file.read_bytes()) if file.is_file() else {}
         values.pop(SANDBOX, None)
         values.update(dict.fromkeys(ENTITLEMENTS, True))
         file.write_bytes(plistlib.dumps(values))
-    else:
+    elif platform != 'windows':
         raise ValueError(f'Unsupported Steam platform: {platform}')
     return options
 
