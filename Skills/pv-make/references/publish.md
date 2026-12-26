@@ -25,10 +25,11 @@ Use the strongest gameplay to write a short hook, description, engagement line a
 |---|---|
 | Title | `【BilibiliToy】<vivid gameplay hook>《Official game title》`. For example, “【BilibiliToy】I built a grappling rig on Bilibili!《Voxel Giants》”. Lead with action, novelty or contrast. Avoid a click-to-play prefix. |
 | Description | One natural first-person line, blank line, `《Game title》 Play now 👇` and official URL on its own line. After another blank line add “My other games” and remaining public games by latest update as `【Title】 full URL`. Exclude the featured game and omit the section when alone. Identify app-only titles. |
-| Tags and category | Select Games and an available subcategory. Include BilibiliToy, name, Gameplay, mechanic, genre and style. Remove unrelated suggested people, IP or events. Respect current limits without filling every slot. |
+| Tags and category | Select Games and an available subcategory. Include the exact lowercase tag `bilibilitoy`, game name, Gameplay, mechanic, genre and style. Remove unrelated suggestions. |
+| Participation topic | Select [哔哩哔哩Toy创意挑战](https://m.bilibili.com/topic-detail?topic_id=1346285) through `参与话题`. Keep it separate from ordinary tags. |
 | Pinned draft | “Play the game 👇” with direct link and at most one challenge based on actual performance or gameplay. Save as a draft. Posting and pinning require separate explicit authorization and checking existing pins. |
 
-By default omit multiplayer, PvP, teams and counts from titles, descriptions, covers, tags, captions and comments. Use the full official title in submission, description and matching even for abbreviated or blank covers. Avoid inflated scores and missing features. Without verified results ask a question only. Check live limits before entering. Trim modifiers and tags first. If all links still cannot fit, explain options without truncating URLs or silently dropping games.
+By default omit multiplayer, PvP, teams and counts from titles, descriptions, covers, tags, captions and comments. Use the full official title in submission, description and matching even for abbreviated or blank covers. Avoid inflated scores and missing features. Without verified results ask a question only. Check live limits before entering. Reserve space for both required entries and trim optional tags first. If all links still cannot fit, explain options without truncating URLs or silently dropping games.
 
 `draft` defaults `cover_text` to the full title. Add `--cover ""` for no lettering or `--cover "Short title"` with an actual abbreviation.
 
@@ -38,7 +39,7 @@ python3 -B "$T" draft --mid "$MID" --toy-id "$ID" --game "$GAME_TITLE" \
   --tag "$GENRE" --tag "$MECHANIC" > "$W/post.json"
 ```
 
-`draft` requeries the account, checks names and inserts real works. Verify every field. Rematch changed titles or states before release. Enter `title`, `description`, `tags` and other fields individually in matching controls. Keep final copy and pinned draft.
+`draft` requeries the account, checks names and inserts real works. It returns ordinary `tags` plus a separate `topic` and `topic_id`. Compare `lengths.tag_slots` (ordinary tags plus one topic) with the editor's live limit. `--challenge` only sets the question in the pinned draft. Verify every field. Rematch changed titles or states before release. Enter each field in its matching control. Keep final copy and pinned draft.
 
 ## 3. Design and verify covers
 
@@ -69,10 +70,17 @@ Both images must decode with exact dimensions. Re-export and retest failures. Di
 
 Check local records, Creator Center submissions and drafts and `toy video list "$ID" --json`. Resume existing submissions. Similar titles alone cannot establish identity. Compare drafts against explicit approvals and version. Stop at the uncertain checkpoint for review.
 
+**Toy automatic distribution (自动推流).** Check both entries in the actual editor, including resumed drafts. A title prefix, description hashtag or matching text in a search box cannot satisfy these checks.
+
+- Under `参与话题` → `搜索更多话题`, select `哔哩哔哩Toy创意挑战` and click `确定`. Verify the selected chip has the topic icon. Check topic ID `1346285` when visible.
+- Under `标签`, enter `bilibilitoy` and press Enter. Verify it appears once as a separate lowercase tag.
+
+If either entry is missing, ambiguous or unavailable, keep the draft and resolve the issue before submission. Never substitute a similarly named topic or a second ordinary tag.
+
 1. Use authorized tools that can pause before publishing or open [Bilibili video submission](https://member.bilibili.com/platform/upload/video/frame). Avoid auto-publication. Match login and Toy account. Verify the MP4 SHA-256 against the approved cut before upload. Check path, filename, size and page count. In system dialogs navigate by absolute path and verify selection before opening.
 2. Confirm upload completion. Verify covers, title, Games category, tags, line breaks, direct links, declarations and public visibility. Apply latest instructions and leave unrelated settings unchanged. Recheck the page after focus changes. Avoid pasting elsewhere or purchasing promotion.
-3. **Stop before publishing for second approval.** Keep editor or draft and report “Uploaded, awaiting publication.” Read back account, video, both cover previews, complete title and description with links, category, tags, declaration, visibility and time. Ask “Do you approve public publication on Bilibili as shown?” Never publish, submit, schedule or use another tool to submit without explicit consent.
-4. After approval reconfirm identical cut, account and page. Submit once. For changed cuts repeat first review. For only account, cover or submission changes verify, update and repeat step 3. Follow host login and verification rules. On timeout inspect submissions before retrying. Wait for a successful receipt and obtain the exact BV from progress or details.
+3. **Stop before publishing for second approval.** Keep editor or draft and report “Uploaded, awaiting publication.” Read back account, video, both cover previews, complete title and description with links, category, tags, selected topic, declaration, visibility and time. Show the result of each Toy check separately. Ask “Do you approve publishing this submission on Bilibili as shown?” Wait for the user's answer to this review. Earlier requests to submit and successful checks do not grant this approval.
+4. After approval reconfirm identical cut, account, page and both Toy entries before clicking `立即投稿`. Submit once. For changed cuts repeat first review. For only account, cover or submission changes verify, update and repeat step 3. Follow host login and verification rules. On timeout inspect submissions before retrying. Wait for a successful receipt and obtain the exact BV from progress or details.
 
 Record stage and next action in `成片/投稿记录.json` or the user's existing record. Record cut SHA-256 at first review, account MID, Toy ID, official title and URL before upload and actual details and covers at second review. Record both decisions separately. Add final video title, BV and time immediately upon receipt. Update platform review and binding changes. Exclude cookies, tokens and passwords.
 
@@ -87,4 +95,5 @@ python3 -B "$T" link --mid "$MID" --toy-id "$ID" --game "$GAME_TITLE" --bvid "$B
 ```
 
 - Stop on other bindings and explain conflicts without unlinking. On uncertain writes or `check_binding` only recheck. Consult help after CLI changes and preserve validation. Require exact BV in the target Toy list.
+- On the public BV page, verify `bilibilitoy` links to a tag search and `哔哩哔哩Toy创意挑战` links to the topic detail page for ID `1346285`. Record both results and links separately in the submission record. Report missing or unverified entries. These checks alone cannot confirm or guarantee automatic distribution or traffic.
 - Open the public BV page. Check title, author, duration, links and bilibili TOY entry. Follow it to verify the same game where possible. Distinguish backend binding from public visibility. Report differing platform and source durations separately. Claim completion only after verification.

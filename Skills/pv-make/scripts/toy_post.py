@@ -7,6 +7,10 @@ import sys
 import unicodedata
 from urllib.parse import urlsplit
 
+TOY_TAG = "bilibilitoy"
+TOY_TOPIC = "哔哩哔哩Toy创意挑战"
+TOY_TOPIC_ID = 1346285
+
 
 def toy(*args):
     cmd = ["toy", *map(str, args), "--json"]
@@ -101,13 +105,19 @@ def draft(games, game, args):
               for g in games if g["id"] != game["id"]]
     if others:
         intro += "\n\nMy other games\n" + "\n".join(others)
-    tags = list(dict.fromkeys(["BilibiliToy", name, *args.tag, "Gameplay"]))
+    tags = [TOY_TAG]
+    reserved = {"", TOY_TAG, norm(TOY_TOPIC)}
+    for label in (name, *args.tag, "Gameplay"):
+        label = label.strip()
+        if norm(label.strip("#＃")) not in reserved and label not in tags:
+            tags.append(label)
     pin = ("Open in the Bilibili app 👇" if game["app_only"] else "Play the game 👇") + "\n" + link
     if args.challenge.strip():
         pin += "\n\n" + args.challenge.strip()
     return dict(game=game, title=title, description=intro, category="Games", tags=tags,
-                cover_text=cover, pinned_draft=pin,
-                lengths=dict(title=len(title), description=len(intro), tags=len(tags)))
+                topic=TOY_TOPIC, topic_id=TOY_TOPIC_ID, cover_text=cover, pinned_draft=pin,
+                lengths=dict(title=len(title), description=len(intro), tags=len(tags),
+                             tag_slots=len(tags) + 1))
 
 
 def link_video(game, args):
@@ -147,8 +157,8 @@ def main():
     for key in ("hook", "intro"):
         d.add_argument("--"+key, required=True)
     d.add_argument("--cover", help='Use the full game title by default, a short title, or "" for a cover without text')
-    d.add_argument("--tag", action="append", default=[])
-    d.add_argument("--challenge", default="")
+    d.add_argument("--tag", action="append", default=[], help="additional ordinary tag, repeatable")
+    d.add_argument("--challenge", default="", help="optional question for the pinned comment draft")
     b.add_argument("--bvid", required=True)
     b.add_argument("--video-title", required=True)
     b.add_argument("--apply", action="store_true", help="bind only the checked BV and Toy")
