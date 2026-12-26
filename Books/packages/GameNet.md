@@ -9,7 +9,7 @@ GameNet provides rooms, fixed ticks, frame and state synchronization and reconne
 - The host runs the authoritative simulation in slot 0. Rooms support 2–4 players. Each guest opens one WebRTC DataChannel to the host by default. The HTTP service registers rooms in memory, manages leases and forwards WebRTC negotiation messages. Data channels carry inputs, confirmed frames and snapshots.
 - Specify game ID, simulation and protocol versions, synchronization mode, player count and tick settings at creation. Guests obtain credentials by room ID and receive a slot and initial state after the channel handshake. Each JSON game message is limited to 64 KiB in UTF-8.
 - By default the host renews every 15 seconds and the server grants a 60-second lease. Established channels can survive temporary signaling outages. Joining and reconnecting require valid room registration. The host reserves a disconnected guest's slot for 60 seconds by default and substitutes neutral input. Within that period the guest can resume with a new connection generation and receive a checkpoint. Explicit departure releases the slot. Host departure ends the match.
-- The Flutter adapter gathers ICE candidates from local interfaces by default. Supply `iceServers` if needed. Inspect actual channels via `stats.peers` during debugging. Verify cross-device connectivity separately on the target network.
+- The Flutter adapter gathers ICE candidates from local interfaces by default. Set `GAMENET_STUN` to add a STUN server for direct connectivity. Inspect actual channels via `stats.peers` during debugging. Verify cross-device connectivity separately on the target network.
 
 ### Synchronization modes
 
@@ -70,10 +70,12 @@ Import `package:game_net/game_net.dart` for the core and `package:game_net_flutt
 | `SyncMode`, `RoomSpec` | `RoomSpec({required gameId, required mode, protocolVersion = 1, required simulationVersion, TickSettings? ticks, maxPlayers = 4})` | Specify synchronization and compatibility for 2–4 players. Omit `ticks` for defaults. |
 | `RoomSpec` | Fields matching constructor parameters, `tickRate`, `toJson()`, `RoomSpec.fromJson(json)`, `matches(other)` | Read, serialize and compare the full room contract. |
 | `TickSettings` | `TickSettings({rate = 30, snapshotInterval = 3, inputLead = 3, predictionWindow = 12, history = 120, maxCatchUp = 5, interpolationDelay = 6})`, corresponding fields, `toJson()`, `TickSettings.fromJson(json)` | Set ticks per second. Remaining values in ticks or steps specify snapshot interval, input lead, prediction window, history length, catch-up limit per update and remote interpolation delay. |
+| `GameNet` | `GameNet.createSession<S>({required gameId, required simulationVersion, protocolVersion = 1, required simulation, required codec, allowNewGuest})` | Flutter entry point. Creates a fresh signaling client and WebRTC factory per session using the shared configuration. |
+| `GameNetConfig` | `signalingUri()`, `iceServers()`, `signalingTimeout`, `relayAfter`, `reconnectGrace`, `handshakeTimeout`, `heartbeatInterval`, `peerTimeout` | [Shared client settings](../../Templates/project/packages/GameNet/lib/src/network_config.dart). The low-level constructors use the same timing defaults. |
 | `NetSession<S>` | `NetSession({required gameId, required simulationVersion, protocolVersion = 1, required signaling, required peers, required simulation, required codec, allowNewGuest, relayAfter, reconnectGrace, handshakeTimeout, heartbeatInterval, peerTimeout})` | Create a match session with `SignalingClient`, `NetPeerFactory`, `NetSimulation<S>` and `SnapshotCodec<S>`. The last four durations default to 60, 12, 15 and 8 seconds respectively. |
 | `NetSession<S>` | `bool Function()? allowNewGuest`, `NetSession.admissionClosed` | Called by the host during a new guest handshake. Allow by default. Returning `false` rejects with this constant. Reserved-slot reconnections still require valid recovery credentials and generation. |
 | `NetSession<S>` | `int connectedMask`, `int reservedMask` | Host bitmasks report online and occupied slots, including reserved slots in the latter. Bit i represents slot i. The low bit represents the host. Both return 0 for guests. |
-| `NetSession<S>` | `Duration? relayAfter` | Defaults to `null` for direct connections only. If enabled, the value must be positive and below `handshakeTimeout`. |
+| `NetSession<S>` | `Duration? relayAfter` | Defaults to 2 seconds unless built with `--dart-define=ENABLE_RELAY=false`. An explicit `null` keeps the session direct-only. An explicit duration overrides the build default and must be positive and below `handshakeTimeout`. |
 | `NetSession<S>` | `Future<String> createRoom(RoomSpec spec)`, `Future<void> joinRoom(String roomId)`, `Future<void> close()` | Create or join from idle. `joinRoom()` waits for handshake and initial state. Use a new session for the next match after leaving. |
 | `NetSession<S>` | `submitInput(NetInput input)`, `pauseInput()`, `resume()`, `reconnect()` | Accept local input only when active and input is unsuspended. Pausing clears input and connected guests send neutral messages. Resume to accept fresh input. Guests can explicitly reestablish an existing connection. |
 | `NetSession<S>` | `status`, `statusChanges`, `roomId`, `roomSpec`, `slot`, `isHost`, `error`, `signalingError`, `confirmedTick` | Read progress, identity, room settings and diagnostics. The state stream broadcasts subsequent changes. |
@@ -134,34 +136,31 @@ When a guest leaves over both HTTP and the game channel, the server briefly keep
 
 ### Optional WebSocket relay
 
-Disabled by default. Start the service in the workspace's GameNet package directory when needed. The last address is the actual web page Origin.
+The server disables relay by default. Start the service in the workspace's GameNet package directory when needed. The last address is the actual web page Origin.
 
 ```sh
 dart run bin/signaling_server.dart 8787 127.0.0.1 http://127.0.0.1:8080 --enable-relay
 ```
 
-- Enable `--enable-relay` or `serveSignaling(enableRelay: true)` on the server. Both host and guest must configure the `NetSession` constructor below with `relayAfter: const Duration(seconds: 2),`. Sessions then declare `relay: true` when creating, joining and reconnecting. If either side opts out, only direct connections are used.
+- Relay requires `--enable-relay` or `serveSignaling(enableRelay: true)` on the server. Host and guest sessions with a non-null `relayAfter` declare `relay: true` when creating, joining and reconnecting. If the server or either client opts out, only direct connections are used.
 - The host tries direct connectivity first and selects relay on failure or if the connection remains unready at the host deadline. Choose once per guest per generation. After a drop, reconnect normally and select again. With relay, the `stats.peers` fields `localIce` and `remoteIce` both read `websocket`. The host retains simulation and decision authority.
 - Browser Origin must match the configuration or be same-origin if unspecified. The first text message contains `roomId`, `guestId`, `generation`, `credential` and `senderGeneration` with a 1 KiB limit. The URL contains no credentials. Pair by room, guest and generation with one connection per side and a 9-second timeout. After `paired`, exchange UTF-8 text up to `maxPacketBytes` (64 KiB) per message. Each server instance accepts at most 192 relay connections.
 - The relay can read game data. Enable it only in trusted environments and deploy with HTTPS/WSS. Reverse proxies must forward long polls and WebSocket upgrades. For a client using `https://example.test/signal/`, forward `/signal/wire` to `/wire` on the server and configure the public page Origin.
 
 ## Application integration
 
-Implement simulation and snapshot encoding. Provide `NetSession<S>` with a signaling URL and `WebRtcPeerFactory`. The host calls `createRoom()` and shares the room ID. Guests call `joinRoom()`. After each published input frame, sample actions once, convert to `NetInput` and update scene nodes from `samplePresentation()`. Call `pauseInput()` on focus loss and `resume()` on return. Await `close()` when leaving. Use `confirmations` to compare digests at matching ticks.
+Use `GameNet.createSession<S>()` from the Flutter adapter. Keep game IDs unique across games. Clients check the game ID, protocol and simulation versions before starting the peer handshake. All games on one signaling instance share its default 256-room capacity.
 
 ```dart
 import 'package:game_net/game_net.dart';
 import 'package:game_net_flutter/game_net_flutter.dart';
 
 NetSession<S> createSession<S>(
-  Uri signalingUrl,
   NetSimulation<S> simulation,
   SnapshotCodec<S> codec,
-) => NetSession<S>(
+) => GameNet.createSession<S>(
   gameId: 'arena',
   simulationVersion: 1,
-  signaling: SignalingClient(signalingUrl),
-  peers: const WebRtcPeerFactory(),
   simulation: simulation,
   codec: codec,
 );
@@ -171,11 +170,26 @@ Future<String> openFrameRoom<S>(NetSession<S> session) => session.createRoom(
 );
 ```
 
+### Deployment settings
+
+- On HTTPS pages the default is `/signal/` on the current origin. Proxy that prefix to the service root. HTTP pages use the same host on port 8787. To put an HTTP proxy on the page origin, use `--dart-define=GAMENET_SIGNAL=/signal/`.
+- For third-party hosting or a shared public endpoint, set `--dart-define=GAMENET_SIGNAL=https://net.example.test/signal/` in the common build configuration and substitute the actual URL. Native clients require an absolute URL. Omit credentials, query and fragment. HTTPS pages require HTTPS signaling. Rebuild every client after changing build settings.
+- The bundled CLI accepts one exact cross-origin page Origin. For pages on several origins use same-origin proxies or configure the public gateway to allow the intended origins. The endpoint must be reachable from every game.
+- By default the adapter uses local ICE candidates. Optionally set `--dart-define=GAMENET_STUN=stun:net.example.test:3478` to one STUN endpoint. STUN helps discover addresses for direct connections.
+- For direct-only builds set `--dart-define=ENABLE_RELAY=false` and leave server relay disabled. On connection failure offer retry or exit.
+
+### Migrating existing games
+
+Move custom signaling paths and ports to `GAMENET_SIGNAL` and any STUN address to `GAMENET_STUN`. Replace the `NetSession` constructor call with `GameNet.createSession`. Remove URL selection, `signaling`, `peers` and duplicate timing arguments. Compare any intentional custom timings with the shared defaults first. The low-level constructors still accept explicit transport dependencies. Updating the package alone preserves those calls.
+
+Keep game-specific admission rules and `RoomSpec` settings in the game. The host calls `createRoom()` and shares the room ID. Guests call `joinRoom()`. Sample actions once per published input frame, convert to `NetInput` and update scene nodes from `samplePresentation()`. Call `pauseInput()` on focus loss and `resume()` on return. Await `close()` when leaving to dispose of the session's HTTP client. Use `confirmations` to compare digests at matching ticks.
+
 ## Directory structure
 
 ```text
 Templates/project/packages/GameNet/
 ├── README.md
+├── README.zh-CN.md
 ├── analysis_options.yaml
 ├── bin/
 │   ├── relay_server.dart
@@ -191,6 +205,7 @@ Templates/project/packages/GameNet/
 │       ├── frame_sync.dart
 │       ├── guest_sync.dart
 │       ├── host_room.dart
+│       ├── network_config.dart
 │       ├── protocol.dart
 │       ├── relay_peer.dart
 │       ├── session.dart

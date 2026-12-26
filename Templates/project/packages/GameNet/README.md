@@ -4,6 +4,42 @@
 
 `game_net` provides fixed ticks, frame and state synchronization, room sessions and an HTTP signaling client in pure Dart. The Flutter adapter `game_net_flutter` uses reliable, ordered WebRTC DataChannels. Integrate either Flame or Flutter Scene using the same session.
 
+## Shared network settings
+
+Flutter games use `GameNet.createSession()`. The adapter reads [GameNetConfig](lib/src/network_config.dart) and creates a separate signaling client for each session. Keep the game ID, versions, simulation, codec and admission policy in the game. The host still specifies synchronization mode, player count and tick settings in `RoomSpec`.
+
+```dart
+import 'package:game_net/game_net.dart';
+import 'package:game_net_flutter/game_net_flutter.dart';
+
+NetSession<S> createSession<S>(
+  NetSimulation<S> simulation,
+  SnapshotCodec<S> codec,
+) => GameNet.createSession<S>(
+  gameId: 'arena',
+  simulationVersion: 1,
+  simulation: simulation,
+  codec: codec,
+);
+
+Future<String> openFrameRoom<S>(NetSession<S> session) => session.createRoom(
+  RoomSpec(gameId: 'arena', mode: SyncMode.frame, simulationVersion: 1),
+);
+```
+
+| Deployment | Signaling endpoint |
+| --- | --- |
+| HTTPS page | Use `/signal/` on the page origin, preserving its port. Proxy `/signal/rooms` to `/rooms` on the service. |
+| HTTP page | Use port 8787 on the page host. Set `GAMENET_SIGNAL=/signal/` for a same-origin proxy. |
+| Shared public service | Build all games with the same `--dart-define=GAMENET_SIGNAL=https://net.example.test/signal/`, replacing the example URL. Third-party hosting must allow access to that endpoint. |
+| Native app | Set `GAMENET_SIGNAL` to an absolute HTTP or HTTPS URL. |
+
+Rebuild after changing these settings. HTTPS pages require HTTPS signaling. Omit credentials, query and fragment from the endpoint. Game page query parameters cannot select a server. ICE uses local candidates by default. Set `--dart-define=GAMENET_STUN=stun:net.example.test:3478` to add one STUN server for direct connectivity.
+
+Signaling requests time out after 15 seconds, handshakes after 12 seconds and peers after 8 seconds. Hosts renew every 15 seconds and reserve a disconnected slot for 60 seconds. Games sharing the service need distinct game IDs. Clients check game ID, protocol and simulation versions on join. Each service instance shares its default 256 rooms across games.
+
+To migrate, replace `NetSession(...)` with `GameNet.createSession(...)` and remove per-game URL resolution, `signaling`, `peers` and duplicated timeouts. Move custom ports and paths to the build settings first. The lower-level constructor remains available. Replacing the package alone preserves old call sites. Use `await session.close()` to release the client.
+
 ## Start signaling
 
 Run these commands from a game workspace root with GameNet and the required adapters declared.
@@ -14,13 +50,15 @@ cd packages/GameNet
 dart run bin/signaling_server.dart 8787 127.0.0.1 http://127.0.0.1:8080
 ```
 
-Arguments are the port, bind address and optional cross-origin web Origin, in that order. Omit the last argument for same-origin pages and APIs. For LAN tests, bind to a reachable interface and use that address on clients. Deploy signaling and the web page under one HTTPS origin. The server keeps rooms and signaling queues in memory with a default lease of 60 seconds. Game data uses only WebRTC DataChannels by default.
+Arguments are the port, bind address and optional cross-origin web Origin, in that order. Omit the last argument for same-origin pages and APIs. The CLI accepts one exact cross-origin page Origin. For games on multiple sites, proxy `/signal/` on each site or allow the intended origins at a shared gateway. For LAN tests, bind to a reachable interface and use that address on clients. Deploy signaling and the web page under one HTTPS origin. The server keeps rooms and signaling queues in memory with a default lease of 60 seconds. The server disables relay by default.
 
-For LAN relay, append `--enable-relay` to the command and configure both host and guest `NetSession` constructors with `relayAfter: const Duration(seconds: 2)`. The host selects WebSocket relay after direct connection failure or timeout. If either side opts out, only direct connections are used. The timeout must be positive and below `handshakeTimeout`. Use a trusted relay because it can read game messages. Reverse proxies must allow WebSocket upgrades at `wire` under the signaling path. Use WSS with HTTPS.
+Clients in this project try WebRTC first on each connection and reconnection. When the server starts with `--enable-relay` and both clients allow relay, the host selects WebSocket if the direct connection fails or takes longer than two seconds. Otherwise the connection stays direct-only.
+
+Build with `--dart-define=ENABLE_RELAY=false` to disable fallback by default. An explicit `relayAfter: null` disables it for a session. A custom timeout must be positive and below `handshakeTimeout`. Use a trusted relay because it can read game messages. Reverse proxies must allow WebSocket upgrades at `wire` under the signaling path. Use WSS with HTTPS.
 
 ## Host integration
 
-1. Implement `NetSimulation<S>` and `SnapshotCodec<S>`. Combine the simulation, `SignalingClient` and `WebRtcPeerFactory` in a `NetSession<S>`. Saved states must be independently restorable and use JSON encoding. Frame sync requires deterministic simulation and consistent digests across platforms.
+1. Implement `NetSimulation<S>` and `SnapshotCodec<S>`. Pass both to `GameNet.createSession<S>()`. Saved states must be independently restorable and use JSON encoding. Frame sync requires deterministic simulation and consistent digests across platforms.
 2. The host obtains a room ID with `createRoom(RoomSpec(...))` and others join with `joinRoom(id)`. Track connectivity via `statusChanges`. Disconnected guests attempt to reclaim their slots. Call `close()` to leave explicitly.
 3. In Flame's `update(dt)` or Flutter Scene's `onTick` submit each input snapshot once. Quantize axes with `quantizeAxis()`, store button states and transition counts in `NetInput` and call `submitInput()`. The session aggregates transitions at network ticks. Call `pauseInput()` on focus loss or backgrounding and `resume()` on return.
 4. Read local state and two remote snapshots via `samplePresentation()`. In state sync, interpolate remote entities using `alpha` and render local entities from `local`. Frame sync uses one predicted state for all entities. Consume confirmed stable event IDs through `committedEvents` in frame sync. State-sync guests can receive events through app-defined snapshot fields.

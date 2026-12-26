@@ -9,13 +9,6 @@ This section applies only when developing or modifying games under `project/`.
 - **In-game visuals take top priority in game reviews.** Aim for the gameplay visuals of leading commercial games in the same genre. Apply the [art scoring and disqualification criteria](Books/QualityStandards.md#art-scoring-and-disqualification-criteria) to each scene. A single major scene below standard blocks acceptance. The [audio scoring and disqualification criteria](Books/QualityStandards.md#audio-scoring-and-disqualification-criteria), gameplay, performance, and all other required checks must also pass.
 - Plan implementation, polish, and developer testing around the [active development time budget](Books/QualityStandards.md#active-development-time). Follow that section's wrap-up procedure when time runs out. Keep the quality bar unchanged. Track development and independent review time separately.
 
-## Direct-only multiplayer
-
-- All new games, remakes, updates and releases must use direct client-to-client connections for gameplay. Use GameNet with WebRTC DataChannels. One player client hosts the match and resolves game actions.
-- Never build, deploy, launch or depend on a separate game server, including a local background process, a game-specific GameHub endpoint or a hosted authority. Never relay gameplay traffic through WebSocket, TURN or any other intermediary, even as a fallback. If a direct connection fails, tell the players and offer retry or exit.
-- The standard GameNet signaling service may only handle room discovery, membership and WebRTC negotiation. It must never receive gameplay inputs, snapshots or match decisions. Do not create a custom signaling server. Leave relay disabled.
-- Verify the direct data path with two clients and check host departure and connection failure. Apply these constraints during planning, implementation, review and publication, including when older plans or skill examples describe other transports.
-
 ## General conventions
 
 - Use the language of the user's request for all agent conversations, including questions, options, recommendations, confirmations, progress updates, and final answers. Follow an explicit language preference first. A skill name or code snippet in English does not change the conversation language. Use localized wording for fixed prompts and keep identifiers, commands, paths, and literal interface labels intact. The bundled scripts use English for prompts, diagnostics, and generated interface text.
@@ -64,6 +57,7 @@ Choose the skill by the deliverable the user wants to create or change. If they 
 
 ### Scope and workspace protection
 
+- For new games and remakes, develop only the game client. Do not write or modify server code.
 - When the user explicitly requests a new game or remake, start the corresponding full workflow. For a standalone request to write or change a project plan, implement a feature, or review a game, use the relevant skill and stop after that step's delivery.
 - All games must meet the [mandatory plugin requirements](Skills/plan-game/references/plugins.md#mandatory-plugins), including remakes and local changes to existing projects.
 - For each initial review and retest, the lead agent must create a fresh review subagent as specified in [Independent review](Skills/review-game/SKILL.md#independent-review). Developer testing cannot substitute for independent acceptance.

@@ -1,3 +1,4 @@
+export 'src/network_config.dart';
 export 'src/protocol.dart'
     show RoomSpec, SyncMode, TickSettings, maxPacketBytes;
 export 'src/session.dart';

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'frame_sync.dart';
 import 'guest_sync.dart';
 import 'host_room.dart';
+import 'network_config.dart';
 import 'protocol.dart';
 import 'session_link.dart';
 import 'signaling/client.dart';
@@ -88,11 +89,11 @@ final class NetSession<S> {
     required this.simulation,
     required this.codec,
     this.allowNewGuest,
-    this.relayAfter,
-    this.reconnectGrace = const Duration(seconds: 60),
-    this.handshakeTimeout = const Duration(seconds: 12),
-    this.heartbeatInterval = const Duration(seconds: 15),
-    this.peerTimeout = const Duration(seconds: 8),
+    this.relayAfter = GameNetConfig.relayAfter,
+    this.reconnectGrace = GameNetConfig.reconnectGrace,
+    this.handshakeTimeout = GameNetConfig.handshakeTimeout,
+    this.heartbeatInterval = GameNetConfig.heartbeatInterval,
+    this.peerTimeout = GameNetConfig.peerTimeout,
   }) {
     if (relayAfter != null &&
         (relayAfter!.isNegative ||
@@ -111,8 +112,8 @@ final class NetSession<S> {
   final bool Function()? allowNewGuest;
   static const admissionClosed = 'Room admission closed';
 
-  /// Null keeps the ordinary direct-only peer path. The server and both
-  /// clients must opt in. The host determines the direct connection budget.
+  /// This project's clients allow fallback after two seconds by default.
+  /// An explicit null disables it. The server and both clients must agree.
   final Duration? relayAfter;
 
   /// Bit zero is the host. These read-only masks are zero on guests.

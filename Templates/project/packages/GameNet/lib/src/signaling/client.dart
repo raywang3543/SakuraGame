@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../network_config.dart';
 import '../protocol.dart';
 import '../transport.dart';
 import 'messages.dart';
@@ -12,7 +13,7 @@ final class SignalingClient {
   SignalingClient(
     Uri base, {
     http.Client? client,
-    this.timeout = const Duration(seconds: 15),
+    this.timeout = GameNetConfig.signalingTimeout,
   }) : _base = base,
        _client = client ?? http.Client() {
     if (!['http', 'https'].contains(base.scheme) ||

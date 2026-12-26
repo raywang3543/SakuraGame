@@ -4,6 +4,42 @@
 
 `game_net` 提供纯 Dart 的固定 tick、帧同步与状态同步、房间会话和 HTTP 信令客户端。Flutter 适配包 `game_net_flutter` 使用可靠、有序的 WebRTC DataChannel。应用可用同一个会话接入 Flame 或 Flutter Scene。
 
+## 统一网络配置
+
+Flutter 游戏用 `GameNet.createSession()` 创建会话。插件按 [GameNetConfig](lib/src/network_config.dart) 配置连接，每局独立创建信令客户端。游戏保留自己的 `gameId`、版本、模拟、快照编解码器和入房规则。创建房间时照常指定同步模式、人数和 tick 参数。
+
+```dart
+import 'package:game_net/game_net.dart';
+import 'package:game_net_flutter/game_net_flutter.dart';
+
+NetSession<S> createSession<S>(
+  NetSimulation<S> simulation,
+  SnapshotCodec<S> codec,
+) => GameNet.createSession<S>(
+  gameId: 'arena',
+  simulationVersion: 1,
+  simulation: simulation,
+  codec: codec,
+);
+
+Future<String> openFrameRoom<S>(NetSession<S> session) => session.createRoom(
+  RoomSpec(gameId: 'arena', mode: SyncMode.frame, simulationVersion: 1),
+);
+```
+
+| 部署方式 | 默认信令地址或配置 |
+| --- | --- |
+| HTTPS 网页 | 当前站点根目录下的 `/signal/`，保留站点端口。反向代理需把 `/signal/rooms` 转给信令服务的 `/rooms`。 |
+| HTTP 网页 | 当前主机的 `8787` 端口。使用同站点反向代理时可指定 `GAMENET_SIGNAL=/signal/`。 |
+| 多款游戏共用公网服务 | 构建时统一传入 `--dart-define=GAMENET_SIGNAL=https://net.example.test/signal/`，将示例地址换成实际地址。第三方托管页面需允许访问该地址。 |
+| 原生客户端 | 必须通过 `GAMENET_SIGNAL` 指定完整的 HTTP 或 HTTPS 地址。 |
+
+构建参数在编译时生效，变更后需重新构建。HTTPS 页面只接受 HTTPS 信令地址。地址不能包含账号、密码、查询参数或片段。客户端不会从游戏页面的查询参数读取服务器地址。默认只使用本地 ICE 候选，可通过 `--dart-define=GAMENET_STUN=stun:net.example.test:3478` 指定一个 STUN 服务来辅助直连。
+
+信令请求超时 15 秒，握手超时 12 秒，房主每 15 秒续租一次，对端超时 8 秒，断线保留席位 60 秒。游戏不用重复填写这些值。不同游戏可共用同一信令地址，各自保留唯一的 `gameId`。加入时客户端会核对游戏、协议版本和模拟版本。一个服务实例默认共用 256 个房间名额。
+
+旧项目迁移时，将 `NetSession(...)` 换为 `GameNet.createSession(...)`，移除游戏内的地址解析、`signaling`、`peers` 和重复的超时设置。非默认端口或路径需先迁入构建配置。旧的底层构造函数仍可用。只替换插件文件不会自动迁移旧调用。离房时调用 `await session.close()` 即可。
+
 ## 启动信令
 
 在已声明 GameNet 和所需适配包的游戏 workspace 根目录执行以下命令。
@@ -14,13 +50,15 @@ cd packages/GameNet
 dart run bin/signaling_server.dart 8787 127.0.0.1 http://127.0.0.1:8080
 ```
 
-参数依次为端口、监听地址和可选的跨源网页 Origin。网页和 API 同源时可省略第三个参数。局域网测试需要监听可达的网卡地址，并让客户端使用该地址。正式部署将信令和网页置于同源 HTTPS 入口。服务在内存维护房间及信令队列，默认租约 60 秒。默认仅使用 WebRTC DataChannel 传递游戏数据。
+参数依次为端口、监听地址和可选的跨源网页 Origin。网页和 API 同源时可省略第三个参数。内置信令服务的第三个参数只能指定一个跨源网页来源。多款游戏分布在不同站点时，可分别代理同源的 `/signal/`，或由统一入口处理允许的网页来源。局域网测试需要监听可达的网卡地址，并让客户端使用该地址。正式部署将信令和网页置于同源 HTTPS 入口。服务在内存维护房间及信令队列，默认租约 60 秒。服务端默认关闭中继。
 
-需要局域网中继时，给上面的命令追加 `--enable-relay`，并在房主和来宾的 `NetSession` 构造参数中都设置 `relayAfter: const Duration(seconds: 2)`。房主在直连失败或超时后选择 WebSocket 转发。若有一方未启用，仍只用直连。超时值须大于零且小于 `handshakeTimeout`。中继服务能读取游戏消息，请使用可信服务。反向代理须允许信令路径下的 `wire` 升级到 WebSocket，HTTPS 入口对应 WSS。
+本插件的客户端默认先尝试 WebRTC 直连。如果信令服务启动时追加了 `--enable-relay`，且双方都允许中继，房主在直连失败或 2 秒内未建立通道时改用 WebSocket 转发。重连时重新尝试直连。服务端未开启中继或任一端禁用时，只尝试直连。
+
+构建时用 `--dart-define=ENABLE_RELAY=false` 可关闭默认回退。调用方也可以显式传入 `relayAfter: null` 禁用回退，或传入大于零且小于 `handshakeTimeout` 的超时时间。中继服务能读取游戏消息，请使用可信服务。反向代理须允许信令路径下的 `wire` 升级到 WebSocket，HTTPS 入口对应 WSS。
 
 ## 接入宿主
 
-1. 应用实现 `NetSimulation<S>` 和 `SnapshotCodec<S>`，并创建一个持有模拟、`SignalingClient` 和 `WebRtcPeerFactory` 的 `NetSession<S>`。保存的状态须可独立恢复，编码使用 JSON。帧同步需要确定性模拟和跨平台一致的摘要。
+1. 应用实现 `NetSimulation<S>` 和 `SnapshotCodec<S>`，并将两者传给 `GameNet.createSession<S>()`。保存的状态须可独立恢复，编码使用 JSON。帧同步需要确定性模拟和跨平台一致的摘要。
 2. 房主用 `createRoom(RoomSpec(...))` 获取房间 ID，其他玩家用 `joinRoom(id)` 入房。用 `statusChanges` 更新连接状态。来宾断线时会尝试恢复原槽位，显式退房调用 `close()`。
 3. 在 Flame 的 `update(dt)` 或 Flutter Scene 的 `onTick` 中，每份输入快照只提交一次。用 `quantizeAxis()` 量化轴值，将按键状态和边沿计数写进 `NetInput`，调用 `submitInput()`。会话在网络 tick 聚合边沿。失焦或退后台调用 `pauseInput()`，恢复后调用 `resume()`。
 4. 从 `samplePresentation()` 读取本地状态和两个远端快照。状态房间用 `alpha` 对远端实体插值。本地实体用 `local`。帧同步房间所有实体使用同一预测状态。帧同步可通过 `committedEvents` 消费已确认的稳定事件 ID。状态同步的来宾可从应用定义的快照字段同步事件。

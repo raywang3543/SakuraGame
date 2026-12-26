@@ -4,6 +4,31 @@ import 'dart:convert';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:game_net/game_net.dart';
 
+/// Creates an independent WebRTC session using the shared deployment settings.
+abstract final class GameNet {
+  static NetSession<S> createSession<S>({
+    required String gameId,
+    required int simulationVersion,
+    int protocolVersion = 1,
+    required NetSimulation<S> simulation,
+    required SnapshotCodec<S> codec,
+    bool Function()? allowNewGuest,
+  }) {
+    final endpoint = GameNetConfig.signalingUri();
+    final peers = WebRtcPeerFactory(iceServers: GameNetConfig.iceServers());
+    return NetSession<S>(
+      gameId: gameId,
+      simulationVersion: simulationVersion,
+      protocolVersion: protocolVersion,
+      simulation: simulation,
+      codec: codec,
+      allowNewGuest: allowNewGuest,
+      signaling: SignalingClient(endpoint),
+      peers: peers,
+    );
+  }
+}
+
 /// Reliable, ordered WebRTC DataChannels. With no ICE servers configured,
 /// candidates are gathered from the local interfaces for LAN play.
 final class WebRtcPeerFactory implements NetPeerFactory {
