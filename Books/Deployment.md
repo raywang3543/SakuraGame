@@ -78,6 +78,12 @@ The server runs in the foreground and prints access logs and errors to the termi
 - **For continuous operation**, run the same script through the system service manager using its absolute path in the repository. Ensure the service account can find `node` and read game artifacts. Retain standard output and error logs. Enable startup at boot in the service manager if needed.
 - **For public access**, configure a domain and HTTPS. Reverse proxy the site root to GameHub and preserve `/<slug>/`, `/icons/` and `/_portal/`. Expose only the `GET` and `HEAD` requests required to browse and play. Keep the LAN game deletion endpoint on the management network. Record the domain, upstream port and log locations.
 
+### LAN HTTPS for WebGPU
+
+For browsers on other devices, use a trusted HTTPS origin. A plain HTTP LAN IP does not enable WebGPU. On the server, install OpenSSL 3 or later and follow the [GameHub LAN HTTPS instructions](../GameHub/README.md#lan-https-and-webgpu) for certificate handling and renewal. Run `npm --prefix GameHub run https:setup -- 192.168.1.10` with the server's private IPv4, then restart the launcher. It adds HTTPS on 9443 alongside HTTP on 9000. With HTTP already running, use `./GameHub/start.sh --https -p 9443 --no-openbrowser` for a separate HTTPS process.
+
+Transfer only the public `GameHub-CA.crt` over a trusted channel to devices you manage. After installing and trusting it, open `https://192.168.1.10:9443/_portal/webgpu.html` to check browser support. Check the listening port and firewall if unreachable. Game builds select graphics backends independently. Multiplayer HTTPS clients also need [secure signaling and WebSocket relay](packages/GameNet.md#websocket-relay-fallback).
+
 ## 4. Sync existing games or publish a new game
 
 Copy each complete game directory by slug from the original server or release package. Include `index.html`, icons, assets and the hidden `.build-deployment.json` file. The library reads the genre, game ID and publication time from this file.

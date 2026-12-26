@@ -5,10 +5,10 @@ const fs = require('fs');
 const url = require('url');
 const zlib = require('zlib');
 const chalk = require('chalk');
-const os = require('os');
 const open = require("open");
 const Handlebars = require('handlebars');
-const pem = require('pem');
+const { X509Certificate } = require('node:crypto');
+const { loadTls, lanAddresses } = require('./lan-tls');
 const mime = require('./mime');
 const Template = require('./templates');
 const { servePortal } = require('./portal');
@@ -18,10 +18,9 @@ const _404TempLate = Handlebars.compile(Template.page_404);
 
 const hasTrailingSlash = url => url[url.length - 1] === '/';
 
-const ifaces = os.networkInterfaces();
-
 class StaticServer {
     constructor(options) {
+        this.root = fs.realpathSync(process.cwd());
         this.port = options.port;
         this.indexPage = options.index;
         this.openIndexPage = options.openindex;
@@ -29,7 +28,9 @@ class StaticServer {
         this.portal = options.portal === true;
         this.charset = options.charset;
         this.cors = options.cors;
-        this.protocal = options.https ? 'https' : 'http';
+        this.httpsOnly = options.https;
+        this.httpOnly = options.httpOnly;
+        this.httpsPort = options.httpsPort;
         this.zipMatch = '^\\.(css|js|html)$';
     }
 
@@ -63,7 +64,7 @@ class StaticServer {
 
     respond(pathName, req, res) {
         fs.stat(pathName, (err, stat) => {
-            if (err) return respondError(err, res);
+            if (err) return this.respondNotFound(req, res);
             this.responseFile(stat, pathName, req, res);
         });
     }
@@ -120,6 +121,7 @@ class StaticServer {
 
         let readStream;
         readStream = fs.createReadStream(pathName);
+        readStream.on('error', () => res.destroy());
         if (this.shouldCompress(pathName)) { // 判断是否需要解压
             readStream = this.compressHandler(readStream, req, res);
         }
@@ -158,18 +160,20 @@ class StaticServer {
         const indexPagePath = path.join(pathName, this.indexPage);
         // 如果文件夹下存在index.html，则默认打开
         if (this.openIndexPage && fs.existsSync(indexPagePath)) {
+            if (fs.lstatSync(indexPagePath).isSymbolicLink()) return this.respondNotFound(req, res);
             this.respond(indexPagePath, req, res);
         } else {
             fs.readdir(pathName, (err, files) => {
                 if (err) {
-                    respondError(err, res);
+                    return this.respondNotFound(req, res);
                 }
                 const requestPath = url.parse(req.url).pathname;
                 const fileList = [];
                 files.forEach(fileName => {
                     let itemLink = path.join(requestPath, fileName);
                     let isDirectory = false;
-                    const stat = fs.statSync(path.join(pathName, fileName));
+                    const stat = fs.lstatSync(path.join(pathName, fileName), { throwIfNoEntry: false });
+                    if (!stat || stat.isSymbolicLink()) return;
                     if (stat && stat.isDirectory()) {
                         itemLink = path.join(itemLink, '/');
                         isDirectory = true;
@@ -209,8 +213,7 @@ class StaticServer {
      * @memberof StaticServer
      */
     routeHandler(pathName, req, res) {
-        const realPathName = pathName.split('?')[0];
-        fs.stat(realPathName, (err, stat) => {
+        fs.stat(pathName, (err, stat) => {
             this.logGetInfo(err, pathName);
             if (!err) {
                 const requestedPath = url.parse(req.url).pathname;
@@ -219,57 +222,17 @@ class StaticServer {
                 // 如果是文件夹，但末尾没'/'，则重定向至'xxx/'
                 // 如果是文件，则判断是否是压缩文件，是则解压，不是则读取文件
                 if (hasTrailingSlash(requestedPath) && stat.isDirectory()) {
-                    this.respondDirectory(realPathName, req, res);
+                    this.respondDirectory(pathName, req, res);
                 } else if (stat.isDirectory()) {
                     this.respondRedirect(req, res);
                 } else {
-                    this.respond(realPathName, req, res);
+                    this.respond(pathName, req, res);
                 }
             } else {
                 this.respondNotFound(req, res);
             }
         });
     }
-
-    /**
-     * 打印ip地址
-     *
-     * @memberof StaticServer
-     */
-    logUsingPort() {
-        const me = this;
-        console.log(`${chalk.yellow(`Starting up your server\nAvailable on:`)}`);
-        Object.keys(ifaces).forEach(function (dev) {
-            ifaces[dev].forEach(function (details) {
-                if (details.family === 'IPv4') {
-                    console.log(`   ${me.protocal}://${details.address}:${chalk.green(me.port)}`);
-                }
-            });
-        });
-        console.log(`${chalk.cyan(Array(50).fill('-').join(''))}`);
-    }
-
-    /**
-     * 打印占用端口
-     *
-     * @param {*} oldPort
-     * @param {*} port
-     * @memberof StaticServer
-     */
-    logUsedPort(oldPort, port) {
-        const me = this;
-        console.log(`${chalk.red(`The port ${oldPort} is being used, change to port `)}${chalk.green(me.port)} `);
-    }
-
-    /**
-     * 打印https证书友好提示
-     *
-     * @memberof StaticServer
-     */
-    logHttpsTrusted() {
-        console.log(chalk.green('Currently is using HTTPS certificate (Manually trust it if necessary)'));
-    }
-
 
     /**
      * 打印路由路径输出
@@ -286,60 +249,76 @@ class StaticServer {
         }
     }
 
-    startServer(keys) {
-        const me = this;
-        let isPostBeUsed = false;
-        const oldPort = me.port;
-        const protocal = me.protocal === 'https' ? https : http;
-        const options = me.protocal === 'https' ? { key: keys.serviceKey, cert: keys.certificate } : null;
+    listen(port, tls, openBrowser) {
+        const protocol = tls ? 'https' : 'http';
         const callback = async (req, res) => {
             try {
-                if (me.portal && await servePortal(process.cwd(), req, res, { indexPage: me.indexPage })) return;
-                const pathName = path.join(process.cwd(), path.normalize(decodeURI(req.url)));
-                me.routeHandler(pathName, req, res);
+                if (this.portal && await servePortal(this.root, req, res, { indexPage: this.indexPage })) return;
+                const pathname = decodeURI(req.url.split('?')[0]);
+                const requested = path.join(this.root, pathname);
+                // Keep external files, including TLS keys, outside the static server.
+                const resolved = await fs.promises.realpath(requested).catch(() => null);
+                if (!resolved || (resolved !== this.root && !resolved.startsWith(this.root + path.sep))) {
+                    return this.respondNotFound(req, res);
+                }
+                this.routeHandler(resolved, req, res);
             } catch (error) {
                 console.error(error);
                 if (res.headersSent) res.destroy();
                 else res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' }).end('暂时无法读取游戏库，请刷新重试。');
             }
         };
-        const params = [callback];
-        if (me.protocal === 'https') params.unshift(options);
-        const server = protocal.createServer(...params).listen(me.port);
-        server.on('listening', function () { // 执行这块代码说明端口未被占用
-            if (isPostBeUsed) {
-                me.logUsedPort(oldPort, me.port);
+        const server = tls ? https.createServer(tls, callback) : http.createServer(callback);
+        server.on('listening', () => {
+            const actualPort = server.address().port;
+            const local = protocol + '://127.0.0.1:' + actualPort;
+            console.log(chalk.yellow('Available on:'), local);
+            const certificate = tls && new X509Certificate(tls.cert);
+            for (const address of lanAddresses()) {
+                if (certificate && !certificate.checkIP(address)) {
+                    console.warn('Certificate does not cover', address, 'Run npm run https:setup and restart.');
+                    continue;
+                }
+                console.log('  ' + protocol + '://' + address + ':' + actualPort);
             }
-            me.logUsingPort();
-            if (me.openBrowser) {
-                open(`${me.protocal}://127.0.0.1:${me.port}`);
+            if (certificate) console.log('HTTPS certificate expires', certificate.validTo);
+            if (openBrowser) open(local);
+        });
+        server.on('error', error => {
+            if (!tls && error.code === 'EADDRINUSE' && port < 65535) {
+                console.warn('HTTP port', port, 'is busy. Trying', port + 1);
+                server.listen(++port);
+            } else {
+                console.error(protocol.toUpperCase(), error.message);
+                process.exitCode = 1;
             }
         });
-        
-        server.on('error', function (err) {
-            if (err.code === 'EADDRINUSE') { // 端口已经被使用
-                isPostBeUsed = true;
-                me.port = parseInt(me.port) + 1;
-                server.listen(me.port);
-            } else {
-                console.log(err);
-            }
-        })
+        return server.listen(port);
     }
 
-    start() {
-        const me = this;
-        if (this.protocal === 'https') {
-            pem.createCertificate({ days: 1, selfSigned: true }, function (err, keys) {
-                if (err) {
-                  throw err
-                }
-                me.logHttpsTrusted();
-                me.startServer(keys);
-            })
-        } else {
-            me.startServer();
+    start(tlsDirectory) {
+        if (this.httpOnly && (this.httpsOnly || this.httpsPort != null)) {
+            throw new Error('Choose --http-only or HTTPS.');
         }
+        if (this.httpsOnly && this.httpsPort != null) {
+            throw new Error('Use --https -p <port> for HTTPS alone, or --https-port <port> for both.');
+        }
+        for (const port of [this.port, this.httpsPort ?? 9443]) {
+            if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('Invalid port.');
+        }
+        const tls = !this.httpOnly && (this.portal || this.httpsOnly || this.httpsPort != null) && loadTls(tlsDirectory);
+        if (!tls && (this.httpsOnly || this.httpsPort != null)) {
+            throw new Error('Missing GameHub certificate. Run npm --prefix GameHub run https:setup first.');
+        }
+        if (this.httpsOnly) return [this.listen(this.port, tls, this.openBrowser)];
+        const httpsPort = this.httpsPort ?? 9443;
+        if (tls && httpsPort === this.port && httpsPort !== 0) {
+            throw new Error('HTTP and HTTPS need different ports.');
+        }
+        const servers = [];
+        if (tls) servers.push(this.listen(httpsPort, tls, false));
+        servers.push(this.listen(this.port, null, this.openBrowser));
+        return servers;
     }
 }
 

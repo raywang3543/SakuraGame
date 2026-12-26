@@ -24,6 +24,24 @@ Windows 在本目录执行 `npm install --omit=dev` 安装本地依赖，随后�
 
 游戏地址为 `http://服务器局域网IP:9000/tetris-web/`。发布当前游戏时，按 [publish-game 技能](../Skills/publish-game/SKILL.md) 准备发布信息、构建、安装图标和归档。
 
+## 局域网 HTTPS 与 WebGPU
+
+在服务器上安装 Node.js 24 和 OpenSSL 3 或更高版本。确保终端能找到 `openssl`。在仓库根目录执行以下命令，把示例地址换成服务器的局域网 IPv4。省略地址时会选择本机所有私有 IPv4，也可用空格分隔多个地址。
+
+```sh
+npm --prefix GameHub run https:setup -- 192.168.1.10
+./GameHub/start.sh --no-openbrowser
+```
+
+Windows 使用 `GameHub\start.bat --no-openbrowser`。已启动的服务需重启。没有证书时，启动脚本只提供 HTTP。配置后默认同时提供 HTTP 9000 和 HTTPS 9443。原 HTTP 地址不会重定向。两种地址的浏览器存储相互独立。
+
+1. 通过隔空投送、USB 等可信渠道，将终端打印的 **`GameHub-CA.crt`** 传到自己管理的设备。核对 SHA-256 指纹。根证书会影响设备对其他网站的信任，请妥善保管签发密钥。不要分享整个目录、`ca.key` 或 `server.pem`。安装脚本不会修改任何设备的信任设置。
+2. 在目标设备上将它安装为受信任的 CA。iPhone 和 iPad 安装描述文件后，还需在“设置 → 通用 → 关于本机 → 证书信任设置”中对该根证书开启[完全信任](https://support.apple.com/zh-cn/102390)。Android 在系统设置中搜索“安装证书”，选择 CA 证书。部分应用或 WebView 不接受用户安装的 CA。仅在自己信任的内网使用，停用后移除这张根证书。
+3. 通过浏览器访问 `https://192.168.1.10:9443/_portal/webgpu.html`，确认没有证书警告且渲染测试通过，再进入游戏库。出现证书警告时检查设备信任、地址和时间，不要跳过警告。检测页只验证浏览器能力，具体游戏需使用[支持 WebGPU 的构建](../Tools/WebGPU/README.zh-CN.md)。普通局域网 HTTP 页面不具备安全上下文。
+4. IP 更换或服务器证书到期前（有效期 365 天），重新执行签发命令并重启服务。保留用户主目录下的 `.sakuragame/gamehub-tls/`，即可沿用已信任的根证书。根证书有效期 10 年。如果电脑有多个网卡，优先显式填写游戏设备使用的地址。
+
+在启动脚本后追加 `--https-port 9444` 可更改双协议模式的 HTTPS 端口。`--https -p 9443` 仅启动 HTTPS，适合在原 HTTP 服务旁单独运行。`--http-only` 仅启动 HTTP。HTTPS 端口被占用时会报告错误，请检查启动日志。不要将管理端口暴露到公网。联机游戏还需按 [GameNet 部署说明](../Books/packages/GameNet.md#websocket-relay-fallback) 为信令和中继配置 HTTPS/WSS。
+
 ## 可扩展游戏库
 
 `start.sh` 启用 `--portal`，根目录显示电视版游戏库。游戏按最近一次成功发布时间倒序排列，全部放在同一个滚动网格中。布局随当前可见的游戏数量调整。单款游戏以横幅展示封面、简介和操作，两三款游戏使用大卡片。四款及以上时，当前结果中最近发布的游戏在首位展示简介和操作，其余游戏使用紧凑卡片。宽屏恰有四款时，首张横幅占满一行，下方三款并排。竖屏视口中，首页会旋转整个界面以保持横向布局。搜索和 2D/3D 分类覆盖全部游戏，支持键盘和浏览器可识别的标准手柄。无 JavaScript 时仍能直接访问全部游戏。

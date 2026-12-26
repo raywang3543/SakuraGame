@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WebGPU 检测 · 樱花游戏</title>
+  <link rel="icon" href="/icons/site/favicon.ico">
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #071024; color: #f5f2e9; font: 16px/1.6 system-ui,sans-serif; color-scheme: dark }
+    main { width: min(100%, 32rem); padding: clamp(24px, 8vh, 80px) 24px; margin: auto }
+    header, li { display: flex; align-items: center; gap: 12px }
+    img { border-radius: 10px }
+    h1 { margin: 32px 0 0; font-size: 1.75rem }
+    ul { list-style: none; margin: 24px 0; padding: 0 }
+    li { justify-content: space-between; padding: 14px 0; border-bottom: 1px solid #334563 }
+    p, span { color: #adbed8; overflow-wrap: anywhere }
+    [data-pass="true"] { color: #67ebc3 }
+    [data-pass="false"] { color: #ffae90 }
+    a { display: inline-block; margin-top: 12px; color: #041322; background: #40c7ff; font-weight: 700; padding: 10px 22px; border-radius: 10px; text-decoration: none }
+  </style>
+</head>
+<body>
+  <main>
+    <header><img src="/icons/site/icon.webp" alt="" width="40" height="40">樱花游戏</header>
+    <h1 id="result" role="status">正在检测 WebGPU…</h1>
+    <span id="origin"></span>
+    <ul>
+      <li>安全上下文<span>未检测</span></li>
+      <li>WebGPU 接口<span>未检测</span></li>
+      <li>图形适配器<span>未检测</span></li>
+      <li>渲染测试<span>未检测</span></li>
+    </ul>
+    <p id="detail">请保持页面在前台。</p>
+    <a href="/">进入游戏库</a>
+  </main>
+  <script type="module">
+    document.querySelector('#origin').textContent = location.origin;
+    const rows = document.querySelectorAll('li span');
+    const result = document.querySelector('#result');
+    const detail = document.querySelector('#detail');
+    function check(index, ok, reason) {
+      rows[index].dataset.pass = String(Boolean(ok));
+      rows[index].textContent = ok ? '通过' : '未通过';
+      if (!ok) throw new Error(reason);
+    }
+    let device;
+    try {
+      check(0, window.isSecureContext, '请使用设备已信任的 HTTPS 地址打开游戏库。');
+      check(1, navigator.gpu, '此浏览器未提供 WebGPU 接口。请更新浏览器或换用支持 WebGPU 的浏览器。');
+      const adapter = await navigator.gpu.requestAdapter();
+      check(2, adapter, '没有可用的图形适配器。请检查系统和浏览器的硬件加速支持。');
+      device = await adapter.requestDevice();
+      device.pushErrorScope('validation');
+      const context = document.createElement('canvas').getContext('webgpu');
+      context.configure({ device, format: navigator.gpu.getPreferredCanvasFormat() });
+      const encoder = device.createCommandEncoder();
+      const pass = encoder.beginRenderPass({ colorAttachments: [{
+        view: context.getCurrentTexture().createView(), loadOp: 'clear',
+        clearValue: [0.25, 0.78, 1, 1], storeOp: 'store',
+      }] });
+      pass.end();
+      device.queue.submit([encoder.finish()]);
+      await device.queue.onSubmittedWorkDone();
+      const error = await device.popErrorScope();
+      check(3, !error, error?.message);
+      result.textContent = 'WebGPU 可用';
+      detail.textContent = '当前浏览器已完成一次 WebGPU 绘制。每款游戏会根据自身版本和设备能力选择渲染方式。';
+    } catch (error) {
+      const pending = [...rows].find(row => !row.dataset.pass);
+      if (pending && !document.querySelector('[data-pass="false"]')) {
+        pending.dataset.pass = 'false';
+        pending.textContent = '未通过';
+      }
+      result.textContent = 'WebGPU 不可用';
+      detail.textContent = error.message;
+    } finally {
+      device?.destroy();
+    }
+  </script>
+</body>
+</html>

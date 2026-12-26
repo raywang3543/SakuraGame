@@ -24,6 +24,24 @@ On Windows run `npm install --omit=dev` here to install local dependencies, then
 
 The game URL is `http://<server-lan-ip>:9000/tetris-web/`. To publish the current game, follow the [publish-game skill](../Skills/publish-game/SKILL.md) for metadata, build, icon installation and archiving.
 
+## LAN HTTPS and WebGPU
+
+Use Node.js 24 and OpenSSL 3 or later on the server. Check that `openssl` is on PATH. From the repository root, replace the example IP with the server's private LAN IPv4 address. Supply multiple addresses separated by spaces or omit them to detect all local private IPv4 addresses.
+
+```sh
+npm --prefix GameHub run https:setup -- 192.168.1.10
+./GameHub/start.sh --no-openbrowser
+```
+
+On Windows use `GameHub\start.bat --no-openbrowser`. Restart an existing server to load the certificate. Without a certificate the launcher serves HTTP only. After setup it serves HTTP on 9000 and HTTPS on 9443 together. The HTTP URL stays available without a redirect. Browser storage is separate for each origin.
+
+1. Transfer only **`GameHub-CA.crt`** from the printed location to devices you manage, using a trusted channel such as AirDrop or USB. Verify the SHA-256 fingerprint. A trusted root can affect other sites, so protect the signing key. Never share the directory, `ca.key` or `server.pem`. Setup leaves system trust settings unchanged.
+2. Install the CA on each device. On iPhone and iPad, install the profile and [enable full trust](https://support.apple.com/en-us/102390) in Settings → General → About → Certificate Trust Settings. On Android search Settings for Install a certificate and choose CA certificate. Some apps and WebViews do not accept user-installed roots. Use this only on trusted networks. Remove the root when no longer needed.
+3. Open `https://192.168.1.10:9443/_portal/webgpu.html` in the device browser. Resolve any certificate warnings by checking trust, address and clock. The page submits a WebGPU render pass and links to the library. Individual games need [WebGPU-enabled builds](../Tools/WebGPU/README.md). Plain HTTP over a LAN IP lacks a secure context.
+4. Reissue the server certificate after an address change or before its 365-day lifetime ends. Repeat the setup command and restart. Keeping `.sakuragame/gamehub-tls/` in the server user's home directory preserves the trusted CA for its ten-year lifetime.
+
+Append `--https-port 9444` to change the HTTPS port in dual mode. Use `--https -p 9443` to start only HTTPS alongside an existing HTTP server, or `--http-only` to serve HTTP alone. A busy HTTPS port produces an error. Keep management ports off the public internet. Multiplayer signaling and relay require a separate [HTTPS/WSS configuration](../Books/packages/GameNet.md#websocket-relay-fallback).
+
 ## Expandable game library
 
 `start.sh` enables `--portal` to show a TV-style library at the root. One scrollable grid lists games by most recent successful publication. Layout adapts to the visible count. A single game gets a banner with cover, summary and actions. Two or three games use large cards. With four or more, the newest result shows its summary and actions first and the rest use compact cards. On wide screens with exactly four games, a full-width banner sits above three cards. Portrait viewports rotate the whole home screen to keep a landscape layout. Search and 2D/3D filters span all games. Use a keyboard or a browser-recognized standard gamepad. Direct game access works without JavaScript.
