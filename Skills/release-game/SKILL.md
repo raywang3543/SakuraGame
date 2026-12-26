@@ -19,6 +19,15 @@ Respect a specified platform. Otherwise first ask “Which platform should I pac
 | Steam Windows | `steam-windows` | Windows x64 ZIP with signed EXE, Steamworks DLL, Flutter plugin and game data |
 | Steam macOS | `steam-macos` | Developer ID signed .app with Steam runtime and entitlements, without notarization |
 
+### Ask about network multiplayer
+
+Immediately after selecting the platform, use the questionnaire tool in the user's language for **every platform**, including updates. If unavailable, ask in chat. Wait at each stage before preparing the release. Use explicit answers from this request and ask only for missing choices. Never infer answers from the platform, previous packages, source defaults or examples.
+
+1. Ask a single-choice question, “Enable network multiplayer for this release?” Offer **Enable** and **Disable (remove network multiplayer)**. Require an explicit choice. If disabled, skip the address questions entirely.
+2. Only if enabled, ask for two text fields in one follow-up questionnaire. Ask for the public GameNet signaling base URL (`GAMENET_SIGNAL`, e.g. `https://signal.example.com/`) and the public STUN URI (`GAMENET_STUN`, e.g. `stun:stun.example.com:3478`, port optional). Require both. Ask again for any missing or invalid value. No WebSocket URL is needed.
+
+Use the selection for all requested targets of this game and their rebuilds unless the user specifies different settings per target.
+
 ## 2. Identify the project and signing materials
 
 Check [environment and tool versions](../../Books/Deployment.md#environment-and-tool-versions) for Python, Flutter, and the selected toolchain. Target `project/game/`, with support for legacy `project/apps/game/`. [Register the packaging task](../../AGENTS.md#temporary-workspace-and-cleanup). The script creates a temporary copy under `Tools/Agent/`, preserves the Dart workspace and local package dependencies, and removes the copy on exit.
@@ -38,12 +47,25 @@ Prepare only the selected platform's materials. If signing is missing, expired, 
 - **Bilibili Toy** requires no native signing or platform login. Export the web project and ZIP locally only. Skip uploading, previewing on the platform, and submitting for review.
 - **Steam Windows and Steam macOS** use the signing requirements of their respective native platforms. Also follow the [Steam steps](#adapt-steam-releases) below.
 
+### Prepare network multiplayer
+
+Apply the choice before the first build. For offline edits, Toy adaptations or archived sources, prepare a separate workspace under `Tools/Agent/` with the complete `project/` layout, local dependencies and manifest. Use a clean copy per target. For Toy, follow section 3 step 1 before applying the choice. Never edit the original project or shared templates.
+
+**Enabled** — Keep the game's network menus, rooms, invitations, dependencies and gameplay. Verify that the app uses [GameNet](../../Books/packages/GameNet.md) with the supplied build settings. On every platform, keep GameNet's default WebRTC connection with WebSocket relay fallback. Report missing multiplayer implementation or hardcoded overrides before building. Verify two-client play, relay fallback and host departure. Report any untested runtime checks.
+
+**Disabled** — Apply these edits in the release copy only. Games without network multiplayer need no source changes. The script omits the addresses but cannot rewrite game-specific Dart code or menus.
+
+1. Identify the existing offline path. Default to solo play and skip the solo versus network selector. Keep other offline choices, including same-device play. If the game requires peers or a server to run, report the dependency and resolve the offline gameplay design before claiming a playable build.
+2. Remove LAN and online co-op or competitive entry points, matchmaking, rooms, invites, join codes, connection dialogs and related help. Reflow controls and repair keyboard and gamepad focus. Ensure old links and saved mode preferences cannot reopen network play.
+3. Remove game-specific connection, signaling, synchronization, reconnect and server startup code from the copy. Drop multiplayer-only assets, configuration and unused dependencies such as `game_net` and `game_net_flutter` after checking shared uses. Preserve mandatory plugins, shared SDK files and unrelated platform services such as Steam integration, Toy leaderboards and creator support.
+4. Verify the packaged game without a room or signaling server. Exercise start, play, completion, restart and return to menu. Check for hidden entry points, blocked waiting states, multiplayer HTTP requests, WebSocket connections and WebRTC attempts. Confirm multiplayer-only resources are absent from the delivered package. For Toy, retain the offline edits in `toy-source.patch`.
+
 ## 3. Adapt Bilibili Toy releases (toy only)
 
 Only for `--platform toy`, read the [Toy SDK guide](../../Templates/SDK/bilibiliToy/README.md) and [Bilibili Toy package optimization rules](references/bilibili-toy-optimization.md) before preparing the copy. Inspect the [safe area widget](../../Templates/SDK/bilibiliToy/lib/toy/safe_area.dart), [entry example](../../Templates/SDK/bilibiliToy/example/main.dart), and [build script](../../Templates/SDK/bilibiliToy/toy_web.py) first. Standard templates, the game library, and native apps need no integration.
 
-1. **Prepare a separate release copy.** Create a dedicated workspace in `Tools/Agent/`, preserving the `project/` structure, local dependencies, and planning manifest. Copy the current project for the first build. For an existing Toy, verify the original slug, package name, release record, and source patch. Apply any previous `toy-source.patch` to a copy of the corresponding archive, retaining game-specific menu and asset changes. Leave shared templates, active `project/`, and earlier releases untouched.
-2. **Adapt gameplay and foreground.** [Remove network multiplayer](references/bilibili-toy-optimization.md#remove-network-multiplayer) by default in every Toy copy, even when the ZIP already fits. Follow the [SDK guide](../../Templates/SDK/bilibiliToy/README.md#integrate-the-game-foreground) to adjust layout and hit testing in the copy. Wrap menus, HUD, and touch controls in `ToySafeArea`. Keep background and camera full screen. The script provides the component. Identify foreground controls and integrate them without relying on automatic entry point replacement.
+1. **Prepare a separate release copy.** Use the workspace described in [Prepare network multiplayer](#prepare-network-multiplayer). For an existing Toy, verify the original slug, package name, release record, and source patch. Reapply compatible changes from `toy-source.patch` to the corresponding archive copy. Preserve custom menus and assets, skipping earlier multiplayer removals when enabled. Leave prior releases untouched.
+2. **Adapt gameplay and foreground.** Apply the [selected multiplayer mode](#prepare-network-multiplayer) in this copy, even when the ZIP already fits. Follow the [SDK guide](../../Templates/SDK/bilibiliToy/README.md#integrate-the-game-foreground) to adjust layout and hit testing in the copy. Wrap menus, HUD, and touch controls in `ToySafeArea`. Keep background and camera full screen. The script provides the component. Identify foreground controls and integrate them without relying on automatic entry point replacement.
 3. **Check the leaderboard request.** Perform [leaderboard integration](#leaderboard-integration) only when explicitly requested for this Toy. Packaging, scores, or SDK examples alone never trigger it. Otherwise skip questions, new entry points, reporting, and queries. Preserve existing functionality on updates unless explicitly changed.
 4. **Check the monthly support request.** Perform [monthly support integration](#monthly-support-integration) only when the user explicitly requests Bilibili charging for this Toy. Packaging, leaderboards, paid content, battery mechanics, and example buttons never imply consent. Otherwise skip questions and new entry points, queries, subscriptions, checkout calls, and entitlement restrictions. Preserve existing integration unless explicitly asked to change or remove it.
 5. **Build.** Follow section 4 with `--platform toy --workspace <separate-workspace-root> --output-dir Releases`. The script reads the SDK from its own repository. Before every Toy build it [stages UV buffers as .bin](references/bilibili-toy-optimization.md#serve-uv-buffers-as-bin) in the temporary copy, regardless of ZIP size. Check custom loaders against the staged paths. The script copies `lib/toy/`, enables `BILIBILI_TOY=true`, embeds the [web bridge](../../Templates/SDK/bilibiliToy/assets/toy-safe-area.js), checks compiled output, and processes shaders. For older patched SDKs, check and merge customizations before removing replaceable old SDK files from the separate copy. Fix missing foreground integration there and rebuild.
@@ -85,13 +107,19 @@ Only for `steam-windows` or `steam-macos`, read the [GameSteam guide](../../Temp
 
 ## 4. Build and deliver
 
-Replace `android` with the selected platform. Run from the repository root. Windows users can substitute `py -3` for `python3`.
+Run from the repository root. Choose **one** command for the selected mode, substituting the requested platform, confirmed addresses and workspace. Append the platform-specific options above (including Steam AppID). For any separate copy use `--workspace <root> --output-dir Releases`. Windows users can substitute `py -3` for `python3`.
 
 ```sh
-python3 -B Skills/release-game/scripts/release_game.py --platform android
+# Enabled, using example addresses
+python3 -B Skills/release-game/scripts/release_game.py --platform android --network on \
+  --gamenet-signal 'https://signal.example.com/' --gamenet-stun 'stun:stun.example.com:3478'
+
+# Disabled, after preparing the offline copy
+python3 -B Skills/release-game/scripts/release_game.py --platform android --network off \
+  --workspace Tools/Agent/release-android --output-dir Releases
 ```
 
-Users running the script directly in a terminal may omit `--platform` to see the same seven choices. Set `--workspace` to the workspace root containing `project/`.
+Direct terminal use prompts for omitted platform, network mode and applicable addresses. The workspace root contains `project/`. With `--network on`, pass only `GAMENET_SIGNAL` and `GAMENET_STUN` as network Dart defines. Leave `ENABLE_RELAY` unset to inherit GameNet's default. With `--network off`, omit both addresses. Record the selected mode, applicable endpoints, source adaptations and verification results with each delivery.
 
 AppID 480 uses the dedicated platform directory `steam-windows-test` or `steam-macos-test`. Label these packages as test-only. Save each successful build separately in `Releases/<projectSlug>/<platform>/<timestamp>/` at the repository root. Use the manifest's `projectSlug` or the supplied `--project-slug`. The script defaults to `Releases/` in the workspace. For a separate release copy, pass `--output-dir Releases` from the repository root to retain outputs in the repository. Honor a requested alternative location with the same nested structure.
 

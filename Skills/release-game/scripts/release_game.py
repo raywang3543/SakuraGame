@@ -13,6 +13,9 @@ import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from urllib.parse import urlsplit
+from xml.dom import minidom
+from xml.parsers.expat import ExpatError
 from xml.sax.saxutils import escape
 
 from apple_signing import configure_apple
@@ -65,6 +68,65 @@ def choose_platform():
         if choice in (str(number), key, label.lower()):
             return key
     raise ValueError('No valid platform selected.')
+
+
+def network_options(args):
+    mode = args.network
+    if mode is None:
+        mode = input('Enable network multiplayer? (on/off, off requires a prepared offline copy): ').strip().lower()
+    if mode == 'off':
+        if args.gamenet_signal is not None or args.gamenet_stun is not None:
+            raise ValueError('Omit GameNet addresses with --network off.')
+        return []
+    if mode != 'on':
+        raise ValueError('Select --network on or --network off.')
+
+    signal = args.gamenet_signal
+    if signal is None:
+        signal = input('Public GameNet signaling base URL (https://host/): ')
+    signal = signal.strip()
+    url = urlsplit(signal)
+    if (url.scheme != 'https' or not url.hostname or url.username is not None
+            or url.netloc.endswith(':') or url.port == 0 or re.search(r'[\s\\?#]', signal)):
+        raise ValueError('Use a public HTTPS signaling URL without credentials, query or fragment.')
+
+    stun = args.gamenet_stun
+    if stun is None:
+        stun = input('Public STUN URI (stun:host[:port]): ')
+    stun = stun.strip()
+    if not re.fullmatch(r'stun:(?:[a-zA-Z0-9._-]+|\[[0-9a-fA-F:]+\])(?::[0-9]{1,5})?', stun):
+        raise ValueError('Use a single STUN URI in the form stun:host[:port].')
+    server = urlsplit('//' + stun.removeprefix('stun:'))
+    if server.port == 0:
+        raise ValueError('STUN port must be between 1 and 65535.')
+    return [f'--dart-define=GAMENET_SIGNAL={signal}', f'--dart-define=GAMENET_STUN={stun}']
+
+
+def add_android_network_permissions(app):
+    manifest = app / 'android/app/src/main/AndroidManifest.xml'
+    android = 'http://schemas.android.com/apk/res/android'
+    try:
+        document = minidom.parseString(manifest.read_bytes())
+    except ExpatError as error:
+        raise ValueError(f'Invalid {manifest}: {error}') from error
+    root = document.documentElement
+    application = next((node for node in root.childNodes if node.nodeName == 'application'), None)
+    if root.tagName != 'manifest' or application is None:
+        raise ValueError(f'Missing manifest or application in {manifest}.')
+    declared = {node.getAttributeNS(android, 'name'): node for node in root.childNodes
+                if node.nodeName == 'uses-permission'}
+    for name in ('android.permission.INTERNET', 'android.permission.ACCESS_NETWORK_STATE'):
+        if name in declared:
+            node = declared[name]
+            if (node.hasAttributeNS(android, 'maxSdkVersion')
+                    or node.getAttributeNS('http://schemas.android.com/tools', 'node') == 'remove'):
+                raise ValueError(f'Conflicting permission restriction for {name} in {manifest}.')
+            continue
+        node = document.createElement('uses-permission')
+        node.setAttributeNS(android, 'android:name', name)
+        root.insertBefore(node, application)
+        root.insertBefore(document.createTextNode('\n    '), application)
+    manifest.write_bytes(document.toxml(encoding='utf-8'))
 
 
 def package_name(slug):
@@ -246,13 +308,13 @@ def one_output(root, pattern):
     return matches[0]
 
 
-def build(app, platform, package, plan, properties, certificate, *, steam=None, app_id=None, dll=None):
+def build(app, platform, package, plan, properties, certificate, *, network, steam=None, app_id=None, dll=None):
     title = plan.get('title') or package
     if not isinstance(title, str):
         raise ValueError('The title in manifest.json must be a string.')
     environment = os.environ.copy()
     target = {'android': 'apk', 'ios': 'ipa', 'toy': 'web'}.get(platform, platform)
-    options = []
+    options = list(network)
     if plan.get('dimension') in ('2d', '3d'):
         options.append(f'--dart-define=GAME_DIMENSION={plan["dimension"]}')
     if steam:
@@ -262,9 +324,12 @@ def build(app, platform, package, plan, properties, certificate, *, steam=None, 
 
     if platform == 'android':
         configure_android(app, package, title)
+        if network:
+            add_android_network_permissions(app)
         environment['SAKURA_ANDROID_PROPERTIES'] = str(properties)
     elif platform in ('ios', 'macos'):
-        options.extend(configure_apple(app, platform, package, title, steam=steam is not None))
+        options.extend(configure_apple(app, platform, package, title, steam=steam is not None,
+                                       network=bool(network)))
     elif platform == 'windows':
         replace_setting(app / 'windows/CMakeLists.txt', r'set\(BINARY_NAME\s+"[^"]+"\)',
                         f'set(BINARY_NAME "{package}")')
@@ -316,6 +381,7 @@ def build(app, platform, package, plan, properties, certificate, *, steam=None, 
 
 
 def release(args, platform):
+    network = network_options(args)
     workspace = args.workspace.resolve()
     steam = None
     app_id = dll = None
@@ -353,7 +419,7 @@ def release(args, platform):
             prepare = Path(__file__).resolve().parents[2] / 'implement-game/scripts/prepare_config.py'
             subprocess.run([sys.executable, '-B', str(prepare), '--project', str(staged)], check=True)
         artifact = build(app, target, package, plan, properties, certificate,
-                         steam=steam, app_id=app_id, dll=dll)
+                         network=network, steam=steam, app_id=app_id, dll=dll)
         root = args.output_dir or workspace / 'Releases'
         channel = platform + '-test' if app_id == 480 else platform
         directory = root.expanduser().resolve() / slug / channel
@@ -376,6 +442,10 @@ def release(args, platform):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--platform', choices=PLATFORMS, help='Select interactively if omitted')
+    parser.add_argument('--network', choices=('on', 'off'),
+                        help='Network multiplayer mode. For off, prepare the offline copy per SKILL.md first')
+    parser.add_argument('--gamenet-signal', help='Public HTTPS signaling base URL for --network on')
+    parser.add_argument('--gamenet-stun', help='Public stun:host[:port] for --network on')
     parser.add_argument('--workspace', type=Path, default=Path.cwd(), help='SakuraGame repository root')
     parser.add_argument('--project-slug', help='Override projectSlug from the manifest')
     parser.add_argument('--steam-app-id', help='Required for Steam targets. 480 is for Spacewar tests only')
@@ -388,7 +458,7 @@ def main():
         platform = args.platform or choose_platform()
         release(args, platform)
     except EOFError:
-        parser.error('Choose a platform first, then specify it with --platform.')
+        parser.error('Provide --platform and --network. For on, also provide --gamenet-signal and --gamenet-stun.')
     except subprocess.CalledProcessError as error:
         print(f'Packaging failed. {Path(error.cmd[0]).name} exited with code {error.returncode}. '
               'Check the build log above.', file=sys.stderr)

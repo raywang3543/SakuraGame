@@ -2,14 +2,7 @@
 
 Apply this workflow only to the separate Toy workspace in [release-game](../SKILL.md#3-adapt-bilibili-toy-releases-toy-only). Keep the active project, shared SDK, other platforms and prior releases untouched. The release script builds the baseline. The measurements and optional optimizations below are additional steps.
 
-## Remove network multiplayer
-
-Apply this Toy release rule before the baseline build, including updates and packages already within budget. Honor an explicit request to retain network play for a specific release. Games without network play need no changes here.
-
-1. Identify the existing offline path. Default to solo play and skip the solo versus network selector. Keep other offline choices, including same-device play. If the game requires peers or a server to run, report the dependency and resolve the offline gameplay design before claiming a playable build.
-2. Remove LAN and online co-op or competitive entry points, matchmaking, rooms, invites, join codes, connection dialogs and related help. Reflow controls and repair keyboard and gamepad focus. Ensure old links and saved mode preferences cannot reopen network play.
-3. Remove game-specific connection, signaling, synchronization, reconnect and server startup code from the copy. Drop multiplayer-only assets, configuration and unused dependencies such as `game_net` and `game_net_flutter` after checking shared uses. Preserve mandatory plugins, shared SDK files and unrelated Toy services such as leaderboards and creator support.
-4. Verify the packaged game without a room or signaling server. Exercise start, play, completion, restart and return to menu. Check for hidden entry points, blocked waiting states, multiplayer HTTP requests, WebSocket connections and WebRTC attempts. Confirm multiplayer-only resources are absent from the ZIP. Record the mode changes and checks in the release notes and retain the changes in `toy-source.patch`.
+Follow the [network multiplayer choice](../SKILL.md#prepare-network-multiplayer) before the baseline build, including updates and packages already within budget. Keep that choice through optimization and rebuilds.
 
 ## Serve UV buffers as .bin
 
