@@ -18,7 +18,7 @@ The node-based texture editor generates leaves, bark, flowers and other assets w
 
 ## Startup
 
-Use **Node.js 20.19+ or 22.12+**, pnpm 10.30.1 and a WebGL 2 browser. From the repository root, enter the tool directory and install locked dependencies.
+Use **Node.js 24.x**, pnpm 10.30.1 and a WebGL 2 browser. From the repository root, enter the tool directory and install locked dependencies.
 
 ```bash
 cd "ThirdParty/VegetationStudio"

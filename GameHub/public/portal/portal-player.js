@@ -1,4 +1,4 @@
-// GameClient intercepts top-level launch links to open its native game window.
+// Keep ordinary launch links in embedded WebViews.
 function inWebView() {
   const agent = navigator.userAgent;
   return window.chrome?.webview || /; wv\)/.test(agent)

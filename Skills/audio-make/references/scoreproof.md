@@ -1,7 +1,7 @@
 # scoreproof API and report fields
 
 scoreproof (PyPI `scoreproof`, pinned to `0.2.0`) **repairs export defects**, **validates individual notes** and **renders notation**.
-Dependencies include `music21>=10`, `verovio`, `typst` and `pretty_midi`. Use Python ≥3.12.
+Dependencies include `music21>=10`, `verovio`, `typst` and `pretty_midi`. Use Python 3.12.x.
 
 > Module `__version__` and `--version` report `0.1.0` while the PyPI release is `0.2.0`.
 > Use the version in the report, taken from distribution metadata via `importlib.metadata`.

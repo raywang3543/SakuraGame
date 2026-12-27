@@ -7,6 +7,8 @@ description: Search the SakuraGame API Demo catalog when users ask which effects
 
 Set `S` to the absolute directory containing this `SKILL.md` and `PROJECT_ROOT` to the selected repository root. Run project commands from `PROJECT_ROOT`. Resolve bundled files within their owning skill. Resolve repository links to `AGENTS.md`, `Books/`, templates and project data from `PROJECT_ROOT` even if the skills are installed elsewhere. Do not search parent directories. Follow the repository's shared temporary workspace rules.
 
+Before running Python, [prepare the shared environment](../README.md#shared-python-environment) if needed. Set `P="$S/../.venv/bin/python"` and run `"$P"`. In PowerShell set `$P = "$S\..\.venv\Scripts\python.exe"` and run `& $P`.
+
 Read [briefs.json](../../Templates/style/catalog/briefs/briefs.json) and [catalog.dart](../../Templates/style/catalog/briefs/apidemo/lib/catalog.dart). Use the effect key to pair each `description` with its Chinese name in `scenes`. Preserve catalog order. Match by name, key, and meaning of the description. Use context for references such as “the one we just saw.”
 
 ## Match the response to the request
@@ -25,11 +27,12 @@ Keep original catalog names and write descriptions in the user's language. For t
 From the repository root, verify Flutter and Python against the [deployment guide](../../Books/Deployment.md#environment-and-tool-versions). Run [preview.py](scripts/preview.py) as needed. Replace `paperCourier` with the actual effect key or separate multiple keys with spaces.
 
 ```sh
+P="$S/../.venv/bin/python"
 # Preview specific demos
-python3 -B "$S/scripts/preview.py" --workspace "$PROJECT_ROOT" --demo paperCourier
+"$P" -B "$S/scripts/preview.py" --workspace "$PROJECT_ROOT" --demo paperCourier
 
 # Open the full index
-python3 -B "$S/scripts/preview.py" --workspace "$PROJECT_ROOT" --all
+"$P" -B "$S/scripts/preview.py" --workspace "$PROJECT_ROOT" --all
 ```
 
 [Register the preview](../../AGENTS.md#temporary-workspace-and-cleanup). Run the script for each viewing request to get a current link. The index and individual demos share a local service. The script checks the project, assets, local engine2d dependency, and service status. When reusing a service it returns the address directly, skipping build and cleanup.

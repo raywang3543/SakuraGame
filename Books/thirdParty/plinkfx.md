@@ -10,7 +10,7 @@
 
 ## Startup
 
-Build from source with **Node.js 22.12+** and pnpm 10.30.1. Run these commands from the SakuraGame root.
+Build from source with **Node.js 24.x** and pnpm 10.30.1. Run these commands from the SakuraGame root.
 
 | Entry point | Command and access |
 | --- | --- |

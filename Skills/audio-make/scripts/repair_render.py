@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Repair scores, report validation and export SVG notation with scoreproof.
 
 Examples

@@ -7,6 +7,8 @@ description: Package the current SakuraGame Flutter game locally as an Android A
 
 Set `S` to the absolute directory containing this `SKILL.md` and `PROJECT_ROOT` to the selected repository root. Run project commands from `PROJECT_ROOT`. Resolve bundled files within their owning skill. Resolve repository links to `AGENTS.md`, `Books/`, templates and project data from `PROJECT_ROOT` even if the skills are installed elsewhere. Do not search parent directories. Follow the repository's shared temporary workspace rules.
 
+Before running Python, [prepare the shared environment](../README.md#shared-python-environment) if needed. Set `P="$S/../.venv/bin/python"` and run `"$P"`. In PowerShell set `$P = "$S\..\.venv\Scripts\python.exe"` and run `& $P`.
+
 ## 1. Select a platform
 
 Respect a specified platform. Otherwise first ask “Which platform should I package this game for?” in the user's language as a single-choice question. Offer **Android, iOS, macOS, Windows, Bilibili Toy, Steam Windows, Steam macOS** in that order. If only Steam is specified, offer just its two desktop targets. Wait for the answer before inspecting the environment, reading the project, or running scripts. Never pick a default. Run each explicitly requested target separately on its matching host.
@@ -125,15 +127,16 @@ Only for `steam-windows` or `steam-macos`, read the [GameSteam guide](../../Temp
 
 ## 4. Build and deliver
 
-Run from the repository root. Choose **one** command for the selected mode, substituting the requested platform, confirmed addresses and workspace. Append the platform-specific options above (including Steam AppID). For any separate copy use `--project-root "$PROJECT_ROOT" --workspace <root> --output-dir "$PROJECT_ROOT/Releases"`. Windows users can substitute `py -3` for `python3`.
+Run from the repository root. Choose **one** command for the selected mode, substituting the requested platform, confirmed addresses and workspace. Append the platform-specific options above (including Steam AppID). For any separate copy use `--project-root "$PROJECT_ROOT" --workspace <root> --output-dir "$PROJECT_ROOT/Releases"`.
 
 ```sh
+P="$S/../.venv/bin/python"
 # Enabled, using example addresses
-python3 -B "$S/scripts/release_game.py" --project-root "$PROJECT_ROOT" --platform android --network on \
+"$P" -B "$S/scripts/release_game.py" --project-root "$PROJECT_ROOT" --platform android --network on \
   --gamenet-signal 'https://signal.example.com/' --gamenet-stun 'stun:stun.example.com:3478'
 
 # Disabled, after preparing the offline copy
-python3 -B "$S/scripts/release_game.py" --project-root "$PROJECT_ROOT" --platform android --network off \
+"$P" -B "$S/scripts/release_game.py" --project-root "$PROJECT_ROOT" --platform android --network off \
   --workspace "$PROJECT_ROOT/Tools/Agent/release-android" --output-dir "$PROJECT_ROOT/Releases"
 ```
 

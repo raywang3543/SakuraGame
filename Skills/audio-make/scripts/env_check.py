@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check dependencies for score rendering and event sounds.
 
 Python and pip packages handle WAV via tinysoundfont and MP3 via lameenc.

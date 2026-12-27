@@ -1,6 +1,6 @@
 # SakuraGame deployment guide
 
-Use this guide to start GameHub on macOS, Linux or Windows, add prebuilt web games to the library and play in a browser or GameClient. Run commands from the SakuraGame repository root unless otherwise indicated. Windows batch examples use Command Prompt (cmd.exe).
+Use this guide to start GameHub on macOS, Linux or Windows, add prebuilt web games to the library and play in a browser. Run commands from the SakuraGame repository root unless otherwise indicated. Windows batch examples use Command Prompt (cmd.exe).
 
 ## 1. Prepare the target environment
 
@@ -10,40 +10,38 @@ Prepare the tools below. Install Git to fetch the GameHub project. Choose an ins
 
 ### Environment and tool versions
 
-The Flutter toolchain was checked on 2026-12-19. Other versions come from the 2026-12-10 record.
+Local versions were checked on **2026-12-27** on Apple silicon running macOS 27.3.1 (26C91). The versions below describe that machine and the game template. Each game may set additional requirements.
+
+#### GameHub and browser access
+
+Use Node.js 24.x and npm to serve prebuilt games. Local verification used **Node.js 24.24.0** and **npm 11.21.3** in `GameHub/`. Players open the library in a browser. The portal's Delete action also needs the shared Skills environment. For [LAN HTTPS](#lan-https-for-webgpu), install OpenSSL 3 or later. The local version was 4.1.1.
 
 #### Web game development and library
 
-- Use **Flutter SDK stable 3.50.3** (bundled Dart 3.14.3) where possible. The template requires Dart `>=3.13.4 <4.0.0`. Also satisfy each game's Flutter constraints. Packages using Material components must declare a direct dependency on `material_ui` and import `package:material_ui/material_ui.dart`.
-- **Python 3.12.x** is recommended. The local version was 3.12.16. Run creation, remake and publication scripts with `python3`.
-  - The five skills listed in [Skills/requirements.txt](../Skills/requirements.txt) share [one Python environment](../Skills/README.md#shared-python-environment) with Python 3.12 or later. On first use or after any skill requirements change, run `python3.12 -B Skills/setup_env.py` (PowerShell `py -3.12 -B Skills\setup_env.py`) from the repository root.
-  - Run these scripts with `Skills/.venv/bin/python` (PowerShell `& .\Skills\.venv\Scripts\python.exe`). Rerun setup if the interpreter or a dependency is missing.
+- Use **Flutter SDK stable 3.50.3** (bundled Dart 3.14.3) where possible. The [game template](../Templates/project/game/pubspec.yaml) requires Dart `>=3.13.4 <4.0.0`. Also satisfy each game's Flutter constraints. Packages using Material components must declare a direct dependency on `material_ui` and import `package:material_ui/material_ui.dart`.
+- All skills require **Python 3.12.x** in [one shared environment](../Skills/README.md#shared-python-environment), including scripts that only need the standard library.
+  - Create it from the repository root with `python3.12 -B Skills/setup_env.py` (PowerShell `py -3.12 -B Skills\setup_env.py`). When moving the repository, omit `Skills/.venv` and recreate it at the destination.
+  - Run skill commands with `Skills/.venv/bin/python` (PowerShell `& .\Skills\.venv\Scripts\python.exe`). Rerun [setup](../Skills/setup_env.py) with that interpreter after [dependencies](../Skills/requirements.txt) change. Activation is optional.
   - Both audio skills and `pv-make` share FFmpeg via `imageio-ffmpeg`. Setup also prepares the [audio-make SoundFont](../Skills/audio-make/SKILL.md#first-use) unless passed `--skip-soundfont`. See the [SVG rendering prerequisites](../Skills/svg-make/references/tooling.md#runtime-selection) for native Cairo.
-- **Node.js 24.x** is recommended. Locally verified versions were Node.js 24.22.1, npm 11.19.1 and pnpm 10.30.1. `GameHub` continues to use npm.
-- The tools under `ThirdParty/` specify `pnpm@10.30.1`. Install pnpm with `npm install --global pnpm@10.30.1` if needed. Run `pnpm install --frozen-lockfile` in each required tool's root and check the shared store with `pnpm store path`. [BehaviorTrees](thirdParty/behaviortrees.md) installs only MCP dependencies by default. Run `pnpm run mcp:test` for a self-test. Web and desktop launchers install additional dependencies automatically. BehaviorTrees uses Node.js 24.x throughout.
+- All seven tools under `ThirdParty/` require **Node.js 24.x**. Run `pnpm --version` inside the tool directory to check the effective version. The global installation may differ.
+- The tools under `ThirdParty/` specify `pnpm@10.30.1`. Install pnpm with `npm install --global pnpm@10.30.1` if needed. Run `pnpm install --frozen-lockfile` in each required tool's root and check the shared store with `pnpm store path`. [BehaviorTrees](thirdParty/behaviortrees.md) installs only MCP dependencies by default. Run `pnpm run mcp:test` for a self-test. Web and desktop launchers install additional dependencies automatically.
 - [Piskel](../ThirdParty/piskel/README.md#dependency-profiles) installs runtime dependencies by default and builds on demand. Run `pnpm run setup:runtime` after testing to drop local development dependencies.
 
-To serve prebuilt web games, the server needs only Node.js and the npm dependencies for `GameHub`. Have a browser available for development and playtesting.
+#### Native game builds
 
-#### Android client builds
+For standalone game packages, follow [release-game](../Skills/release-game/SKILL.md#2-identify-the-project-and-signing-materials) for platform selection, signing and packaging. These settings apply to [the Flutter game template](../Templates/project/game/).
 
-- Install **Android SDK Platform API 36** (`android-36`), Build-Tools 36.0.0 and NDK 28.2.13676358. `GameClient` reads Android API and NDK versions from the Flutter SDK. Flutter 3.50.3 uses `compileSdk=36`, `targetSdk=36` and `minSdk=24`.
-- **JDK 17 is the minimum**. JDK 21 is recommended. The local version was OpenJDK 21.0.10. The project uses AGP 9.1.0 and Gradle Wrapper 9.3.1. Both Java and Kotlin target 17. See the Gradle configuration under `GameClient/project/android/` and the [AGP 9.1 compatibility table](https://developer.android.com/build/releases/agp-9-1-0-release-notes).
+| Platform | Tools and project settings |
+| --- | --- |
+| Android | Install SDK Platform API 36 (`android-36`), Build-Tools 36.0.0 and NDK 28.2.13676358. Use JDK 17 or later, preferably JDK 21. Flutter used OpenJDK 21.0.10 locally. |
+| iOS and macOS | Local verification used Xcode 27.3 (27C47), iOS and macOS 27.3 SDKs and CocoaPods 1.16.2. The template targets [iOS 15.0](../Templates/project/game/ios/Runner.xcodeproj/project.pbxproj) and [macOS 12.0](../Templates/project/game/macos/Runner.xcodeproj/project.pbxproj). |
+| Windows | On a Windows host, install Flutter, Visual Studio 2022 with Desktop development with C++ and the Windows SDK. Put SignTool on PATH for signed packages. |
 
-#### iOS and macOS client builds
-
-- Xcode 27.2 requires an Apple silicon Mac running **macOS Tahoe 26.6 or later**. The local machine ran macOS 27.3. See [Xcode system requirements](https://developer.apple.com/xcode/system-requirements) and the [Xcode 27 release notes](https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes).
-- **Xcode 27.2** is recommended. The local installation was 27.2 (27B52) with iOS and macOS 27.2 SDKs. The repository sets no minimum Xcode version. `GameClient` targets iOS 15.0 and macOS 12.0. See the Xcode project settings in `GameClient/project/ios/` and `GameClient/project/macos/` and the [Xcode 27.2 release notes](https://developer.apple.com/documentation/xcode-release-notes/xcode-27_2-release-notes).
-
-#### Windows client builds
-
-Use the Flutter SDK, Visual Studio 2022 with the Desktop development with C++ workload and the Windows SDK. If necessary, enable Developer Mode in Windows Settings to allow plugin symlinks. Add `nuget.exe` to PATH if possible. The packaging script uses Windows PowerShell to zip the complete application directory.
-
-Users need Windows 10 1809 or later and the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The Windows client uses [webview_flutter_windows](https://pub.dev/packages/webview_flutter_windows/versions/1.3.2) to open the library and games in the same window.
+The [Android app](../Templates/project/game/android/app/build.gradle.kts) takes its SDK and NDK settings from Flutter. Flutter 3.50.3 supplies `compileSdk=36`, `targetSdk=36` and `minSdk=24`. Java and Kotlin target JVM 17. The template pins [Android Gradle Plugin 9.1.0 and Kotlin 2.4.0](../Templates/project/game/android/settings.gradle.kts) and [Gradle Wrapper 9.3.1](../Templates/project/game/android/gradle/wrapper/gradle-wrapper.properties).
 
 #### Verification scope
 
-Versions come from repository settings, local tool output and official compatibility tables. The Android toolchain passed `flutter doctor -v`. Xcode 27.2 was detected and `xcrun simctl list runtimes` returned an empty list. To use an iOS simulator, install the runtime under Components in Xcode settings. This check did not include a client build.
+The Android toolchain and network checks passed in `flutter doctor -v`. Flutter reported a simulator runtime warning for Xcode, and `xcrun simctl list runtimes` listed no installed runtimes. Install an iOS runtime in Xcode settings before simulator testing. This check covered version output and project settings only. Windows tools and native builds were not tested.
 
 ## 2. Get the project and install dependencies
 
@@ -74,7 +72,7 @@ GameHub\start.bat --no-openbrowser
 
 Both `GameHub\instal.bat` and `instal.sh` install `yumu-static-server` globally. This library uses the server code and local dependencies in the repository.
 
-The server runs in the foreground and prints access logs and errors to the terminal. Press `Ctrl+C` to stop it. It defaults to port `9000` and tries the next port if occupied. Check the listening address printed at startup and use the actual port in browser URLs, client settings and proxy configuration.
+The server runs in the foreground and prints access logs and errors to the terminal. Press `Ctrl+C` to stop it. It defaults to port `9000` and tries the next port if occupied. Check the listening address printed at startup and use the actual port in browser URLs and proxy configuration.
 
 - **On the server**, open `http://127.0.0.1:9000/`.
 - **On the same LAN**, use `http://<server-lan-ip>:9000/`. Substitute the target machine's IP and port and confirm the device can reach that port.
@@ -85,7 +83,7 @@ The server runs in the foreground and prints access logs and errors to the termi
 
 For browsers on other devices, use a trusted HTTPS origin. A plain HTTP LAN IP does not enable WebGPU. On the server, install OpenSSL 3 or later and follow the [GameHub LAN HTTPS instructions](../GameHub/README.md#lan-https-and-webgpu) for certificate handling and renewal. Run `npm --prefix GameHub run https:setup -- 192.168.1.10` with the server's private IPv4, then restart the launcher. It adds HTTPS on 9443 alongside HTTP on 9000. With HTTP already running, use `./GameHub/start.sh --https -p 9443 --no-openbrowser` for a separate HTTPS process.
 
-Transfer only the public `GameHub-CA.crt` over a trusted channel to devices you manage. After installing and trusting it, open `https://192.168.1.10:9443/_portal/webgpu.html` to check browser support. Check the listening port and firewall if unreachable. Game builds select graphics backends independently. Multiplayer HTTPS clients also need [secure signaling and WebSocket relay](packages/GameNet.md#websocket-relay-fallback).
+Transfer only the public `GameHub-CA.crt` over a trusted channel to devices you manage. After installing and trusting it, open `https://192.168.1.10:9443/_portal/webgpu.html` to check browser support. Check the listening port and firewall if unreachable. Game builds select graphics backends independently. Multiplayer games served over HTTPS also need [secure signaling and WebSocket relay](packages/GameNet.md#websocket-relay-fallback).
 
 ## 4. Sync existing games or publish a new game
 
@@ -112,49 +110,33 @@ Refresh the library after copying. The game route `/<slug>/` must match the web 
 
 For multiplayer games, deploy signaling according to the game's configuration and verify room creation and joining from two player devices. See [GameNet](../Templates/project/packages/GameNet/README.md) for the bundled signaling service.
 
-## 5. Connect GameClient
+## 5. Check before handoff
 
-Open Settings at the bottom right of the Android, iOS, macOS or Windows client. Enter the server IP or hostname and port. For a physical Android device on the same LAN as a server at `192.168.1.10:9000`, enter `192.168.1.10` as the host and `9000` as the port. The project's default host address for the Android emulator is `10.0.2.2`.
+1. Open the library from the network players will use. Verify the empty state or the expected cards, icons and categories.
+2. Launch a game from its card, then open `/<slug>/` directly. Verify page and asset loading and play through one core loop.
+3. Open the library and game in a browser on a player device. If the server must start automatically, verify access after a scheduled restart.
+4. Record the actual service URL, deployed commit, deployed slugs and results of checks within scope.
 
-The client first uses valid server settings saved on the device. Otherwise the shell and batch build scripts in `GameClient/Build/` supply defaults in this order.
+## 6. Updates, rollbacks and troubleshooting
 
-1. If the build environment sets `GAME_SERVICE_URL`, use that full URL and skip detection. Set it manually when GameHub runs on another machine, uses HTTPS or listens on a port other than 9000.
-2. Otherwise the scripts use Node.js to detect the build machine's LAN IPv4 address. A single candidate automatically yields `http://<IP>:9000/`. For multiple candidates, select a number by interface name and IP or press Enter to skip. Noninteractive builds list multiple candidates and skip selection.
-3. If selection is skipped, Node.js is unavailable or detection fails, the platform defaults apply. Android uses `http://10.0.2.2:9000/`. macOS and Windows use `http://127.0.0.1:9000/`.
+- **Before updating**, record the current commit, startup method and address. Outside the deployment directory, save matching copies of `GameHub/apps/` and `GameHub/icons/` including hidden release records. Keep the Git-ignored `GameHub/package-lock.json` generated by that installation. For remake support, also back up `Products/` and its index.
+- **When updating**, prepare the new code, dependencies and complete game directories before switching services or replacing a slug's directory. Replace reused slug directories in full to avoid mixing versions. Repeat step 5.
+- **To roll back**, stop the service and restore the previous code, game artifacts, icons and required archives. Return the saved lockfile to `GameHub/`, run `npm --prefix GameHub ci --omit=dev` to restore dependencies and restart with the original configuration. Retest from the players' network.
 
-Run `node GameClient/Build/get-lan-ip.js` at the repository root on macOS or Windows to inspect or select addresses separately. Detection runs only at build time. Update changed IPs in client settings. For direct Flutter builds, pass `--dart-define=GAME_SERVICE_URL=<full-service-homepage-URL>` to set the default.
+| Symptom | What to check |
+| --- | --- |
+| Server fails to start | Check that `node` is on the service account's `PATH`, dependencies are installed and `GameHub/apps/` exists. Read the startup log. |
+| `9000` is unreachable or serves another application | Find the actual GameHub port in the startup log and check the proxy configuration and browser URL. |
+| Expected games are missing | Confirm `GameHub/apps/<slug>/index.html` exists and the slug names a regular directory. For missing genres, check `.build-deployment.json`. |
+| Card shows a default icon | Check filenames in `GameHub/apps/<slug>/icons/` and open `/<slug>/icons/icon.webp` or `/<slug>/icons/icon.png`. |
+| Game opens but assets fail to load | Check that the base href in `index.html` is `/<slug>/`, assets were fully synced and the proxy preserved request paths. |
+| Local access works but a device cannot connect | Open the service URL in the device browser. Check the server’s LAN IP, listening port and network access rules. |
 
-```bash
-# Detect the build machine's LAN address automatically
-./GameClient/Build/build-android.sh
-./GameClient/Build/build-macos.sh
+See the [GameHub README](../GameHub/README.md) for library directories and asset paths.
 
-# Set the service homepage manually
-GAME_SERVICE_URL=http://192.168.1.10:9000/ ./GameClient/Build/build-android.sh
-```
+## Windows tool launchers
 
-To sign an Android APK with an existing key, put signing settings in `GameClient/Build/key.properties`. Relative `storeFile` paths resolve from that directory. The Android build script copies the output to `GameClient/Build/app-release.apk`. See [Android client builds](#android-client-builds) for tool versions.
-
-### Package from Windows
-
-Run one command from the repository root for the desired target. Both call `build-common.bat`. Build the macOS client on a Mac with `build-macos.sh`.
-
-```bat
-GameClient\Build\build-windows.bat
-GameClient\Build\build-android.bat
-```
-
-Windows packages are written to `GameClient\Build\Release\SakuraGame-windows-x64.zip` or `SakuraGame-windows-arm64.zip`. Extract the entire directory and run `SakuraGame.exe` with the adjacent DLLs and `data` directory intact. To specify another server, run the following commands in the same Command Prompt window.
-
-```bat
-set "GAME_SERVICE_URL=http://192.168.1.10:9000/"
-GameClient\Build\build-windows.bat
-set "GAME_SERVICE_URL="
-```
-
-### Windows tool launchers
-
-Initialize submodules and prepare Node.js 24 and pnpm 10.30.1 as described above. Desktop tools use the [shared Electron runtime](../README.md#share-the-electron-runtime). First launch requires a network connection or cached archive. Paths below are relative to the repository root. See the [tool guides](thirdParty/) for more options.
+For local development on Windows, initialize the [tool submodules](../README.md#clone-the-full-project) and prepare Node.js 24.x and pnpm 10.30.1. Desktop tools use the [shared Electron runtime](../README.md#share-the-electron-runtime). First launch requires a network connection or cached archive. Paths below are relative to the repository root. See the [tool guides](thirdParty/) for more options.
 
 | Project directory | Batch entry point | Purpose |
 | --- | --- | --- |
@@ -167,27 +149,3 @@ Initialize submodules and prepare Node.js 24 and pnpm 10.30.1 as described above
 | `ThirdParty\piskel` | `start-service.bat [port]`, `start-client.bat` | Web defaults to 7012. The desktop client loads assets locally. For MCP run `node mcp/server.mjs` from the tool directory. [Piskel MCP setup and workflow](thirdParty/piskel.md) |
 | `ThirdParty\PlinkFX` | `start-service.bat [port]`, `start-client.bat [link]` | Web defaults to 7003. Desktop accepts quoted sound links. |
 | `ThirdParty\VegetationStudio` | `start-service.bat web`, `start-service.bat mcp [arguments]`, `start-client.bat` | Web defaults to 7006. MCP and desktop launchers are also available. |
-
-## 6. Check before handoff
-
-1. Open the library from the network players will use. Verify the empty state or the expected cards, icons and categories.
-2. Launch a game from its card, then open `/<slug>/` directly. Verify page and asset loading and play through one core loop.
-3. If delivering GameClient, open the same library and game on the target device. If automatic startup is required, reboot the target machine and verify access again.
-4. Record the actual service URL, deployed commit, deployed slugs and results of checks within scope.
-
-## 7. Updates, rollbacks and troubleshooting
-
-- **Before updating**, record the current commit, startup method and address. Outside the deployment directory, save matching copies of `GameHub/apps/` and `GameHub/icons/` including hidden release records. Keep the Git-ignored `GameHub/package-lock.json` generated by that installation. For remake support, also back up `Products/` and its index.
-- **When updating**, prepare the new code, dependencies and complete game directories before switching services or replacing a slug's directory. Replace reused slug directories in full to avoid mixing versions. Repeat step 6.
-- **To roll back**, stop the service and restore the previous code, game artifacts, icons and required archives. Return the saved lockfile to `GameHub/`, run `npm --prefix GameHub ci --omit=dev` to restore dependencies and restart with the original configuration. Retest from the players' network.
-
-| Symptom | What to check |
-| --- | --- |
-| Server fails to start | Check that `node` is on the service account's `PATH`, dependencies are installed and `GameHub/apps/` exists. Read the startup log. |
-| `9000` is unreachable or serves another application | Find the actual GameHub port in the startup log and check proxy and client addresses. |
-| Expected games are missing | Confirm `GameHub/apps/<slug>/index.html` exists and the slug names a regular directory. For missing genres, check `.build-deployment.json`. |
-| Card shows a default icon | Check filenames in `GameHub/apps/<slug>/icons/` and open `/<slug>/icons/icon.webp` or `/<slug>/icons/icon.png`. |
-| Game opens but assets fail to load | Check that the base href in `index.html` is `/<slug>/`, assets were fully synced and the proxy preserved request paths. |
-| Local access works but a device cannot connect | Open the service URL in the device browser. Check LAN IP, actual port, saved client settings and network access rules on the target machine. |
-
-See the [GameHub README](../GameHub/README.md) for library directories and asset paths.

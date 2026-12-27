@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Restore an archived game directory to project/ by gameId."""
 
 import argparse

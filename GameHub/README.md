@@ -46,11 +46,13 @@ Append `--https-port 9444` to change the HTTPS port in dual mode. Use `--https -
 
 `start.sh` enables `--portal` to show a TV-style library at the root. One scrollable grid lists games by most recent successful publication. Layout adapts to the visible count. A single game gets a banner with cover, summary and actions. Two or three games use large cards. With four or more, the newest result shows its summary and actions first and the rest use compact cards. On wide screens with exactly four games, a full-width banner sits above three cards. Portrait viewports rotate the whole home screen to keep a landscape layout. Search and 2D/3D filters span all games. Use a keyboard or a browser-recognized standard gamepad. Direct game access works without JavaScript.
 
+Deleting games uses the [shared Skills Python environment](../Skills/README.md#shared-python-environment). Set it up before using Delete or running the portal tests. Browsing and playing games require only Node.js and the GameHub dependencies.
+
 Move the highlight between cards with arrow keys, the D-pad or left stick. Press **Enter**, **Space** or gamepad **A** to open the actions, starting on Play. Move left or right between Play, Remake and Delete, then confirm. Unavailable actions are skipped. Press **Esc** or gamepad **B** to return to the card highlight. Back cancels an open deletion prompt first.
 
 In browsers supporting page fullscreen, use the top-right fullscreen button or **F**. Play opens the game in an iframe on the same page. Toggle fullscreen with **F** or the **⋮** menu on the right. **Esc** exits fullscreen. In text fields F types normally.
 
-Choose Return to library from **⋮** or use browser Back to close the game while preserving fullscreen, search and card position. Reopening reloads the game. Direct URLs, new tabs, GameClient and browsers without fullscreen support use standalone pages.
+Choose Return to library from **⋮** or use browser Back to close the game while preserving fullscreen, search and card position. Reopening reloads the game. Direct links and new tabs open standalone game pages. The library also uses standalone pages in embedded WebViews and browsers without fullscreen support.
 
 Publish the build to `apps/<game>/` and refresh the home page. Each request discovers real subdirectories containing `index.html` and skips hidden, staging, symlink and nongame directories. Titles and descriptions come from game HTML. Genre comes from `.build-deployment.json` moved into the release during archiving. Games without a genre appear under All games.
 
@@ -58,7 +60,7 @@ Sort by the UTC timestamp in `.build-deployment.json` under `publishedAt`. New g
 
 On load or refresh, the newest release pops from the center of the first grid position on first appearance. Existing cards contract as the new card, cover and text grow from a dot in about 423 ms. The card tilts and rebounds, the cover bounces and the border glows briefly. A lone game expands from the banner center over 580 ms. The full animation takes about 940 ms. Keyboard, controller or touch input ends it immediately. Reduced motion uses a fade only.
 
-Browsers and clients store game IDs and publication times per site in `localStorage` under `portal.seenReleases`, falling back to directory names for missing IDs. On first visit or after several releases, animate only the newest and mark the others seen. Republishing triggers another animation. Filtering, deleting and returning from a game do not. Clearing site data resets history. Without storage cards appear immediately.
+Browsers store game IDs and publication times per site in `localStorage` under `portal.seenReleases`, falling back to directory names for missing IDs. On first visit or after several releases, animate only the newest and mark the others seen. Republishing triggers another animation. Filtering, deleting and returning from a game do not. Clearing site data resets history. Without storage cards appear immediately.
 
 After 250 ms of card focus, loop the main theme at 35% volume. Crossfade tracks over 600 ms. Playback continues within the card and on the toolbar. Entering a game or backgrounding the page pauses it. The speaker toggle at top right remembers mute preference. If autoplay is restricted, click the toggle or press an arrow key. Gamepad input alone may not authorize initial playback.
 

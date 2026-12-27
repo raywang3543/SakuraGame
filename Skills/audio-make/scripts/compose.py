@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Arrange scores reproducibly with music21 and export MusicXML and a change log.
 
 Combine operations in the order specified by ORDER.

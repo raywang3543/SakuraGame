@@ -8,11 +8,21 @@ Set `S` to the absolute folder containing the active skill's `SKILL.md` and `PRO
 
 ## Shared Python environment
 
-`audio-analyze`, `audio-make`, `pv-make`, `sprite-stack-make` and `svg-make` share `Skills/.venv`. Keep each skill's dependencies in its own `requirements.txt`. The [combined list](requirements.txt) references those files so pip resolves all constraints together.
+All skills use `Skills/.venv`, including standard-library scripts, inline Python and scripts called by other skills. The [combined requirements](requirements.txt) list only skills with third-party Python packages. Maintain each package list in its skill directory.
 
-From the repository root, run `python3.12 -B Skills/setup_env.py` (PowerShell `py -3.12 -B Skills\setup_env.py`) once and after dependency changes. [Setup](setup_env.py) requires Python 3.12 or later, checks the installed packages and prepares the default audio SoundFont. Use `--skip-soundfont` to install only Python dependencies.
+All skills require Python 3.12.x. From the repository root, create the environment once with [setup](setup_env.py). Use the shared interpreter for subsequent commands, including dependency updates. No activation is needed.
 
-Run scripts with `Skills/.venv/bin/python` (PowerShell `& .\Skills\.venv\Scripts\python.exe`). No activation is needed. When moving the skills, keep the directory structure and omit `.venv`. To rebuild a broken environment, stop tasks using it, move it aside and rerun setup. To work with a single skill outside this tree, install its own requirements in a separate environment and use that interpreter.
+| Task | macOS / Linux | PowerShell |
+| --- | --- | --- |
+| Create the environment | `python3.12 -B Skills/setup_env.py` | `py -3.12 -B Skills\setup_env.py` |
+| Check the interpreter | `Skills/.venv/bin/python -V` | `& .\Skills\.venv\Scripts\python.exe -V` |
+| Refresh dependencies | `Skills/.venv/bin/python -B Skills/setup_env.py` | `& .\Skills\.venv\Scripts\python.exe -B Skills\setup_env.py` |
+
+Setup installs and checks all dependencies and prepares the default audio SoundFont. Use `--skip-soundfont` to install Python packages alone. Refresh after changing any requirements file or when a package is missing.
+
+For examples using `S`, set `P="$S/../.venv/bin/python"` and run `"$P" -B "$S/scripts/…"`. In PowerShell set `$P = "$S\..\.venv\Scripts\python.exe"` and use `& $P -B "$S\scripts\…"`. Python subprocesses should use `sys.executable`.
+
+When moving the repository, keep the skill directories together, omit `.venv` and recreate it at the destination. To rebuild a broken environment, stop tasks using it and move it aside before setup.
 
 ## Game design and development
 

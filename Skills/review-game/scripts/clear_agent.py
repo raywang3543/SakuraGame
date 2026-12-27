@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Clear Tools/Agent/ after review, publication, or demo work, keeping the directory itself."""
 
 import argparse

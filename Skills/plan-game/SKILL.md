@@ -5,7 +5,11 @@ description: Use a questionnaire to plan a new SakuraGame web game or a complete
 
 # Plan a game
 
-Set `S` to the absolute directory containing this `SKILL.md` and `PROJECT_ROOT` to the selected repository root. Run project commands from `PROJECT_ROOT`. Resolve bundled files within their owning skill. Resolve repository links to `AGENTS.md`, `Books/`, templates and project data from `PROJECT_ROOT` even if the skills are installed elsewhere. Do not search parent directories. Follow the repository's shared temporary workspace rules. For the development budget run `python3 -B "$S/scripts/time_budget.py" --manifest "$PROJECT_ROOT/project/plans/manifest.json"` after recording the answer.
+Set `S` to the absolute directory containing this `SKILL.md` and `PROJECT_ROOT` to the selected repository root. Run project commands from `PROJECT_ROOT`. Resolve bundled files within their owning skill. Resolve repository links to `AGENTS.md`, `Books/`, templates and project data from `PROJECT_ROOT` even if the skills are installed elsewhere. Do not search parent directories. Follow the repository's shared temporary workspace rules.
+
+Before running Python, [prepare the shared environment](../README.md#shared-python-environment) if needed. Set `P="$S/../.venv/bin/python"` and run `"$P"`. In PowerShell set `$P = "$S\..\.venv\Scripts\python.exe"` and run `& $P`.
+
+For the development budget run `"$P" -B "$S/scripts/time_budget.py" --manifest "$PROJECT_ROOT/project/plans/manifest.json"` after recording the answer.
 
 Use the user's language for questions, options, recommendations, explanations, and replies unless they specify another language. For Chinese, use the [Chinese questionnaire strings](references/zh-CN.json) verbatim, including option labels. For English, use the wording in the intake guide and options table. Keep the same question numbers and manifest IDs in every language.
 

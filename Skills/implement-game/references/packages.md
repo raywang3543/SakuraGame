@@ -5,7 +5,8 @@
 Check the [mandatory plugins](../../plan-game/references/plugins.md#mandatory-plugins) first. The copy script handles only parseable directories and cannot verify mandatory coverage. Return omissions to planning. Once complete, run the copy command from the workspace root. It reads template directories including transitive local dependencies from `project/plans/plugin-plan.md`. See the [plugin plan contract](../../plan-game/references/plugins.md) for formatting.
 
 ```sh
-python3 "$S/scripts/copy_packages.py" --workspace "$PROJECT_ROOT"
+P="$S/../.venv/bin/python"
+"$P" -B "$S/scripts/copy_packages.py" --workspace "$PROJECT_ROOT"
 ```
 
 The script copies only listed packages with missing destinations, retaining the template hierarchy. It skips existing targets, protecting local edits and generated files, and leaves unlisted local packages alone. Preview copies and skips with `--dry-run`.

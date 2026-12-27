@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-在仓库根目录运行 `python3 -B Skills/brief-search/scripts/preview.py --all` 查看 Web 演示库，或用 `--demo coralCay` 打开单项演示。脚本直接编译本工程的 `lib/main.dart`，将 Web 产物输出到 `Tools/Agent/brief-search/`。本机服务连续 10 分钟无操作后自动退出并清理对应产物。
+在仓库根目录运行 `Skills/.venv/bin/python -B Skills/brief-search/scripts/preview.py --all` 查看 Web 演示库，或用 `--demo coralCay` 打开单项演示。脚本直接编译本工程的 `lib/main.dart`，将 Web 产物输出到 `Tools/Agent/brief-search/`。本机服务连续 10 分钟无操作后自动退出并清理对应产物。
 
 在 `apidemo/` 下执行下列命令启动演示库。
 

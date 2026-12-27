@@ -1,4 +1,4 @@
-# Score and event sound dependencies for Python >= 3.12
+# Score and event sound dependencies for Python 3.12.x
 # Pip packages suffice without system fluidsynth or ffmpeg commands.
 numpy>=2.0,<3
 music21>=10

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Return a local audio excerpt as JSON with a WAV data URL and source times."""
 
 import argparse
@@ -43,7 +42,7 @@ def find_ffmpeg() -> str:
         if probe.returncode == 0:
             return binary
     setup = Path(__file__).resolve().parents[2] / "setup_env.py"
-    raise RuntimeError(f'No working FFmpeg found. Run python3.12 -B "{setup}" or set AUDIO_ANALYZE_FFMPEG.')
+    raise RuntimeError(f'No working FFmpeg found. Run "{sys.executable}" -B "{setup}" or set AUDIO_ANALYZE_FFMPEG.')
 
 
 def listen(file: str | Path, start: float = 0, seconds: float = 20) -> dict:

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Convert a score to checked MIDI via scoreproof, then WAV via tinysoundfont and MP3 via lameenc.
 
 Default rendering and encoding run in Python.

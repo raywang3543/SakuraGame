@@ -28,7 +28,7 @@ Keep these details in mind when exporting or previewing.
 
 ## Startup
 
-Web and desktop require **Node.js 20.19+ or 22.12+** for Vite 8 (musicxml-io requires 20.12+) and pnpm 10.30.1. **MCP requires Node.js 22.15+** because `module.registerHooks` arrived in Node.js 22.15.0 / 23.5.0. Local verification used Node.js 24.22.1. Run these commands in `ThirdParty/MidiConverter`.
+Web, desktop and MCP require **Node.js 24.x** and pnpm 10.30.1. Run these commands in `ThirdParty/MidiConverter`.
 
 ```bash
 cd ThirdParty/MidiConverter
@@ -98,7 +98,7 @@ Merge `mcp/mcp.json` into your client settings, such as WorkBuddy's `~/.workbudd
 }
 ```
 
-Replace the absolute path in `args` with the actual checkout path and mark the server trusted in the client's custom connectors. When using `command: "node"`, ensure `node` is on PATH and version 22.15 or later.
+Replace the absolute path in `args` with the actual checkout path and mark the server trusted in the client's custom connectors. When using `command: "node"`, ensure `node` on PATH resolves to Node.js 24.x.
 
 ### Tool overview
 

@@ -22,6 +22,6 @@ await config.load();
 
 文件根必须为对象或数组，配置名为相对路径去掉 `.json`。`config.data` 读取完整快照，`config[name]` 读取任意配置。游戏通过自己的 Dart 代码验证业务字段、范围、ID 和关联；不生成业务类型。
 
-直接编辑本工程的 JSON 后，从仓库根执行 `python3 Skills/implement-game/scripts/prepare_config.py --project project`，校验内容并同步 pubspec 的 CONFIG ASSETS 资源区，然后 `flutter pub get` 并重新运行游戏。JSON 不会被工具覆盖。修改模板只影响以后创建的工程。
+直接编辑本工程的 JSON 后，从仓库根执行 `Skills/.venv/bin/python -B Skills/implement-game/scripts/prepare_config.py --project project`，校验内容并同步 pubspec 的 CONFIG ASSETS 资源区，然后 `flutter pub get` 并重新运行游戏。JSON 不会被工具覆盖。修改模板只影响以后创建的工程。
 
 `reload()` 全部成功后替换只读快照，失败保留上一份；它读取当前运行包的 JSON，不监听磁盘或更新已发布资源。支持 `GameConfig(loader: ..., files: ...)` 自定义来源或 `bundle:` 自定义资源包。

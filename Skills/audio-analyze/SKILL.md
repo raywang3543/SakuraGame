@@ -30,9 +30,9 @@ description: 直接听取用户上传或指定的本地音频，按时间戳分�
 
 ### 本地文件试听
 
-只有文件路径时，将 `S` 设为本技能 `SKILL.md` 所在目录的绝对路径。首次使用或 [requirements.txt](requirements.txt) 变更后执行 `python3.12 -B "$S/../setup_env.py"`。[公共初始化脚本](../setup_env.py) 将[各技能的依赖](../requirements.txt) 一并安装到 `Skills/.venv`。
+只有文件路径时，将 `S` 设为本技能 `SKILL.md` 所在目录的绝对路径。按[公共 Python 环境](../README.zh-CN.md#公共-python-环境)创建或更新 `Skills/.venv`。首次创建用 `python3.12 -B "$S/../setup_env.py"`，PowerShell 使用 `py -3.12 -B "$S\..\setup_env.py"`。
 
-日常直接使用公共解释器运行 [listen.py](scripts/listen.py)，无需激活。Windows PowerShell 下用 `py -3.12 -B "$S\..\setup_env.py"` 初始化，用 `& "$S\..\.venv\Scripts\python.exe"` 运行脚本。若解释器或依赖缺失，重新执行初始化。迁移和重建方法见[公共 Python 环境](../README.zh-CN.md#公共-python-环境)。
+设置 `P="$S/../.venv/bin/python"`，用公共解释器运行 [listen.py](scripts/listen.py)。[依赖清单](requirements.txt)变更或缺少依赖时，运行 `"$P" -B "$S/../setup_env.py"`。PowerShell 设置 `$P = "$S\..\.venv\Scripts\python.exe"`，用 `& $P` 运行脚本。
 
 试听脚本依次尝试 `AUDIO_ANALYZE_FFMPEG` 指定的可执行文件、`imageio-ffmpeg` 提供的 FFmpeg 和系统 `PATH` 中的 `ffmpeg`。通常无需另外安装 FFmpeg。音频仅在本机解码，WAV 片段保存在内存中。起点和时长均以秒为单位，默认从第 0 秒开始取 20 秒，单次最长 30 秒。
 

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build and publish a local Flutter game to GameHub."""
 
 import argparse
@@ -178,7 +177,7 @@ def publish(workspace, slug):
         require_available_release(workspace, slug, game_id)
         if legacy:
             prepare = Path(__file__).resolve().parents[2] / 'implement-game/scripts/prepare_config.py'
-            run([sys.executable, str(prepare), '--project', str(workspace / 'project')], workspace)
+            run([sys.executable, '-B', str(prepare), '--project', str(workspace / 'project')], workspace)
 
         apps.mkdir(parents=True, exist_ok=True)
         staging_dir = tempfile.TemporaryDirectory(prefix=f'.{slug}-staging-', dir=apps)

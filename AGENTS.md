@@ -17,7 +17,8 @@ This section applies only when developing or modifying games under `project/`.
 - Before invoking a project skill, read `Skills/<skill-name>/SKILL.md` and the instructions referenced by the current step. Consult the relevant documentation in `Books/` when using plugins or third-party tools.
 - Read the [game quality standards](Books/QualityStandards.md) before creating or remaking a game, or undertaking planning, implementation, or review on its own. During planning, incorporate the standards into scene design and required checks. During implementation, polish the running game and collect evidence. During review, verify each requirement. Maintain visual quality even if gameplay scope shrinks.
 - Before running or building anything, confirm the required tool versions against [Environment and tool versions](Books/Deployment.md#environment-and-tool-versions) in the deployment guide.
-- Run checks appropriate to the changes. For games, follow the acceptance criteria in `project/plans/`. For the library and client, follow each module's instructions. Report changes, verification results, and outstanding checks at handoff.
+- Run all skill Python commands with the [shared interpreter](Skills/README.md#shared-python-environment), including standard-library scripts and inline snippets. Use `Skills/.venv/bin/python` from the repository root or `& .\Skills\.venv\Scripts\python.exe` in PowerShell. Use `sys.executable` for Python subprocesses.
+- Run checks appropriate to the changes. For games, follow the acceptance criteria in `project/plans/`. For the game library, follow the [GameHub instructions](GameHub/README.md). Report changes, verification results, and outstanding checks at handoff.
 - Use the relevant skills and their references for build commands and review details.
 
 ## Main directories
@@ -30,7 +31,6 @@ This section applies only when developing or modifying games under `project/`.
 | `GDDs/` | Commercial game design documents and supporting deliverables, organized by project. |
 | `ThirdParty/` | Seven third-party tools included as Git submodules. |
 | `GameHub/` | The game library website and serving directory for published web games. |
-| `GameClient/` | Client project. The client opens the library served by `GameHub/` in a WebView. |
 | `Templates/` | Template projects and resources for creating games. |
 | `Products/` | Archived projects for remaking published games. |
 
@@ -43,7 +43,7 @@ These rules apply to every task using `Tools/Agent/`. The respective skills requ
 1. **Register use.** Before first use, record the task, occupied paths, start time, and release conditions in `Tools/Agent/.active/<task-id>.md`. For background services, add the command, PID, port, and log location. A parent task may register related subtasks together. Work that continues across sessions, pending playtests, failure investigations, and deliverables awaiting handoff still count as active.
 2. **Hand off and release.** Verify final deliverables, evidence to retain, and their links. Ensure they no longer depend on temporary files. Stop only processes this task should close. Confirm they have exited before removing your registration. For a preview service that exits automatically, confirm it has stopped and no files need to be retained before deregistering it. Never stop other tasks to free the directory.
 3. **Check before cleanup.** Inspect all registrations, actual directory contents, background processes, and services. Check game playtests, the `brief-search` service `preview_server.py`, builds, packaging, asset production, and pending handoffs. The cleanup script detects only specific `http.server` processes automatically. If anything is in use, ownership is unclear, or cleanup safety is uncertain, preserve the files and services, report the reason, and retry once resolved.
-4. **Clear and verify.** Once no task is using the directory, run `python3 -B Skills/review-game/scripts/clear_agent.py` from the repository root. It deletes files, hidden entries, and subdirectories for all tasks, removing only the links themselves for symlinks. Keep `Tools/Agent/`, verify it is empty, and report the outcome separately. If incomplete, explain why and list the remaining work.
+4. **Clear and verify.** Once no task is using the directory, run `Skills/.venv/bin/python -B Skills/review-game/scripts/clear_agent.py` from the repository root. It deletes files, hidden entries, and subdirectories for all tasks, removing only the links themselves for symlinks. Keep `Tools/Agent/`, verify it is empty, and report the outcome separately. If incomplete, explain why and list the remaining work.
 
 ## Game skill workflows
 

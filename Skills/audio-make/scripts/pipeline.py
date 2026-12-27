@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Fetch or load a score, arrange it, repair and engrave it, then export MIDI, WAV, MP3 and a report.
 
 Three entry points

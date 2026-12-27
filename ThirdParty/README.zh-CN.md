@@ -13,7 +13,7 @@ git submodule update --init --recursive
 git submodule status --recursive
 ```
 
-建议使用 [Node.js 24 和 pnpm 10.30.1](../Books/Deployment.md#environment-and-tool-versions)。只需为用到的工具安装依赖。各工具有独立的锁文件和 `node_modules` 目录，锁文件变更后需重新安装依赖。以 Material2D 为例，在仓库根目录执行以下命令，然后在浏览器中打开 [127.0.0.1:7010](http://127.0.0.1:7010/)。
+使用 [Node.js 24 和 pnpm 10.30.1](../Books/Deployment.md#environment-and-tool-versions)。只需为用到的工具安装依赖。各工具有独立的锁文件和 `node_modules` 目录，锁文件变更后需重新安装依赖。以 Material2D 为例，在仓库根目录执行以下命令，然后在浏览器中打开 [127.0.0.1:7010](http://127.0.0.1:7010/)。
 
 ```sh
 cd ThirdParty/Material2D

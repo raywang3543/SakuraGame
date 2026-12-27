@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md)
 
-Run `python3 -B Skills/brief-search/scripts/preview.py --all` from the repository root for the web gallery or use `--demo coralCay` for a single demo. The script compiles `lib/main.dart` directly and writes web output to `Tools/Agent/brief-search/`. The local server exits after 10 minutes of inactivity and removes its output.
+Run `Skills/.venv/bin/python -B Skills/brief-search/scripts/preview.py --all` from the repository root for the web gallery or use `--demo coralCay` for a single demo. The script compiles `lib/main.dart` directly and writes web output to `Tools/Agent/brief-search/`. The local server exits after 10 minutes of inactivity and removes its output.
 
 Run the following commands in `apidemo/` to launch the gallery.
 

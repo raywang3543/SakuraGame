@@ -1,4 +1,4 @@
-# Resolve all skill requirements together. Keep package constraints in each skill.
+# All skills use .venv. Only skills with third-party packages need a requirements file.
 -r audio-analyze/requirements.txt
 -r audio-make/requirements.txt
 -r pv-make/requirements.txt

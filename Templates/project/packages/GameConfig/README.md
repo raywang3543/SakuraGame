@@ -22,6 +22,6 @@ await config.load();
 
 Each file must contain an object or array. Its name is the relative path without `.json`. Use `config.data` for the entire snapshot and `config[name]` for an individual entry. Validate fields, ranges, IDs and relationships in game-specific Dart code. No domain types are generated.
 
-After editing project JSON, run `python3 Skills/implement-game/scripts/prepare_config.py --project project` from the repository root to validate it and update the CONFIG ASSETS section of the pubspec. Run `flutter pub get` and restart the game. The tool leaves JSON intact. Template changes apply only to future projects.
+After editing project JSON, run `Skills/.venv/bin/python -B Skills/implement-game/scripts/prepare_config.py --project project` from the repository root to validate it and update the CONFIG ASSETS section of the pubspec. Run `flutter pub get` and restart the game. The tool leaves JSON intact. Template changes apply only to future projects.
 
 `reload()` replaces the immutable snapshot only on complete success. Failure preserves the previous snapshot. Reloading reads bundled JSON without watching disk or updating published assets. Use `GameConfig(loader: ..., files: ...)` for custom sources or `bundle:` for another asset bundle.

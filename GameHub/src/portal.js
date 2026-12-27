@@ -10,6 +10,8 @@ const { scanGames } = require('./game-library');
 
 const publicRoot = path.resolve(__dirname, '../public/portal');
 const defaultWorkspace = path.resolve(__dirname, '../..');
+const skillsPython = path.join(defaultWorkspace, 'Skills/.venv',
+  process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
 const deleteScript = path.join(defaultWorkspace, 'Skills/publish-game/scripts/delete_game.py');
 const deletePrefix = '/_portal/games/';
 const runFile = promisify(execFile);
@@ -113,7 +115,7 @@ async function serveDeletion(req, res, slug, origin, workspace, indexPage) {
     return;
   }
   try {
-    const { stdout, stderr } = await runFile('python3', [
+    const { stdout, stderr } = await runFile(skillsPython, [
       '-B', deleteScript, `--workspace=${workspace}`, `--slug=${slug}`,
       `--game-id=${gameId}`, `--index-page=${indexPage}`,
     ]);
@@ -121,6 +123,10 @@ async function serveDeletion(req, res, slug, origin, workspace, indexPage) {
     const { status = 200, ...result } = JSON.parse(stdout);
     sendJson(res, status, result);
   } catch (error) {
+    if (error.code === 'ENOENT' && error.path === skillsPython) {
+      sendJson(res, 503, { error: '删除功能需要 Skills 公共 Python 环境，请在服务器上运行 Skills/setup_env.py。' });
+      return;
+    }
     console.error(error);
     sendJson(res, 500, { error: '删除失败，请检查游戏服务后重试。' });
   }

@@ -11,7 +11,7 @@
 
 ## Startup
 
-Open [index.html](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/index.html) directly in a browser with the adjacent `src/` directory intact. Local web serving requires only Node.js 24 or later. Desktop and MCP require **Node.js 24 or later** and pnpm 10.30.1. Run the first installation commands from the SakuraGame root. Run commands in the table from `ThirdParty/DualGridTiles`.
+Open [index.html](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/index.html) directly in a browser with the adjacent `src/` directory intact. Local web serving requires only Node.js 24.x. Desktop and MCP require **Node.js 24.x** and pnpm 10.30.1. Run the first installation commands from the SakuraGame root. Run commands in the table from `ThirdParty/DualGridTiles`.
 
 ```bash
 cd ThirdParty/DualGridTiles

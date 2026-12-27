@@ -8,11 +8,21 @@
 
 ## 公共 Python 环境
 
-`audio-analyze`、`audio-make`、`pv-make`、`sprite-stack-make` 和 `svg-make` 共用 `Skills/.venv`。各技能在自己的 `requirements.txt` 中维护依赖，[汇总清单](requirements.txt) 引用这五份文件，供 pip 一次性解析版本约束。
+所有技能共用 `Skills/.venv`，包括只用标准库的脚本、内联 Python 代码和跨技能调用。[汇总清单](requirements.txt) 只列出需要第三方 Python 包的技能，各技能在自己的 `requirements.txt` 中维护依赖。
 
-首次使用或依赖变更后，在仓库根目录执行 `python3.12 -B Skills/setup_env.py`，PowerShell 使用 `py -3.12 -B Skills\setup_env.py`。[初始化脚本](setup_env.py) 需要 Python 3.12 或更高版本，会检查已安装的依赖并准备默认音色库。只安装 Python 依赖时可加 `--skip-soundfont`。
+所有技能均要求使用 Python 3.12.x。在仓库根目录用已安装的 Python [创建环境](setup_env.py)，之后运行脚本和更新依赖都用公共解释器，无需激活。
 
-日常直接用 `Skills/.venv/bin/python` 运行脚本，PowerShell 使用 `& .\Skills\.venv\Scripts\python.exe`，无需激活。迁移时保留技能目录结构，跳过 `.venv`，在新位置重新初始化。若环境损坏，先停止使用它的任务，移走旧环境后再初始化。单独复制某个技能到仓库外时，可在另建的环境中安装该技能自己的依赖，并改用对应解释器。
+| 操作 | macOS / Linux | PowerShell |
+| --- | --- | --- |
+| 首次创建环境 | `python3.12 -B Skills/setup_env.py` | `py -3.12 -B Skills\setup_env.py` |
+| 检查解释器版本 | `Skills/.venv/bin/python -V` | `& .\Skills\.venv\Scripts\python.exe -V` |
+| 更新依赖 | `Skills/.venv/bin/python -B Skills/setup_env.py` | `& .\Skills\.venv\Scripts\python.exe -B Skills\setup_env.py` |
+
+初始化脚本会安装并检查全部依赖，准备默认音色库。只安装 Python 依赖时可加 `--skip-soundfont`。任一依赖清单变更或缺少依赖时，执行「更新依赖」。
+
+在使用 `S` 的示例中，设置 `P="$S/../.venv/bin/python"` 后用 `"$P" -B "$S/scripts/…"` 运行脚本。PowerShell 设置 `$P = "$S\..\.venv\Scripts\python.exe"`，用 `& $P -B "$S\scripts\…"` 运行。Python 启动其他 Python 进程时使用 `sys.executable`。
+
+迁移仓库时保留技能目录结构，跳过 `.venv`，在新位置重新创建环境。若环境损坏，先停止使用它的任务，移走旧环境后再初始化。
 
 ## 游戏设计与开发
 

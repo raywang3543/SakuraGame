@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Calculate GDD production and review budgets in seconds without writing files."""
 
 import argparse

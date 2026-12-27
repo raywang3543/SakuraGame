@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Render an event manifest to a checked stereo WAV and production report."""
 import argparse
 import json

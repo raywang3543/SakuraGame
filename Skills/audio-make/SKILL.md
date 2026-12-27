@@ -71,11 +71,11 @@ The score rendering pipeline requires **only Python and pip packages**. Only eff
 
 ## First use
 
-Run `python3.12 -B "$S/../setup_env.py"` on first use or after [requirements.txt](requirements.txt) changes. [Shared setup](../setup_env.py) installs all [skill dependencies](../requirements.txt) together in `Skills/.venv`.
+Create the [shared Python environment](../README.md#shared-python-environment) once with `python3.12 -B "$S/../setup_env.py"` (PowerShell `py -3.12 -B "$S\..\setup_env.py"`).
 
-Set `P="$S/../.venv/bin/python"` and run `"$P"` directly without activation. In PowerShell use `py -3.12 -B "$S\..\setup_env.py"` for setup and `& "$S\..\.venv\Scripts\python.exe"` to run scripts. Rerun setup if the interpreter or a dependency is missing. See [shared Python environment](../README.md#shared-python-environment) for moving or rebuilding it.
+Set `P="$S/../.venv/bin/python"` and run `"$P"` directly. In PowerShell set `$P = "$S\..\.venv\Scripts\python.exe"` and run `& $P`. After [requirements.txt](requirements.txt) changes or if a dependency is missing, refresh the [combined dependencies](../requirements.txt) with `"$P" -B "$S/../setup_env.py"`.
 
-Use Python 3.12 or later. Setup reuses the local SoundFont or downloads the default bank if missing. Use `--skip-soundfont` for Python dependencies alone or `--force-soundfont` to download the bank again.
+Use Python 3.12.x. Setup reuses the local SoundFont or downloads the default bank if missing. Use `--skip-soundfont` for Python dependencies alone or `--force-soundfont` to download the bank again.
 
 For troubleshooting only, run `"$P" "$S/scripts/env_check.py"`. The default covers both workflows, including scored effects. Use `--mode score` for music alone or `--mode sfx` for unscored effects. Add `--full` for corpus and network diagnostics.
 

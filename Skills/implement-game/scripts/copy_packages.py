@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Copy selected Flutter package templates into missing local package paths."""
 
 import argparse

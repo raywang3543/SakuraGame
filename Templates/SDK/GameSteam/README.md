@@ -18,7 +18,7 @@ Install Visual Studio 2022 with the Desktop development with C++ workload and th
 $env:STEAM_API_DLL = 'C:\Steamworks\sdk\redistributable_bin\win64\steam_api64.dll'
 $env:SAKURA_WINDOWS_CERT_SHA1 = Read-Host 'Certificate SHA-1 fingerprint'
 $appId = Read-Host 'Steam AppID'
-py -3 -B Skills/release-game/scripts/release_game.py --platform steam-windows --steam-app-id $appId
+& .\Skills\.venv\Scripts\python.exe -B Skills/release-game/scripts/release_game.py --platform steam-windows --steam-app-id $appId
 ```
 
 The script checks the DLL architecture and interface markers, signs and verifies the EXE and packages it with the Steam runtime, Flutter plugin and game data. Extract the entire ZIP from `Releases/<projectSlug>/steam-windows/<timestamp>/<package>.zip` before launch.
@@ -30,7 +30,7 @@ Install Xcode and CocoaPods. Import a Developer ID Application identity with its
 ```sh
 printf 'Steam AppID > '
 read -r app_id
-python3 -B Skills/release-game/scripts/release_game.py --platform steam-macos --steam-app-id "$app_id"
+Skills/.venv/bin/python -B Skills/release-game/scripts/release_game.py --platform steam-macos --steam-app-id "$app_id"
 ```
 
 The output is `Releases/<projectSlug>/steam-macos/<timestamp>/<package>.app`. The Steam copy drops App Sandbox, uses hardened runtime and sets the `disable-library-validation` and `allow-dyld-environment-variables` entitlements per [Valve's macOS requirements](https://partner.steamgames.com/doc/store/application/platforms). The script checks the embedded runtime, signature and entitlements. Complete Apple notarization separately before distribution. Packaging runs locally and does not upload to SteamPipe.

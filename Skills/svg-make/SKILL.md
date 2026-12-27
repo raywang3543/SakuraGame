@@ -7,9 +7,9 @@ description: Plan illustration style and composition, create or refine editable 
 
 ## First use
 
-Set `S` to the absolute directory containing this `SKILL.md`. Run `python3.12 -B "$S/../setup_env.py"` on first use or after [requirements.txt](requirements.txt) changes. [Shared setup](../setup_env.py) installs all [skill dependencies](../requirements.txt) together in `Skills/.venv`.
+Set `S` to the absolute directory containing this `SKILL.md`. Create the [shared Python environment](../README.md#shared-python-environment) once with `python3.12 -B "$S/../setup_env.py"` (PowerShell `py -3.12 -B "$S\..\setup_env.py"`).
 
-Set `P="$S/../.venv/bin/python"` and run `"$P"` directly without activation. In PowerShell use `py -3.12 -B "$S\..\setup_env.py"` for setup and `& "$S\..\.venv\Scripts\python.exe"` to run scripts. Rerun setup if the interpreter or a dependency is missing. See [shared Python environment](../README.md#shared-python-environment) for moving or rebuilding it.
+Set `P="$S/../.venv/bin/python"` and run `"$P"` directly. In PowerShell set `$P = "$S\..\.venv\Scripts\python.exe"` and run `& $P`. After [requirements.txt](requirements.txt) changes or if a dependency is missing, refresh the [combined dependencies](../requirements.txt) with `"$P" -B "$S/../setup_env.py"`.
 
 See [rendering prerequisites](references/tooling.md#runtime-selection) for native Cairo. If setup fails, explain why and continue work independent of the scripts.
 

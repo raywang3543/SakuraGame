@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Create the deployment record for a new game before it is built."""
 
 import argparse

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Search music21 and thesession.org by keyword and save ABC or MusicXML.
 
 Examples

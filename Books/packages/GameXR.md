@@ -62,7 +62,7 @@ Widget stereo(Scene Function() create, SceneTickCallback tick, Widget fallback) 
 
 ## Immersive browser sessions
 
-Import this entry point only in web sources. Use conditional imports in cross-platform apps. Use HTTPS or local development and check basic session support with `XRWebSession.supported(mode)`. Actual extensions depend on startup results. For embedded pages check the host's `xr-spatial-tracking` permissions policy. Verify GameClient's WebView separately.
+Import this entry point only in web sources. Use conditional imports in cross-platform apps. Use HTTPS or local development and check basic session support with `XRWebSession.supported(mode)`. Actual extensions depend on startup results. For embedded pages, check the host's `xr-spatial-tracking` permissions policy and test the session in the target browser.
 
 ```dart
 import 'package:game_xr/game_xr_web.dart';

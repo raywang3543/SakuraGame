@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Copy one sprite-stack-make export to arts and GameAsset, excluding working files."""
 import argparse
 import json

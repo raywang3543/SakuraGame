@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Validate hand-authored JSON and register its asset directories; no code generation."""
 import argparse
 import os

@@ -19,9 +19,10 @@ Apply this compatibility step to every Toy build, including updates and packages
 - Run the following read-only check from the repository root. Set `RELEASE` to the directory containing this build's ZIP and `web/`, and `BUDGET` to the maximum acceptable byte count. For a strict target below 50,000,000 use 49,999,999. Run again on the final candidate.
 
 ```sh
+P="$S/../.venv/bin/python"
 RELEASE='Releases/<projectSlug>/toy/<timestamp>'
 BUDGET=50000000
-python3 -B - "$RELEASE" "$BUDGET" <<'PY'
+"$P" -B - "$RELEASE" "$BUDGET" <<'PY'
 from collections import Counter
 from pathlib import Path
 from zipfile import ZipFile

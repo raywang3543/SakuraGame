@@ -18,7 +18,7 @@ Flutter 桌面游戏的 Steam 接入层，基于 `flutter_steamworks 0.0.4`。�
 $env:STEAM_API_DLL = 'C:\Steamworks\sdk\redistributable_bin\win64\steam_api64.dll'
 $env:SAKURA_WINDOWS_CERT_SHA1 = Read-Host '证书 SHA-1 指纹'
 $appId = Read-Host 'Steam AppID'
-py -3 -B Skills/release-game/scripts/release_game.py --platform steam-windows --steam-app-id $appId
+& .\Skills\.venv\Scripts\python.exe -B Skills/release-game/scripts/release_game.py --platform steam-windows --steam-app-id $appId
 ```
 
 输出为 `Releases/<projectSlug>/steam-windows/<时间戳>/<包名>.zip`。脚本检查 DLL 架构和接口标记，签名并验证 EXE，将 Steam 运行库、Flutter 插件和游戏数据一同压缩。解压整个目录再运行。
@@ -30,7 +30,7 @@ py -3 -B Skills/release-game/scripts/release_game.py --platform steam-windows --
 ```sh
 printf 'Steam AppID > '
 read -r app_id
-python3 -B Skills/release-game/scripts/release_game.py --platform steam-macos --steam-app-id "$app_id"
+Skills/.venv/bin/python -B Skills/release-game/scripts/release_game.py --platform steam-macos --steam-app-id "$app_id"
 ```
 
 输出为 `Releases/<projectSlug>/steam-macos/<时间戳>/<包名>.app`。仅在 Steam 副本中移除 App Sandbox，启用强化运行时，按 [Valve 的 macOS 要求](https://partner.steamgames.com/doc/store/application/platforms?l=schinese)设置 `disable-library-validation` 和 `allow-dyld-environment-variables` 权限。脚本检查嵌入的运行库、签名和权限。上架前另行完成 Apple 公证。脚本只在本地打包，不上传 SteamPipe。

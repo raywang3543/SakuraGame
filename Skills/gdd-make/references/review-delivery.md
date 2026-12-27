@@ -44,7 +44,8 @@ Verify the main document, offline resources and relative links. For a GDD also c
 Package only on explicit request for a bundle or ZIP. Check every file for distribution eligibility. Use the [packaging script](../scripts/package.py) from any working directory. Set `S` to the directory containing this skill’s `SKILL.md` and `DELIVERY` to the prepared delivery folder. Use absolute paths for both.
 
 ```sh
-python3 -B "$S/scripts/package.py" "$DELIVERY"
+P="$S/../.venv/bin/python"
+"$P" -B "$S/scripts/package.py" "$DELIVERY"
 ```
 
 For `<project>/交付资料/` the default archive is `<project>/<project>_开发资料.zip`. Other folders default to a sibling `<folder>.zip`. Pass a second argument for a different ZIP path outside the delivery folder. For research reports, use a descriptive name such as `<topic>_调研报告.zip`. The script adds a SHA-256 manifest and rereads entries for verification, leaving sources intact. Use `--replace` only for a confirmed obsolete bundle of this project. The script cannot judge completeness, suitability for distribution or layout.

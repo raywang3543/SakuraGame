@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Shared runtime, paths, scoreproof, SoundFont and encoder discovery, and reporting.
 
 Only Python and pip packages are required on the host.
@@ -21,7 +20,7 @@ from pathlib import Path
 SKILL_DIR = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = SKILL_DIR / "scripts"
 MIN_PYTHON = (3, 12)
-SETUP = f'python3.12 -B "{SKILL_DIR.parent / "setup_env.py"}"'
+SETUP = f'"{sys.executable}" -B "{SKILL_DIR.parent / "setup_env.py"}"'
 PROJECT_ROOT = Path.cwd()
 DEFAULT_OUT_DIR = PROJECT_ROOT / "Tools" / "Agent" / "audio-make"
 

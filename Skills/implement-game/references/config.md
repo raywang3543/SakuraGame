@@ -1,6 +1,6 @@
 # JSON game configuration and asset registration
 
-Both 2D and 3D use the `GameConfig` Flutter package. Create or edit JSON in `project/configs/` and mirror relative subdirectories into `project/packages/GameConfig/assets/configs/`. The game reads and ships the plugin copies. The tool requires only Python 3.10+ and its standard library.
+Both 2D and 3D use the `GameConfig` Flutter package. Create or edit JSON in `project/configs/` and mirror relative subdirectories into `project/packages/GameConfig/assets/configs/`. The game reads and ships the plugin copies. Run the tool with the [shared Python interpreter](../../README.md#shared-python-environment).
 
 ## Configuration conventions
 
@@ -23,8 +23,9 @@ For example, create `project/configs/game.json` and copy it to `project/packages
 Run from the repository root.
 
 ```bash
-python3 "$S/scripts/prepare_config.py" --project "$PROJECT_ROOT/project"
-python3 "$S/scripts/prepare_config.py" --project /path/to/flutter-workspace
+P="$S/../.venv/bin/python"
+"$P" -B "$S/scripts/prepare_config.py" --project "$PROJECT_ROOT/project"
+"$P" -B "$S/scripts/prepare_config.py" --project /path/to/flutter-workspace
 ```
 
 The script validates all JSON before atomically updating the CONFIG ASSETS section in `packages/GameConfig/pubspec.yaml` so Flutter bundles subdirectories. It leaves JSON untouched and generates neither a configuration index nor typed code. Validation failures preserve existing declarations. Rerun after deletions to remove obsolete subdirectory declarations.

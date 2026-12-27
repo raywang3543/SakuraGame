@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Inspect bars by part or locate shared interval sequences in two melodies, allowing transposition."""
 from __future__ import annotations
 

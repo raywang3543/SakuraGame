@@ -2,7 +2,7 @@
 
 Resolve `S` to this skill's actual directory before running commands.
 Inputs are local UTF-8 files; artwork helpers never download assets.
-The shared environment requires Python 3.12 or later. Validation, measurement, and normalization use only the
+The shared environment requires Python 3.12.x. Validation, measurement, and normalization use only the
 standard library. Rendering requires an installed `rsvg-convert` or CairoSVG;
 comparison requires Pillow.
 

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Bundle a curated gdd-make delivery directory and verify the archive before publishing."""
 
 import argparse

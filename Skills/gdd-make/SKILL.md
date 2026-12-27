@@ -5,7 +5,9 @@ description: Analyze a game or compare competitors, research a game concept, mar
 
 # Game research and commercial design
 
-Work in the user's language. Resolve references and scripts from the directory containing this file (shown as `$S` in commands). Use Python 3 with the standard library for the bundled scripts. Place drafts and intermediate exports in the host's designated temporary workspace, or an isolated temporary directory when no rules apply. Keep the verified delivery self-contained.
+Work in the user's language. Resolve references and scripts from the directory containing this file (shown as `$S` in commands). Place drafts and intermediate exports in the host's designated temporary workspace, or an isolated temporary directory when no rules apply. Keep the verified delivery self-contained.
+
+Before running Python, [prepare the shared environment](../README.md#shared-python-environment) if needed. Set `P="$S/../.venv/bin/python"` and run `"$P"`. In PowerShell set `$P = "$S\..\.venv\Scripts\python.exe"` and run `& $P`.
 
 ## Identify the task
 
@@ -82,8 +84,9 @@ Interleave [staged reviews](references/review-delivery.md#review-in-stages) with
 Use the [read-only calculator](scripts/time_budget.py) in this skill. Set `S` to the absolute path of the folder containing `SKILL.md`. Supply the selected preset ID or a positive integer count of seconds for Custom. The examples illustrate syntax only.
 
 ```sh
-python3 -B "$S/scripts/time_budget.py" --budget 1h
-python3 -B "$S/scripts/time_budget.py" --budget 5400 --round-number 2 --work-used 1200 --review-used 180
+P="$S/../.venv/bin/python"
+"$P" -B "$S/scripts/time_budget.py" --budget 1h
+"$P" -B "$S/scripts/time_budget.py" --budget 5400 --round-number 2 --work-used 1200 --review-used 180
 ```
 
 - **One total.** Every percentage is of T. The review rows subdivide the review allowance. Round the review cap down to whole seconds and assign the rest to production. Distribute leftover seconds within each allowance by largest remainder in table order. Stage targets guide scheduling. Adapt to scope within each allowance, protecting time for revisions and required checks. Never borrow across the two caps.

@@ -43,7 +43,7 @@ This two-pose spark expands around a fixed center. Replace `<dir>` with the abso
 Use the [sync script](../../Skills/implement-game/scripts/sync_piskel.py) after GameAsset setup. Run from the repository root with the ZIP, asset name and action name. Repeated identical syncs are safe. Use `--overwrite` only after checking the changed files for that action.
 
 ```sh
-python3 Skills/implement-game/scripts/sync_piskel.py Tools/Agent/piskel/spark/pulse/atlas.zip spark pulse
+Skills/.venv/bin/python -B Skills/implement-game/scripts/sync_piskel.py Tools/Agent/piskel/spark/pulse/atlas.zip spark pulse
 ```
 
 Expect two frames at 125 ms each and an 18×9 sheet. The script checks the two archive entries, PNG header dimensions, frame bounds and positive durations. It writes these two [planned files](../../Skills/plan-game/references/plan-contract.md#art-planmd) under both `project/arts/` and `project/packages/GameAsset/assets/`.

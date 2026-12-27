@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Package the current SakuraGame project as a local release for one platform."""
 
 import argparse

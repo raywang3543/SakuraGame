@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Infer SoundFont and normalization settings from manifest.json.
 
 Precedence from highest to lowest

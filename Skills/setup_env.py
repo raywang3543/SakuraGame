@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Create or update the shared Python environment for SakuraGame skills."""
 import argparse
 from pathlib import Path
@@ -9,22 +8,6 @@ import venv
 ROOT = Path(__file__).resolve().parent
 ENV = ROOT / ".venv"
 PYTHON = ENV / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
-
-
-def valid_environment() -> bool:
-    """Check the target interpreter before invoking its pip."""
-    probe = """
-import sys
-from pathlib import Path
-valid = (sys.prefix != sys.base_prefix
-         and sys.version_info >= (3, 12)
-         and Path(sys.prefix).samefile(sys.argv[1]))
-sys.exit(0 if valid else 1)
-"""
-    try:
-        return subprocess.run([str(PYTHON), "-I", "-c", probe, str(ENV)]).returncode == 0
-    except OSError:
-        return False
 
 
 def main() -> None:
@@ -38,7 +21,16 @@ def main() -> None:
         parser.error("Run setup with Python 3.12 or later.")
     if not ENV.exists():
         venv.create(ENV, with_pip=True)
-    if not valid_environment():
+
+    # Only environment creation needs the host interpreter. Validate the target
+    # before installing packages or importing any skill code.
+    if not PYTHON.is_file():
+        parser.error(f"Missing {PYTHON}. Move {ENV} aside and rerun setup.")
+    in_shared_env = sys.prefix != sys.base_prefix and Path(sys.prefix).samefile(ENV)
+    if not in_shared_env and Path(sys.executable).absolute() != PYTHON:
+        result = subprocess.run([str(PYTHON), "-I", "-B", str(Path(__file__).resolve()), *sys.argv[1:]])
+        raise SystemExit(result.returncode)
+    if not in_shared_env:
         parser.error(f"Invalid shared environment. Move {ENV} aside and rerun setup.")
 
     pip = [str(PYTHON), "-I", "-m", "pip", "--require-virtualenv", "--disable-pip-version-check"]

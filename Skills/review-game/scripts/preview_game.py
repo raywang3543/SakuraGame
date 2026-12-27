@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build a Flutter web game and start a local playtest."""
 
 import argparse

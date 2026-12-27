@@ -9,7 +9,7 @@ SakuraGame helps you build games with AI agents. Start with a one-sentence idea 
 - **Turn an idea into a game plan.** The agent asks what players do, how they control the game, and how the game responds. Together you define the art, sound, and acceptance criteria. Start with a rough idea or bring an existing design.
 - **Build and playtest the game.** The agent implements the approved mechanics, interface, and assets, then checks that players can complete the core gameplay loop. The review tells you what passed, what needs work, and what still needs testing.
 - **Remake a published game.** Keep the core mechanics and change the levels, difficulty, controls, or art, or redesign the gameplay. The remake starts from a copy and publishes as a separate game. The original stays playable.
-- **Browse and play published games.** Search the library by name, filter by 2D or 3D, and play in a browser or client. For games with a project archive, you can start a remake from the library.
+- **Browse and play published games.** Search the library by name, filter by 2D or 3D, and play in a browser. For games with a project archive, you can start a remake from the library.
 
 ## Project highlights
 
@@ -61,7 +61,9 @@ If you previously initialized submodules under `Tools/`, old checkouts may remai
 
 ### Install tool dependencies
 
-We recommend Node.js 24 and pnpm 10.30.1. You can clone, install, and run each tool independently. Each repository keeps its own `pnpm-lock.yaml` and `node_modules`. By default, pnpm shares its store across projects on the same disk for the same user. Install only the tools you need. For example, to start Material2D, run the following commands.
+All skills use the [shared Python environment](Skills/README.md#shared-python-environment). Install Python 3.12.x and run `python3.12 -B Skills/setup_env.py` from the repository root (PowerShell `py -3.12 -B Skills\setup_env.py`).
+
+Use Node.js 24 and pnpm 10.30.1. You can clone, install, and run each tool independently. Each repository keeps its own `pnpm-lock.yaml` and `node_modules`. By default, pnpm shares its store across projects on the same disk for the same user. Install only the tools you need. For example, to start Material2D, run the following commands.
 
 ```sh
 cd ThirdParty/Material2D
@@ -88,7 +90,7 @@ When upgrading Electron, update the version, `patches/electron.patch`, and lockf
 
 ## Deploy the game library
 
-Follow the [SakuraGame deployment guide](Books/Deployment.md) to start the library on a new machine, migrate published games, or connect a client.
+Follow the [SakuraGame deployment guide](Books/Deployment.md) to start the library on a new machine, migrate published games, or verify browser access from another device.
 
 ## Work with an agent
 

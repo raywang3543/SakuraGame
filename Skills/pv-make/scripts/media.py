@@ -12,7 +12,7 @@ import sys
 try:
     import av
 except ModuleNotFoundError as exc:
-    exc.add_note(f'Run python3.12 -B "{Path(__file__).resolve().parents[2] / "setup_env.py"}" and retry.')
+    exc.add_note(f'Run "{sys.executable}" -B "{Path(__file__).resolve().parents[2] / "setup_env.py"}" and retry.')
     raise
 
 MEDIA = set("mov mp4 m4v mkv webm avi ts mts m2ts flv ogv mp3 flac m4a ogg opus wav aac aiff caf".split())
@@ -205,4 +205,4 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except ModuleNotFoundError as exc:
-        sys.exit(f'{exc}. Run python3.12 -B "{Path(__file__).resolve().parents[2] / "setup_env.py"}" and retry.')
+        sys.exit(f'{exc}. Run "{sys.executable}" -B "{Path(__file__).resolve().parents[2] / "setup_env.py"}" and retry.')

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Clean the demo catalog in place using archive rules while keeping it ready for development."""
 
 import argparse

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Move the cleaned working project into Products after publication."""
 
 import argparse

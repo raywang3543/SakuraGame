@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Install the staged PNG and WebP icons for a published game."""
 
 import argparse

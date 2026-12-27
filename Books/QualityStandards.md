@@ -97,7 +97,7 @@ Use [question 10](../Skills/plan-game/references/intake.md#total-development-tim
 **Limits.** For finite T, reserve 15% for independent review and cap all other rows together at 85%. Those other rows are scheduling targets. Adjust them within that allowance as needed, protecting time for fixes and regression. Never borrow between development and review. Compute review seconds as `floor(T × 15 / 100)` and give the remaining seconds to development. Allocate fractional stage seconds by largest remainder in table order within development. Use the [budget calculator](../Skills/plan-game/scripts/time_budget.py) from the repository root after recording the answer.
 
 ```sh
-python3 -B Skills/plan-game/scripts/time_budget.py
+Skills/.venv/bin/python -B Skills/plan-game/scripts/time_budget.py
 ```
 
 Pass cumulative active and review seconds with `--work-used` and `--review-used`. Use `--work-extra` and `--review-extra` only for explicitly authorized additions to one allowance in seconds. Do not add a revised total twice.

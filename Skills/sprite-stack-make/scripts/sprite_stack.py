@@ -12,7 +12,7 @@ try:
     import numpy as np
     from PIL import Image
 except ModuleNotFoundError as exc:
-    exc.add_note(f'Run python3.12 -B "{Path(__file__).resolve().parents[2] / "setup_env.py"}" and retry.')
+    exc.add_note(f'Run "{sys.executable}" -B "{Path(__file__).resolve().parents[2] / "setup_env.py"}" and retry.')
     raise
 
 

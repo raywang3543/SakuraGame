@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Remove one game from the portal, its source archive, and the product index."""
 
 import argparse

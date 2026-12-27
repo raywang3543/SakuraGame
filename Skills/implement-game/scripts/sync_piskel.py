@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Validate a Piskel MCP atlas ZIP and sync one action to arts and GameAsset."""
 import argparse
 import json

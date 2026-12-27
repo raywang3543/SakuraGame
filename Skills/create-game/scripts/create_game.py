@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Recreate the project directory in the workspace and copy the game template."""
 
 import argparse
