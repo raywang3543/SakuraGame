@@ -30,6 +30,29 @@ final class SignalingClient {
   final Duration timeout;
   bool _closed = false;
 
+  Future<List<RoomListing>> listRooms(String gameId) async {
+    final data = await _request(
+      'GET',
+      ['rooms'],
+      query: {'gameId': readId(gameId, 'game ID')},
+    );
+    final rooms = data['rooms'];
+    if (rooms is! List) throw const FormatException('Invalid room list');
+    return [for (final room in rooms) RoomListing.fromJson(readObject(room))];
+  }
+
+  Future<void> startGame(
+    RoomMembership host, {
+    required Iterable<String> guestIds,
+  }) async {
+    await _request(
+      'POST',
+      ['rooms', host.roomId, 'start'],
+      credential: host,
+      body: {'guestIds': guestIds.toList()},
+    );
+  }
+
   Future<RoomMembership> createRoom(RoomSpec spec, {String? requestId}) async =>
       RoomMembership.fromJson(
         await _request(

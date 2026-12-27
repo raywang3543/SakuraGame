@@ -40,6 +40,32 @@ Signaling requests time out after 15 seconds, handshakes after 12 seconds and pe
 
 To migrate, replace `NetSession(...)` with `GameNet.createSession(...)` and remove per-game URL resolution, `signaling`, `peers` and duplicated timeouts. Move custom ports and paths to the build settings first. The lower-level constructor remains available. Replacing the package alone preserves old call sites. Use `await session.close()` to release the client.
 
+## Room lobby
+
+Use separate sessions from `GameNet.createSession()` for the host and each guest. The lobby uses the signaling service before WebRTC negotiation. Render the list and start button in the game.
+
+```dart
+// Host. Omit visibility for a private room shared by ID.
+final id = await host.createRoom(RoomSpec(
+  gameId: 'arena', mode: SyncMode.frame, simulationVersion: 1,
+  visibility: RoomVisibility.public, roomName: 'Weekend match',
+));
+
+// Guest. Refresh as needed and pass the selected row's ID to joinRoom.
+final rooms = await guest.listRooms();
+final available = rooms.where((row) => !row.isFull);
+if (available.isNotEmpty) await guest.joinRoom(available.first.roomId);
+// For a private room, call guest.joinRoom(id) directly instead.
+
+// Host, once the roster is ready.
+await host.startGame();
+```
+
+- `RoomVisibility.private` keeps a room unlisted. Anyone with its ID can request entry, so share it only with invited players. Optional names allow up to 48 UTF-16 code units. Render `row.spec.roomName ?? row.roomId` as plain text.
+- `listRooms()` returns public waiting rooms matching the game, protocol and simulation versions. Use `row.playerCount`, `row.spec.maxPlayers` and `row.isFull`. Counts include the host, pending negotiations and reserved reconnect slots. Listings are snapshots. A full or started room returns 409 and an expired room returns 404. Use a fresh session after a failed join.
+- Only the host can call `startGame()`. It blocks new handshakes immediately. The server locks and unlists the room, then the host announces the start. Existing players can recover their slots with valid credentials. After a timeout, admission stays locked locally. Retry the call to confirm the result. Create a new room to reopen admission.
+- `session.gameStarted` reports the confirmed start, including after reconnection. Network ticks run from room creation. The game controls waiting and gameplay logic. In frame sync, replicate the agreed start tick to avoid basing simulation on local notification arrival times.
+
 ## Start signaling
 
 Run these commands from a game workspace root with GameNet and the required adapters declared.

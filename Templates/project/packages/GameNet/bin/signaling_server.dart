@@ -134,6 +134,12 @@ Future<JsonObject> _route(
   if (path.isEmpty || path.first != 'rooms') {
     throw const SignalingException(404, 'Unknown signaling route');
   }
+  if (path.length == 1 && method == 'GET') {
+    final gameId = readId(request.uri.queryParameters['gameId'], 'game ID');
+    return {
+      'rooms': [for (final room in rooms.listRooms(gameId)) room.toJson()],
+    };
+  }
   if (path.length == 1 && method == 'POST') {
     final json = await _readBody(request);
     return rooms
@@ -145,6 +151,15 @@ Future<JsonObject> _route(
   }
   final id = readId(path[1], 'room ID');
   switch ((method, path.skip(2).toList())) {
+    case ('POST', ['start']):
+      final json = await _readBody(request);
+      final ids = json['guestIds'];
+      if (ids is! List || ids.length > 3) {
+        throw const FormatException('Invalid guest list');
+      }
+      rooms.startGame(id, token, generation, {
+        for (final guest in ids) readId(guest, 'guest ID'),
+      });
     case ('POST', ['join']):
       final json = await _readBody(request);
       return rooms.join(id, _requestId(json), token, generation).toJson();

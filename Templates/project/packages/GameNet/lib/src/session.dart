@@ -145,6 +145,11 @@ final class NetSession<S> {
   int _nextRecovery = 0, _nextCheckpoint = 0;
   bool _peerEnded = false;
   bool _paused = false, _stopping = false;
+  bool _admissionLocked = false, _gameStarted = false;
+  Future<void>? _starting;
+
+  /// True after the server has locked the roster and the host has announced it.
+  bool get gameStarted => _gameStarted;
 
   NetStatus get status => _status;
   Stream<NetStatus> get statusChanges => _statusChanges.stream;
@@ -188,6 +193,39 @@ final class NetSession<S> {
     lastInput: _guest?.lastInput ?? _hostInput,
     lastEventId: _lastEventId,
   );
+
+  /// Discover compatible public rooms without committing to a session.
+  Future<List<RoomListing>> listRooms() async {
+    final rooms = await signaling.listRooms(gameId);
+    return rooms.where((room) => _compatible(room.spec)).toList();
+  }
+
+  /// Close admission permanently. Retrying after a lost response is safe.
+  /// The network clock already runs while players are in the lobby.
+  Future<void> startGame() async {
+    final host = _host;
+    if (host == null || status != NetStatus.active) {
+      throw StateError('Only an active host can start the game');
+    }
+    if (_gameStarted) return;
+    // Stop pending handshakes before the HTTP round trip. A timeout may mean
+    // the server has already committed, so never reopen admission on error.
+    _admissionLocked = true;
+    try {
+      await (_starting ??= signaling.startGame(
+        _membership!,
+        guestIds: host.guestIds,
+      ));
+      if (_stopping) throw StateError('Session closed');
+      if (_gameStarted) return;
+      _gameStarted = true;
+      for (final link in _links.values) {
+        if (link.ready) link.send(PacketType.started, {});
+      }
+    } finally {
+      _starting = null;
+    }
+  }
 
   Future<String> createRoom(RoomSpec spec) async {
     _requireIdle();
@@ -403,7 +441,7 @@ final class NetSession<S> {
       }
       final token = body['recovery'];
       if (host.slotFor(link.key.memberId) == null &&
-          allowNewGuest?.call() == false) {
+          (_admissionLocked || allowNewGuest?.call() == false)) {
         throw const FormatException(admissionClosed);
       }
       final slot = host.attach(
@@ -423,6 +461,7 @@ final class NetSession<S> {
         ...host.snapshot(slot, checkpoint: true),
         'slot': slot.index,
         'recovery': slot.recoveryKey,
+        'started': _gameStarted,
         'spec': host.spec.toJson(),
       });
       for (final old in other) {
@@ -488,6 +527,7 @@ final class NetSession<S> {
       _guest!.observeRoundTrip(link.takeRoundTrip());
       _slot = index;
       _memberRecoveryKey = recovery;
+      _gameStarted = body['started'] == true;
       link.accept();
       _recoveryDeadline = null;
       _error = null;
@@ -497,6 +537,8 @@ final class NetSession<S> {
     }
 
     switch (packet.type) {
+      case PacketType.started:
+        _gameStarted = true;
       case PacketType.frame:
         final guest = _guest!;
         final events = guest.confirmFrame(body);
@@ -745,10 +787,13 @@ final class NetSession<S> {
     }
   }
 
+  bool _compatible(RoomSpec spec) =>
+      gameId == spec.gameId &&
+      protocolVersion == spec.protocolVersion &&
+      simulationVersion == spec.simulationVersion;
+
   void _checkCompatibility(RoomSpec spec) {
-    if (gameId != spec.gameId ||
-        protocolVersion != spec.protocolVersion ||
-        simulationVersion != spec.simulationVersion) {
+    if (!_compatible(spec)) {
       throw const FormatException(
         'Incompatible game, protocol or simulation version',
       );

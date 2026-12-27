@@ -40,6 +40,32 @@ Future<String> openFrameRoom<S>(NetSession<S> session) => session.createRoom(
 
 旧项目迁移时，将 `NetSession(...)` 换为 `GameNet.createSession(...)`，移除游戏内的地址解析、`signaling`、`peers` 和重复的超时设置。非默认端口或路径需先迁入构建配置。旧的底层构造函数仍可用。只替换插件文件不会自动迁移旧调用。离房时调用 `await session.close()` 即可。
 
+## 房间大厅
+
+房主和来宾各自通过 `GameNet.createSession()` 创建会话。大厅使用同一信令服务，不需要先建立 WebRTC 连接。游戏负责绘制列表和开局按钮。
+
+```dart
+// 房主。省略 visibility 时默认私密，只分享房间号。
+final id = await host.createRoom(RoomSpec(
+  gameId: 'arena', mode: SyncMode.frame, simulationVersion: 1,
+  visibility: RoomVisibility.public, roomName: '周末对战',
+));
+
+// 来宾可反复刷新，选中一行后调用 guest.joinRoom(row.roomId)。
+final rooms = await guest.listRooms();
+final available = rooms.where((row) => !row.isFull);
+if (available.isNotEmpty) await guest.joinRoom(available.first.roomId);
+// 私密房直接调用 guest.joinRoom(id)，无需查询列表。
+
+// 房主确认玩家到齐后调用。
+await host.startGame();
+```
+
+- `RoomVisibility.private` 不出现在列表中，持有房间号即可尝试加入，请仅分享给受邀玩家。房间名可选，最多 48 个 UTF-16 代码单元。显示时按纯文本处理，可用 `row.spec.roomName ?? row.roomId`。
+- `listRooms()` 返回同游戏、同协议和模拟版本的未开局公开房。用 `row.playerCount`、`row.spec.maxPlayers` 和 `row.isFull` 展示席位。人数包括房主、协商中暂占的席位和断线保留席位。列表是查询时的快照，满员或已开局返回 409，房间失效返回 404。入房失败后新建会话重试。
+- `startGame()` 只允许房主调用，立即停止接纳新人。服务器确认锁房后，从大厅移除房间并通知来宾。原玩家仍可凭有效凭据恢复席位。开局请求超时时保持本地锁定，可再次调用以确认结果。再次开放需另建房间。
+- `session.gameStarted` 表示服务器已确认开局，重连时也会同步。网络 tick 从建房开始运行，游戏自行控制等待阶段和正式对局的模拟逻辑。帧同步游戏应把统一起始帧写入同步状态，避免用各端收到通知的时间决定模拟结果。
+
 ## 启动信令
 
 在已声明 GameNet 和所需适配包的游戏 workspace 根目录执行以下命令。

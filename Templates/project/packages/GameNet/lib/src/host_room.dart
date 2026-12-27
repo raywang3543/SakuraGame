@@ -51,6 +51,9 @@ final class HostRoom<S> {
   int get reservedMask =>
       _slots.whereType<GuestSlot>().fold(0, (mask, s) => mask | (1 << s.index));
 
+  Iterable<String> get guestIds =>
+      _slots.skip(1).whereType<GuestSlot>().map((slot) => slot.memberId);
+
   GuestSlot? slotFor(String memberId) => _slots
       .whereType<GuestSlot>()
       .where((slot) => slot.memberId == memberId)

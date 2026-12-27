@@ -11,6 +11,39 @@ String newCredential([int bytes = 24]) {
       .replaceAll('=', '');
 }
 
+/// Public lobby metadata. Includes reserved seats, never member credentials.
+final class RoomListing {
+  const RoomListing(this.roomId, this.spec, this.playerCount);
+
+  factory RoomListing.fromJson(JsonObject json) {
+    final spec = RoomSpec.fromJson(readObject(json['spec']));
+    if (spec.visibility != RoomVisibility.public) {
+      throw const FormatException('Unexpected private room in lobby');
+    }
+    return RoomListing(
+      readId(json['roomId'], 'room ID'),
+      spec,
+      readInt(
+        json['playerCount'],
+        'player count',
+        min: 1,
+        max: spec.maxPlayers,
+      ),
+    );
+  }
+
+  final String roomId;
+  final RoomSpec spec;
+  final int playerCount;
+  bool get isFull => playerCount >= spec.maxPlayers;
+
+  JsonObject toJson() => {
+    'roomId': roomId,
+    'spec': spec.toJson(),
+    'playerCount': playerCount,
+  };
+}
+
 final class RoomMembership {
   const RoomMembership({
     required this.roomId,

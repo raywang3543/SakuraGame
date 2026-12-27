@@ -6,6 +6,7 @@ GameNet provides rooms, fixed ticks, frame and state synchronization and reconne
 
 ### Rooms and transport
 
+- Create public rooms with `RoomVisibility.public` or share private rooms by ID. The [lobby example](../../Templates/project/packages/GameNet/README.md#room-lobby) covers discovery, joining and locking admission at match start. The game supplies the lobby UI.
 - The host runs the authoritative simulation in slot 0. Rooms support 2–4 players. Each guest opens one WebRTC DataChannel to the host by default. The HTTP service registers rooms in memory, manages leases and forwards WebRTC negotiation messages. Data channels carry inputs, confirmed frames and snapshots.
 - Specify game ID, simulation and protocol versions, synchronization mode, player count and tick settings at creation. Guests obtain credentials by room ID and receive a slot and initial state after the channel handshake. Each JSON game message is limited to 64 KiB in UTF-8.
 - By default the host renews every 15 seconds and the server grants a 60-second lease. Established channels can survive temporary signaling outages. Joining and reconnecting require valid room registration. The host reserves a disconnected guest's slot for 60 seconds by default and substitutes neutral input. Within that period the guest can resume with a new connection generation and receive a checkpoint. Explicit departure releases the slot. Host departure ends the match.
@@ -67,7 +68,10 @@ Import `package:game_net/game_net.dart` for the core and `package:game_net_flutt
 
 | Type | Signature or member | Purpose |
 | --- | --- | --- |
-| `SyncMode`, `RoomSpec` | `RoomSpec({required gameId, required mode, protocolVersion = 1, required simulationVersion, TickSettings? ticks, maxPlayers = 4})` | Specify synchronization and compatibility for 2–4 players. Omit `ticks` for defaults. |
+| `SyncMode`, `RoomSpec` | `RoomSpec({required gameId, required mode, protocolVersion = 1, required simulationVersion, TickSettings? ticks, maxPlayers = 4, visibility = RoomVisibility.private, String? roomName})` | Specify synchronization and compatibility for 2–4 players. Use `RoomVisibility.public` to opt into discovery. A private room is unlisted and anyone with the ID can request entry. |
+| `RoomListing` | `roomId`, `spec`, `playerCount`, `isFull` | Public waiting room snapshot. Counts include the host, pending negotiations and disconnected reserved slots. Render the optional name as plain text. |
+| `NetSession<S>` | `Future<List<RoomListing>> listRooms()` | Refresh public rooms for this game and matching protocol and simulation versions. An idle session can browse repeatedly before joining. |
+| `NetSession<S>` | `Future<void> startGame()`, `bool gameStarted` | The active host locks new admission permanently and announces the confirmed start to guests, including on reconnect. Retry after timeout. Network ticks continue throughout the lobby. Keep deterministic match timing in synchronized game state. |
 | `RoomSpec` | Fields matching constructor parameters, `tickRate`, `toJson()`, `RoomSpec.fromJson(json)`, `matches(other)` | Read, serialize and compare the full room contract. |
 | `TickSettings` | `TickSettings({rate = 30, snapshotInterval = 3, inputLead = 3, predictionWindow = 12, history = 120, maxCatchUp = 5, interpolationDelay = 6})`, corresponding fields, `toJson()`, `TickSettings.fromJson(json)` | Set ticks per second. Remaining values in ticks or steps specify snapshot interval, input lead, prediction window, history length, catch-up limit per update and remote interpolation delay. |
 | `GameNet` | `GameNet.createSession<S>({required gameId, required simulationVersion, protocolVersion = 1, required simulation, required codec, allowNewGuest})` | Flutter entry point. Creates a fresh signaling client and WebRTC factory per session using the shared configuration. |
@@ -110,6 +114,7 @@ Import `package:game_net/game_net.dart` for the core and `package:game_net_flutt
 | `PeerSignal`, `SignalKind` | `PeerSignal(kind, payload)`, `kind`, `payload`, `toJson()`, `PeerSignal.fromJson(json)` | Represent `offer`, `answer` and `ice` negotiation messages. |
 | `SignalingClient` | `SignalingClient(Uri base, {http.Client? client, Duration timeout = const Duration(seconds: 15)})`, `timeout`, `close()` | Maintain one HTTP client per match and dispose of it on close. |
 | `SignalingClient` | `createRoom(spec, {requestId})`, `joinRoom(roomId, {resume, requestId})`, `renewRoom(host)`, `leaveRoom(member, {guestId, generation})`, `closeRoom(host)` | Register, join, resume with prior membership, renew or leave. Use `requestId` to deduplicate retries of creation and join requests. |
+| `SignalingClient` | `listRooms(gameId)`, `startGame(host, guestIds: ...)` | List all public waiting rooms for one game across versions. At start, pass the IDs of admitted and reserved guests. Prefer the session methods for automatic filtering and roster management. |
 | `SignalingClient` | `sendSignal(from, peerId, generation, signal)`, `readSignals(member, cursor)` | Send negotiation messages to a peer or read events from a cursor. |
 | `SignalingClient` | `selectTransport(host, guestId, generation, viaRelay: ...)`, `relayUri` | The host selects the route for each guest connection. WebSocket URLs retain the signaling path prefix. |
 | `RoomMembership` | `roomId`, `memberId`, `hostId`, `credential`, `generation`, `spec`, `isHost`, constructor, `fromJson()`, `toJson()` | Carry identity, credentials, connection generation and room configuration. |
@@ -122,8 +127,10 @@ After resolving dependencies, go to the `GameNet` package directory and run `dar
 
 | Endpoint | Purpose |
 | --- | --- |
-| `POST /rooms` | Accept `spec`, register a room and return host membership. |
-| `POST /rooms/{id}/join` | Request admission. Supply previous credentials and generation to reconnect. |
+| `POST /rooms` | Accept `spec`, register a room and return host membership. Optional spec fields are `visibility` (`private` by default or `public`) and `roomName` (1–48 UTF-16 code units). |
+| `GET /rooms?gameId=arena` | Return `rooms` as public waiting room entries with `roomId`, `spec` and `playerCount`. Full rooms are included. |
+| `POST /rooms/{id}/join` | Reserve a seat. An unestablished negotiation expires after 25 seconds by default. New joins return 409 when full or started. Supply previous credentials and generation to reconnect. |
+| `POST /rooms/{id}/start` | Host only. Send `{"guestIds":[]}` with the admitted guest IDs, including reserved guests. Atomically unlist, revoke other pending memberships and reject new entrants. Repeated calls preserve the first decision. |
 | `POST /rooms/{id}/signals` | Use `peerId` and `generation` to forward `signal`. |
 | `GET /rooms/{id}/signals?after=<cursor>` | Long-poll signaling events addressed to the current member. |
 | `POST /rooms/{id}/transport` | The host submits `peerId`, `generation` and `viaRelay`. Repeating the same selection within a generation is allowed. |

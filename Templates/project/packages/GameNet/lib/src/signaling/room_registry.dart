@@ -20,9 +20,38 @@ final class RoomRegistry {
   final Map<String, _Room> _rooms = {};
   final Map<String, String> _creationRequests = {};
   static const _maxEvents = 128;
-  static const _maxPendingGuests = 4;
 
   int get roomCount => _rooms.length;
+
+  List<RoomListing> listRooms(String gameId) {
+    sweep();
+    return [
+      for (final room in _rooms.values)
+        if (!room.started &&
+            room.spec.gameId == gameId &&
+            room.spec.visibility == RoomVisibility.public)
+          RoomListing(room.id, room.spec, room.members.length),
+    ];
+  }
+
+  /// Freeze membership at the host's handshake boundary. Pending guests
+  /// must not be able to turn a pre-start join token into a reconnect.
+  void startGame(
+    String roomId,
+    String? token,
+    int? generation,
+    Set<String> guestIds,
+  ) {
+    final room = _room(roomId);
+    _host(room, token, generation);
+    if (room.started) return;
+    room.started = true;
+    for (final guest in room.members.values.toList()) {
+      if (guest != room.host && !guestIds.contains(guest.id)) {
+        _remove(room, guest);
+      }
+    }
+  }
 
   RoomMembership create(RoomSpec spec, String requestId) {
     sweep();
@@ -78,15 +107,17 @@ final class RoomRegistry {
       return room.membership(guest);
     }
 
+    if (room.started) {
+      throw const SignalingException(409, 'Room admission closed');
+    }
     final existing = room.members.values
         .where((member) => member.joinRequest == requestId)
         .firstOrNull;
     if (existing != null && existing.generation == 1) {
       return room.membership(existing);
     }
-    if (room.members.length - 1 >=
-        room.spec.maxPlayers - 1 + _maxPendingGuests) {
-      throw const SignalingException(409, 'Too many guests are negotiating');
+    if (room.members.length >= room.spec.maxPlayers) {
+      throw const SignalingException(409, 'Room is full');
     }
     _checkQueue(room.host);
     final guest = _Member(newCredential(8))
@@ -120,6 +151,7 @@ final class RoomRegistry {
     if (guest.viaRelay != null) _stale();
     _checkQueue(guest);
     guest.viaRelay = viaRelay;
+    if (!viaRelay) guest.pendingUntil = null;
     _enqueue(
       guest,
       room.host,
@@ -189,7 +221,6 @@ final class RoomRegistry {
     }
     _checkQueue(target);
     _enqueue(target, sender, signal, generation: generation);
-    if (signal.kind == SignalKind.answer) guest.pendingUntil = null;
   }
 
   Future<List<SignalEvent>> events(
@@ -392,6 +423,7 @@ final class _Room {
 
   final String id, requestId;
   final RoomSpec spec;
+  bool started = false;
   int expiresAt;
   final host = _Member(newCredential(8));
   final Map<String, _Member> members = {};

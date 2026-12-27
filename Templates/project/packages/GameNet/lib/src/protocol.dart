@@ -7,6 +7,8 @@ const maxPacketBytes = 64 * 1024;
 
 enum SyncMode { frame, state }
 
+enum RoomVisibility { private, public }
+
 int readInt(Object? value, String name, {int min = 0, int max = maxCounter}) {
   if (value is! int || value < min || value > max) {
     throw FormatException('Invalid $name');
@@ -103,11 +105,20 @@ final class RoomSpec {
     required this.simulationVersion,
     TickSettings? ticks,
     this.maxPlayers = 4,
+    this.visibility = RoomVisibility.private,
+    this.roomName,
   }) : ticks = ticks ?? TickSettings() {
     readId(gameId, 'game ID');
     readInt(protocolVersion, 'protocol version', min: 1);
     readInt(simulationVersion, 'simulation version', min: 1);
     readInt(maxPlayers, 'player limit', min: 2, max: 4);
+    if (roomName case final name?) {
+      if (name.trim().isEmpty ||
+          name.length > 48 ||
+          RegExp(r'[\x00-\x1f\x7f]').hasMatch(name)) {
+        throw const FormatException('Invalid room name');
+      }
+    }
   }
 
   factory RoomSpec.fromJson(JsonObject json) {
@@ -124,11 +135,21 @@ final class RoomSpec {
         'simulation version',
       ),
       maxPlayers: readInt(json['maxPlayers'], 'player limit'),
+      visibility: switch (json['visibility']) {
+        null || 'private' => RoomVisibility.private,
+        'public' => RoomVisibility.public,
+        _ => throw const FormatException('Invalid room visibility'),
+      },
+      roomName: json['roomName'] == null
+          ? null
+          : readString(json['roomName'], 'room name', max: 48),
       ticks: TickSettings.fromJson(readObject(json['ticks'])),
     );
   }
 
   final String gameId;
+  final RoomVisibility visibility;
+  final String? roomName;
   final SyncMode mode;
   final int protocolVersion, simulationVersion, maxPlayers;
   final TickSettings ticks;
@@ -140,6 +161,8 @@ final class RoomSpec {
     'protocolVersion': protocolVersion,
     'simulationVersion': simulationVersion,
     'maxPlayers': maxPlayers,
+    'visibility': visibility.name,
+    if (roomName != null) 'roomName': roomName,
     'ticks': ticks.toJson(),
   };
 
@@ -150,6 +173,7 @@ final class RoomSpec {
 enum PacketType {
   hello,
   welcome,
+  started,
   input,
   neutral,
   frame,
