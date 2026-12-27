@@ -1,11 +1,11 @@
 ---
 name: audio-make
-description: Design game and UI effects with original PlinkFX recipes, WAV samples, optional scored layers and multitrack mixing. Study reference scores before composing original music unless instructed otherwise. Listen to, score, and report on each track without automatically reworking low scores. Supports game BGM, full soundtracks, exploration and boss music, looping, adaptive layers, reviews, music21 and thesession.org searches, accompaniment, transposition, and conversion of ABC, MusicXML, or MIDI to audio and notation.
+description: Design game and UI effects with original recipes rendered through PlinkFX MCP, WAV samples, optional scored layers and multitrack mixing. Study reference scores before composing original music unless instructed otherwise. Listen to, score, and report on each track without automatically reworking low scores. Supports game BGM, full soundtracks, exploration and boss music, looping, adaptive layers, reviews, music21 and thesession.org searches, accompaniment, transposition, and conversion of ABC, MusicXML, or MIDI to audio and notation.
 ---
 
 # Game music and sound effects (audio-make)
 
-Set `S` to the absolute directory containing this `SKILL.md`. Run commands from the selected project root. Scripts and bundled assets belong to `S`. The Python environment is shared under `Skills/`. The default output is `Tools/Agent/audio-make/` under the working directory. Follow the host's temporary workspace rules and pass `--out-dir` for other destinations. Resolve repository guides and PlinkFX from the project root. Never search parent directories.
+Set `S` to the absolute directory containing this `SKILL.md`. Run commands from the selected project root. Scripts and bundled assets belong to `S`. The Python environment is shared under `Skills/`. The default output is `Tools/Agent/audio-make/` under the working directory. Follow the host's temporary workspace rules and pass `--out-dir` for other destinations. Resolve repository guides from the project root. Never search parent directories.
 
 For music, turn a description or score into six deliverable types — **final MusicXML, SVG sheet music, WAV, MIDI, MP3, and Report.md**. By default, the pipeline removes source, arranged, and repaired intermediates and per-step JSON reports before completion.
 
@@ -60,7 +60,7 @@ Render audio from the **repaired** score so playback matches the notation. Deliv
 
 ## Portability
 
-The score rendering pipeline requires **only Python and pip packages**. Only effect tracks synthesized with PlinkFX need its built CLI and Node. Normal rendering requires no system fluidsynth, ffmpeg, or brew commands. It avoids machine-specific paths like `~/Library`, `~/.fluidsynth`, and `/usr/share/sounds`. Use skill-local SoundFonts or `MSP_SOUNDFONT`.
+The score rendering pipeline requires **only Python and pip packages**. The agent uses PlinkFX through MCP for synthesized effects. The mixer reads the resulting WAV files locally. Normal rendering requires no system fluidsynth, ffmpeg, or brew commands. It avoids machine-specific paths like `~/Library`, `~/.fluidsynth`, and `/usr/share/sounds`. Use skill-local SoundFonts or `MSP_SOUNDFONT`.
 
 | Stage | Implementation | Details |
 | --- | --- | --- |
@@ -85,13 +85,12 @@ Treat requests to search the skill's music library as searches of the **built-in
 
 ## Create event sounds
 
-1. **Search for a matching effect.** Use the trigger, material, and desired feedback to search by category and English keywords with PlinkFX MCP `list_sounds` (`category`, `query`) or the installed CLI. If no exact match exists, broaden categories, try synonyms, or seek separate attack, body, and tail references.
-2. **Extract useful characteristics.** Inspect the closest candidate's recipe and measurements with `show_sound(name="coin-soft")` and `measure_sound(sound="coin-soft")` or CLI equivalents. Substitute the chosen name. Account for trigger frequency. For repeated coin pickups, for example, study a quick rising pair of notes and shorten the tail to reduce overlap. Names or descriptions alone are insufficient.
-3. **Design independent layers.** Follow [Event sound mixing](references/event-sounds.md). Choose original PlinkFX recipes for synthesized attacks, sweeps, textures and tails, permitted local WAVs for sampled detail and optional original short scores or MIDI for pitched accents. Combine only the layers needed. Keep catalogue presets and their renders as references. Do not convert synthesized or sampled layers to MIDI.
-4. **Mix and render.** Write an event JSON manifest and run `"$P" "$S/scripts/sfx/pipeline.py" --input <event.json> --name <effect>`. Edit timing, pitch, speed, balance and effects in the manifest and rerender as needed. A scored layer may use the existing score tools for arrangement first. Keep music on `scripts/pipeline.py`.
-5. **Review the final WAV.** Inspect stereo loudness, true peak, timing and warnings in `Report.md`. When available, compare the mono fold-down with PlinkFX `measure <output.wav> --like <reference>` and run `check <output.wav> --cat <category>`. Listen at the event cadence. Check attack, overlap, tail and mix with gameplay. Resolve problems and repeat. Record sources, reference characteristics and original decisions in manifest `notes`. Update the listening section after the last render and disclose any missing checks.
-
-For a soft coin pickup, try `list_sounds(category="pickup", query="coin")`, then inspect a chosen recipe and measurements. CLI equivalents include `list pickup`, `show coin-soft`, and `measure coin-soft --json`. Respect explicit source restrictions and requests to skip references. If references are unavailable, record the limitation and design from the brief with available sources.
+1. **Find references through PlinkFX MCP.** Translate the trigger, material, timing and desired feedback into a category and English keywords. Call `list_sounds`, for example `list_sounds(category="pickup", query="coin")`. Broaden the search or look for attack, body and tail separately when needed. Respect requests to skip references.
+2. **Study the sound.** Use `show_sound` and `measure_sound` on the closest matches. Identify useful characteristics such as the attack and how quickly the tail should decay at the intended trigger rate. Keep catalogue presets and their renders as references.
+3. **Design the layers.** Write original recipes for synthesized layers. Add permitted local WAVs or optional short original scores for pitched accents only as needed. Keep synthesized and sampled layers in audio form. Follow [Event sound mixing](references/event-sounds.md).
+4. **Render each synthesized layer through MCP.** The agent calls `render_sound` with the recipe, a fixed seed and an absolute WAV path at 48000 Hz. Check the returned path and use `check_sound` on the WAV. Correct silent or clipped layers before mixing. Save the recipe and seed alongside the editable inputs. If MCP is unavailable, report the missing step and use available permitted sources where possible. Do not invoke the PlinkFX CLI.
+5. **Mix and render.** Reference each rendered WAV in the event manifest with `{"source":{"wav":"layers/impact.wav"}}`. Record the brief, references, recipe paths, seeds and design decisions in `notes`. Run `"$P" -B "$S/scripts/sfx/pipeline.py" --input <event.json> --name <effect>`. Adjust timing, pitch, speed, balance and effects in the manifest. Reuse unchanged WAVs and rerender only changed recipes through MCP. Keep music on `scripts/pipeline.py`.
+6. **Review the final WAV.** Inspect stereo loudness, true peak, timing and warnings in `Report.md`. When available, use `measure_sound(wav=<absolute WAV path>, like=<reference>)` for mono comparison and `check_sound(wav=<absolute WAV path>, category=<category>)` for issues. Listen at the event cadence. Check attack, overlap, tail and the gameplay mix. Resolve problems and repeat. Update the listening section after the last render and disclose any missing checks.
 
 ## Compose an original score from a description
 

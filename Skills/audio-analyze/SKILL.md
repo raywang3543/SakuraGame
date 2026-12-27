@@ -43,8 +43,6 @@ P="$S/../.venv/bin/python"
 
 示例从第 48 秒听 8 秒。标准输出为 JSON，包含实际起止时间 `start`、`end`，是否还有后续音频 `more` 和 WAV 数据 URL `audio`。将 `audio` 交给音频回传工具，不要把整段 JSON 打印到对话中。
 
-在 Codex Node REPL 中可用以下代码调用 Python 并回传声音。
-
 ```js
 const { execFileSync } = await import("node:child_process")
 const S = "/absolute/path/to/audio-analyze"

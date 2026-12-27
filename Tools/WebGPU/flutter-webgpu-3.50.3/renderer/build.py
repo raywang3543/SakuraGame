@@ -1,5 +1,10 @@
+import json
 from pathlib import Path
-import json,os,subprocess,sys
+import subprocess
+
+from runtime import require_runtime
+
+require_runtime()
 root=Path.cwd()
 ar=root/'graphite'
 ck=root/'src/modules/canvaskit'

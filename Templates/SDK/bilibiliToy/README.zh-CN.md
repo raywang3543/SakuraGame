@@ -144,13 +144,3 @@ Future<List<ToyRankItem>> weeklyTopTen() => ToyLeaderboard.getRankList(
 
 - 桥接启动时读取 `getContainerState()`，通过 `onContainerChange` 更新，页面触发 `pagehide` 时取消订阅，`pageshow` 后重连。四边均为 CSS 像素，零值有效，无需再减胶囊高度或除以 DPR。SDK 不可用时回退到 Flutter 的 `MediaQuery.padding`。
 - 打包时检测重复引入 SDK 和编译产物缺失桥接引用，处理子目录资源路径、入口大小、Flutter Scene 着色器扩展名及其索引。
-- 在仓库根目录运行以下回归测试。
-
-```sh
-python3 -B -m unittest discover -s Templates/SDK/bilibiliToy/tests
-dart --enable-asserts Templates/SDK/bilibiliToy/tests/text_test.dart
-dart --enable-asserts Templates/SDK/bilibiliToy/tests/interaction_test.dart
-dart --enable-asserts Templates/SDK/bilibiliToy/tests/leaderboard_test.dart
-dart --enable-asserts Templates/SDK/bilibiliToy/tests/charge_test.dart
-node --test Templates/SDK/bilibiliToy/tests/*.test.mjs
-```

@@ -17,7 +17,13 @@
 
 ## 快速安装
 
-以下命令从 SakuraGame 仓库根目录执行。安装器需要 Bash、Python 3、`patch`、Node.js 和 npm，工具版本见 [部署说明](../../Books/Deployment.md#environment-and-tool-versions)。已在 macOS 上验证。使用 Linux 时需具备相同工具和 Flutter SDK 目录结构。Windows 原生环境不适用这套 Bash 脚本。
+以下命令从 SakuraGame 仓库根目录执行。准备 **Python 3.12.x**（含 `venv`）、**Node.js 24.x**、npm、Bash 和 `patch`，详见[部署说明](../../Books/Deployment.md#environment-and-tool-versions)。已在 macOS 上验证。使用 Linux 时需具备相同工具和 Flutter SDK 目录结构。Windows 原生环境不适用这套 Bash 脚本。
+
+首次使用时运行[环境脚本](setup.sh)。它会在 `Tools/WebGPU/.venv` 创建独立的 Python 环境，检查当前 `PATH` 上的 Node.js 并打印两个版本。可重复执行，无需激活环境。虚拟环境由 Git 忽略，换机器或移动仓库时请在新位置重建。使用 nvm 时可先执行 `nvm use 24`。
+
+```bash
+bash Tools/WebGPU/setup.sh
+```
 
 安装前备份本地修改，或使用独立的 SDK 与 Pub 缓存。确认 `flutter --version` 显示 **3.50.3**，并确保 `dart` 来自同一 SDK。已用[项目 3D 模板](../../Templates/project/packages/engine3d/pubspec.yaml)下载两个 Scene 包时，可跳过下面两条 `dart pub cache add` 命令。
 
@@ -26,10 +32,10 @@ flutter --version
 flutter precache --web
 dart pub cache add scene_core --version 0.25.0
 dart pub cache add scene3d --version 0.25.0
-python3 Tools/WebGPU/flutter-webgpu-3.50.3/restore.py
+Tools/WebGPU/.venv/bin/python -B Tools/WebGPU/flutter-webgpu-3.50.3/restore.py
 ```
 
-仅需要 Flutter Web 界面和 2D 绘制时，执行上面的两条 Flutter 命令后，单独运行以下命令即可。此入口不读写 Scene 包。
+仅需要 Flutter Web 界面和 2D 绘制时，执行上面的两条 Flutter 命令后，单独运行以下命令即可。此入口自动准备同一个虚拟环境，不读写 Scene 包。
 
 ```bash
 bash Tools/WebGPU/flutter-webgpu-3.50.3/renderer/install.sh
@@ -68,10 +74,11 @@ export PUB_CACHE="$HOME/.pub-cache-sakuragame"
 ```bash
 (
   set -e
+  python="$PWD/Tools/WebGPU/.venv/bin/python"
   cd Tools/WebGPU/flutter-webgpu-3.50.3/renderer/check
   flutter pub get
   flutter build web --release --no-web-resources-cdn
-  python3 -m http.server 8080 --bind 127.0.0.1 --directory build/web
+  "$python" -m http.server 8080 --bind 127.0.0.1 --directory build/web
 )
 ```
 
@@ -83,14 +90,17 @@ export PUB_CACHE="$HOME/.pub-cache-sakuragame"
 
 ## 维护与排错
 
+日常安装直接使用预编译文件。只有修改原生渲染器时才需要联网重建，另需 `shasum`、`tar` 和 `unzip`。重建脚本自动准备独立环境，通过随包的 emsdk 仅安装 Emscripten 4.0.7 编译器组件（`releases-4.0.7`），沿用本工具的 Python 3.12.x 和 Node.js 24.x。
+
 | 情况 | 处理方式 |
 | --- | --- |
+| Python 或 Node.js 版本错误 | 检查 `python3.12 --version` 和 `node --version`，然后执行 `bash Tools/WebGPU/setup.sh`。若已有虚拟环境损坏或版本不符，先移走 `Tools/WebGPU/.venv` 再重建。 |
 | `Invalid Flutter SDK` 或 `Expected Flutter 3.50.3` | 核对打印的 SDK 路径与版本。遇到版本管理器包装脚本时，设置 `FLUTTER_ROOT` 指向实际 SDK。 |
 | `Missing Web SDK` | 使用目标 SDK 执行 `flutter precache --web`。 |
 | 缺少 Scene 文件 | 核对报错路径、`PUB_CACHE` 和两个 Scene 包的版本。仅装 2D 补丁时使用 `renderer/install.sh`。 |
 | `Local edits at …`、`Unexpected SDK sources …` 或 `Patch mismatch …` | 保留本地修改，核对 SDK 与依赖版本，并对比原文件。不要跳过校验强行覆盖。 |
 | Flutter 更新或 Pub 缓存重建 | 重新检查版本和补丁。当前补丁按 3.50.3 制作，升级到其他版本需先重新适配。 |
-| 修改了 [native.cpp](flutter-webgpu-3.50.3/renderer/native.cpp) | 执行 `bash Tools/WebGPU/flutter-webgpu-3.50.3/renderer/rebuild.sh` 重新生成 `renderer/out/graphite.js` 和 `graphite.wasm`，再安装。日常安装直接使用预编译文件。 |
+| 修改了 [native.cpp](flutter-webgpu-3.50.3/renderer/native.cpp) | 执行 `bash Tools/WebGPU/flutter-webgpu-3.50.3/renderer/rebuild.sh` 重新生成 `renderer/out/graphite.js` 和 `graphite.wasm`，再安装。 |
 
 ## 切回官方环境
 

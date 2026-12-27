@@ -1,6 +1,6 @@
 // Regenerates the ETC1S goldens in test/fixtures/ktx2/ with the reference
 // transcoder: the WASI build of basisu from basis_universal's bin/ (v2.50.0),
-// run by Node 20+.
+// run by Node.js 24.
 //
 //   node tool/etc1s_goldens.mjs <basisu_st.wasm> [--rgba] [fixture...]
 //

@@ -3,6 +3,9 @@
   "version": "0.0.1",
   "description": "使用node搭建静态资源服务器",
   "main": "index.js",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "supervisor bin/app.js",
     "start": "npm run dev",

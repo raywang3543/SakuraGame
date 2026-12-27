@@ -144,13 +144,3 @@ Only on explicit user request, import [`toy/charge.dart`](lib/toy/charge.dart) i
 
 - At startup the bridge reads `getContainerState()` and subscribes via `onContainerChange`. It unsubscribes on `pagehide` and reconnects after `pageshow`. All four insets use CSS pixels and zero is valid. No further capsule height subtraction or DPR division is needed. If the SDK is unavailable, fall back to Flutter's `MediaQuery.padding`.
 - Packaging checks for duplicate SDK imports and missing bridge references in compiled output. It handles subdirectory asset paths, entry size and Flutter Scene shader extensions and indexes.
-- Run these regression tests from the repository root.
-
-```sh
-python3 -B -m unittest discover -s Templates/SDK/bilibiliToy/tests
-dart --enable-asserts Templates/SDK/bilibiliToy/tests/text_test.dart
-dart --enable-asserts Templates/SDK/bilibiliToy/tests/interaction_test.dart
-dart --enable-asserts Templates/SDK/bilibiliToy/tests/leaderboard_test.dart
-dart --enable-asserts Templates/SDK/bilibiliToy/tests/charge_test.dart
-node --test Templates/SDK/bilibiliToy/tests/*.test.mjs
-```

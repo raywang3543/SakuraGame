@@ -17,7 +17,13 @@ The layers select backends independently. The 3D scene can fall back even when t
 
 ## Quick installation
 
-Run these commands from the SakuraGame root. The installer requires Bash, Python 3, `patch`, Node.js and npm. See [deployment guide](../../Books/Deployment.md#environment-and-tool-versions) for versions. Installation was verified on macOS. Linux requires the same tools and Flutter SDK layout. The Bash scripts do not support native Windows.
+Run these commands from the SakuraGame root. Install **Python 3.12.x** with `venv`, **Node.js 24.x**, npm, Bash and `patch`. See the [deployment guide](../../Books/Deployment.md#environment-and-tool-versions). Installation was verified on macOS. Linux requires the same tools and Flutter SDK layout. The Bash scripts do not support native Windows.
+
+Run [setup](setup.sh) before the first installation. It creates a dedicated Python environment in `Tools/WebGPU/.venv`, checks Node.js on `PATH` and prints both versions. You can rerun setup without activating the environment. Git ignores the environment. Recreate it after moving the repository or changing machines. If you use nvm, run `nvm use 24` first.
+
+```bash
+bash Tools/WebGPU/setup.sh
+```
 
 Back up local changes first or use an isolated SDK and Pub cache. Check that `flutter --version` shows **3.50.3** and `dart` comes from the same SDK. Skip both `dart pub cache add` commands if the [3D template](../../Templates/project/packages/engine3d/pubspec.yaml) has already fetched both Scene packages.
 
@@ -26,10 +32,10 @@ flutter --version
 flutter precache --web
 dart pub cache add scene_core --version 0.25.0
 dart pub cache add scene3d --version 0.25.0
-python3 Tools/WebGPU/flutter-webgpu-3.50.3/restore.py
+Tools/WebGPU/.venv/bin/python -B Tools/WebGPU/flutter-webgpu-3.50.3/restore.py
 ```
 
-For Flutter Web UI and 2D rendering alone, run the two Flutter commands above followed by this command. This installer leaves Scene packages untouched.
+For Flutter Web UI and 2D rendering alone, run the two Flutter commands above followed by this command. This installer prepares the same virtual environment automatically and leaves Scene packages untouched.
 
 ```bash
 bash Tools/WebGPU/flutter-webgpu-3.50.3/renderer/install.sh
@@ -68,10 +74,11 @@ Use the bundled [offscreen test](flutter-webgpu-3.50.3/renderer/check/lib/main.d
 ```bash
 (
   set -e
+  python="$PWD/Tools/WebGPU/.venv/bin/python"
   cd Tools/WebGPU/flutter-webgpu-3.50.3/renderer/check
   flutter pub get
   flutter build web --release --no-web-resources-cdn
-  python3 -m http.server 8080 --bind 127.0.0.1 --directory build/web
+  "$python" -m http.server 8080 --bind 127.0.0.1 --directory build/web
 )
 ```
 
@@ -83,14 +90,17 @@ Open the [local test page](http://127.0.0.1:8080/) and read the browser tab titl
 
 ## Maintenance and troubleshooting
 
+Routine installs use prebuilt files. Rebuilding the native renderer requires network access, `shasum`, `tar` and `unzip`. The rebuild script prepares the dedicated environment and uses the bundled emsdk to install only the Emscripten 4.0.7 compiler component (`releases-4.0.7`). It uses the same Python 3.12.x and Node.js 24.x as the installer.
+
 | Issue | Action |
 | --- | --- |
+| Python or Node.js version mismatch | Check `python3.12 --version` and `node --version`, then run `bash Tools/WebGPU/setup.sh`. If the existing environment is damaged or has the wrong version, move `Tools/WebGPU/.venv` aside before rerunning setup. |
 | `Invalid Flutter SDK` or `Expected Flutter 3.50.3` | Check the printed SDK path and version. For version manager wrappers set `FLUTTER_ROOT` to the actual SDK. |
 | `Missing Web SDK` | Run `flutter precache --web` with the target SDK. |
 | Missing Scene files | Check the reported path, `PUB_CACHE` and both Scene versions. For 2D only use `renderer/install.sh`. |
 | `Local edits at …`, `Unexpected SDK sources …` or `Patch mismatch …` | Preserve local edits, check SDK and dependency versions and compare originals. Never bypass validation to overwrite files. |
 | Flutter update or rebuilt Pub cache | Recheck versions and patches. These patches target 3.50.3 and need adaptation for other versions. |
-| Changes to [native.cpp](flutter-webgpu-3.50.3/renderer/native.cpp) | Run `bash Tools/WebGPU/flutter-webgpu-3.50.3/renderer/rebuild.sh` to regenerate `renderer/out/graphite.js` and `graphite.wasm`, then reinstall. Routine installs use prebuilt files. |
+| Changes to [native.cpp](flutter-webgpu-3.50.3/renderer/native.cpp) | Run `bash Tools/WebGPU/flutter-webgpu-3.50.3/renderer/rebuild.sh` to regenerate `renderer/out/graphite.js` and `graphite.wasm`, then reinstall. |
 
 ## Return to the official environment
 

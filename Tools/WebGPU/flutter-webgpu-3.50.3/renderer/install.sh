@@ -1,3 +1,4 @@
 #!/bin/bash
 set -euo pipefail
-exec python3 "$(dirname "$0")/install-web.py" "$@"
+source "$(dirname "$0")/../../setup.sh"
+exec "$VIRTUAL_ENV/bin/python" -B "$(dirname "$0")/install-web.py" "$@"

@@ -8,6 +8,8 @@ import shutil
 import subprocess
 import tempfile
 
+from runtime import require_runtime
+
 HERE = Path(__file__).resolve().parent
 VERSION = '3.50.3'
 
@@ -75,6 +77,7 @@ def bundle_loader(cache, engine, root):
 
 
 def install():
+    require_runtime()
     sdk = flutter_root()
     cache = sdk / 'bin/cache/flutter_web_sdk'
     web_ui = sdk / 'engine/src/flutter/lib/web_ui'

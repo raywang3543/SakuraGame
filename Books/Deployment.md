@@ -19,6 +19,7 @@ Use Node.js 24.x and npm to serve prebuilt games. Local verification used **Node
 #### Web game development and library
 
 - Use **Flutter SDK stable 3.50.3** (bundled Dart 3.14.3) where possible. The [game template](../Templates/project/game/pubspec.yaml) requires Dart `>=3.13.4 <4.0.0`. Also satisfy each game's Flutter constraints. Packages using Material components must declare a direct dependency on `material_ui` and import `package:material_ui/material_ui.dart`.
+- The [Flutter WebGPU patches](../Tools/WebGPU/README.md#quick-installation) require **Python 3.12.x** and **Node.js 24.x** with npm. Run `bash Tools/WebGPU/setup.sh` to create the dedicated `Tools/WebGPU/.venv` and check both versions. Recreate this environment after moving the repository.
 - All skills require **Python 3.12.x** in [one shared environment](../Skills/README.md#shared-python-environment), including scripts that only need the standard library.
   - Create it from the repository root with `python3.12 -B Skills/setup_env.py` (PowerShell `py -3.12 -B Skills\setup_env.py`). When moving the repository, omit `Skills/.venv` and recreate it at the destination.
   - Run skill commands with `Skills/.venv/bin/python` (PowerShell `& .\Skills\.venv\Scripts\python.exe`). Rerun [setup](../Skills/setup_env.py) with that interpreter after [dependencies](../Skills/requirements.txt) change. Activation is optional.

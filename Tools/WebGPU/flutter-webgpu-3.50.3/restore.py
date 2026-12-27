@@ -7,6 +7,8 @@ import shutil
 import subprocess
 import sys
 
+from renderer.runtime import require_runtime
+
 ROOT = Path(__file__).resolve().parent
 SCENE = Path('scene3d-0.25.0')
 TINT_SOURCE = SCENE / 'lib/src/generated_assets/tint_binary.dart'
@@ -33,6 +35,7 @@ def scene_updates(cache):
 
 
 def main():
+    require_runtime()
     pub = Path(os.environ.get('PUB_CACHE') or '~/.pub-cache').expanduser().resolve()
     cache = pub / 'hosted/pub.dev'
     print(f'Pub cache: {pub}', flush=True)

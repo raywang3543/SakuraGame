@@ -30,7 +30,7 @@ Future<void> main(List<String> args) async {
   );
 }
 
-/// Pass an exact cross-origin URL when serving the diagnostic app separately.
+/// For cross-origin requests, set [allowedOrigin] to the game's exact origin.
 Future<HttpServer> serveSignaling({
   Object address = '127.0.0.1',
   int port = 8787,
