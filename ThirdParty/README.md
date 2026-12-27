@@ -25,6 +25,24 @@ In any tool directory, run `./start-service.sh` for the web editor or `./start-c
 
 The [`.shared-electron`](.shared-electron) marker lets all seven desktop apps share a runtime under `ThirdParty/.electron/` for each Electron version, platform and architecture. The first launch downloads and verifies Electron if needed. A standalone clone uses its own `.electron/` directory. The web editors work without Electron.
 
+## Dependency profiles
+
+Run these commands in the individual tool directory. A fresh install keeps the packages needed by the web, desktop and MCP entry points, including the small Electron launcher. Use the default install flags so the launcher is available even where the packager requires Electron in `devDependencies`.
+
+| Command | When to use it |
+| --- | --- |
+| `pnpm install --frozen-lockfile` | Set up a new checkout or refresh a changed lockfile. |
+| `pnpm run build` | Rebuild the tool. Temporary dependencies are removed on success or failure. |
+| `pnpm run setup:build` | Keep build tools for repeated builds. |
+| `pnpm run setup:dev` | Keep the full development environment. Tests, lint and hot reload can select this automatically. |
+| `pnpm run setup:runtime` | Stop development processes first. Remove local build and test packages left by development, older installations or interrupted builds. Keep generated files, user data, the pnpm store and shared Electron. |
+
+Launchers reuse current files. Missing or stale output can trigger a build before startup. An MCP request to a running server does not reinstall dependencies. BehaviorTrees and MidiConverter keep esbuild for in-memory compilation at server startup. Piskel prepares its editor on startup. VegetationStudio prepares the source desktop app only when it needs to launch it.
+
+DualGridTiles ships its codecs. Use `pnpm run build:codecs` after changing them. In PlinkFX, `pnpm run build` builds the CLI and MCP bundle, while `pnpm run gallery:build` builds the web and desktop workbench. In BehaviorTrees, use `pnpm run build:web`, `build:desktop`, `build:cli` or `build:deploy` for individual targets.
+
+To check all seven profile managers, run `node --test ThirdParty/profiles.test.mjs` from the SakuraGame root. The test installs locked packages in temporary directories, simulates compiler failures and verifies cleanup. Run `pnpm run setup:test` in Piskel for concurrent startup and profile switching.
+
 ## Gameplay and maps
 
 | Task | Tool | Web port | What it does |

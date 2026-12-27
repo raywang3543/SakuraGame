@@ -25,6 +25,24 @@ pnpm install --frozen-lockfile
 
 七款桌面客户端通过 [`.shared-electron`](.shared-electron) 标记共用 `ThirdParty/.electron/` 中的运行时，按 Electron 版本、系统和架构分别存放。首次启动时会按需下载并校验 Electron。单独克隆的工具使用自身目录下的 `.electron/`。只使用网页版时无需安装 Electron。
 
+## 依赖管理
+
+在对应工具目录执行下列命令。新安装默认只保留网页、桌面和 MCP 日常运行所需的包，包括轻量的 Electron 启动器。部分打包工具要求把 Electron 声明在 `devDependencies` 中，日常安装请使用默认参数。
+
+| 命令 | 用途 |
+| --- | --- |
+| `pnpm install --frozen-lockfile` | 首次安装，或在锁文件更新后同步运行依赖。 |
+| `pnpm run build` | 重新构建。成功或失败后，都会移除本次临时安装的构建依赖。 |
+| `pnpm run setup:build` | 频繁构建时保留构建工具。 |
+| `pnpm run setup:dev` | 保留完整开发环境。测试、代码检查和热更新命令也可能自动启用它。 |
+| `pnpm run setup:runtime` | 停止开发进程后，清理开发、旧版完整安装或构建中断留下的本地依赖。保留构建产物、用户数据、pnpm 共享存储和共享 Electron。 |
+
+启动脚本复用现有产物。产物缺失或过期时才按需构建。向已运行的 MCP 服务发出请求不会重复安装或清理依赖。BehaviorTrees 和 MidiConverter 在服务启动时用常驻的 esbuild 在内存中编译。Piskel 启动时检查编辑器产物。VegetationStudio 需要从源码启动桌面端时才检查页面。
+
+DualGridTiles 随仓库提供编解码器，修改后运行 `pnpm run build:codecs`。PlinkFX 用 `pnpm run build` 生成 CLI 和 MCP，用 `pnpm run gallery:build` 生成网页和桌面工作台。BehaviorTrees 可用 `pnpm run build:web`、`build:desktop`、`build:cli` 或 `build:deploy` 单独构建各个目标。
+
+在 SakuraGame 根目录运行 `node --test ThirdParty/profiles.test.mjs`，可在临时目录按锁文件安装依赖，模拟七款工具构建失败并检查清理结果。在 Piskel 目录运行 `pnpm run setup:test` 可检查并发启动和依赖切换。
+
 ## 游戏逻辑与地图
 
 | 想做什么 | 工具 | 网页端口 | 作用与产物 |

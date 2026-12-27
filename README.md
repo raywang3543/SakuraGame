@@ -74,9 +74,7 @@ pnpm start
 
 When migrating from npm, move the tool's old `node_modules` aside before installing from the lockfile. Repeat the install if a submodule update changes the lockfile.
 
-[BehaviorTrees](Books/thirdParty/behaviortrees.md) installs only the dependencies for local MCP use by default. Run `pnpm run mcp:test` in `ThirdParty/BehaviorTrees` to check the six tools. The web and desktop launchers install additional dependencies as needed. Use `pnpm run setup:cli` for the CLI or `pnpm run setup:dev` for the full development environment. Use Node.js 24.x for all BehaviorTrees commands.
-
-[Piskel](ThirdParty/piskel/README.md#dependency-profiles) installs Web, Electron and MCP runtime dependencies by default. Its launchers temporarily add build tools when the editor needs rebuilding. Tests and lint install the full development profile. Run `pnpm run setup:runtime` in `ThirdParty/piskel/` after development to remove those tools.
+All seven tools use [Piskel’s dependency profiles](ThirdParty/README.md#dependency-profiles). A fresh install covers daily use. Builds temporarily install their tools and remove them on success or failure. MCP requests reuse the running service. After development or an earlier full installation, run `pnpm run setup:runtime` in each affected tool directory.
 
 ### Share the Electron runtime
 

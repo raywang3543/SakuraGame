@@ -72,7 +72,7 @@ pnpm start
 
 从 npm 迁移时，先移走该工具旧的 `node_modules`，再按锁文件安装。更新子模块后，如果锁文件有变化，重新执行安装命令。
 
-[BehaviorTrees](Books/thirdParty/behaviortrees.md) 默认只安装本地 MCP 所需依赖。在 `ThirdParty/BehaviorTrees` 运行 `pnpm run mcp:test` 可检查六个工具。网页和桌面启动脚本会按需安装依赖。需要 CLI 时运行 `pnpm run setup:cli`，需要完整开发环境时运行 `pnpm run setup:dev`。BehaviorTrees 的所有命令统一使用 Node.js 24.x。
+七款工具统一采用 [Piskel 的依赖管理方式](ThirdParty/README.zh-CN.md#依赖管理)。首次安装只保留日常运行依赖。构建时按需补齐工具，成功或失败后都会自动清理临时依赖。MCP 请求复用已启动的服务。开发结束或从旧版完整安装升级时，在对应工具目录运行 `pnpm run setup:runtime`。
 
 ### 共享 Electron 运行时
 

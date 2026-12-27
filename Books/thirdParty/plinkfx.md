@@ -10,12 +10,12 @@
 
 ## Startup
 
-Build from source with **Node.js 24.x** and pnpm 10.30.1. Run these commands from the SakuraGame root.
+Build from source with **Node.js 24.x** and pnpm 10.30.1. The workbench uses `site/` and the CLI uses `dist/`. Each build removes its temporary tools. Use `pnpm run setup:runtime` after development. Run these commands from the SakuraGame root.
 
 | Entry point | Command and access |
 | --- | --- |
 | Local web | Run `bash ThirdParty/PlinkFX/start-service.sh`. Default bind address is `127.0.0.1:7003`. Open `http://127.0.0.1:7003/`. The script accepts another port. MCP web links still default to 7003. |
-| Electron desktop | Run `bash ThirdParty/PlinkFX/start-client.sh` or use `pnpm run client` in the tool root. Startup builds web pages and uses shared Electron. For a standalone macOS app run `pnpm run desktop:package`. The launcher accepts a quoted `plinkfx-workbench://editor/#sound=...` link. |
+| Electron desktop | Run `bash ThirdParty/PlinkFX/start-client.sh` or use `pnpm run client` in the tool root. Startup reuses the current pages or runs the gallery build and uses shared Electron. For a standalone macOS app run `pnpm run desktop:package`. The launcher accepts a quoted `plinkfx-workbench://editor/#sound=...` link. |
 | Web development | In `ThirdParty/PlinkFX` run `pnpm install --frozen-lockfile` and `pnpm run gallery:dev`. The development server listens on `127.0.0.1:7004`. |
 | CLI and MCP | In the tool directory run `pnpm install --frozen-lockfile` and `pnpm run build` to generate `dist/cli.js`. Run `node dist/cli.js --help` for commands. |
 
@@ -39,7 +39,7 @@ node dist/cli.js measure ./coin.wav --json
 
 ### Connect an MCP client
 
-After building in `ThirdParty/PlinkFX`, run `node dist/cli.js mcp` over stdio. Open the workbench only for editable links. CLI/MCP handles catalog access, recipes, rendering and measurement. For clients supporting `mcpServers`, replace the example path with the actual absolute path.
+In `ThirdParty/PlinkFX`, `pnpm --silent run mcp` prepares the CLI on demand. For a prebuilt CLI run `node dist/cli.js mcp` over stdio. Open the workbench only for editable links. CLI/MCP handles catalog access, recipes, rendering and measurement. For clients supporting `mcpServers`, replace the example path with the actual absolute path.
 
 ```json
 {

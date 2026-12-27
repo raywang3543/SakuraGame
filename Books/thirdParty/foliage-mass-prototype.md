@@ -18,7 +18,7 @@ The node-based texture editor generates leaves, bark, flowers and other assets w
 
 ## Startup
 
-Use **Node.js 24.x**, pnpm 10.30.1 and a WebGL 2 browser. From the repository root, enter the tool directory and install locked dependencies.
+Use **Node.js 24.x**, pnpm 10.30.1 and a WebGL 2 browser. From the repository root, enter the tool directory and install locked dependencies. Builds remove temporary packages, including the first build of the headless texture evaluator (`scripts/texgraph-cli.mjs`). Run `pnpm run setup:runtime` after development or tests.
 
 ```bash
 cd "ThirdParty/VegetationStudio"
@@ -28,8 +28,8 @@ pnpm install --frozen-lockfile
 | Entry point | Run from the tool directory |
 | --- | --- |
 | Web development | `pnpm run dev` listens on `127.0.0.1:7005`. |
-| Web preview | `bash start-service.sh web` builds on first use and serves a Vite preview at `http://127.0.0.1:7006/`. |
-| Electron desktop | `bash start-client.sh` reuses an existing web build or creates one if missing. Use `pnpm run client` (legacy alias `pnpm run electron`) to build and launch, or `pnpm run electron:dev` for Vite hot reload. |
+| Web preview | `bash start-service.sh web` reuses or rebuilds the pages and runs a local Node server with preset, texture and Blender APIs at `http://127.0.0.1:7006/`. |
+| Electron desktop | `bash start-client.sh` reuses an existing web build or rebuilds missing or outdated pages. Use `pnpm run client` (legacy alias `pnpm run electron`) to build and launch, or `pnpm run electron:dev` for Vite hot reload. |
 | Windows | Commands such as `start.cmd scene` open development pages directly. Run `pnpm run dist:win` for Windows x64 unpacked and portable builds. |
 
 `start-service.sh web` uses port 7006 and development uses 7005. Both can run alongside the other tools on 7001–7004 and 7007–7008. [Web launcher](https://github.com/raywang3543/VegetationStudio/blob/b744691f9bf6e263f1128af5f4e3c9c10f440d6d/start-service.sh) · [Desktop launcher](https://github.com/raywang3543/VegetationStudio/blob/be2de2d784adc25720503ac1090dbb0310883111/start-client.sh) · [Windows launcher](https://github.com/raywang3543/VegetationStudio/blob/b744691f9bf6e263f1128af5f4e3c9c10f440d6d/start.cmd)
@@ -73,7 +73,7 @@ For clients supporting `mcpServers`, replace placeholders with actual absolute p
 }
 ```
 
-The `--no-autolaunch` option above connects only to a running desktop. Without it, the first call requiring the bridge can start Electron or an installed app. For source builds install dependencies and build the frontend first. The server can return `tools/list` definitions directly. For Streamable HTTP, start Electron and point the client at `mcpHttpUrl` from the connection file. Use its `token` to set `Authorization: Bearer <token>`. Always use the current file's address and credentials. [stdio bridge](https://github.com/raywang3543/VegetationStudio/blob/be2de2d784adc25720503ac1090dbb0310883111/mcp/server.mjs) · [Desktop configuration generator](https://github.com/raywang3543/VegetationStudio/blob/deb3dd63db8162a18c5cc9f36a476a9b9750144b/electron/main.mjs) · [HTTP MCP entry point](https://github.com/raywang3543/VegetationStudio/blob/deb3dd63db8162a18c5cc9f36a476a9b9750144b/electron/app-server.mjs)
+The `--no-autolaunch` option above connects only to a running desktop. Without it, the first call requiring the bridge can start Electron or an installed app. The source launcher prepares the frontend on demand. To avoid a cold-start timeout, prebuild with `pnpm run build`. The server can return `tools/list` definitions directly. For Streamable HTTP, start Electron and point the client at `mcpHttpUrl` from the connection file. Use its `token` to set `Authorization: Bearer <token>`. Always use the current file's address and credentials. [stdio bridge](https://github.com/raywang3543/VegetationStudio/blob/be2de2d784adc25720503ac1090dbb0310883111/mcp/server.mjs) · [Desktop configuration generator](https://github.com/raywang3543/VegetationStudio/blob/deb3dd63db8162a18c5cc9f36a476a9b9750144b/electron/main.mjs) · [HTTP MCP entry point](https://github.com/raywang3543/VegetationStudio/blob/deb3dd63db8162a18c5cc9f36a476a9b9750144b/electron/app-server.mjs)
 
 ### Tools and parameters
 

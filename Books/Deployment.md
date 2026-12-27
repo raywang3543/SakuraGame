@@ -25,8 +25,8 @@ Use Node.js 24.x and npm to serve prebuilt games. Local verification used **Node
   - Run skill commands with `Skills/.venv/bin/python` (PowerShell `& .\Skills\.venv\Scripts\python.exe`). Rerun [setup](../Skills/setup_env.py) with that interpreter after [dependencies](../Skills/requirements.txt) change. Activation is optional.
   - Both audio skills and `pv-make` share FFmpeg via `imageio-ffmpeg`. Setup also prepares the [audio-make SoundFont](../Skills/audio-make/SKILL.md#first-use) unless passed `--skip-soundfont`. See the [SVG rendering prerequisites](../Skills/svg-make/references/tooling.md#runtime-selection) for native Cairo.
 - All seven tools under `ThirdParty/` require **Node.js 24.x**. Run `pnpm --version` inside the tool directory to check the effective version. The global installation may differ.
-- The tools under `ThirdParty/` specify `pnpm@10.30.1`. Install pnpm with `npm install --global pnpm@10.30.1` if needed. Run `pnpm install --frozen-lockfile` in each required tool's root and check the shared store with `pnpm store path`. [BehaviorTrees](thirdParty/behaviortrees.md) installs only MCP dependencies by default. Run `pnpm run mcp:test` for a self-test. Web and desktop launchers install additional dependencies automatically.
-- [Piskel](../ThirdParty/piskel/README.md#dependency-profiles) installs runtime dependencies by default and builds on demand. Run `pnpm run setup:runtime` after testing to drop local development dependencies.
+- The tools under `ThirdParty/` specify `pnpm@10.30.1`. Install pnpm with `npm install --global pnpm@10.30.1` if needed. Run `pnpm install --frozen-lockfile` in each required tool's root and check the shared store with `pnpm store path`.
+- All seven use the same [dependency profiles](../ThirdParty/README.md#dependency-profiles). Build commands restore the runtime profile after success or failure. Launchers reuse current builds. For repeated builds use `pnpm run setup:build`, or use `pnpm run setup:dev` for development and tests. Stop development processes and run `pnpm run setup:runtime` to clean up a previous full install. Keep the pnpm store and shared Electron runtime.
 
 #### Native game builds
 

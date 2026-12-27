@@ -28,7 +28,7 @@ Keep these details in mind when exporting or previewing.
 
 ## Startup
 
-Web, desktop and MCP require **Node.js 24.x** and pnpm 10.30.1. Run these commands in `ThirdParty/MidiConverter`.
+Web, desktop and MCP require **Node.js 24.x** and pnpm 10.30.1. MCP keeps esbuild for startup. The web and desktop launchers reuse `dist/` and remove temporary build packages after rebuilding. Run `pnpm run setup:runtime` after tests. Run these commands in `ThirdParty/MidiConverter`.
 
 ```bash
 cd ThirdParty/MidiConverter
@@ -38,10 +38,10 @@ pnpm install --frozen-lockfile
 | Entry point | Command | Details |
 | --- | --- | --- |
 | Desktop client | `bash start-client.sh` or `pnpm run client` | Electron uses `midi-converter://app/` to read `dist/` directly. **No port or running web server is required.** The script checks dependencies, rebuilds when sources are newer than `dist/`, launches Electron and forwards extra arguments unchanged. |
-| Web server | `bash start-service.sh [port]` | Defaults to 7002. Probe for an existing instance and exit with a notice if found. Install and build as needed, then run `vite preview --host 127.0.0.1 --port <port> --strictPort`. |
+| Web server | `bash start-service.sh [port]` | Defaults to 7002. Probe for an existing instance and exit with a notice if found. Install and build as needed, then serve `dist/` with Node on the selected loopback port. |
 | Web development | `pnpm run dev` | Vite development server at fixed address `127.0.0.1:7001`. |
 | Build | `pnpm run build` | Run `tsc --noEmit` for strict type checking, then `vite build` to write `dist/`. |
-| Web preview | `pnpm run preview` | Preview `dist/` on `127.0.0.1:7002`. Equivalent to `start-service.sh` without probing or automatic builds. |
+| Web preview | `pnpm run preview` | Preview `dist/` on `127.0.0.1:7002`. Equivalent to `start-service.sh` without probing. |
 | Desktop development | `pnpm run client:dev` | Start `pnpm run dev` first. The client loads `http://127.0.0.1:7001` for immediate source updates. |
 | MCP server | `pnpm run mcp` | Start the stdio server (`node mcp/server.mjs`) through an MCP client. Manual launches wait for JSON-RPC on stdin. See [MCP integration and usage](#mcp-integration-and-usage). |
 | MCP self-test | `pnpm run mcp:test` | Run the 7 end-to-end checks in `mcp/test.mjs`, including a stdio client connected to a real subprocess. |
@@ -163,8 +163,8 @@ Most page logic lives in `src/main.ts` (998 lines). The 88 operation definitions
 | `src/style.css` | 266 | Dark theme and responsive layout. At widths ≤ 640px the information grid uses two columns and exports stack vertically. The `[hidden]` rule prevents an element's `display` from overriding hidden state. |
 | `vite.config.ts` | 8 | Set development port 7001 and preview port 7002 with `strictPort`. |
 | `electron/main.cjs` | 193 | Register `midi-converter://app/` to read `dist/` under a CSP restricting file access to `dist/`. Manage windows, Chinese menus, single-instance behavior, external browser links and `second-instance` links containing `#score=`. Load the development server when `ELECTRON_DEV_URL` is set. |
-| `start-client.sh` | 28 | Check dependencies, rebuild when sources are newer than `dist/` and launch Electron. |
-| `start-service.sh` | 43 | Validate ports, probe existing servers, build if needed and run `vite preview`. |
+| `start-client.sh` | 17 | Check dependencies, rebuild when sources are newer than `dist/` and launch Electron. |
+| `start-service.sh` | 30 | Validate ports, probe existing servers, delegate preparation and serving to `tooling/serve.mjs`. |
 | `mcp/core.ts` | 363 | Core MCP parsing, validation, information, four-format conversion, operation discovery and execution, and link encoding. |
 | `mcp/index.ts` | 189 | Register 7 MCP tools with McpServer, zod and annotations. |
 | `mcp/server.mjs` | 52 | Bundle stdio in memory with esbuild, `module.registerHooks` and `serveStdio`. |

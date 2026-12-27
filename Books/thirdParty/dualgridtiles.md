@@ -18,12 +18,14 @@ cd ThirdParty/DualGridTiles
 pnpm install --frozen-lockfile
 ```
 
+The checked-in codecs work offline. Only `pnpm run build:codecs` needs the temporary encoder packages. Run `pnpm run setup:runtime` after tests or to clean up an older full installation.
+
 | Entry point | Command and access |
 | --- | --- |
 | Local web | Run `bash start-service.sh`, Windows `start-service.bat` or `pnpm start` and open [http://127.0.0.1:7011/](http://127.0.0.1:7011/). No dependencies are required. The script accepts one port argument and reports an error if occupied. |
 | Electron desktop | Run `pnpm run client`, use `bash start-client.sh` on macOS or Linux, or double-click `start-client.bat` on Windows. The script installs dependencies if Electron is missing. The app loads local pages without a port. Relaunching activates the existing window. |
-| MCP server | `node mcp/server.mjs` starts a local stdio server and waits for requests. For MCP alone install runtime dependencies with `pnpm install --frozen-lockfile --prod`. |
-| Automated checks | After full installation run `pnpm test` for editor and MCP checks or `pnpm run mcp:test` for MCP alone. On a graphical desktop run `pnpm run client:test` to check Electron. |
+| MCP server | `node mcp/server.mjs` starts a local stdio server and waits for requests. The default runtime includes all MCP packages. |
+| Automated checks | Run `pnpm test` for editor and MCP checks or `pnpm run mcp:test` for MCP alone. On a graphical desktop run `pnpm run client:test` to check Electron. |
 
 [Web launcher](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/start-service.sh) · [Windows web launcher](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/start-service.bat) · [macOS and Linux desktop launcher](https://github.com/raywang3543/DualGridTiles/blob/0c14be86855f06cb439127f269f6bb68ced4868c/start-client.sh) · [Windows desktop launcher](https://github.com/raywang3543/DualGridTiles/blob/0c14be86855f06cb439127f269f6bb68ced4868c/start-client.bat) · [Desktop entry point](https://github.com/raywang3543/DualGridTiles/blob/0dabf559de847ae675c261c914588abe8d1cc268/electron/main.cjs)
 

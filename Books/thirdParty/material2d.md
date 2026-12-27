@@ -10,7 +10,7 @@
 
 ## Startup
 
-Running from source requires **Node.js 24.x** and pnpm 10.30.1. Run these first-time commands from the SakuraGame root and the table commands in `ThirdParty/Material2D`.
+Running from source requires **Node.js 24.x** and pnpm 10.30.1. The web and desktop launchers reuse `dist/`. Builds and desktop packaging release temporary dependencies when finished. Run `pnpm run setup:runtime` after development or tests. Run these first-time commands from the SakuraGame root and the table commands in `ThirdParty/Material2D`.
 
 ```bash
 cd ThirdParty/Material2D

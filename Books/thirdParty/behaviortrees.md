@@ -10,7 +10,7 @@
 
 ## Startup
 
-Use **Node.js 24.x** and **pnpm 10.30.1**. Default installation prepares local MCP and examples only. It requires no CLI build and skips the editor, Electron, website and development toolchain. Run these commands from the SakuraGame root.
+Use **Node.js 24.x** and **pnpm 10.30.1**. The default runtime includes the local MCP server, examples, CLI dependencies and Electron launcher. MCP starts directly from source with esbuild. Run these commands from the SakuraGame root.
 
 ```bash
 cd ThirdParty/BehaviorTrees
@@ -20,15 +20,15 @@ pnpm run mcp:test
 
 The self-test calls six tools over stdio and mocks the guide API with a local HTTP service. Use the [MCP configuration](#connect-an-mcp-client) below to connect a client.
 
-A previous full workspace install may leave dependencies behind. For a minimal install, stop the tool first. In the submodule root and in `apps/editor`, `apps/editor-desktop`, `apps/site`, `packages/cli`, `packages/devtools` and `packages/examples`, move existing `node_modules` directories outside the workspace. Repeat installation and self-test above. Keep the shared pnpm store and `ThirdParty/.electron/`. For a full workspace run `pnpm run setup:dev` in the submodule root.
+Web and desktop launchers reuse current builds. Missing or stale pages trigger a focused build and automatic cleanup. Use `pnpm run setup:dev` to keep the full workspace. After development or an older full install, run `pnpm run setup:runtime` in the tool root. See [dependency profiles](../../ThirdParty/README.md#dependency-profiles).
 
 Optional launchers below use paths relative to the SakuraGame root.
 
 | Entry point | Command and access |
 | --- | --- |
-| Local web | Run `bash ThirdParty/BehaviorTrees/start-service.sh`. Default bind address is `127.0.0.1:7007`. Open `http://127.0.0.1:7007/editor`. The script accepts a port, runs `pnpm run setup:web` and starts Vite. |
-| Electron desktop | Run `bash ThirdParty/BehaviorTrees/start-client.sh`. On first launch `pnpm run setup:desktop` prepares dependencies and builds the bundled pages. Once installed, run `pnpm run client` in the tool root to build and start. After editing web sources, refresh the desktop build from the project root with `pnpm --filter @behaviortrees/editor-desktop build`. |
-| CLI | In `ThirdParty/BehaviorTrees` run `pnpm run setup:cli` and `pnpm --filter behaviortrees build`, then `node packages/cli/dist/cli.js --help`. |
+| Local web | Run `bash ThirdParty/BehaviorTrees/start-service.sh [port]` and open `http://127.0.0.1:7007/editor` on the default port. Node serves the built pages. Rebuild explicitly with `pnpm run build:web` in the tool directory. |
+| Electron desktop | Run `bash ThirdParty/BehaviorTrees/start-client.sh` or `pnpm run client` in the tool directory. Use `pnpm run build:desktop` to refresh the bundle and `pnpm run package:mac` for the standalone macOS app. |
+| CLI | In `ThirdParty/BehaviorTrees` run `pnpm run build:cli`, then `node packages/cli/dist/cli.js --help`. |
 
 [Web launcher](https://github.com/raywang3543/BehaviorTrees/blob/e84a94d7810c3d790d099111817c77175674fca1/start-service.sh) · [Desktop launcher](https://github.com/raywang3543/BehaviorTrees/blob/e84a94d7810c3d790d099111817c77175674fca1/start-client.sh)
 
