@@ -8,7 +8,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from msp_common import DEFAULT_OUT_DIR, ensure_runtime, slugify
+from msp_common import DEFAULT_OUT_DIR, run_cli, slugify
 
 
 def render(manifest, root, name=None):
@@ -77,7 +77,6 @@ def main():
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR / "sfx", help="Output root")
     parser.add_argument("--json", action="store_true", help="Print machine-readable results")
     args = parser.parse_args()
-    ensure_runtime()
     try:
         result = render(args.input, args.out_dir, args.name)
     except (ValueError, RuntimeError, OSError, subprocess.TimeoutExpired) as exc:
@@ -93,4 +92,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(run_cli(main))

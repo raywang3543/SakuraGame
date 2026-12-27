@@ -9,8 +9,9 @@ Proceed only after an explicit Yes for this request. Use [the skill and workspac
 - Run read-only matching below. Repeat `--evidence` once per verified full title or proven direct Toy URL. Omit when unavailable. The helper uses normalized exact matches only.
 
 ```sh
+P="$S/scripts/.venv/bin/python"
 T="$S/scripts/toy_post.py"
-python3 -B "$T" match --evidence "$GAME_TITLE" > "$W/match.json"
+"$P" -B "$T" match --evidence "$GAME_TITLE" > "$W/match.json"
 ```
 
 For `matched` check `target` fields `mid/id/title/url` against the submitting account. For `ask_title` ask “What is the title of the Toy game shown in this video?” Offer candidates and distinguish duplicates by URL or ID. Query again after answers. Never default to the first result. Without a public game check account, renaming, visibility and review status. Report blockers without changing the game or posting incorrect links. Distinguish query failure from empty results.
@@ -34,7 +35,7 @@ By default omit multiplayer, PvP, teams and counts from titles, descriptions, co
 `draft` defaults `cover_text` to the full title. Add `--cover ""` for no lettering or `--cover "Short title"` with an actual abbreviation.
 
 ```sh
-python3 -B "$T" draft --mid "$MID" --toy-id "$ID" --game "$GAME_TITLE" \
+"$P" -B "$T" draft --mid "$MID" --toy-id "$ID" --game "$GAME_TITLE" \
   --hook "$HOOK" --intro "$INTRO" --challenge "$CHALLENGE" \
   --tag "$GENRE" --tag "$MECHANIC" > "$W/post.json"
 ```
@@ -91,8 +92,8 @@ Record stage and next action in the user's existing record or in `投稿记录.j
 - Use receipt BV and final title below. Default is read-only. For `not_listed` check review, account, title and indexing delays. Skip writes for `already_bound`. Only for `ready` with valid authorization run the second line. The script verifies identity, existing bindings, approved BV and title, runs `toy video bind "$BV" --toy "$ID" --json` and rereads `toy video list "$ID" --json`.
 
 ```sh
-python3 -B "$T" link --mid "$MID" --toy-id "$ID" --game "$GAME_TITLE" --bvid "$BV" --video-title "$VIDEO_TITLE"
-python3 -B "$T" link --mid "$MID" --toy-id "$ID" --game "$GAME_TITLE" --bvid "$BV" --video-title "$VIDEO_TITLE" --apply
+"$P" -B "$T" link --mid "$MID" --toy-id "$ID" --game "$GAME_TITLE" --bvid "$BV" --video-title "$VIDEO_TITLE"
+"$P" -B "$T" link --mid "$MID" --toy-id "$ID" --game "$GAME_TITLE" --bvid "$BV" --video-title "$VIDEO_TITLE" --apply
 ```
 
 - Stop on other bindings and explain conflicts without unlinking. On uncertain writes or `check_binding` only recheck. Consult help after CLI changes and preserve validation. Require exact BV in the target Toy list.

@@ -3,11 +3,11 @@
 
 Examples
   # List candidates only
-  python3 "$S/scripts/fetch_score.py" --query "cooley's" --list
+  "$P" "$S/scripts/fetch_score.py" --query "cooley's" --list
   # Fetch candidate 1 (default 0), setting 0
-  python3 "$S/scripts/fetch_score.py" --query "drowsy maggie" --source session --pick 0 --setting 0
+  "$P" "$S/scripts/fetch_score.py" --query "drowsy maggie" --source session --pick 0 --setting 0
   # Search the music21 corpus by composer or title
-  python3 "$S/scripts/fetch_score.py" --query "bach" --source corpus --pick 0
+  "$P" "$S/scripts/fetch_score.py" --query "bach" --source corpus --pick 0
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from msp_common import (  # noqa: E402
     add_out_dir_arg,
     ensure_music_dir,
-    ensure_runtime,
+    run_cli,
     log,
     slugify,
     write_json,
@@ -425,7 +425,6 @@ def main() -> int:
     parser.add_argument("--json", action="store_true", help="Print JSON")
     args = parser.parse_args()
 
-    ensure_runtime()
     result = fetch(args)
 
     if result.get("listed"):
@@ -453,4 +452,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(run_cli(main))

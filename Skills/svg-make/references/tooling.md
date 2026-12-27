@@ -1,6 +1,6 @@
 # Helper tools
 
-Resolve `SKILL_DIR` to this skill's actual directory before running commands.
+Resolve `S` to this skill's actual directory before running commands.
 Inputs are local UTF-8 files; artwork helpers never download assets.
 Python 3.10+ is needed. Validation, measurement, and normalization use only the
 standard library. Rendering requires an installed `rsvg-convert` or CairoSVG;
@@ -18,11 +18,7 @@ structural checks and visual review.
 current Python interpreter. It does not retry a failed render with a different
 backend, because that could conceal an SVG or renderer problem.
 
-Run [the startup step](../SKILL.md) on invocation. The bundled
-`scripts/ensure_env.sh` creates `scripts/.venv` if missing and prints its Python
-path to stdout. Both the shell and Windows launchers use that environment's
-pip to install [requirements.txt](../requirements.txt). Initial installation may require network access.
-No other skill directory or shell activation is required.
+Use [the skill interpreter](../SKILL.md#first-use). Set `P="$S/scripts/.venv/bin/python"` for the commands below. Initial installation may require network access.
 
 CairoSVG also needs a working native Cairo library; consult its
 [installation documentation](https://cairosvg.org/documentation/) if import fails.
@@ -35,13 +31,13 @@ machine's library path or change the user's global shell configuration.
 ## Commands
 
 ```bash
-"$PYTHON" "$SKILL_DIR/scripts/validate_scene.py" scene.json
-"$PYTHON" "$SKILL_DIR/scripts/validate_svg.py" art.svg --scene scene.json
-"$PYTHON" "$SKILL_DIR/scripts/measure_svg.py" art.svg
-"$PYTHON" "$SKILL_DIR/scripts/render_svg.py" art.svg --output preview.png --width 1024
-"$PYTHON" "$SKILL_DIR/scripts/render_svg.py" art.svg --output small.png --width 32 --backend rsvg
-"$PYTHON" "$SKILL_DIR/scripts/normalize_svg.py" art.svg --output normalized.svg
-"$PYTHON" "$SKILL_DIR/scripts/compare_render.py" before.png after.png --max-rmse 0
+"$P" "$S/scripts/validate_scene.py" scene.json
+"$P" "$S/scripts/validate_svg.py" art.svg --scene scene.json
+"$P" "$S/scripts/measure_svg.py" art.svg
+"$P" "$S/scripts/render_svg.py" art.svg --output preview.png --width 1024
+"$P" "$S/scripts/render_svg.py" art.svg --output small.png --width 32 --backend rsvg
+"$P" "$S/scripts/normalize_svg.py" art.svg --output normalized.svg
+"$P" "$S/scripts/compare_render.py" before.png after.png --max-rmse 0
 ```
 
 All successful commands emit JSON. Validation errors or an exceeded comparison

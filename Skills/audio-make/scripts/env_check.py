@@ -5,9 +5,9 @@ Python and pip packages handle WAV via tinysoundfont and MP3 via lameenc.
 Event sounds use the bundled FFmpeg. Scores use it for MP3 fallback.
 
 Examples
-  python3 "$S/scripts/env_check.py"            # Quick local checks
-  python3 "$S/scripts/env_check.py" --full     # Also check the music21 corpus and thesession.org connectivity
-  python3 "$S/scripts/env_check.py" --json     # Machine-readable output
+  "$P" "$S/scripts/env_check.py"            # Quick local checks
+  "$P" "$S/scripts/env_check.py" --full     # Also check the music21 corpus and thesession.org connectivity
+  "$P" "$S/scripts/env_check.py" --json     # Machine-readable output
 """
 from __future__ import annotations
 
@@ -19,15 +19,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from msp_common import (  # noqa: E402
     MIN_PYTHON,
-    REQUIRED_MODULES,
     SOUNDFONT_DIR,
-    ensure_runtime,
     find_ffmpeg,
     find_soundfont,
     log,
 )
 
-SETUP = f'python3 "{Path(__file__).resolve().with_name("setup_env.py")}"'
+REQUIRED_MODULES = ("numpy", "music21", "scoreproof", "pydub", "requests", "tinysoundfont", "imageio_ffmpeg")
+SETUP = f'python3.12 -B "{Path(__file__).resolve().with_name("setup_env.py")}"'
 SESSION_PROBE = "https://thesession.org/tunes/1?format=json"
 
 
@@ -210,8 +209,6 @@ def main() -> int:
     parser.add_argument("--full", action="store_true", help="Also check the corpus and network connectivity")
     parser.add_argument("--json", action="store_true", help="Print JSON")
     args = parser.parse_args()
-
-    ensure_runtime()
 
     checks = [check_python(), check_modules()]
     if args.mode != "sfx":

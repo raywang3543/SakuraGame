@@ -1,23 +1,24 @@
 # Troubleshooting
 
-Start with the self-check to locate common problems.
+If a command fails, use the optional diagnostic from [first use](../SKILL.md#first-use). Add `--full` only when checking corpus and network access.
 
 ```bash
-python3 "$S/scripts/env_check.py" --full
+P="$S/scripts/.venv/bin/python"
+"$P" "$S/scripts/env_check.py"
 ```
 
-`FAIL` blocks the workflow. `WARN` affects only some sources.
+`FAIL` blocks the selected workflow. The default checks both music and event sounds. Use `--mode score` for music or `--mode sfx` for unscored effects. Missing FFmpeg blocks event sounds. For music alone it produces a warning when `lameenc` works. If both encoders are unavailable, the music check fails.
 
 ## Environment
 
 | Symptom | Cause | Action |
 | --- | --- | --- |
-| `Runtime requirements not met` | Unsupported Python or missing dependencies with no usable `scripts/.venv`. Exit 2 | Run `python3 "$S/scripts/setup_env.py"` and retry |
+| Missing interpreter or `ModuleNotFoundError` | Missing environment or dependencies | Run `python3.12 -B "$S/scripts/setup_env.py"` and retry |
 | Cannot install `scoreproof` / `music21` | Python < 3.12 | `setup_env.py` finds Python ≥3.12 and installs `requirements.txt` with pip in the local venv |
-| `No GM SoundFont found` | Missing `.sf2/.sf3` in `assets/soundfonts/` | Download locally via `python3 "$S/scripts/setup_env.py"` or set `export MSP_SOUNDFONT=/path/to.sf2` |
-| `tinysoundfont unavailable` | Incomplete dependencies | `python3 "$S/scripts/setup_env.py"` |
-| `MP3 encoding failed` | Neither lameenc nor usable ffmpeg | `python3 "$S/scripts/setup_env.py"` or `export MSP_FFMPEG=/path/to/ffmpeg` |
-| Missing dependencies after moving | `scripts/.venv` launchers contain old absolute paths | Rebuild with `python3 "$S/scripts/setup_env.py" --force-venv` from the project root |
+| `No GM SoundFont found` | Missing `.sf2/.sf3` in `assets/soundfonts/` | Download locally via `python3.12 -B "$S/scripts/setup_env.py"` or set `export MSP_SOUNDFONT=/path/to.sf2` |
+| `tinysoundfont unavailable` | Incomplete dependencies | `python3.12 -B "$S/scripts/setup_env.py"` |
+| `MP3 encoding failed` | Neither lameenc nor usable ffmpeg | `python3.12 -B "$S/scripts/setup_env.py"` or `export MSP_FFMPEG=/path/to/ffmpeg` |
+| Missing dependencies after moving | `scripts/.venv` launchers contain old absolute paths | Rebuild with `python3.12 -B "$S/scripts/setup_env.py" --force-venv` from the project root |
 | Slow initial music21 search | Corpus indexing | Allow tens of seconds initially. Later queries use cache |
 | `../…` or broken report paths | Paths are relative to the report. External inputs or banks use `../…` | Moving output alone breaks external paths. Regenerate with `--out-dir` at the final location |
 | Absolute paths in report | Old scripts | Update and rerun for relative paths |
@@ -31,7 +32,7 @@ python3 "$S/scripts/env_check.py" --full
 | WAV longer than notation | Expanded MIDI repeats (`\|:` `:\|`) or `--tail-seconds > 0` | Expected. Set tail to zero for default behavior |
 | Silent audio or near-zero peak | SoundFont/channel mismatch or low `--gain` | Use standard GM in `assets/soundfonts/` or increase `--gain` |
 | Empty SVG | Failed rendering | Scripts require `<svg` and `<path` or `<g>`. Inspect with `--png` |
-| `ScoreError: Unknown format 'svg'` | Python `convert(..., to="svg")` | Use CLI `scoreproof render` for SVG/PNG/WAV |
+| `ScoreError: Unknown format 'svg'` | Python `convert(..., to="svg")` | Use the [virtual environment's render command](scoreproof.md#command-line) for SVG/PNG/WAV |
 | Doubled length or misalignment | Flat parts exported directly | Scripts use `makeMeasures` and preserve part structure |
 | Empty accompaniment | Rebuild lost flat notes when copying measures | Preserve the fix copying all top-level elements |
 | Longer audio and doubled notes | MIDI repeats (`\|:` `:\|`) | Check visible repeat signs. This is expected |

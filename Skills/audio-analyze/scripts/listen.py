@@ -43,7 +43,7 @@ def find_ffmpeg() -> str:
         if probe.returncode == 0:
             return binary
     setup = Path(__file__).resolve().with_name("setup_env.py")
-    raise RuntimeError(f'No working FFmpeg found. Run python3 "{setup}" or set AUDIO_ANALYZE_FFMPEG.')
+    raise RuntimeError(f'No working FFmpeg found. Run python3.12 -B "{setup}" or set AUDIO_ANALYZE_FFMPEG.')
 
 
 def listen(file: str | Path, start: float = 0, seconds: float = 20) -> dict:
@@ -107,9 +107,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    from setup_env import PYTHON
-
-    # Do not resolve the venv symlink: it can point to the same base Python.
-    if PYTHON.is_file() and Path(sys.executable) != PYTHON:
-        os.execv(PYTHON, [str(PYTHON), "-B", str(Path(__file__).resolve()), *sys.argv[1:]])
     main()

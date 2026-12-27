@@ -15,7 +15,10 @@ The Flutter toolchain was checked on 2026-12-19. Other versions come from the 20
 #### Web game development and library
 
 - Use **Flutter SDK stable 3.50.3** (bundled Dart 3.14.3) where possible. The template requires Dart `>=3.13.4 <4.0.0`. Also satisfy each game's Flutter constraints. Packages using Material components must declare a direct dependency on `material_ui` and import `package:material_ui/material_ui.dart`.
-- **Python 3.12.x** is recommended. The local version was 3.12.16. Run creation, remake and publication scripts with `python3`. The `audio-make` skill requires Python 3.12 or later and the dependencies in `Skills/audio-make/requirements.txt`.
+- **Python 3.12.x** is recommended. The local version was 3.12.16. Run creation, remake and publication scripts with `python3`.
+  - [audio-analyze](../Skills/audio-analyze/requirements.txt), [audio-make](../Skills/audio-make/requirements.txt), [pv-make](../Skills/pv-make/requirements.txt), [sprite-stack-make](../Skills/sprite-stack-make/requirements.txt) and [svg-make](../Skills/svg-make/requirements.txt) each keep an independent `scripts/.venv`. Set `S` to the absolute directory of the selected skill. On first use or after its `requirements.txt` changes, run `python3.12 -B "$S/scripts/setup_env.py"` (PowerShell `py -3.12 -B "$S\scripts\setup_env.py"`). Each setup uses Python's `venv` and the environment's pip.
+  - Run scripts directly with `"$S/scripts/.venv/bin/python"` (PowerShell `& "$S\scripts\.venv\Scripts\python.exe"`). Skip routine checks and installation. If the interpreter or a dependency is missing, rerun setup. Omit the environment when copying a skill and initialize it at the new location.
+  - Both audio skills install `imageio-ffmpeg` for local FFmpeg access. [audio-make](../Skills/audio-make/SKILL.md#first-use) requires Python 3.12 or later. [svg-make](../Skills/svg-make/SKILL.md#first-use) supports Python 3.10 or later. See the [rendering prerequisites](../Skills/svg-make/references/tooling.md#runtime-selection) for native Cairo.
 - **Node.js 24.x** is recommended. Locally verified versions were Node.js 24.22.1, npm 11.19.1 and pnpm 10.30.1. `GameHub` continues to use npm.
 - The tools under `ThirdParty/` specify `pnpm@10.30.1`. Install pnpm with `npm install --global pnpm@10.30.1` if needed. Run `pnpm install --frozen-lockfile` in each required tool's root and check the shared store with `pnpm store path`. [BehaviorTrees](thirdParty/behaviortrees.md) installs only MCP dependencies by default. Run `pnpm run mcp:test` for a self-test. Web and desktop launchers install additional dependencies automatically. The classic editor has its own npm and gulp 3 toolchain.
 - [Piskel](../ThirdParty/piskel/README.md#dependency-profiles) installs runtime dependencies by default and builds on demand. Run `pnpm run setup:runtime` after testing to drop local development dependencies.
@@ -155,7 +158,6 @@ Initialize submodules and prepare Node.js 24 and pnpm 10.30.1 as described above
 
 | Project directory | Batch entry point | Purpose |
 | --- | --- | --- |
-| `Skills\svg-make\scripts` | `ensure_env.bat` | Create or reuse a Python 3.10+ virtual environment and print the interpreter path |
 | `ThirdParty\BehaviorTrees` | `start-service.bat [port]`, `start-client.bat` | Web defaults to 7007. Desktop uses Electron. |
 | `ThirdParty\BehaviorTrees` | `build-deploy.bat` | Merge the classic editor and content site into `deploy`. Use Node.js 24 and pnpm. Set `CLASSIC_NODE_DIR` to a Node.js 16–22 directory containing `node.exe` and npm for gulp. |
 | `ThirdParty\BehaviorTrees\apps\editor\scripts\btcpp-check` | `run.bat` | Check BT.CPP export using curl, Vitest and Docker Linux containers. Run `pnpm run setup:web` in the submodule root first. |

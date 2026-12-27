@@ -81,15 +81,16 @@ Intros, endings and motif variations use melody only. Rest padding keeps other p
 ## Combined examples
 
 ```bash
+P="$S/scripts/.venv/bin/python"
 # Arrange a 3/4 waltz by changing meter before adding accompaniment
-python3 "$S/scripts/pipeline.py" --input tune.abc --meter 3/4 --harmonize waltz
+"$P" "$S/scripts/pipeline.py" --input tune.abc --meter 3/4 --harmonize waltz
 
 # AABA form with motif variations and arpeggios
-python3 "$S/scripts/pipeline.py" --input tune.abc \
+"$P" "$S/scripts/pipeline.py" --input tune.abc \
   --form AABA --section-bars 4 --vary motif --harmonize arpeggio
 
 # Transpose, ornament, add an intro and ending, and export a PNG preview
-python3 "$S/scripts/pipeline.py" --input tune.abc \
+"$P" "$S/scripts/pipeline.py" --input tune.abc \
   --transpose +2 --vary ornament --vary-density 0.4 --intro 2 --outro 2 --png
 ```
 

@@ -32,7 +32,7 @@ def frames(ms):
 def ffmpeg():
     path = find_ffmpeg()
     if not path:
-        raise RuntimeError("Install imageio-ffmpeg in scripts/.venv or set MSP_FFMPEG")
+        raise RuntimeError("Rerun scripts/setup_env.py or set MSP_FFMPEG")
     return path
 
 

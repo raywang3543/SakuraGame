@@ -1,5 +1,4 @@
 import argparse
-import importlib.util
 import math
 import shutil
 import struct
@@ -33,8 +32,6 @@ def renderer_command(backend, width, height):
         if not rsvg:
             raise SVGError("rsvg-convert is not installed or not on PATH")
         return "rsvg", [rsvg, "--format", "png", "--width", str(width), "--height", str(height)]
-    if importlib.util.find_spec("cairosvg") is None:
-        raise SVGError("No renderer found. Install rsvg-convert or CairoSVG in the selected Python environment; see references/tooling.md")
     return "cairosvg", [
         sys.executable, "-m", "cairosvg", "--format", "png",
         "--output-width", str(width), "--output-height", str(height), "-"
@@ -58,7 +55,10 @@ def main():
         backend, command = renderer_command(arguments.backend, width, height)
         result = subprocess.run(command, input=serialize_svg(root), capture_output=True, timeout=30)
         if result.returncode:
-            raise SVGError(f"{backend} failed: {result.stderr.decode('utf-8', errors='replace')[:2000].strip()}")
+            detail = result.stderr.decode("utf-8", errors="replace")[:2000].strip()
+            if backend == "cairosvg" and "No module named" in detail:
+                detail += ". Rerun scripts/setup_env.py or use rsvg-convert"
+            raise SVGError(f"{backend} failed: {detail}")
         output = result.stdout
         if len(output) < 24 or output[:8] != b"\x89PNG\r\n\x1a\n":
             raise SVGError("Renderer did not return a PNG")

@@ -8,8 +8,12 @@ import shutil
 import sys
 import tempfile
 
-import numpy as np
-from PIL import Image
+try:
+    import numpy as np
+    from PIL import Image
+except ModuleNotFoundError as exc:
+    exc.add_note(f'Run python3.12 -B "{Path(__file__).with_name("setup_env.py")}" and retry.')
+    raise
 
 
 @dataclass(frozen=True)

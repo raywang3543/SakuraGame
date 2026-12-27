@@ -8,19 +8,20 @@ Dependencies include `music21>=10`, `verovio`, `typst` and `pretty_midi`. Use Py
 
 ## Command line
 
-Scripts invoke `[sys.executable, "-m", "scoreproof", ...]` to share the skill environment.
+Set `S` to the absolute directory of the audio-make skill and [prepare its environment](../SKILL.md#first-use). Use the same virtual environment for the CLI and Python API. The scripts call `sys.executable -m scoreproof`. In PowerShell, use `& "$S\scripts\.venv\Scripts\python.exe" -m scoreproof` with the same arguments.
 
 ```bash
-scoreproof validate  tune.abc --json          # Detect incomplete bars, range errors and export defects
-scoreproof convert   tune.abc out.musicxml    # Convert and check each note
-scoreproof convert   tune.abc --to midi
-scoreproof render    out.musicxml --to svg -o out.svg --page-size a4 --json
-scoreproof render    out.musicxml --to png -o out.png
-scoreproof render    out.musicxml --to wav -o preview.wav    # Built-in preview, separate from skill WAV production
-scoreproof inspect   out.musicxml --bars 1-8
-scoreproof transpose out.musicxml --key "Bb major"
-scoreproof extract   score.mxl --each-part
-scoreproof formats                                    # Unsupported features by format
+P="$S/scripts/.venv/bin/python"
+"$P" -m scoreproof validate  tune.abc --json          # Detect incomplete bars, range errors and export defects
+"$P" -m scoreproof convert   tune.abc out.musicxml    # Convert and check each note
+"$P" -m scoreproof convert   tune.abc --to midi
+"$P" -m scoreproof render    out.musicxml --to svg -o out.svg --page-size a4 --json
+"$P" -m scoreproof render    out.musicxml --to png -o out.png
+"$P" -m scoreproof render    out.musicxml --to wav -o preview.wav    # Built-in preview, separate from skill WAV production
+"$P" -m scoreproof inspect   out.musicxml --bars 1-8
+"$P" -m scoreproof transpose out.musicxml --key "Bb major"
+"$P" -m scoreproof extract   score.mxl --each-part
+"$P" -m scoreproof formats                                    # Unsupported features by format
 ```
 
 Keep these constraints in mind.

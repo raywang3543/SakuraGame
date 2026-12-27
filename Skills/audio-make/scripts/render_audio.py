@@ -7,7 +7,7 @@ Default rendering and encoding run in Python.
     preferring imageio-ffmpeg over the system PATH.
 
 Examples
-  python3 "$S/scripts/render_audio.py" --input out/tune.repaired.musicxml --out-dir out --name tune
+  "$P" "$S/scripts/render_audio.py" --input out/tune.repaired.musicxml --out-dir out --name tune
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from msp_common import (  # noqa: E402
     add_out_dir_arg,
     ensure_music_dir,
-    ensure_runtime,
+    run_cli,
     find_soundfont,
     human_size,
     load_pydub,
@@ -180,7 +180,7 @@ def export_mp3(segment, mp3_path: Path, bitrate: str = "192k", encoder: str = "a
     if encoder in ("auto", "ffmpeg"):
         ffmpeg, ffprobe = patch_pydub_converters()
         if ffmpeg is None:
-            failures.append("No working ffmpeg. Install imageio-ffmpeg with pip or set MSP_FFMPEG")
+            failures.append("No working FFmpeg. Rerun scripts/setup_env.py or set MSP_FFMPEG")
         else:
             try:
                 segment.export(mp3_path, format="mp3", bitrate=bitrate)
@@ -223,7 +223,7 @@ def render_audio(
     if font is None:
         raise SystemExit(
             "No GM SoundFont found. Cannot render WAV.\n"
-            f'  Run python3 "{Path(__file__).resolve().with_name("setup_env.py")}" to download a bank to assets/soundfonts/basic/\n'
+            f'  Run python3.12 -B "{Path(__file__).resolve().with_name("setup_env.py")}" to download a bank to assets/soundfonts/basic/\n'
             "  Or run: export MSP_SOUNDFONT=/path/to/your.sf2"
         )
 
@@ -306,7 +306,6 @@ def main() -> int:
     parser.add_argument("--json", action="store_true", help="Print JSON")
     args = parser.parse_args()
 
-    ensure_runtime()
     slug = slugify(args.name or Path(args.input).stem)
     out_dir = ensure_music_dir(args.out_dir, slug)
 
@@ -340,4 +339,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(run_cli(main))

@@ -6,12 +6,10 @@ Study only editing and camera technique in reference videos. Timestamp reference
 
 ## Tools
 
-Use [the skill and workspace paths](../SKILL.md#paths-and-workspace) for `S` and `W`. Use `P` for the Python executable. Keep the local environment, source inventory, contact sheets, edit plans, drafts and audit files in `W`. Existing editing tools are fine. For the bundled tools, create or reuse a Python 3.12 virtual environment and install [requirements.txt](../requirements.txt) with its own pip.
+Use [the skill and workspace paths](../SKILL.md#paths-and-workspace) for `S` and `W`. Keep the source inventory, contact sheets, edit plans, drafts and audit files in `W`. Existing editing tools are fine. For bundled scripts use the [skill's own interpreter](../SKILL.md#first-use), which survives workspace cleanup.
 
 ```sh
-python3.12 -m venv "$W/venv"
-P="$W/venv/bin/python"
-"$P" -m pip install -r "$S/requirements.txt"
+P="$S/scripts/.venv/bin/python"
 "$P" -B "$S/scripts/media.py" scan "$SOURCE_DIR" > "$W/sources.json"
 "$P" -B "$S/scripts/media.py" sheet "$CLIP" "$W/overview.jpg" --count 24
 "$P" -B "$S/scripts/media.py" sheet "$CLIP" "$W/detail.jpg" --start 12.5 --end 15 --count 20

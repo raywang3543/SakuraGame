@@ -73,17 +73,17 @@ without changing the design intent.
 
 ## Validation and legacy scenes
 
-Set `SKILL_DIR` and `PYTHON` as in [the main workflow](../SKILL.md).
+Set `S` and `P` as in [the main workflow](../SKILL.md).
 
 ```bash
-"$PYTHON" "$SKILL_DIR/scripts/validate_scene.py" scene.json
-"$PYTHON" "$SKILL_DIR/scripts/validate_scene.py" scene.json --require-bound
+"$P" "$S/scripts/validate_scene.py" scene.json
+"$P" "$S/scripts/validate_scene.py" scene.json --require-bound
 ```
 
 These check structure only and report `svg_checked: false`. Verify an actual mapping with:
 
 ```bash
-"$PYTHON" "$SKILL_DIR/scripts/validate_svg.py" artwork.svg --scene scene.json
+"$P" "$S/scripts/validate_svg.py" artwork.svg --scene scene.json
 ```
 
 SVG validation rejects an unbound `plan`; bind it first, or validate the draft SVG

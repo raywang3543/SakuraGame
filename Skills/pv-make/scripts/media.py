@@ -9,7 +9,11 @@ import re
 import subprocess
 import sys
 
-import av
+try:
+    import av
+except ModuleNotFoundError as exc:
+    exc.add_note(f'Run python3.12 -B "{Path(__file__).with_name("setup_env.py")}" and retry.')
+    raise
 
 MEDIA = set("mov mp4 m4v mkv webm avi ts mts m2ts flv ogv mp3 flac m4a ogg opus wav aac aiff caf".split())
 SKIP = {"成片", "build", "node_modules", "__pycache__", "DerivedData"}
@@ -29,7 +33,7 @@ def ffmpeg():
                 return exe
         except (OSError, subprocess.TimeoutExpired):
             continue
-    raise RuntimeError("Set PV_FFMPEG or install imageio-ffmpeg")
+    raise RuntimeError("Set PV_FFMPEG or rerun scripts/setup_env.py")
 
 
 def inspect(path):
@@ -198,4 +202,7 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except ModuleNotFoundError as exc:
+        sys.exit(f'{exc}. Run python3.12 -B "{Path(__file__).with_name("setup_env.py")}" and retry.')

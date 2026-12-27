@@ -7,7 +7,7 @@ from difflib import SequenceMatcher
 from itertools import pairwise
 
 from compose import load_score
-from msp_common import ensure_runtime
+from msp_common import run_cli
 
 
 def select_part(score, index, option):
@@ -107,7 +107,6 @@ def main():
         parser.error("--start and --bars must be positive integers")
     if args.compare_part is not None and not args.compare:
         parser.error("--compare-part requires --compare")
-    ensure_runtime()
     score = load_score(args.reference)
     try:
         if args.compare:
@@ -127,4 +126,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(run_cli(main))

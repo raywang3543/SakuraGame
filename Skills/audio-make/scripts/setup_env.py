@@ -7,10 +7,10 @@ No system installations of brew, fluidsynth or ffmpeg are needed.
   * Move assets/soundfonts/basic/ and optional advanced/ banks with the skill.
 
 Examples
-  python3 "$S/scripts/setup_env.py"                    # Create scripts/.venv, install dependencies and prepare the bank
-  python3 "$S/scripts/setup_env.py" --skip-soundfont   # Install Python dependencies only
-  python3 "$S/scripts/setup_env.py" --force-soundfont  # Download the bank again
-  python3 "$S/scripts/setup_env.py" --force-venv       # Replace the virtual environment
+  python3.12 -B "$S/scripts/setup_env.py"                    # Create scripts/.venv, install dependencies and prepare the bank
+  python3.12 -B "$S/scripts/setup_env.py" --skip-soundfont   # Install Python dependencies only
+  python3.12 -B "$S/scripts/setup_env.py" --force-soundfont  # Download the bank again
+  python3.12 -B "$S/scripts/setup_env.py" --force-venv       # Replace the virtual environment
 """
 from __future__ import annotations
 
@@ -24,14 +24,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from msp_common import (  # noqa: E402
     MIN_PYTHON,
-    REQUIREMENTS,
     SKILL_DIR,
     SOUNDFONT_LOCAL,
-    VENV_DIR,
-    VENV_PYTHON,
     download_soundfont,
     log,
 )
+
+VENV_DIR = SKILL_DIR / "scripts" / ".venv"
+VENV_PYTHON = VENV_DIR / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+REQUIREMENTS = SKILL_DIR / "requirements.txt"
 
 
 def run(cmd: list[str], **kwargs) -> subprocess.CompletedProcess:
@@ -73,30 +74,18 @@ def find_base_python(preferred: str) -> str:
     )
 
 
-def _has_pip(python: Path) -> bool:
-    try:
-        return subprocess.run([str(python), "-m", "pip", "--version"], capture_output=True, timeout=60).returncode == 0
-    except Exception:  # noqa: BLE001
-        return False
-
-
 def create_venv(python_version: str, force: bool) -> Path:
-    """Create a standard virtual environment and install dependencies via pip."""
-    if VENV_DIR.exists() and force:
-        shutil.rmtree(VENV_DIR)
-    venv_python = VENV_PYTHON
-
-    base = find_base_python(python_version)
-    log(f"Creating a standard venv with {base}")
-    if venv_python.exists() and not _has_pip(venv_python):
-        # Rebuild environments missing pip before installing dependencies.
-        log(f"No pip in {VENV_DIR}. Rebuilding as a standard venv")
-        shutil.rmtree(VENV_DIR)
-    if not venv_python.exists():
+    """Only an explicit --force-venv can replace an existing environment."""
+    if force or not VENV_PYTHON.is_file():
+        base = find_base_python(python_version)
+        if force and VENV_DIR.exists():
+            shutil.rmtree(VENV_DIR)
         run([base, "-m", "venv", str(VENV_DIR)])
-    run([str(venv_python), "-m", "pip", "install", "--upgrade", "pip"])
-    run([str(venv_python), "-m", "pip", "install", "-r", str(REQUIREMENTS)])
-    return venv_python
+    elif (_python_version(str(VENV_PYTHON)) or ()) < MIN_PYTHON:
+        raise SystemExit("This environment needs Python 3.12+. Rerun setup_env.py with --force-venv.")
+    run([str(VENV_PYTHON), "-I", "-m", "pip", "--require-virtualenv", "install",
+         "--disable-pip-version-check", "-r", str(REQUIREMENTS)])
+    return VENV_PYTHON
 
 
 def main() -> int:
@@ -122,11 +111,10 @@ def main() -> int:
     else:
         download_soundfont(SOUNDFONT_LOCAL, force=args.force_soundfont)
 
-    print("\nNext step: check the environment")
+    print("\nOptional diagnostics")
     print(f'  "{venv_python}" "{SKILL_DIR / "scripts" / "env_check.py"}"')
     return 0
 
 
 if __name__ == "__main__":
-    os.environ.setdefault("MSP_BOOTSTRAPPED", "0")
     raise SystemExit(main())

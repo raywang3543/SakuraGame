@@ -12,14 +12,20 @@ description: Convert aligned top-down PNGs and grayscale heightmaps into Flame-r
 - An optional bottom heightmap sets the start layer for each column, useful for undercarriages, bridge openings, or eaves. The bottom must never exceed the top in occupied areas. Each coordinate can represent only one continuous interval. For multiple intervals, make separate parts with a shared canvas and pivot.
 - With only a color image, obtain or create an aligned heightmap first. Disclose inferred details. Never equate brightness directly with height.
 
+## First use
+
+Set `S` to the absolute directory containing this `SKILL.md`. Run `python3.12 -B "$S/scripts/setup_env.py"` on first use or after [requirements.txt](requirements.txt) changes. [Setup](scripts/setup_env.py) creates or reuses this skill's `scripts/.venv` and installs dependencies there.
+
+For normal commands set `P="$S/scripts/.venv/bin/python"` and run `"$P"` directly. Skip activation, environment checks and installation. In PowerShell use `py -3.12 -B "$S\scripts\setup_env.py"` for setup and `& "$S\scripts\.venv\Scripts\python.exe"` for normal commands.
+
+If the interpreter is missing or a dependency fails to import, report the error and suggest rerunning setup. If the environment is broken, move it aside first. When copying the skill, omit `scripts/.venv` and run setup at the destination.
+
 ## Export
 
-Set `S` to the absolute directory containing this `SKILL.md` and `W` to this task's temporary directory under the host repository's shared rules. Run from the repository root. Create or reuse a Python 3.12 virtual environment in `$S/scripts/.venv` and install [requirements.txt](requirements.txt) with its own pip. Substitute the actual paths. Keep game intermediates in `W` and final files in the requested location or follow the [asset conventions](../implement-game/references/assets.md#asset-directories).
+Set `W` to this task's temporary directory under the host repository's shared rules. Run from the repository root. Substitute the actual paths. Keep game intermediates in `W` and final files in the requested location or follow the [asset conventions](../implement-game/references/assets.md#asset-directories).
 
 ```sh
-python3.12 -m venv "$S/scripts/.venv"
 P="$S/scripts/.venv/bin/python"
-"$P" -m pip install -r "$S/requirements.txt"
 "$P" -B "$S/scripts/sprite_stack.py" \
   --source source.png --heightmap heightmap.png --normal --shadow --preview \
   --output "$W/output"

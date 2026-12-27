@@ -1,26 +1,19 @@
 ---
 name: svg-make
-description: Plan illustration style and composition, create or refine editable SVG illustrations and icons, or faithfully convert bitmaps, logos, and line art. Use for art direction, scene.json planning, reference-based creation, vectorization, render checks, and visual fixes. Check scripts/.venv automatically on invocation and create it and install missing dependencies as needed.
+description: Plan illustration style and composition, create or refine editable SVG illustrations and icons, or faithfully convert bitmaps, logos, and line art. Use for art direction, scene.json planning, reference-based creation, vectorization, render checks, and visual fixes.
 ---
 
 # Create SVG illustrations
 
-## Initialize the environment on invocation
+## First use
 
-Each time, set `SKILL_DIR` to the absolute directory containing this file and run the command below. The script uses Python 3.10+ to create or reuse `scripts/.venv` under the skill directory. It installs [requirements.txt](requirements.txt) with that environment's pip. No manual activation is needed.
+Set `S` to the absolute directory containing this `SKILL.md`. Run `python3.12 -B "$S/scripts/setup_env.py"` on first use or after [requirements.txt](requirements.txt) changes. [Setup](scripts/setup_env.py) creates or reuses this skill's `scripts/.venv` and installs dependencies there.
 
-```bash
-PYTHON="$(sh "$SKILL_DIR/scripts/ensure_env.sh")" || exit 1
-```
+For normal commands set `P="$S/scripts/.venv/bin/python"` and run `"$P"` directly. Skip activation, environment checks and installation. In PowerShell use `py -3.12 -B "$S\scripts\setup_env.py"` for setup and `& "$S\scripts\.venv\Scripts\python.exe"` for normal commands.
 
-On Windows PowerShell, use the batch entry point in the same directory. Invoke the interpreter with `& $PYTHON` afterward.
+If the interpreter is missing or a dependency fails to import, report the error and suggest rerunning setup. If the environment is broken, move it aside first. When copying the skill, omit `scripts/.venv` and run setup at the destination.
 
-```powershell
-$PYTHON = & "$SKILL_DIR\scripts\ensure_env.bat"
-if ($LASTEXITCODE -ne 0) { throw "SVG environment initialization failed" }
-```
-
-Use the returned interpreter path for subsequent commands. Repeat initialization after switching terminal sessions. If it fails, explain why and continue work independent of the scripts. See [tooling](references/tooling.md) for system dependencies such as native Cairo.
+Python 3.10 or later is supported. See [rendering prerequisites](references/tooling.md#runtime-selection) for native Cairo. If setup fails, explain why and continue work independent of the scripts.
 
 ## Choose a workflow by deliverable
 
@@ -53,9 +46,9 @@ Run applicable commands in the artwork directory. Add `--scene scene.json` to SV
 
 ```bash
 # Check scene structure only
-"$PYTHON" "$SKILL_DIR/scripts/validate_scene.py" scene.json
-"$PYTHON" "$SKILL_DIR/scripts/validate_svg.py" art.svg
-"$PYTHON" "$SKILL_DIR/scripts/render_svg.py" art.svg --output preview.png --width 1024
+"$P" "$S/scripts/validate_scene.py" scene.json
+"$P" "$S/scripts/validate_svg.py" art.svg
+"$P" "$S/scripts/render_svg.py" art.svg --output preview.png --width 1024
 ```
 
 Fix validation errors first. Preserve unsupported features in user files, disclose limitations, and use a suitable existing renderer when safe. Open the preview and follow the [visual review guide](references/visual-review.md) at full and actual display sizes. Render small icons separately at target width and check transparency on light and dark backgrounds. Resolve missing parts, silhouette, proportions, and occlusion before details. Compare against the original or best version, noting affected IDs and visible differences. Validate, render, and inspect after every targeted revision.

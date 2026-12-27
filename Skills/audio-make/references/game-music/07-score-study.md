@@ -8,18 +8,19 @@ Follow this workflow for original music, new melodies and game composition. For 
 2. If needed search by title, composer or form. Default `--source auto` checks The Session then music21. Use `session` for traditional dances and `corpus` for multipart study or offline work. Submit public search terms only. Inspect candidates and fetch relevant versions, changing terms or sources as needed. Prefer two or three complementary works. Count variants of one piece once.
 3. Check readable notes and required parts first. Single lines show phrasing but cannot establish original bass or orchestration. Timestamp audible evidence in recordings. Use descriptions as leads only. Try alternate sources on failure. Without suitable scores explain limits and compose independently from evidence. Identify missing mandatory references.
 
-Verify the environment per the skill’s SKILL.md from the project root. Adapt search terms, indices and filenames below. Set `WORK` to a dedicated temporary directory. Separate research, audition drafts and new scores outside delivery.
+Use [the skill interpreter](../../SKILL.md#first-use) from the project root. Adapt search terms, indices and filenames below. Set `WORK` to a dedicated temporary directory. Separate research, audition drafts and new scores outside delivery.
 
 ```bash
+P="$S/scripts/.venv/bin/python"
 # List candidates first, then fetch with the same search parameters and a zero-based index
-python3 "$S/scripts/fetch_score.py" --query "Drowsy Maggie" --source session --list
-python3 "$S/scripts/fetch_score.py" --query "Drowsy Maggie" --source session --pick 0 --setting 0 \
+"$P" "$S/scripts/fetch_score.py" --query "Drowsy Maggie" --source session --list
+"$P" "$S/scripts/fetch_score.py" --query "Drowsy Maggie" --source session --pick 0 --setting 0 \
   --name ref-a --out-dir "${WORK:?Set the research directory first}" --json
-python3 "$S/scripts/study_score.py" "$WORK/ref-a/ref-a.source.abc" --start 1 --bars 4
-python3 "$S/scripts/fetch_score.py" --query "bwv66.6" --source corpus --list
-python3 "$S/scripts/fetch_score.py" --query "bwv66.6" --source corpus --pick 0 \
+"$P" "$S/scripts/study_score.py" "$WORK/ref-a/ref-a.source.abc" --start 1 --bars 4
+"$P" "$S/scripts/fetch_score.py" --query "bwv66.6" --source corpus --list
+"$P" "$S/scripts/fetch_score.py" --query "bwv66.6" --source corpus --pick 0 \
   --name ref-b --out-dir "$WORK" --json
-python3 "$S/scripts/study_score.py" "$WORK/ref-b/ref-b.source.musicxml" --bars 4
+"$P" "$S/scripts/study_score.py" "$WORK/ref-b/ref-b.source.musicxml" --bars 4
 ```
 
 `fetch_score.py --json` returns paths and sources. Record The Session setting link, corpus ID or user filename. Distinguish inferred meter and typical tempo from explicit notation. Use `pipeline.py --query` only for direct delivery of an existing work. Keep research renders outside deliverables.
@@ -47,7 +48,7 @@ Explain each selection or rejection. Transfer principles and redesign onset, con
 Check theme, responses, distinctive rhythms, bass and section endings against each reference at draft stage and again in repaired MusicXML after final render. Use this example to locate similarities with verified part indices.
 
 ```bash
-python3 "$S/scripts/study_score.py" "$WORK/ref-b/ref-b.source.musicxml" --part 0 \
+"$P" "$S/scripts/study_score.py" "$WORK/ref-b/ref-b.source.musicxml" --part 0 \
   --compare "${FINAL_SCORE:?Set the final score path}" --compare-part 0
 ```
 

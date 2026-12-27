@@ -1,10 +1,6 @@
 #!/usr/bin/env python3
 """Shared runtime, paths, scoreproof, SoundFont and encoder discovery, and reporting.
 
-Scripts first call ensure_runtime().
-  * If dependencies are missing, restart in scripts/.venv created by setup_env.py.
-  * If no usable environment exists, print setup instructions and exit.
-
 Only Python and pip packages are required on the host.
 setup_env.py installs the default bank in assets/soundfonts/basic/. Optional banks use advanced/.
 tinysoundfont renders WAV and lameenc encodes MP3 in process.
@@ -12,7 +8,6 @@ tinysoundfont renders WAV and lameenc encodes MP3 in process.
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 import os
 import re
@@ -25,12 +20,6 @@ from pathlib import Path
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = SKILL_DIR / "scripts"
-VENV_DIR = SCRIPTS_DIR / ".venv"
-VENV_PYTHON = VENV_DIR / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-REQUIREMENTS = SKILL_DIR / "requirements.txt"
-
-# Automatic MP3 export can use FFmpeg if the preferred lameenc encoder is absent.
-REQUIRED_MODULES = ("numpy", "music21", "scoreproof", "pydub", "requests", "tinysoundfont", "imageio_ffmpeg")
 MIN_PYTHON = (3, 12)
 PROJECT_ROOT = Path.cwd()
 DEFAULT_OUT_DIR = PROJECT_ROOT / "Tools" / "Agent" / "audio-make"
@@ -49,43 +38,19 @@ SOUNDFONT_URL = (
 
 
 # --------------------------------------------------------------------------- #
-# Runtime setup
+# CLI helpers
 # --------------------------------------------------------------------------- #
 def log(message: str) -> None:
     print(f"[msp] {message}", file=sys.stderr, flush=True)
 
 
-def modules_available() -> bool:
-    for name in REQUIRED_MODULES:
-        try:
-            if importlib.util.find_spec(name) is None:
-                return False
-        except (ImportError, ValueError):
-            return False
-    return True
-
-
-def ensure_runtime() -> None:
-    """Ensure third-party modules are available, switching to the skill venv if needed."""
-    if sys.version_info >= MIN_PYTHON and modules_available():
-        return
-
-    if os.environ.get("MSP_BOOTSTRAPPED") != "1" and VENV_PYTHON.is_file():
-        env = dict(os.environ, MSP_BOOTSTRAPPED="1")
-        os.execve(str(VENV_PYTHON), [str(VENV_PYTHON), *sys.argv], env)
-
-    _die_missing_deps()
-
-
-def _die_missing_deps() -> None:
-    sys.stderr.write(
-        "Runtime requirements not met:\n"
-        f"  * Current interpreter {sys.version.split()[0]} (requires >= {MIN_PYTHON[0]}.{MIN_PYTHON[1]})\n"
-        f"  * Dependencies: {', '.join(REQUIRED_MODULES)}\n"
-        "Set up the environment first:\n"
-        f"  python3 \"{SCRIPTS_DIR / 'setup_env.py'}\"\n"
-    )
-    sys.exit(2)
+def run_cli(main):
+    """Report missing dependencies only if a command actually needs them."""
+    try:
+        return main()
+    except ModuleNotFoundError as exc:
+        log(f'{exc}. Run python3.12 -B "{SCRIPTS_DIR / "setup_env.py"}" and retry.')
+        return 2
 
 
 # --------------------------------------------------------------------------- #
@@ -96,6 +61,8 @@ def run_scoreproof(args: list[str], check: bool = True) -> subprocess.CompletedP
     proc = subprocess.run(cmd, capture_output=True, text=True)
     if check and proc.returncode != 0:
         detail = (proc.stderr or proc.stdout).strip()[:600]
+        if "No module named" in detail:
+            detail += f'. Run python3.12 -B "{SCRIPTS_DIR / "setup_env.py"}" and retry.'
         raise RuntimeError(f"scoreproof {' '.join(args)} failed (rc={proc.returncode}): {detail}")
     return proc
 

@@ -213,12 +213,13 @@ class RallyGame extends EngineGame {
 - **Depth and performance.** By default each update assigns sibling draw priority using `(position.y * 16).round() + depthBias`. Set `sortByY: false` to control `priority` manually. Sorting operates on whole objects. Split intersecting parts. Without dynamic lights, native platforms batch atlas draws and web samples individual frame regions for crisp pixels. Shallow angles add fill draws up to 12 draws per layer. For large gaps, add slices and decrease spacing.
 - **Resource lifetime.** `SpriteStackAsset.load` defaults to `rootBundle`. Inject an `AssetBundle` or preloaded `normalProgram` as needed. Callers release shared assets. Components release only their own shader instances.
 
-In `Templates/style/catalog/briefs/apidemo/`, run `flutter pub get` and `flutter run -d web-server -t lib/spriteStack/main.dart` and open the printed URL. The pixel car's [source image, height map and settings](../../Templates/style/catalog/briefs/apidemo/lib/spriteStack/input/) sit beside the code. Regenerate assets from the repository root.
+In `Templates/style/catalog/briefs/apidemo/`, run `flutter pub get` and `flutter run -d web-server -t lib/spriteStack/main.dart` and open the printed URL. The pixel car's [source image, height map and settings](../../Templates/style/catalog/briefs/apidemo/lib/spriteStack/input/) sit beside the code. Follow [first use](../../Skills/sprite-stack-make/SKILL.md#first-use) to set up the exporter once. Regenerate assets from the repository root.
 
 ```sh
-S=Skills/sprite-stack-make
+S="$PWD/Skills/sprite-stack-make"
 D=Templates/style/catalog/briefs/apidemo/lib/spriteStack
-uv run --no-project --with-requirements "$S/requirements.txt" python "$S/scripts/sprite_stack.py" \
+P="$S/scripts/.venv/bin/python"
+"$P" -B "$S/scripts/sprite_stack.py" \
   --source "$D/input/source.png" --heightmap "$D/input/heightmap.png" \
   --bottom "$D/input/bottom.png" --config "$D/input/config.json" \
   --output Tools/Agent/sprite-stack/rover

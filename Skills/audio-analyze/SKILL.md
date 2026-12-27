@@ -30,16 +30,15 @@ description: 直接听取用户上传或指定的本地音频，按时间戳分�
 
 ### 本地文件试听
 
-只有文件路径时，将 `S` 设为本技能 `SKILL.md` 所在目录的绝对路径。首次使用或依赖清单变更后，运行 [setup_env.py](scripts/setup_env.py)。建议使用 Python 3.12。脚本用标准库 `venv` 创建或复用 `scripts/.venv`，并用该环境的 pip 安装 [requirements.txt](requirements.txt)。首次安装可能需要联网，无需手动激活环境。
+只有文件路径时，将 `S` 设为本技能 `SKILL.md` 所在目录的绝对路径。首次使用或 [requirements.txt](requirements.txt) 变更后执行 `python3.12 -B "$S/scripts/setup_env.py"`。[初始化脚本](scripts/setup_env.py) 创建或复用本技能的 `scripts/.venv`，并在其中安装依赖。首次安装可能需要联网。
+
+日常直接使用专属 Python 运行 [listen.py](scripts/listen.py)，无需激活、检查环境或安装依赖。Windows PowerShell 下用 `py -3.12 -B "$S\scripts\setup_env.py"` 初始化，日常用 `& "$S\scripts\.venv\Scripts\python.exe"` 运行脚本。若解释器缺失或依赖导入失败，报告错误并提示重新初始化。环境损坏时先移走旧环境。复制技能时跳过 `scripts/.venv`，在新位置重新初始化。
+
+试听脚本依次尝试 `AUDIO_ANALYZE_FFMPEG` 指定的可执行文件、`imageio-ffmpeg` 提供的 FFmpeg 和系统 `PATH` 中的 `ffmpeg`。通常无需另外安装 FFmpeg。音频仅在本机解码，WAV 片段保存在内存中。起点和时长均以秒为单位，默认从第 0 秒开始取 20 秒，单次最长 30 秒。
 
 ```sh
-python3 -B "$S/scripts/setup_env.py"
-```
-
-[listen.py](scripts/listen.py) 启动时自动使用本技能的虚拟环境。它依次尝试 `AUDIO_ANALYZE_FFMPEG` 指定的可执行文件、`imageio-ffmpeg` 提供的 FFmpeg 和系统 `PATH` 中的 `ffmpeg`。通常无需另外安装 FFmpeg。音频仅在本机解码，WAV 片段保存在内存中。起点和时长均以秒为单位，默认从第 0 秒开始取 20 秒，单次最长 30 秒。
-
-```sh
-python3 -B "$S/scripts/listen.py" "/absolute/path/to/recording.mp3" 48 8
+P="$S/scripts/.venv/bin/python"
+"$P" -B "$S/scripts/listen.py" "/absolute/path/to/recording.mp3" 48 8
 ```
 
 示例从第 48 秒听 8 秒。标准输出为 JSON，包含实际起止时间 `start`、`end`，是否还有后续音频 `more` 和 WAV 数据 URL `audio`。将 `audio` 交给音频回传工具，不要把整段 JSON 打印到对话中。
@@ -49,10 +48,11 @@ python3 -B "$S/scripts/listen.py" "/absolute/path/to/recording.mp3" 48 8
 ```js
 const { execFileSync } = await import("node:child_process")
 const S = "/absolute/path/to/audio-analyze"
+const P = S + (process.platform === "win32" ? "/scripts/.venv/Scripts/python.exe" : "/scripts/.venv/bin/python")
 const track = "/absolute/path/to/recording.mp3"
 async function listen(...times) {
   const args = ["-B", `${S}/scripts/listen.py`, track, ...times.map(String)]
-  const { audio, ...part } = JSON.parse(execFileSync("python3", args, { maxBuffer: 8 * 1024 * 1024 }))
+  const { audio, ...part } = JSON.parse(execFileSync(P, args, { maxBuffer: 8 * 1024 * 1024 }))
   await nodeRepl.emitAudio(audio)
   nodeRepl.write(part)
   return part

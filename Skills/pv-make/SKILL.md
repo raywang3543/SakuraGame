@@ -11,6 +11,14 @@ Resolve references relative to the file containing each link. In all commands, s
 
 Use the host repository's shared rules for placing, tracking and cleaning up intermediate files. Set `W` to the absolute path of this task's isolated workspace under those rules. If no rules apply, use a dedicated temporary directory. Keep intermediate files separate from source footage, the skill installation and [final output](#production-and-delivery).
 
+## First use
+
+Run `python3.12 -B "$S/scripts/setup_env.py"` on first use or after [requirements.txt](requirements.txt) changes. [Setup](scripts/setup_env.py) creates or reuses this skill's `scripts/.venv` and installs dependencies there.
+
+For normal commands set `P="$S/scripts/.venv/bin/python"` and run `"$P"` directly. Skip activation, environment checks and installation. In PowerShell use `py -3.12 -B "$S\scripts\setup_env.py"` for setup and `& "$S\scripts\.venv\Scripts\python.exe"` for normal commands.
+
+If the interpreter is missing or a dependency fails to import, report the error and suggest rerunning setup. If the environment is broken, move it aside first. When copying the skill, omit `scripts/.venv` and run setup at the destination.
+
 ## Start
 
 For each new project, ask the following question in the user's language using the question tool, or in chat if unavailable. Offer two explicit choices.
@@ -77,8 +85,8 @@ Interleave the [four reviews](references/quality.md#2-four-review-rounds) with e
 Use the [read-only calculator](scripts/time_budget.py) bundled with this skill. Supply the selected preset ID or a positive integer count of seconds for Custom. The examples illustrate syntax only.
 
 ```sh
-python3 -B "$S/scripts/time_budget.py" --budget 1h
-python3 -B "$S/scripts/time_budget.py" --budget 5400 --round-number 2 --work-used 1200 --review-used 180
+"$P" -B "$S/scripts/time_budget.py" --budget 1h
+"$P" -B "$S/scripts/time_budget.py" --budget 5400 --round-number 2 --work-used 1200 --review-used 180
 ```
 
 - **One total.** Every percentage is of T. The review rows subdivide the review allowance. Round the review cap down to whole seconds and assign the rest to production. Distribute leftover seconds within each allowance by largest remainder in table order. Stage targets guide scheduling. Adapt to scope within each allowance, protecting time for revisions and required checks. Never borrow across the two caps.

@@ -3,11 +3,11 @@
 
 Three entry points
   # 1) Local ABC or MusicXML
-  python3 "$S/scripts/pipeline.py" --input tune.abc --out-dir out --harmonize arpeggio
+  "$P" "$S/scripts/pipeline.py" --input tune.abc --out-dir out --harmonize arpeggio
   # 2) Keyword search on thesession.org and music21
-  python3 "$S/scripts/pipeline.py" --query "drowsy maggie" --source session --out-dir out
+  "$P" "$S/scripts/pipeline.py" --query "drowsy maggie" --source session --out-dir out
   # 3) List candidates
-  python3 "$S/scripts/pipeline.py" --query "cooley's" --list
+  "$P" "$S/scripts/pipeline.py" --query "cooley's" --list
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from fetch_score import add_fetch_args, fetch  # noqa: E402
 from msp_common import (  # noqa: E402
     add_out_dir_arg,
     ensure_music_dir,
-    ensure_runtime,
+    run_cli,
     human_size,
     music21_version,
     now_iso,
@@ -357,7 +357,6 @@ def _summary_lines(report: dict) -> list[str]:
 def main() -> int:
     parser = build_parser()
     args = parser.parse_args()
-    ensure_runtime()
 
     if not args.input and not args.query:
         parser.error("Specify a local score with --input or search by keyword with --query")
@@ -385,4 +384,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(run_cli(main))
