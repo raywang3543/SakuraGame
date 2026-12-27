@@ -15,6 +15,8 @@ The script uses the mapping from `gameId` to directory name in `Products/index.j
 
 On success, report the original ID, archive path, and working project path. Keep the original `projectSlug` until [archiving this release](../publish-game/SKILL.md#4-clean-up-and-archive). [Consult the effect demos](../plan-game/references/art-references.md#consult-effect-demos) and pass the working copy, requested changes, and findings to [plan-game](../plan-game/SKILL.md).
 
+End every remake questionnaire with [question 10, total development time](../plan-game/references/intake.md#total-development-time), even when only the scope or one answer changes. Use the answer for this remake. Never inherit the archived budget, extensions or elapsed time.
+
 Only if the changes affect art assets, [regenerate concept art for the affected scenes](../plan-game/references/art-references.md#update-concept-art-for-a-remake) before delivering the remake plan. Otherwise reuse existing references.
 
 On failure, report the exact error. For an unregistered ID or missing source, identify the missing entry or directory.

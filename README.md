@@ -106,6 +106,8 @@ Find the original in the library, click **Remake** (重做), and paste the copie
 
 > Help me remake game `<original-game-id>`. Keep the food deliveries, shorten the routes in the first few levels, and make it rain at the night market.
 
+The final question for a new game or remake sets the total development time. Choose **30 minutes, 1 hour, 5 hours, Unlimited, or Custom**. For Custom, enter a duration with units such as “90 minutes”. Planning, implementation and fixes share 85%, with 15% for independent review. See the [stage allocations](Books/QualityStandards.md#active-development-time). Unlimited keeps the time log without deadlines. Waiting for your approval is excluded.
+
 ### Approve the plan, review the game, and publish
 
 1. **Approve the plan.** The agent pauses after delivering the plan. Ask for changes or confirm that development can proceed.

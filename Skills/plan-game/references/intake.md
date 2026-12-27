@@ -2,6 +2,8 @@
 
 Use the fixed question wording verbatim in the user's language. For English, use the table below. For Chinese, use the questions, option labels, recommendations, and selection instructions in [zh-CN.json](zh-CN.json). For other languages, translate the prompts faithfully. In forms use the question alone as the title. Show options and explanations separately.
 
+For questions 1–9 (including 3A and 3B) apply these rules. Question 10 has its own fixed order and custom entry.
+
 - Mark one option “Recommended” for every question. Base it on the user's information and prior answers. With little context, suggest an accessible starting point. Record it only if selected.
 - Offer one ready-to-use recommendation each for title and description based on available clues, followed by “Other (manual entry).” Accept the user's own text directly.
 - List all single- and multiple-choice options for the field from the [options table](options.json). Limit 3B by mode as below. Include “Let the agent decide” where available. Put the recommendation first and keep the remaining options in table order. Offer “Other (manual entry).” For questions 4–6, use this one field for Custom descriptions. Mark multiple-select questions clearly.
@@ -20,6 +22,25 @@ Use the fixed question wording verbatim in the user's language. For English, use
 | 7 | Should the game use landscape or portrait orientation? | Single choice | `orientation` | This describes device orientation. Choose the camera during design. |
 | 8 | Is the game single-player or LAN multiplayer? | Single choice | `playMode` | |
 | 9 | Which input methods should the game support? | Select one or more | `inputMethods` | Collect and save as described below. |
+| 10 | What is the total development time for this game? | Single choice | `developmentTime` | Last question for both creation and remake. |
+
+## Total development time
+
+Ask question 10 last, once per new effort. For a remake, finish the change questions first and ignore the archived answer. Reuse a duration explicitly given for this effort, including on resume. Never infer one from a recommendation, an old plan or a game session length.
+
+Show exactly five choices in [table order](options.json) without reordering, preselecting a default or adding Other. If the form cannot do this, number them in chat. Use `developmentTimeHint` in Chinese. In English explain that the total includes planning, implementation, developer testing, independent review and fixes. For Custom, include a unit, e.g. 90 minutes or 1.5 hours.
+
+Mark exactly one existing choice “Recommended” using the localized `recommended` label (e.g. `1小时（推荐）`). For a new game consider the full brief. For a remake consider the requested changes, reusable assets and regression coverage. Recommend the shortest preset likely to cover both development and independent review, including mandatory tests. If none fits, recommend Custom and suggest a duration. Explain the main reason in one sentence. Keep the marker out of the stored ID and accept the displayed label with or without it.
+
+| Choice | ID | `totalSeconds` |
+| --- | --- | --- |
+| 1 | `30m` | 1800 |
+| 2 | `1h` | 3600 |
+| 3 | `5h` | 18000 |
+| 4 | `unlimited` | `null` |
+| 5 | `custom` | Positive whole seconds converted from the supplied duration |
+
+Accept displayed numbers, localized labels, IDs or a duration with units. Normalize a direct duration matching a preset to that preset and other durations to Custom. Preserve an explicit Custom selection. For Custom alone ask “Enter the total duration including units.” (Chinese `customDevelopmentTime`). This completes question 10. Clarify missing units, invalid, nonpositive or ambiguous durations without guessing. Store the [normalized answer](plan-contract.md#manifestjson) and calculate the [stage shares](../../../Books/QualityStandards.md#active-development-time). Flag a likely shortfall early, especially for sustained tests. Keep the selected duration and mandatory checks unless the user explicitly changes them.
 
 ## Conditional 3D questions
 

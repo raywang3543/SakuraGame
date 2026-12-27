@@ -1,6 +1,6 @@
 # Review and delivery
 
-Extract requirements, exclusions, platforms, priorities and review scope at kickoff. Divide the user's review budget among draft, full review and recheck. For a single change inspect affected files only.
+Extract requirements, exclusions, platforms, priorities and review scope at kickoff. Use the [GDD budget](../SKILL.md#production-and-review-budgets) for the three rounds below. Record actual time, remaining balances and unresolved checks with the review findings. Charge revisions to production and their verification to review. For a single change inspect affected files only.
 
 ## Review in stages
 

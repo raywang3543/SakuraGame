@@ -19,6 +19,8 @@ Open the SakuraGame repository root in your AI agent and describe what you want 
 
 For a new game or remake, you approve the project plan before implementation and authorize publication after the game passes review. See the [project workflow](../AGENTS.md) and [quality standards](../Books/QualityStandards.md).
 
+Trailers and commercial GDDs each have a separate [work budget](production-budgets.md). Choose 30 minutes, 1 hour, 5 hours, Unlimited or Custom with one recommendation based on scope. Trailers reserve 25% for internal review and GDDs reserve 20%. Neither consumes game development time.
+
 ## Effect demos and game assets
 
 | Task | Skill | What it does |

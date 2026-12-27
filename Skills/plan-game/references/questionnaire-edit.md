@@ -1,5 +1,7 @@
 # Edit an existing game plan
 
+For every remake, finish collecting changes with [question 10](intake.md#total-development-time) before checking for unchanged answers or writing the plan. Start a fresh budget and planning record even if the selected duration matches the archive. For an ongoing effort, retain its approved answer and elapsed time unless the user changes the total.
+
 ## Choose the scope
 
 For broad requests such as “Help me change the current game,” ask “Which aspects of the current game would you like to change?” Add “Select one or more.” For Chinese use the scope question and labels in [zh-CN.json](zh-CN.json). Show all options in the order below. Use a multi-select form if it supports multiple choices and an Other field together. Otherwise number the options in chat. Accept several numbers or names plus text, such as “1, 4, and add touch controls.”
@@ -22,7 +24,7 @@ Ask only what is needed to resolve an ambiguous question, new answer, or conflic
 
 ## Assess impact and edit
 
-Compare answers including notes and selection sources. If mandatory plugins are present, the answer matches, and nothing else changes, tell the user directly. Otherwise minimize changes to affected manifest fields and invalidated constraints, assumptions, and derived fields. Check whether preset notes still apply. Keep `projectSlug` when changing only the display name.
+Compare answers including notes and selection sources. Outside a fresh remake, if mandatory plugins are present, the answer matches, and nothing else changes, tell the user directly. Otherwise minimize changes to affected manifest fields and invalidated constraints, assumptions, and derived fields. Check whether preset notes still apply. Keep `projectSlug` when changing only the display name.
 
 Use this table to locate likely impacts. Trace actual references and feature IDs and change only passages reflecting or depending on the prior answer. Preserve user approvals for other questions.
 
@@ -39,6 +41,7 @@ Use this table to locate likely impacts. Trace actual references and feature IDs
 | 7 Landscape / portrait | Framing, HUD, safe areas, control layout, responsive behavior, and device tests. |
 | 8 Single-player / LAN | `network`, rooms and disconnection, network plugins, integration, and multiplayer checks. Remove online-only rules and fields for single-player. |
 | 9 Inputs | Update [control mapping](plan-contract.md#ui-control-mappings) columns for selected inputs. Check bindings, instructions, integration, and required tests individually. Verify mandatory plugins and update selections, purposes, or dependencies. |
+| 10 Total development time | Recalculate the [schedule](plan-contract.md#development-planmd) and review limits. Preserve time spent on the same effort. A reduced limit may leave no time. Report this before continuing. |
 
 For changes to dimension, art style, camera, or object movement, reassess affected assets under the [2D pixel art stacking rules](art-references.md#sprite-stacking-in-2d-pixel-art-games) and [frame animation rules](art-references.md#2d-frame-animation). Update `asset-scope.art`, the asset table, integration, and tests together.
 
@@ -52,4 +55,4 @@ When actions are added, removed, or changed, update corresponding mappings and t
 
 Limit work to affected plans, reference notes, concept art, and crops in `project/plans/`. Preserve unrelated manual content, feature IDs, and filenames. Add or retire necessary supplementary plans, updating handoff scope and links under [file delivery](plan-contract.md#file-delivery). Address other plan gaps only when relevant to this change.
 
-Verify actual files and sections written, changed fields, impacted IDs and links, and related acceptance checks. Report changes made, files edited, and resulting open items. For changed questionnaire answers include questions and new answers. End the invocation here.
+Verify actual files and sections written, changed fields, impacted IDs and links, and related acceptance checks. Report changes made, files edited, and resulting open items. For changed questionnaire answers include questions and new answers. For a remake or a changed total include the updated allocations. End the invocation here.

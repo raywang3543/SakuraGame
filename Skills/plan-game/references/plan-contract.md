@@ -5,6 +5,7 @@ Use `project/plans/`. Place the six main files and any [optional supplementary p
 ## manifest.json
 
 - Require `schemaVersion: 1`, `projectSlug`, `title`, `originalDescription`, `gameplaySummary`, `dimension`, `genre`, `artStyle`, `theme`, `orientation`, `targetPlatform: "web"`, `playMode`, `inputMethods`, and `camera`.
+- For new games and remakes require `developmentTime` from [question 10](intake.md#total-development-time). Store the option ID and normalized total, e.g. `{"option":"1h","totalSeconds":3600}`, `{"option":"custom","totalSeconds":5400}` or `{"option":"unlimited","totalSeconds":null}`. Only Unlimited permits null. Keep derived allocations and usage outside the manifest.
 - New 3D plans require `displayModes` as a nonempty array of unique IDs from 3A. For XR add `xrInputs` keyed by exactly the selected XR mode IDs. Each value is a nonempty array of unique 3B IDs for that mode. Omit `xrInputs` for standard 3D alone and both fields for 2D. Use [option IDs](options.json) and check [conditional 3D questions](intake.md#conditional-3d-questions).
 - If an older 3D plan lacks `displayModes`, inspect its design and plugin list. Assume standard 3D absent XR requirements. Retain explicit XR modes and interactions. Clarify only ambiguities affecting this task. Unrelated changes need no migration.
 - For GameHub, set `mainBgm` to the start-screen music specified in the [audio plan](audio-planning.md). Use a different representative loop only if the start screen is absent or has no music. Omit the field for games without music.
@@ -66,6 +67,8 @@ Follow [plugin list rules](plugins.md). Use one table covering all required loca
 ## development-plan.md
 
 Include Design, Implementation, and Acceptance sections.
+
+- In Design record the confirmed total and a [schedule](../../../Books/QualityStandards.md#active-development-time) with every stage as a percentage of that total. Include calculated seconds for finite budgets, the separate review allowance and planning intervals already spent. For Unlimited show relative priorities and actual usage only. Refresh the schedule on a budget change. Preserve usage on resume and clear the prior effort’s timing entries on a fresh remake.
 
 - In Design link directly to the neighboring `plugin-plan.md` with a relative path. Document integration steps, existing dependencies, web capabilities to verify, and acceptance conditions.
 - In Implementation list modules, interaction and data boundaries, dependencies and order, entry points, and filenames. Plan `lib/`, `test/`, and other directories under `project/game/`. Prefer existing modules.

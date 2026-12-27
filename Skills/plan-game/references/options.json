@@ -75,5 +75,12 @@
     "pointer": "Mouse / Pointer",
     "touch": "Touchscreen",
     "gamepad": "Standard Web Gamepad"
+  },
+  "developmentTime": {
+    "30m": "30 minutes",
+    "1h": "1 hour",
+    "5h": "5 hours",
+    "unlimited": "Unlimited",
+    "custom": "Custom"
   }
 }

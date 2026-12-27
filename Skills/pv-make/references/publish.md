@@ -43,11 +43,12 @@ python3 -B "$T" draft --mid "$MID" --toy-id "$ID" --game "$GAME_TITLE" \
 
 ## 3. Design and verify covers
 
-Explain in one sentence why viewers would click. Inspect requested comparable thumbnails for immediate tension, scale, surprise or suspense. Avoid copying images, marks or achievements and unsupported click-rate claims.
+**Use actual gameplay screenshots as visual references for both Bilibili covers.** Use supplied screenshots, [extract representative frames](edit.md#tools) from gameplay footage or capture the running game where authorized. If none are available, request screenshots or footage and continue other preparation.
 
-- Choose gameplay showcasing style or mechanics with a single focus. Create the end card separately.
+- **Creative freedom.** Preserve the game's distinctive art style and keep it recognizable. Use creative judgment to make each cover visually compelling and appealing to viewers.
+- **For AI illustration or editing,** provide the gameplay screenshots as reference images and specify the composition, margins and title treatment. Present promotional art as artwork and describe its creation accurately.
+- **Choose a clear focal point.** Explain in one sentence why viewers would click. Inspect requested comparable thumbnails for tension, scale, surprise or suspense. Use owned assets. Avoid copying images, marks or achievements and unsupported click-rate claims. Create the end card separately.
 - **Try the full title first.** Preview at the sizes below. If legible and unobstructed, use only the full game title. For long titles omit lettering or trim secondary wording to a clear abbreviation. Omit ambiguous names.
-- Use owned assets and gameplay references. For illustration use available image skills with scene, subject, action, contrast, margins and exact title or explicit text-free instructions. Preserve game identity. Never pass promotional illustration off as gameplay. Declare creation methods accurately.
 
 [Bilibili cover guidance](https://www.bilibili.com/blackboard/era/xXjSYgChj7DWlPzK.html) describes two ratios. [Creator Center](https://member.bilibili.com/platform/upload/video/frame) recommends at least 1200×900 without a separate 16∶9 pixel recommendation. Use the fixed sizes below, including Full HD wide, independently of video resolution.
 

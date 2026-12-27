@@ -17,7 +17,7 @@ For track switching, if viewers only see trains separating, check whether juncti
 | Fine cut | Step through cuts, zooms and replays at full size. Rewatch at phone width. Listen alone then with visuals for accents, pauses and cues. | Frames with occlusion, illegible text, sound conflicts or lost context. Compare revisions. |
 | Final review | Play the exported MP4 through, check footage, title and last frame, run full technical checks and revisit each silence, black or freeze warning. | File checksum, timestamps, warnings explained, repairs, retests, devices and gaps. |
 
-Perform four internal reviews during production. Restart at the earliest affected round after edits. After export recheck frame numbers, full playback, technical results and scores. Repair actual shots before raising scores.
+Use the [trailer budget](../SKILL.md#production-and-review-budgets) for these four internal reviews. Include timing, remaining balances and unresolved checks with the findings. Charge edits to production and retests to review. Restart at the earliest affected round after edits. After export recheck frame numbers, full playback, technical results and scores. Repair actual shots before raising scores.
 
 ## 3. Disqualifiers
 

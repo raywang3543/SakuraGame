@@ -6,7 +6,7 @@ Start with checks in `project/plans/game-design.md` and `project/plans/developme
 
 - [ ] The lead confirms a fresh reviewer subagent per [independent review](../SKILL.md#independent-review), recording actual task name or ID, initial review or retest and version.
 - [ ] The lead checks cumulative time, explicit extensions and remaining time per [review limits](../SKILL.md#review-time-limit). Stop assigning and resuming when exhausted.
-- [ ] At delegation specify elapsed and remaining totals, start, budget expiry and hard deadline. Stop new tests and close on time. Record round, cumulative and remaining time and reasons for overruns or interruptions.
+- [ ] At delegation specify question 10, round share, cumulative usage, balance, start, target, testing cutoff and hard deadline. Mark limits Unlimited when selected. Stop new tests and close on time. Record round, cumulative and remaining time and reasons for overruns or interruptions.
 - [ ] The reviewer confirms version and entry point, prioritizes art during play and records observed differences and evidence locations.
 - [ ] The lead checks this task, version, mandatory items and play and listening logs. Verify key inputs, visual responses and replayable originals individually. Retain the same deadline for supplementary checks and list unfinished work under Missing evidence. Never pass without this round's independent verdict, play and listening evidence.
 

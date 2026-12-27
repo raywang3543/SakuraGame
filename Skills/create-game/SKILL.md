@@ -13,6 +13,6 @@ python3 Skills/create-game/scripts/create_game.py
 
 The script deletes the existing `project/`, creates a new one, and copies the entire `Templates/project/game/` directory to `project/game/`.
 
-On success, [consult the effect demos](../plan-game/references/art-references.md#consult-effect-demos) and pass the references to [plan-game](../plan-game/SKILL.md) for planning.
+On success, [consult the effect demos](../plan-game/references/art-references.md#consult-effect-demos) and pass the references to [plan-game](../plan-game/SKILL.md) for planning. End the shared questionnaire with [question 10, total development time](../plan-game/references/intake.md#total-development-time). Use its answer for planning, implementation, fixes and independent review.
 
 If the script fails, report the specific error.

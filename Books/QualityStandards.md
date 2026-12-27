@@ -81,12 +81,33 @@ Display only the in-game UI the user explicitly requests. List permitted HUD ele
 
 ## Active development time
 
-The AI has **1 hour** of active development time for a new game, a remake or full game development. Track time cumulatively across sessions and fixes for the same effort. A remake starts a fresh clock at implementation. Isolated local changes, individual bug fixes, planning alone and review alone are exempt and require no separate development time log.
+Use [question 10](../Skills/plan-game/references/intake.md#total-development-time) in `project/plans/manifest.json` to set one total **T** for each new game, remake or full development effort. A remake starts fresh after intake. Carry usage across sessions, versions and fixes within the same effort. If an older plan lacks a valid answer, reuse an explicit total for this effort or ask only question 10 before timed work. Standalone planning, isolated local changes and individual bug fixes require no development log. Independent acceptance always follows the [review rules](../Skills/review-game/SKILL.md#review-time-limit).
 
-- **What counts.** From the start of implementation, log active asset production, coding, builds, tests, in-game debugging, polish, fixes and regression checks. Exclude planning, waiting for confirmation, pauses, idle time, unproductive repetition and independent review. Never pad, fabricate or estimate time.
-- **Calculation and evidence.** Record actual start and end times to the second with time zones, work performed, artifacts or logs, and pause intervals and reasons for each phase. Remove inactive periods for each participant, then merge active intervals and count overlaps once. Sum seconds without rounding up. Start and end times alone or file timestamps cannot prove active work.
-- **Delivery and acceptance.** Finish in-game polish, edge cases and regression checks before delivery. Deliver as soon as all applicable requirements pass. Never idle or repeat ineffective work to fill time. Use the remaining budget to address issues until the game passes or a genuine blocker intervenes. Development time does not determine acceptance. Disclose gaps in timing records without changing the verdict.
-- **When time runs out.** Stop development, polishing and developer testing immediately. Save the work and timing records. If quality falls short or retesting is incomplete, report elapsed active time, completed work, quality gaps, missing evidence and remaining tasks. Do not claim completion. Resume only after the user explicitly grants more development time. Record the increase and continue the cumulative count. Never borrow independent review time or reclassify fixes as a separate local task.
+| Stage | Share of T |
+| --- | ---: |
+| Requirements analysis and planning after intake | 5% |
+| Core gameplay and systems | 20% |
+| Art, scenes, UI, animation and effects | 25% |
+| Music and sound effects | 5% |
+| Gameplay and control polish | 10% |
+| Performance optimization and developer testing | 10% |
+| Independent review including retests | 15% |
+| Fixes and developer regression tests | 10% |
+
+**Limits.** For finite T, reserve 15% for independent review and cap all other rows together at 85%. Those other rows are scheduling targets. Adjust them within that allowance as needed, protecting time for fixes and regression. Never borrow between development and review. Compute review seconds as `floor(T × 15 / 100)` and give the remaining seconds to development. Allocate fractional stage seconds by largest remainder in table order within development. Use the [budget calculator](../Skills/plan-game/scripts/time_budget.py) from the repository root after recording the answer.
+
+```sh
+python3 -B Skills/plan-game/scripts/time_budget.py
+```
+
+Pass cumulative active and review seconds with `--work-used` and `--review-used`. Use `--work-extra` and `--review-extra` only for explicitly authorized additions to one allowance in seconds. Do not add a revised total twice.
+
+**Unlimited.** Keep the proportions as planning guidance and record actual use. No stage, round or cumulative time limit applies. Deliver promptly when requirements pass. Stop for a genuine blocker or a user stop request. Never fill time with idle or ineffective work.
+
+- **What counts.** From the end of intake, log active planning and plan revisions, asset production, coding, builds, tests, in-game debugging, polish, fixes and regression. Exclude project setup, intake, waiting for confirmation, pauses, idle time, unproductive repetition, publication and cleanup. Count independent review separately. Keep required [test durations](#browser-performance-comparisons-and-sustained-runs) intact. Flag likely overruns early.
+- **Calculation and evidence.** Record actual start and end times to the second with time zones, work performed, artifacts or logs, and pause intervals and reasons for each phase. Remove inactive periods for each participant, then merge active intervals and count overlaps once. Sum seconds without rounding up. Never pad, fabricate or estimate usage. Start and end times alone or file timestamps cannot prove active work.
+- **Delivery and acceptance.** Finish in-game polish, edge cases and regression checks before delivery. Deliver as soon as all applicable requirements pass. Use remaining time to address issues until the game passes or a genuine blocker intervenes. Development time does not determine acceptance. Disclose gaps in timing records without changing the verdict.
+- **When time runs out.** Immediately stop work charged to the exhausted allowance. Save the work and records. Report elapsed time, completed work, quality gaps, missing evidence and remaining tasks. Never claim completion with unresolved checks or reclassify fixes as local tasks. Resume only with explicit user authorization. For a changed total, update question 10 and recompute all shares without clearing usage. Record the previous total, authorization and new total. An explicit extension limited to one allowance increases only that balance. Apply the [review cutoff](../Skills/review-game/SKILL.md#review-time-limit) for independent acceptance.
 
 ## Performance and runtime logs
 

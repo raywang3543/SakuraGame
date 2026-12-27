@@ -20,7 +20,7 @@ Read all plans below from `project/plans/`.
 
 Check mandatory plugins in every branch. For local work and fixes, apply configuration, asset, polish, and testing steps according to impact. Extend regression coverage to all affected scenes when shared loading, input, mixing, or rendering changes. Remakes and fixes within the same development effort retain the full development budget rules and formal review requirements.
 
-Check whether the [active development time budget](../../Books/QualityStandards.md#active-development-time) applies. If so, start the [development time log](references/acceptance.md#development-time-log) upon entering implementation and append when resuming or fixing issues. Reserve time for verification. Follow the quality standards when the budget runs out.
+Check whether the [active development time budget](../../Books/QualityStandards.md#active-development-time) applies. If so, read question 10 and carry active planning time from `development-plan.md` into the [development time log](references/acceptance.md#development-time-log) once. Check the balance before starting, resuming or fixing issues. Reserve time for verification. Follow the quality standards when the budget runs out.
 
 Aim for the highest possible quality within the approved scope. Once functional, prioritize in-game visuals, then recheck control feedback, edge cases, performance, and compatibility. Use iteration counts suggested in older plans only to schedule reviews. When progress stalls, change methods and refactor or rebuild assets as necessary. Never lower standards because of time or tokens already spent.
 

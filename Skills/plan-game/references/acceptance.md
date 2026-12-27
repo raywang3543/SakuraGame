@@ -81,7 +81,7 @@ Cover frame one, tutorial, difficulty curve, results and call to action, audio a
 
 Plan parallel rule/UI scaffolding and asset preparation, then integration, in-game comparisons and polish, tests and fixes. Consider a limited graybox for uncertain rules or generation. Recheck visuals and performance on the polished version. Hand off every permission, asset substitution, plugin and environment gap.
 
-- **Schedule**. Use [active development time](../../../Books/QualityStandards.md#active-development-time) for milestones and reserve time for in-game audiovisual polish and regression. Development duration is outside mandatory acceptance.
+- **Schedule**. Use [question 10 and the stage percentages](../../../Books/QualityStandards.md#active-development-time) for milestones. Reserve time for polish, regression and independent review. Report any conflict with mandatory test durations. Development duration is outside mandatory acceptance.
 - **Severity and fixes**. P0 affects execution or violates mandatory acceptance, including art, audio or plugin requirements. P1 affects experience, legibility or difficulty. P2 covers local polish. Prioritize P0 and in-scope P1. Reassess mechanics, assets or technology for recurring issues. Keep thresholds and document remaining problems and reasons.
 - **Evidence**. Follow the [required quality checks](#required-quality-checks) and separately list applicable fixed-input records. Plan a `1280×720` cover captured during play. Define cropping or padding for portrait while keeping targets visible. Identify versions and coverage for existing evidence. Enter actual results and outstanding issues after implementation.
 

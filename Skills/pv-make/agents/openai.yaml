@@ -1,4 +1,4 @@
 interface:
   display_name: "Gameplay Trailer"
   short_description: "Edit gameplay trailers and optionally submit to Bilibili"
-  default_prompt: "Use $pv-make to make a gameplay trailer from these materials. First ask whether to submit it to Bilibili and link it to Toy. Upload only after I approve the final cut. Once the submission details are filled in, ask me to review them and wait for my approval before publishing."
+  default_prompt: "Use $pv-make to make a gameplay trailer from these materials. First ask whether to submit it to Bilibili and link it to Toy. Then ask for the production and review time budget with one recommended option unless already specified. Upload only after I approve the final cut. Once the submission details are filled in, ask me to review them and wait for my approval before publishing."

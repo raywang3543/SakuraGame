@@ -15,8 +15,9 @@ Use this structure for measured results. Apply [verdict rules](../SKILL.md#verdi
 
 - Round and version <initial or repeat, actual snapshot or build ID>
 - Reviewer subagent <new task name or ID, or reason unavailable>
-- Before this round <prior report links and seconds per round, total used and remaining seconds, original budget and each authorized extension in seconds>
-- Timing <dispatch, budget expiry and hard deadline with date, seconds and time zone>
+- Total development time <question 10, original and current T, changes and authorization, 85% for planning and development, 15% for review, or Unlimited>
+- Before this round <prior report links and seconds per round, total used and remaining seconds, separate authorized additions>
+- Timing <dispatch, round share of T, target, testing cutoff and hard deadline with date, seconds and time zone. Use Unlimited for inapplicable deadlines and balances>
 - End <lead records delivery or interruption time, elapsed seconds, overrun cause, last completed step and missing evidence if interrupted>
 - Total review time <cumulative seconds including this round / current budget, seconds remaining, stop if exhausted>
 - Original reviewer verdict <Pass / Blocked / Pending verification, or missing response and follow-up>
@@ -79,7 +80,7 @@ Use this structure for measured results. Apply [verdict rules](../SKILL.md#verdi
 
 - Scope and sources <development ID, version, records or grounds for exclusion>
 - Start and end <date, seconds and time zone>
-- Development budget <initial allowance, authorized extensions, total active seconds and balance for retrospective only>
+- Development budget <planning and implementation intervals, authorized extensions, total active seconds and balance for retrospective only>
 
 | Participant and stage | Start and end | Work and evidence | Exclusions and reasons | Active intervals |
 | --- | --- | --- | --- | --- |

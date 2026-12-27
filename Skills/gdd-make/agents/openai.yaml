@@ -1,4 +1,4 @@
 interface:
   display_name: "Commercial Game Design Document"
   short_description: "Create a commercial game design document and production files"
-  default_prompt: "Use $gdd-make to create a complete commercial game design document and supporting production materials from my game idea and references."
+  default_prompt: "Use $gdd-make to create a complete commercial game design document and supporting production materials from my game idea and references. Ask for the documentation and review time budget with one recommended option unless already specified."
