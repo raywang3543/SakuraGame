@@ -8,7 +8,7 @@ Combine operations in the order specified by ORDER.
   Structural operations add introductions and endings, reorder sections or append pieces to form a suite.
 
 Examples
-  python3 scripts/compose.py --input tune.abc --out-dir out --transpose +2 --harmonize arpeggio
+  python3 "$S/scripts/compose.py" --input tune.abc --out-dir out --transpose +2 --harmonize arpeggio
 """
 from __future__ import annotations
 

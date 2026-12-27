@@ -6,12 +6,12 @@ Study only editing and camera technique in reference videos. Timestamp reference
 
 ## Tools
 
-`S` denotes this skill, `W` an isolated working directory and `P` the Python executable. From the SakuraGame root register `Tools/Agent/` usage per repository rules. Preserve other tasks' materials. Clean only your own temporary files and release your registration. Existing editing tools are fine. Bundled tools require Python 3.12, `av`, `pillow` and `imageio-ffmpeg`. Install missing dependencies in the workspace without changing the system.
+Use [the skill and workspace paths](../SKILL.md#paths-and-workspace) for `S` and `W`. Use `P` for the Python executable. Keep the local environment, source inventory, contact sheets, edit plans, drafts and audit files in `W`. Existing editing tools are fine. For the bundled tools, create or reuse a Python 3.12 virtual environment and install [requirements.txt](../requirements.txt) with its own pip.
 
 ```sh
-uv venv --python 3.12 "$W/venv"
+python3.12 -m venv "$W/venv"
 P="$W/venv/bin/python"
-uv pip install --python "$P" "av>=14" "pillow>=10" "imageio-ffmpeg>=0.5"
+"$P" -m pip install -r "$S/requirements.txt"
 "$P" -B "$S/scripts/media.py" scan "$SOURCE_DIR" > "$W/sources.json"
 "$P" -B "$S/scripts/media.py" sheet "$CLIP" "$W/overview.jpg" --count 24
 "$P" -B "$S/scripts/media.py" sheet "$CLIP" "$W/detail.jpg" --start 12.5 --end 15 --count 20
@@ -19,11 +19,17 @@ uv pip install --python "$P" "av>=14" "pillow>=10" "imageio-ffmpeg>=0.5"
 
 Set footage variables or substitute quoted paths. `scan` accepts files or directories and skips output, cache and hidden directories recursively. Check errors and manually exclude references, proxies, old versions and other projects. `sheet` samples by source timestamp. Use thumbnails to locate material, then inspect nearby frames and normal-speed playback for cuts and sound. If FFmpeg libraries fail, the tool tries imageio-ffmpeg. Override with `PV_FFMPEG`.
 
+## Find a game by ID
+
+For a supplied `gameId`, use the host's game catalog. In a workspace with `Products/index.json`, look up the exact UUID there (case-insensitive) to get the release slug. Check `Products/<slug>/plans/manifest.json` for `projectSlug` and `title`, and verify the published build's `gameId` and `name` in `GameHub/apps/<slug>/.build-deployment.json` against the ID and slug. Resolve conflicts before using any footage. Never substitute a similarly named game or the current working project.
+
+Inspect the matched archive and supplied materials for recordings and authorized audio. If footage is missing or insufficient, capture actual play from the matching published build where authorized. Keep the archive and release read-only. Do not start a remake or replace the working project. If the ID cannot be resolved, explain what is missing and ask for a corrected ID, game link or source path. Skip catalog lookup for footage-only requests.
+
 ## From shot selection to the mix
 
 ### Make the cut work before adding movement
 
-1. Check only supplied or authorized projects and assets. Inspect `plans/manifest.json`, actual gameplay and audio directories for version, track names and provenance. Filenames alone cannot establish features.
+1. Check only supplied or authorized projects and assets. Inspect the project's `plans/manifest.json` when available, actual gameplay and audio directories for version, track names and provenance. Filenames alone cannot establish features.
 2. Cut first at normal speed with original sound and simple transitions. Check states around each action against the [shot list](directing.md). Replace unsupported shots before adjusting rhythm. Match direction and object position across cuts. Extend truncated responses and inspect adjacent frames for flashes, duplicates or mismatches.
 3. Establish wide, follow action at medium range and isolate subtle changes close up. Preserve natural motion where it guides attention. Before enlarging identify focus, start and return. Ease in and hold through the result before backing out. Avoid following every touch.
 4. Show normal-speed evidence before slow motion or replay. Label replay and actual speed. Retiming can affect setup, travel and follow-through. Preserve decision time. Check source frame density and avoid forced interpolation. Use transitions for run, time or viewpoint changes. Avoid flashes masking action, repeated zooms and empty transitions.
@@ -71,7 +77,7 @@ FINAL_MP4="$W/delivery/GameName_实机演示PV.mp4"
 
 Match `audit` to actual targets. Check H.264, yuv420p, Rec.709, AAC 48 kHz stereo, frames, duration and full decode. Aim near −14 LUFS integrated and at most −1 dBTP true peak. Adjust measured deficits and retest. Fix distortion in the mix first. Inspect `review` flags for black, frozen or silent sections and intentional pauses. Script results cover technical checks only. Convert HDR, rotation or abnormal timestamps correctly before tagging.
 
-Play the exported MP4 through. Step around cuts, title animation and edges. Preview on mobile and verify muted comprehension. Recheck affected segments after repairs and repeat full final review. Deliver timecoded notes, preferably `review.html` with relative playback, chapters and frame stepping. Log issues, fixes, retests and gaps. Move only current accepted files to final output.
+Play the exported MP4 through. Step around cuts, title animation and edges. Preview on mobile and verify muted comprehension. Recheck affected segments after repairs and repeat full final review. Deliver timecoded notes, preferably `review.html` with relative playback, chapters and frame stepping. Log issues, fixes, retests and gaps. Treat `$W/delivery` as staging. Transfer only the current accepted files to the [final output directory](../SKILL.md#production-and-delivery).
 
 ### Offline review page
 

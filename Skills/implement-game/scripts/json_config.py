@@ -1,9 +1,7 @@
 """Shared, dependency-free JSON source validation for config tools."""
 import json
 import re
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
 NAME = re.compile(r'[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*')
 START = '    # BEGIN CONFIG ASSETS'
 END = '    # END CONFIG ASSETS'

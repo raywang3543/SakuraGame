@@ -8,7 +8,6 @@ from contextlib import ExitStack
 from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
-ROOT = Path(__file__).resolve().parents[3]
 FILES = ('sheet.png', 'sheet.json')
 
 
@@ -88,7 +87,7 @@ def main():
     parser.add_argument('source', type=Path, help='ZIP from export_animation with format="atlas"')
     parser.add_argument('asset')
     parser.add_argument('action')
-    parser.add_argument('--project', type=Path, default=ROOT / 'project')
+    parser.add_argument('--project', type=Path, default=Path.cwd() / 'project')
     parser.add_argument('--overwrite', action='store_true', help='Replace changed runtime files')
     args = parser.parse_args()
     try:

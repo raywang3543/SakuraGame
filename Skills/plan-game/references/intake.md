@@ -24,6 +24,19 @@ For questions 1–9 (including 3A and 3B) apply these rules. Question 10 has its
 | 9 | Which input methods should the game support? | Select one or more | `inputMethods` | Collect and save as described below. |
 | 10 | What is the total development time for this game? | Single choice | `developmentTime` | Last question for both creation and remake. |
 
+## Runtime language models
+
+Use the game description, existing plans and requested changes to check [GameLLM selection](plugins.md#package-selection). Skip this follow-up for ordinary NPCs, scripted dialogue and behavior trees alone. Reuse a settled choice. Only when a runtime model is needed and access is unclear, ask one unnumbered question before question 10 or during the affected standalone edit. Use `modelAccess` in [Chinese](zh-CN.json) or localize the following wording.
+
+“How should the game access the language model?”
+
+- Players configure a model, with local gameplay available without one.
+- Players must configure a model before playing.
+- Use an existing developer-provided model service.
+- Let the agent decide.
+
+Recommend the first option when local gameplay is viable. Respect the game's core requirements. For a supplied service, identify the existing client interface and record missing prerequisites. Keep development client-only. Record the choice in `constraints` or an inferred choice in `assumptions`. Never collect credentials in the questionnaire.
+
 ## Total development time
 
 Ask question 10 last, once per new effort. For a remake, finish the change questions first and ignore the archived answer. Reuse a duration explicitly given for this effort, including on resume. Never infer one from a recommendation, an old plan or a game session length.

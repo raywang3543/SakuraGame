@@ -3,7 +3,7 @@
 Start with the self-check to locate common problems.
 
 ```bash
-python3 scripts/env_check.py --full
+python3 "$S/scripts/env_check.py" --full
 ```
 
 `FAIL` blocks the workflow. `WARN` affects only some sources.
@@ -12,12 +12,12 @@ python3 scripts/env_check.py --full
 
 | Symptom | Cause | Action |
 | --- | --- | --- |
-| `Runtime requirements not met` | Unsupported Python or missing dependencies with no usable `scripts/.venv`. Exit 2 | Run `python3 scripts/setup_env.py` and retry |
-| Cannot install `scoreproof` / `music21` | Python < 3.12 | `setup_env.py` finds Python ≥3.12 and uses standard `venv` and `pip` without uv. Avoid system pip |
-| `No GM SoundFont found` | Missing `.sf2/.sf3` in `assets/soundfonts/` | Download locally via `python3 scripts/setup_env.py` or set `export MSP_SOUNDFONT=/path/to.sf2` |
-| `tinysoundfont unavailable` | Incomplete dependencies | `python3 scripts/setup_env.py` |
-| `MP3 encoding failed` | Neither lameenc nor usable ffmpeg | `python3 scripts/setup_env.py`, `pip install imageio-ffmpeg` or `export MSP_FFMPEG=/path/to/ffmpeg` |
-| Missing dependencies after moving | `scripts/.venv` launchers contain old absolute paths | Rebuild with `python3 scripts/setup_env.py --force-venv` in the skill root |
+| `Runtime requirements not met` | Unsupported Python or missing dependencies with no usable `scripts/.venv`. Exit 2 | Run `python3 "$S/scripts/setup_env.py"` and retry |
+| Cannot install `scoreproof` / `music21` | Python < 3.12 | `setup_env.py` finds Python ≥3.12 and installs `requirements.txt` with pip in the local venv |
+| `No GM SoundFont found` | Missing `.sf2/.sf3` in `assets/soundfonts/` | Download locally via `python3 "$S/scripts/setup_env.py"` or set `export MSP_SOUNDFONT=/path/to.sf2` |
+| `tinysoundfont unavailable` | Incomplete dependencies | `python3 "$S/scripts/setup_env.py"` |
+| `MP3 encoding failed` | Neither lameenc nor usable ffmpeg | `python3 "$S/scripts/setup_env.py"` or `export MSP_FFMPEG=/path/to/ffmpeg` |
+| Missing dependencies after moving | `scripts/.venv` launchers contain old absolute paths | Rebuild with `python3 "$S/scripts/setup_env.py" --force-venv` from the project root |
 | Slow initial music21 search | Corpus indexing | Allow tens of seconds initially. Later queries use cache |
 | `../…` or broken report paths | Paths are relative to the report. External inputs or banks use `../…` | Moving output alone breaks external paths. Regenerate with `--out-dir` at the final location |
 | Absolute paths in report | Old scripts | Update and rerun for relative paths |

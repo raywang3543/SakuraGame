@@ -5,6 +5,8 @@ description: Review a SakuraGame Flutter web game with a new independent subagen
 
 # Game acceptance review
 
+Set `S` to the absolute directory containing this `SKILL.md` and `PROJECT_ROOT` to the selected repository root. Run project commands from `PROJECT_ROOT`. Resolve bundled files within their owning skill. Resolve repository links to `AGENTS.md`, `Books/`, templates and project data from `PROJECT_ROOT` even if the skills are installed elsewhere. Do not search parent directories. Follow the repository's shared temporary workspace rules. Set `PLAN_SKILL` to the installed `plan-game` directory.
+
 Read the [game quality standards](../../Books/QualityStandards.md) first. Review the actual Flutter web app under `project/game/` and its build against `project/plans/`. [plan-game](../plan-game/SKILL.md) defines thresholds. [implement-game](../implement-game/SKILL.md) builds the game and gathers evidence. This skill independently verifies the evidence and delivers a verdict.
 
 ## Independent review
@@ -26,7 +28,7 @@ Initial reviews, retests, supplemental checks and focused reviews share **15% of
 | Further rounds and separate focused checks | 1.5% each while time remains |
 
 1. **Check the balance.** Before dispatch read the manifest and all reports for this effort, including those staged in `project/review/`. Reconstruct gaps from timestamps. Never assume zero. Sum actual elapsed seconds including interrupted rounds. Fixes, version changes, personnel changes, parallel tasks and new sessions never reset this total. Never dispatch or resume with no review time left.
-2. **Set deadlines.** Run `python3 -B Skills/plan-game/scripts/time_budget.py --round-number R --review-used N` with 1 for initial review, 2 and 3 for the first two retests, or 4 for later or separate focused checks, and N for elapsed review seconds. Pass any authorized review-only additions with `--review-extra`. Round each target up to a whole second. Limit the target and twice that target (hard limit) to the remaining balance. Reserve the last sixth of the resulting hard interval for wrap-up. Read the system clock immediately before `spawn_agent`. Add the returned offsets to dispatch time. Give the reviewer T, cumulative usage, balance, start, target, testing cutoff and hard deadline to the second with time zone. Same-round supplements retain these deadlines.
+2. **Set deadlines.** Run `python3 -B "$PLAN_SKILL/scripts/time_budget.py" --manifest "$PROJECT_ROOT/project/plans/manifest.json" --round-number R --review-used N` with 1 for initial review, 2 and 3 for the first two retests, or 4 for later or separate focused checks, and N for elapsed review seconds. Pass any authorized review-only additions with `--review-extra`. Round each target up to a whole second. Limit the target and twice that target (hard limit) to the remaining balance. Reserve the last sixth of the resulting hard interval for wrap-up. Read the system clock immediately before `spawn_agent`. Add the returned offsets to dispatch time. Give the reviewer T, cumulative usage, balance, start, target, testing cutoff and hard deadline to the second with time zone. Same-round supplements retain these deadlines.
 3. **Measure elapsed time.** Count from dispatch until the lead delivers step 7 or interrupts the round. Include reading plans, building, waiting, playing, recording, listening, supplemental checks, lead verification, starting the preview and writing the report. Count concurrent work once. Exclude development fixes between rounds, waiting for user feedback between rounds and step 8 cleanup.
 4. **Plan within budget.** Prioritize user-specified issues, applicable requirements and retest paths. Reserve time for lead verification and delivery. Exceed the target only for a required check that could change the verdict when both checking and delivery fit before the hard deadline. Record the reason and remaining work. Never extend for optional checks or duplicate evidence.
 5. **Enforce the cutoff.** Stop new tests and evidence collection at the testing cutoff and wrap up immediately. Limit blocking operations to the next timing checkpoint, reserving interruption time. At the hard deadline stop all review work immediately and call `interrupt_agent` on any running reviewer. Do not wait or resume that round. End supplemental checks and retests when the balance runs out. Stop collecting evidence immediately if the user asks.
@@ -72,7 +74,7 @@ For XR, read `displayModes` and `xrInputs` under the [manifest contract](../plan
 Verify [environment and tool versions](../../Books/Deployment.md#environment-and-tool-versions) and run from the repository root.
 
 ```sh
-python3 -B Skills/review-game/scripts/preview_game.py
+python3 -B "$S/scripts/preview_game.py" --workspace "$PROJECT_ROOT"
 ```
 
 For a planned subpath, pass `--base-href /my-game/` with the actual value. The script builds the current `project/game/`, writes output and HTTP logs in `Tools/Agent/review-game/`, and starts a local-only service. After confirming HTTP 200 at the entry it prints a Markdown link and PID.

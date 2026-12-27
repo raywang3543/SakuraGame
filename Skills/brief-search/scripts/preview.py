@@ -14,35 +14,35 @@ import tempfile
 import time
 from urllib.parse import urlencode
 
-from preview_server import BASE, HOST
+from preview_server import HOST, preview_base
 
 
-ROOT = Path(__file__).resolve().parents[3]
-BRIEFS = ROOT / 'Templates/style/catalog/briefs'
-APP = BRIEFS / 'apidemo'
 SERVER = Path(__file__).with_name('preview_server.py').resolve()
-CLEAN_APIDEMO = ROOT / 'Skills/brief-make/scripts/clean_apidemo.py'
-ENGINE = ROOT / 'Templates/project/packages/engine2d'
+CLEAN_APIDEMO = Path(__file__).resolve().parents[2] / 'brief-make/scripts/clean_apidemo.py'
 
 
-def revision():
+def revision(workspace, briefs):
+    app = briefs / 'apidemo'
+    engine = workspace / 'Templates/project/packages/engine2d'
     digest = hashlib.sha256()
-    files = [SERVER, Path(__file__).resolve(), BRIEFS / 'briefs.json', *BRIEFS.glob('*.webp')]
-    files.extend([APP / 'pubspec.yaml', APP / 'pubspec.lock', ENGINE / 'pubspec.yaml'])
-    for directory in (APP / 'lib', APP / 'web', APP / 'hook', APP / 'assets',
-                      ENGINE / 'lib', ENGINE / 'shaders'):
+    for script in (SERVER, Path(__file__).resolve()):
+        digest.update(hashlib.sha256(script.read_bytes()).digest())
+    files = [briefs / 'briefs.json', *briefs.glob('*.webp')]
+    files.extend([app / 'pubspec.yaml', app / 'pubspec.lock', engine / 'pubspec.yaml'])
+    for directory in (app / 'lib', app / 'web', app / 'hook', app / 'assets',
+                      engine / 'lib', engine / 'shaders'):
         files.extend(p for p in directory.rglob('*') if p.is_file() and p.name != '.DS_Store')
     for path in sorted(files):
-        digest.update(os.fsencode(path.relative_to(ROOT)))
+        digest.update(os.fsencode(path.relative_to(workspace)))
         digest.update(hashlib.sha256(path.read_bytes()).digest())
     return digest.hexdigest()
 
 
-def build(output):
+def build(app, output):
     subprocess.run([
         'flutter', 'build', 'web', '--release', '--no-web-resources-cdn',
         '--output', str(output), '-t', 'lib/main.dart',
-    ], cwd=APP, check=True)
+    ], cwd=app, check=True)
 
     # Flutter Web resolves assets/../<name> at the root of the Web build.
     manifest = output / 'briefs.json'
@@ -71,10 +71,11 @@ def probe(run, version):
         return None
 
 
-def preview():
-    BASE.mkdir(parents=True, exist_ok=True)
+def preview(workspace, briefs):
+    base = preview_base(workspace)
+    base.mkdir(parents=True, exist_ok=True)
     # Serialize discovery and build so simultaneous requests share one server.
-    with (BASE / 'startup.lock').open('a+b') as lock:
+    with (base / 'startup.lock').open('a+b') as lock:
         if os.name == 'nt':
             import msvcrt
             lock.seek(0)
@@ -82,21 +83,21 @@ def preview():
         else:
             import fcntl
             fcntl.flock(lock, fcntl.LOCK_EX)
-        version = revision()
-        for run in BASE.glob('preview-*'):
+        version = revision(workspace, briefs)
+        for run in base.glob('preview-*'):
             current = probe(run, version)
             if current:
                 return current
 
-        run = Path(tempfile.mkdtemp(prefix='preview-', dir=BASE))
+        run = Path(tempfile.mkdtemp(prefix='preview-', dir=base))
         process = None
         try:
-            build(run / 'web')
+            build(briefs / 'apidemo', run / 'web')
             # The validated Web output is independent of the Flutter project.
             # Keep the startup lock through cleanup so another build cannot race it.
-            subprocess.run([sys.executable, '-B', str(CLEAN_APIDEMO)], cwd=ROOT, check=True)
+            subprocess.run([sys.executable, '-B', str(CLEAN_APIDEMO)], cwd=workspace, check=True)
             process = subprocess.Popen(
-                [sys.executable, '-B', str(SERVER), version], cwd=run,
+                [sys.executable, '-B', str(SERVER), version, str(workspace)], cwd=run,
                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL, start_new_session=True,
             )
@@ -121,19 +122,22 @@ def main():
     target = parser.add_mutually_exclusive_group(required=True)
     target.add_argument('--all', action='store_true', help='Show the demo catalog')
     target.add_argument('--demo', nargs='+', metavar='KEY', help='One or more effect keys')
+    parser.add_argument('--workspace', type=Path, default=Path.cwd(), help='Repository root')
     args = parser.parse_args()
-    catalog = json.loads((BRIEFS / 'briefs.json').read_text(encoding='utf-8'))
+    workspace = args.workspace.resolve()
+    briefs = workspace / 'Templates/style/catalog/briefs'
+    catalog = json.loads((briefs / 'briefs.json').read_text(encoding='utf-8'))
     keys = [
         key for key, item in catalog.items()
         if re.fullmatch(r'[a-zA-Z0-9_-]+', key)
         and item.get('codePath') == f'apidemo/lib/{key}/main.dart'
-        and (BRIEFS / item['codePath']).is_file()
+        and (briefs / item['codePath']).is_file()
     ]
     for key in args.demo or []:
         if key not in keys:
             parser.error(f'No runnable demo found for {key}')
 
-    url, pid, web = preview()
+    url, pid, web = preview(workspace, briefs)
     print(f'Local server PID {pid}, directory {web}')
     if args.all:
         print(url)

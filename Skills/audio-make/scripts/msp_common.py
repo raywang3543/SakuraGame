@@ -26,11 +26,14 @@ from pathlib import Path
 SKILL_DIR = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = SKILL_DIR / "scripts"
 VENV_DIR = SCRIPTS_DIR / ".venv"
+VENV_PYTHON = VENV_DIR / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 REQUIREMENTS = SKILL_DIR / "requirements.txt"
 
-REQUIRED_MODULES = ("music21", "scoreproof", "pydub", "requests", "tinysoundfont", "lameenc")
+# Automatic MP3 export can use FFmpeg if the preferred lameenc encoder is absent.
+REQUIRED_MODULES = ("numpy", "music21", "scoreproof", "pydub", "requests", "tinysoundfont", "imageio_ffmpeg")
 MIN_PYTHON = (3, 12)
-DEFAULT_OUT_DIR = SKILL_DIR.parent.parent / "Tools" / "Agent" / "audio-make"
+PROJECT_ROOT = Path.cwd()
+DEFAULT_OUT_DIR = PROJECT_ROOT / "Tools" / "Agent" / "audio-make"
 
 ASSETS_DIR = SKILL_DIR / "assets"
 SOUNDFONT_DIR = ASSETS_DIR / "soundfonts"
@@ -64,18 +67,12 @@ def modules_available() -> bool:
 
 def ensure_runtime() -> None:
     """Ensure third-party modules are available, switching to the skill venv if needed."""
-    if os.environ.get("MSP_BOOTSTRAPPED") == "1":
-        if not modules_available():
-            _die_missing_deps()
-        return
-
     if sys.version_info >= MIN_PYTHON and modules_available():
         return
 
-    venv_python = VENV_DIR / "bin" / "python"
-    if venv_python.exists():
+    if os.environ.get("MSP_BOOTSTRAPPED") != "1" and VENV_PYTHON.is_file():
         env = dict(os.environ, MSP_BOOTSTRAPPED="1")
-        os.execve(str(venv_python), [str(venv_python), *sys.argv], env)
+        os.execve(str(VENV_PYTHON), [str(VENV_PYTHON), *sys.argv], env)
 
     _die_missing_deps()
 
@@ -86,7 +83,7 @@ def _die_missing_deps() -> None:
         f"  * Current interpreter {sys.version.split()[0]} (requires >= {MIN_PYTHON[0]}.{MIN_PYTHON[1]})\n"
         f"  * Dependencies: {', '.join(REQUIRED_MODULES)}\n"
         "Set up the environment first:\n"
-        f"  python3 {SCRIPTS_DIR / 'setup_env.py'}\n"
+        f"  python3 \"{SCRIPTS_DIR / 'setup_env.py'}\"\n"
     )
     sys.exit(2)
 

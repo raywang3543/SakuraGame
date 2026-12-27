@@ -105,11 +105,21 @@ Compare `plugin-plan.md`, `asset-scope` and applicable supplements. Per [asset i
 | Animated 3D models | Verify [selection](../../plan-game/references/plugins.md#package-selection) and [motion checks](../../plan-game/references/acceptance.md#3d-motion-checks) against current-build sequences. Check travel, seams, foot sliding, intersections, attachments and joint continuity as applicable. |
 | `GameAnimation3D` | Apply [plugin checks](../../../Books/packages/GameAnimation3D.md#verification). Inspect retargeting, transitions, masks, event timing and independent actors. Where used, verify foot locks, gaze, reach and full-body constraints, then [dynamic bone collision, settling and ragdoll recovery](../../implement-game/references/acceptance.md#contact-and-dynamics-tests) in play. Compare reduced sampling with full rate where used. Verify restart clears prior poses and markers. |
 | `GameAI` | Verify behavior trees, app declarations, loading, node registration and planned observable behavior. |
+| [GameLLM](#gamellm) | For games using runtime language models through `game_llm`, verify the approved model features in the browser. |
 | `GameAudio` | Check silence per audio review. For music and effects check real gesture unlock, triggers, mute and load fallback separately. Check overlapping loops after restart. Independently document [listening evidence](#audio-review). |
 | `GameNet` or confirmed multiplayer solution | Verify signaling, creation, joining, sync, reconnection and exit at target count and environment. Separate local drills and cross-device evidence. |
 
 - [ ] Check sources and licenses for used third-party code, models, fonts, audio and other assets. Keep required license files.
 - [ ] Document use and impact of sign-in, payments, user content, external links, third-party SDKs and personal data where applicable.
+
+### GameLLM
+
+Apply only to games using or scheduled to use [GameLLM](../../../Books/packages/GameLLM.md). Check the plugin list, resolved direct dependency and runtime use against `development-plan.md` and any linked `llm-plan.md`.
+
+- [ ] Exercise each player-facing settings dialog. Verify save, cancellation, reload and separation of profiles across games. Check that developer credentials are absent from the app and build, and keys stay out of logs and evidence.
+- [ ] Trigger the planned feature in play and verify its visible result. Check the target origin's HTTPS and CORS requirements. Record live provider evidence separately from simulated responses. Mark a required live call Unverified if credentials or access are unavailable.
+- [ ] Exercise missing configuration, denied access, timeout and cancellation. Verify responsive controls, the planned fallback or setup path, recovery and no late updates after leaving a scene.
+- [ ] For model-driven actions, test invalid arguments, disallowed actions, repeated calls and turn limits. Verify game rules and state changes independently of generated wording.
 
 ## E. Metadata and instructions
 

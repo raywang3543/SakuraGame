@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Check dependency availability at every stage of the score pipeline.
+"""Check dependencies for score rendering and event sounds.
 
 Python and pip packages handle WAV via tinysoundfont and MP3 via lameenc.
-No fluidsynth or ffmpeg installation is required. ffmpeg is an optional MP3 fallback.
+Event sounds use the bundled FFmpeg. Scores use it for MP3 fallback.
 
 Examples
-  python3 scripts/env_check.py            # Quick local checks
-  python3 scripts/env_check.py --full     # Also check the music21 corpus and thesession.org connectivity
-  python3 scripts/env_check.py --json     # Machine-readable output
+  python3 "$S/scripts/env_check.py"            # Quick local checks
+  python3 "$S/scripts/env_check.py" --full     # Also check the music21 corpus and thesession.org connectivity
+  python3 "$S/scripts/env_check.py" --json     # Machine-readable output
 """
 from __future__ import annotations
 
@@ -27,6 +27,7 @@ from msp_common import (  # noqa: E402
     log,
 )
 
+SETUP = f'python3 "{Path(__file__).resolve().with_name("setup_env.py")}"'
 SESSION_PROBE = "https://thesession.org/tunes/1?format=json"
 
 
@@ -37,7 +38,7 @@ def check_python() -> dict:
         "ok": ok,
         "blocking": True,
         "detail": f"{sys.version.split()[0]} (requires >= {MIN_PYTHON[0]}.{MIN_PYTHON[1]})",
-        "fix": "python3 scripts/setup_env.py",
+        "fix": SETUP,
     }
 
 
@@ -59,7 +60,7 @@ def check_modules() -> dict:
         "blocking": True,
         "detail": ", ".join(f"{k}={v}" for k, v in versions.items()) if versions else "All missing",
         "missing": missing,
-        "fix": "python3 scripts/setup_env.py",
+        "fix": SETUP,
     }
 
 
@@ -88,7 +89,7 @@ def check_wav_engine() -> dict:
             "ok": False,
             "blocking": True,
             "detail": f"tinysoundfont unavailable: {exc}",
-            "fix": "python3 scripts/setup_env.py",
+            "fix": SETUP,
         }
 
 
@@ -100,7 +101,7 @@ def check_soundfont() -> dict:
             "ok": False,
             "blocking": True,
             "detail": f"No GM SoundFont (.sf2/.sf3) found. Default: {SOUNDFONT_DIR}/basic/GeneralUser-GS.sf2. Additional banks go in advanced/",
-            "fix": "python3 scripts/setup_env.py or set MSP_SOUNDFONT=/path/to.sf2",
+            "fix": SETUP + " or set MSP_SOUNDFONT=/path/to.sf2",
         }
     size_mb = path.stat().st_size / 1e6
     try:
@@ -137,22 +138,22 @@ def check_mp3_encoder() -> dict:
         "ok": False,
         "blocking": True,
         "detail": f"lameenc unavailable ({lame_error}) and no working ffmpeg found",
-        "fix": "python3 scripts/setup_env.py or set MSP_FFMPEG=/path/to/ffmpeg",
+        "fix": SETUP + " or set MSP_FFMPEG=/path/to/ffmpeg",
     }
 
 
-def check_ffmpeg() -> dict:
-    """Missing ffmpeg is nonblocking because it only substitutes for lameenc."""
+def check_ffmpeg(*, required: bool = True) -> dict:
+    """Scores can use lameenc alone. Event sounds require FFmpeg."""
     path = find_ffmpeg()
     if not path:
         return {
             "name": "ffmpeg",
             "ok": False,
-            "blocking": False,
-            "detail": "ffmpeg missing (optional MP3 fallback when lameenc is unavailable)",
-            "fix": "pip install imageio-ffmpeg or set MSP_FFMPEG=/path/to/ffmpeg",
+            "blocking": required,
+            "detail": "FFmpeg missing (required for event sounds, optional for score MP3 encoding)",
+            "fix": SETUP + " or set MSP_FFMPEG=/path/to/ffmpeg",
         }
-    return {"name": "ffmpeg", "ok": True, "blocking": False, "detail": f"{path} (MP3 fallback only)"}
+    return {"name": "ffmpeg", "ok": True, "blocking": required, "detail": f"{path} (event sounds and MP3 fallback)"}
 
 
 def check_corpus() -> dict:
@@ -203,14 +204,19 @@ def check_session() -> dict:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Check score pipeline dependencies")
+    parser = argparse.ArgumentParser(description="Check music and event sound dependencies")
+    parser.add_argument("--mode", choices=("all", "score", "sfx"), default="all",
+                        help="Check both workflows, score rendering, or unscored event sounds")
     parser.add_argument("--full", action="store_true", help="Also check the corpus and network connectivity")
     parser.add_argument("--json", action="store_true", help="Print JSON")
     args = parser.parse_args()
 
     ensure_runtime()
 
-    checks = [check_python(), check_modules(), check_wav_engine(), check_soundfont(), check_mp3_encoder(), check_ffmpeg()]
+    checks = [check_python(), check_modules()]
+    if args.mode != "sfx":
+        checks += [check_wav_engine(), check_soundfont(), check_mp3_encoder()]
+    checks.append(check_ffmpeg(required=args.mode != "score"))
     if args.full:
         checks += [check_corpus(), check_session()]
 
@@ -236,7 +242,7 @@ def main() -> int:
             print("All checks passed")
 
     if blocking_failed:
-        log("Environment not ready. Subsequent steps will fail")
+        log(f"Environment not ready for mode '{args.mode}'")
     return 1 if blocking_failed else 0
 
 

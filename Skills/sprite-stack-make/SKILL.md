@@ -14,13 +14,15 @@ description: Convert aligned top-down PNGs and grayscale heightmaps into Flame-r
 
 ## Export
 
-Conversion and preview require only Python. Run from the repository root with Python 3.12 and the [listed dependencies](requirements.txt). The example isolates dependencies with uv. You can also use an interpreter with the dependencies installed. Substitute the actual paths. Place game intermediates in `Tools/Agent/` and final files in the requested location or follow the [asset conventions](../implement-game/references/assets.md#asset-directories).
+Set `S` to the absolute directory containing this `SKILL.md` and `W` to this task's temporary directory under the host repository's shared rules. Run from the repository root. Create or reuse a Python 3.12 virtual environment in `$S/scripts/.venv` and install [requirements.txt](requirements.txt) with its own pip. Substitute the actual paths. Keep game intermediates in `W` and final files in the requested location or follow the [asset conventions](../implement-game/references/assets.md#asset-directories).
 
 ```sh
-S=Skills/sprite-stack-make
-uv run --no-project --with-requirements "$S/requirements.txt" python "$S/scripts/sprite_stack.py" \
+python3.12 -m venv "$S/scripts/.venv"
+P="$S/scripts/.venv/bin/python"
+"$P" -m pip install -r "$S/requirements.txt"
+"$P" -B "$S/scripts/sprite_stack.py" \
   --source source.png --heightmap heightmap.png --normal --shadow --preview \
-  --output Tools/Agent/sprite-stack/output
+  --output "$W/output"
 ```
 
 The minimum arguments are `--source`, `--heightmap`, and `--output`. Add `--bottom bottom.png` for a bottom heightmap. For batches, replace individual input options with `--batch <input-root>`. Put `source.png`, `heightmap.png`, and optionally `bottom.png` in each subdirectory. Output is grouped by subdirectory name. Keep inputs and outputs separate. Use `--force` only to rebuild an export directory confirmed safe to replace. It also removes optional outputs disabled on this run.
@@ -38,5 +40,5 @@ The minimum arguments are `--source`, `--heightmap`, and `--output`. Add `--bott
 
 1. Check `stack.json`, `stack.png`, and optional PNGs referenced by the manifest. Slices run left to right, then top to bottom, lowest first. Atlas width and height equal column and row counts times the corresponding frame dimensions including padding on both sides. Limit each side to 8192 pixels and the total to 33554432 pixels.
 2. Inspect front, side, and rear views in the rotation preview. Check pivot, underside clearance, gaps between layers, and color. The offline WebP uses a fixed elevation without the real-time normal shader.
-3. For Flame integration or verification, see the [engine2d guide](../../Books/packages/engine2d.md#sprite-stacking) and [apidemo pixel car](../../Templates/style/catalog/briefs/apidemo/lib/spriteStack/main.dart). For user assets, test the actual export directory and sync Flutter asset declarations. Check rotation, pitch, zoom, normal toggling, layer separation, and console output. Preserve existing example assets.
+3. For Flame integration or verification, resolve repository guides and examples from the selected project root. See the [engine2d guide](../../Books/packages/engine2d.md#sprite-stacking) and [apidemo pixel car](../../Templates/style/catalog/briefs/apidemo/lib/spriteStack/main.dart). For user assets, test the actual export directory and sync Flutter asset declarations. Check rotation, pitch, zoom, normal toggling, layer separation, and console output. Preserve existing example assets.
 4. Runtime delivery requires only the manifest and referenced images. The exporter also retains input copies for rebuilding. Include previews, configuration, and commands as needed. Report actual coverage and structures the heightmap cannot represent.

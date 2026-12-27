@@ -7,7 +7,6 @@ import tempfile
 from contextlib import ExitStack
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
 IMAGES = {'texture': 'stack.png', 'normal': 'normal.png', 'shadow': 'shadow.png'}
 
 
@@ -74,7 +73,7 @@ def sync(source, project):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path, help='Export directory named after the asset')
-    parser.add_argument('--project', type=Path, default=ROOT / 'project')
+    parser.add_argument('--project', type=Path, default=Path.cwd() / 'project')
     args = parser.parse_args()
     try:
         atlas = sync(args.source, args.project)

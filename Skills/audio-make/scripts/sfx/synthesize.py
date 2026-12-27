@@ -8,7 +8,7 @@ import wave
 
 import numpy as np
 
-from msp_common import SKILL_DIR, find_soundfont
+from msp_common import PROJECT_ROOT, find_soundfont
 from sfx.effects import RATE, fields, number, run_audio
 
 
@@ -32,7 +32,7 @@ def plinkfx(source, base, work):
     if type(seed) is not int or not 0 <= seed <= 2**31 - 1:
         raise ValueError("variant must be a nonnegative 31-bit integer")
     node = shutil.which("node")
-    cli = Path(os.environ.get("PLINKFX_CLI", SKILL_DIR.parents[1] / "ThirdParty/PlinkFX/dist/cli.js"))
+    cli = Path(os.environ.get("PLINKFX_CLI", PROJECT_ROOT / "ThirdParty/PlinkFX/dist/cli.js"))
     if not node or not cli.is_file():
         raise RuntimeError("PlinkFX source needs Node and ThirdParty/PlinkFX/dist/cli.js (or PLINKFX_CLI)")
     params = work / "recipe.json"

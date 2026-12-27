@@ -5,6 +5,8 @@ description: Search the SakuraGame API Demo catalog when users ask which effects
 
 # Find and preview effect demos
 
+Set `S` to the absolute directory containing this `SKILL.md` and `PROJECT_ROOT` to the selected repository root. Run project commands from `PROJECT_ROOT`. Resolve bundled files within their owning skill. Resolve repository links to `AGENTS.md`, `Books/`, templates and project data from `PROJECT_ROOT` even if the skills are installed elsewhere. Do not search parent directories. Follow the repository's shared temporary workspace rules.
+
 Read [briefs.json](../../Templates/style/catalog/briefs/briefs.json) and [catalog.dart](../../Templates/style/catalog/briefs/apidemo/lib/catalog.dart). Use the effect key to pair each `description` with its Chinese name in `scenes`. Preserve catalog order. Match by name, key, and meaning of the description. Use context for references such as “the one we just saw.”
 
 ## Match the response to the request
@@ -24,10 +26,10 @@ From the repository root, verify Flutter and Python against the [deployment guid
 
 ```sh
 # Preview specific demos
-python3 -B Skills/brief-search/scripts/preview.py --demo paperCourier
+python3 -B "$S/scripts/preview.py" --workspace "$PROJECT_ROOT" --demo paperCourier
 
 # Open the full index
-python3 -B Skills/brief-search/scripts/preview.py --all
+python3 -B "$S/scripts/preview.py" --workspace "$PROJECT_ROOT" --all
 ```
 
 [Register the preview](../../AGENTS.md#temporary-workspace-and-cleanup). Run the script for each viewing request to get a current link. The index and individual demos share a local service. The script checks the project, assets, local engine2d dependency, and service status. When reusing a service it returns the address directly, skipping build and cleanup.

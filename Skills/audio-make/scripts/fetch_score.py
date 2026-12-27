@@ -3,11 +3,11 @@
 
 Examples
   # List candidates only
-  python3 scripts/fetch_score.py --query "cooley's" --list
+  python3 "$S/scripts/fetch_score.py" --query "cooley's" --list
   # Fetch candidate 1 (default 0), setting 0
-  python3 scripts/fetch_score.py --query "drowsy maggie" --source session --pick 0 --setting 0
+  python3 "$S/scripts/fetch_score.py" --query "drowsy maggie" --source session --pick 0 --setting 0
   # Search the music21 corpus by composer or title
-  python3 scripts/fetch_score.py --query "bach" --source corpus --pick 0
+  python3 "$S/scripts/fetch_score.py" --query "bach" --source corpus --pick 0
 """
 from __future__ import annotations
 

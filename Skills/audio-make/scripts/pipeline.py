@@ -3,11 +3,11 @@
 
 Three entry points
   # 1) Local ABC or MusicXML
-  python3 scripts/pipeline.py --input tune.abc --out-dir out --harmonize arpeggio
+  python3 "$S/scripts/pipeline.py" --input tune.abc --out-dir out --harmonize arpeggio
   # 2) Keyword search on thesession.org and music21
-  python3 scripts/pipeline.py --query "drowsy maggie" --source session --out-dir out
+  python3 "$S/scripts/pipeline.py" --query "drowsy maggie" --source session --out-dir out
   # 3) List candidates
-  python3 scripts/pipeline.py --query "cooley's" --list
+  python3 "$S/scripts/pipeline.py" --query "cooley's" --list
 """
 from __future__ import annotations
 

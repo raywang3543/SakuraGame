@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Calculate game, trailer or GDD budgets in seconds without writing files."""
+"""Calculate game development and review budgets in seconds without writing files."""
 
 import argparse
 import json
@@ -18,20 +18,6 @@ WORK = {
 REVIEW = 15
 # Hundredths of a percentage point of the whole effort.
 ROUND_SHARES = (750, 375, 225, 150)
-
-# Production and review stages are all percentages of the same total.
-PRODUCTION = {
-    "pv": (
-        {"footage": 10, "storyboard": 10, "roughCut": 15, "fineCut": 15,
-         "mixAndExport": 10, "revisionsAndDelivery": 15},
-        {"planning": 3, "roughCut": 5, "fineCut": 7, "final": 10},
-    ),
-    "gdd": (
-        {"brief": 5, "representativeScene": 15, "systemsAndData": 20,
-         "artAndFlows": 20, "handoffAndLayout": 10, "revisionsAndDelivery": 10},
-        {"representativeScene": 5, "fullDraft": 10, "recheck": 5},
-    ),
-}
 
 
 def read_total(manifest):
@@ -53,41 +39,27 @@ def allocate(total, shares, limit):
     return stages
 
 
-def calculate(total, *, profile="game", work_used=0, review_used=0,
+def calculate(total, *, work_used=0, review_used=0,
               work_extra=0, review_extra=0, round_number=1):
     if min(work_used, review_used, work_extra, review_extra) < 0 or round_number < 1:
         raise ValueError("Use nonnegative seconds and a positive round number")
     if total is not None and (type(total) is not int or total <= 0):
         raise ValueError("Expected a positive whole number of seconds")
-    if profile == "game":
-        work_shares, review_share = WORK, REVIEW
-    else:
-        work_shares, checks = PRODUCTION[profile]
-        review_share = sum(checks.values())
-        if round_number > len(checks):
-            raise ValueError("Use the original review stage number for a recheck")
     result = {
         "totalSeconds": total,
-        "sharesPercent": {**work_shares, "review": review_share},
+        "sharesPercent": {**WORK, "review": REVIEW},
         "workUsed": work_used,
         "reviewUsed": review_used,
         "round": round_number,
     }
-    if profile != "game":
-        current = list(checks)[round_number - 1]
-        result.update(profile=profile, reviewSharesPercent=checks, reviewStage=current)
     if total is None:
         return {**result, "unlimited": True}
 
-    review = total * review_share // 100
+    review = total * REVIEW // 100
     work = total - review
-    stages = allocate(total, work_shares, work)
-    if profile == "game":
-        share = ROUND_SHARES[min(round_number, len(ROUND_SHARES)) - 1]
-        planned = (total * share + 9999) // 10000
-    else:
-        result["reviewStageSeconds"] = allocate(total, checks, review)
-        planned = result["reviewStageSeconds"][current]
+    stages = allocate(total, WORK, work)
+    share = ROUND_SHARES[min(round_number, len(ROUND_SHARES)) - 1]
+    planned = (total * share + 9999) // 10000
 
     remaining = max(0, review + review_extra - review_used)
     target = min(remaining, planned)
@@ -107,27 +79,18 @@ def calculate(total, *, profile="game", work_used=0, review_used=0,
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--profile", choices=("game", *PRODUCTION), default="game")
-    parser.add_argument("--manifest", type=Path, help="Game manifest (game only)")
-    parser.add_argument("--budget", help="PV or GDD: 30m, 1h, 5h, unlimited or custom seconds")
+    parser.add_argument("--manifest", type=Path, default=Path("project/plans/manifest.json"),
+                        help="Game manifest containing the development time budget")
     parser.add_argument("--round-number", type=int, default=1)
     for name in ("work-used", "review-used", "work-extra", "review-extra"):
         parser.add_argument("--" + name, type=int, default=0)
     args = vars(parser.parse_args())
-    path, budget = args.pop("manifest"), args.pop("budget")
+    path = args.pop("manifest")
     try:
-        if args["profile"] == "game":
-            if budget is not None:
-                parser.error("The game profile reads question 10 from the manifest")
-            path = path or Path("project/plans/manifest.json")
-            total = read_total(json.loads(path.read_text(encoding="utf-8")))
-        else:
-            if path is not None or not budget:
-                parser.error("PV and GDD require --budget and do not use --manifest")
-            total = PRESETS[budget] if budget in PRESETS else int(budget)
+        total = read_total(json.loads(path.read_text(encoding="utf-8")))
         result = calculate(total, **args)
     except (KeyError, TypeError, ValueError, OSError) as error:
-        parser.error(f"Check the {args['profile']} budget and timing arguments: {error}")
+        parser.error(f"Check the game budget and timing arguments: {error}")
     print(json.dumps(result, indent=2))
 
 

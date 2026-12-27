@@ -5,10 +5,12 @@ description: Create or rebuild project/game from the Templates/project/game temp
 
 # Create a game project
 
+Set `S` to the absolute directory containing this `SKILL.md` and `PROJECT_ROOT` to the selected repository root. Run project commands from `PROJECT_ROOT`. Resolve bundled files within their owning skill. Resolve repository links to `AGENTS.md`, `Books/`, templates and project data from `PROJECT_ROOT` even if the skills are installed elsewhere. Do not search parent directories. Follow the repository's shared temporary workspace rules.
+
 First check `project/` under the [workspace protection rules](../../AGENTS.md#scope-and-workspace-protection). If anything needs preserving, explain what replacement affects and wait for the user to decide how to handle it. Once replacement is safe, run this command from the repository root.
 
 ```sh
-python3 Skills/create-game/scripts/create_game.py
+python3 "$S/scripts/create_game.py" --workspace "$PROJECT_ROOT"
 ```
 
 The script deletes the existing `project/`, creates a new one, and copies the entire `Templates/project/game/` directory to `project/game/`.

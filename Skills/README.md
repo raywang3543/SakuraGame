@@ -4,11 +4,13 @@
 
 Open the SakuraGame repository root in your AI agent and describe what you want to do. You can ask for a full game or a single task, such as previewing a water effect or turning a recording into a trailer. Select a skill name below to read its `SKILL.md`.
 
+Set `S` to the absolute folder containing the active skill's `SKILL.md` and `PROJECT_ROOT` to the selected project's root. Run project commands there. Resolve each skill's own resources from its installation and each dependency from the corresponding skill. Keep related game skills together when moving them. Resolve project files, templates and outputs within the selected project without searching its parents. Follow the [shared workspace rules](../AGENTS.md#temporary-workspace-and-cleanup) for intermediates. Platform tools, signing material and explicitly supplied external paths retain their own locations.
+
 ## Game design and development
 
 | Task | Skill | What it does |
 | --- | --- | --- |
-| Write a commercial GDD | [gdd-make](gdd-make/SKILL.md) | Creates or revises a game design document for project approval and production. Delivers a PDF, editable sources, artwork, configuration files and review records under `GDDs/`. |
+| Research games or write a commercial GDD | [gdd-make](gdd-make/SKILL.md) | Analyzes a game, compares competitors, investigates an idea or prepares a commercial game design document. Answers focused questions in chat and delivers reports and GDDs under `GDDs/` by default. |
 | Start a new game | [create-game](create-game/SKILL.md) | Copies the Flutter game template from `Templates/project/game/` into `project/game/` so planning can begin. |
 | Remake a published game | [remake-game](remake-game/SKILL.md) | Uses the original `gameId` to restore a working copy from `Products/` into `project/`. The published game remains playable. |
 | Plan a game or revise its scope | [plan-game](plan-game/SKILL.md) | Turns questionnaire answers into plans for gameplay, controls, art, audio and acceptance checks in `project/plans/`. Can also update a single answer and the affected sections. |
@@ -19,8 +21,6 @@ Open the SakuraGame repository root in your AI agent and describe what you want 
 
 For a new game or remake, you approve the project plan before implementation and authorize publication after the game passes review. See the [project workflow](../AGENTS.md) and [quality standards](../Books/QualityStandards.md).
 
-Trailers and commercial GDDs each have a separate [work budget](production-budgets.md). Choose 30 minutes, 1 hour, 5 hours, Unlimited or Custom with one recommendation based on scope. Trailers reserve 25% for internal review and GDDs reserve 20%. Neither consumes game development time.
-
 ## Effect demos and game assets
 
 | Task | Skill | What it does |
@@ -30,6 +30,7 @@ Trailers and commercial GDDs each have a separate [work budget](production-budge
 | Draw vector art | [svg-make](svg-make/SKILL.md) | Plans a composition, draws or edits SVG illustrations and icons, and converts bitmap images, logos or line art into editable vectors. Checks the rendered result. |
 | Build a sprite stack | [sprite-stack-make](sprite-stack-make/SKILL.md) | Slices a top-down PNG and matching grayscale heightmap into a layered sprite atlas and manifest for Flame. Can also export normals, shadows and a 360° preview. |
 | Make music and sound effects | [audio-make](audio-make/SKILL.md) | Composes and arranges game music, including loops and adaptive layers. Creates game and UI sounds, exports sheet music and audio, and reviews tracks by ear. |
+| Analyze music by ear | [audio-analyze](audio-analyze/SKILL.md) | Uses only the uploaded or local recording to analyze song structure, instrumentation and shifts in mood. Adds timestamps and distinguishes audible details from musical interpretations and personal impressions. |
 
 ## Publishing, packaging and promotion
 

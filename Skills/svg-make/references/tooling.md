@@ -20,8 +20,8 @@ backend, because that could conceal an SVG or renderer problem.
 
 Run [the startup step](../SKILL.md) on invocation. The bundled
 `scripts/ensure_env.sh` creates `scripts/.venv` if missing and prints its Python
-path to stdout. It uses pip inside that environment to install CairoSVG and
-Pillow only when missing. Initial installation may require network access.
+path to stdout. Both the shell and Windows launchers use that environment's
+pip to install [requirements.txt](../requirements.txt). Initial installation may require network access.
 No other skill directory or shell activation is required.
 
 CairoSVG also needs a working native Cairo library; consult its

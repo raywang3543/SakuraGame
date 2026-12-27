@@ -6,7 +6,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from json_config import END, ROOT, START, config_directory, read_sources
+from json_config import END, START, config_directory, read_sources
 
 
 def prepare(project):
@@ -43,7 +43,7 @@ def prepare(project):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--project', type=Path, default=ROOT / 'project')
+    parser.add_argument('--project', type=Path, default=Path.cwd() / 'project')
     args = parser.parse_args()
     try:
         prepare(args.project)

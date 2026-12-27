@@ -1,6 +1,6 @@
 # Review and delivery
 
-Extract requirements, exclusions, platforms, priorities and review scope at kickoff. Use the [GDD budget](../SKILL.md#production-and-review-budgets) for the three rounds below. Record actual time, remaining balances and unresolved checks with the review findings. Charge revisions to production and their verification to review. For a single change inspect affected files only.
+For a commercial GDD, extract requirements, exclusions, platforms, priorities and review scope at kickoff. Use the [GDD budget](../SKILL.md#production-and-review-budgets) for the three rounds below. Record actual time, remaining balances and unresolved checks with the review findings. Charge revisions to production and their verification to review. For a single change inspect affected files only.
 
 ## Review in stages
 
@@ -25,7 +25,7 @@ Record round, object and location, issue, impact, priority, revision, evidence a
 
 ## Organize and verify files
 
-Export under `GDDs/<project>/交付资料/` at the SakuraGame root, creating directories as needed. Keep only this delivery folder by default. Keep temporary output, drafts and internal originals elsewhere. Use simple stable Chinese names. Include the following as appropriate.
+Use the [delivery location](../SKILL.md#delivery-location), creating directories as needed. Keep only this delivery folder by default. Keep temporary output, drafts and internal originals elsewhere. Use simple stable Chinese names. Include the following as appropriate.
 
 - **Reading guide**. Identify project, version, main file, reading order, editing, IDs, units, assumptions, usage limits and outstanding work.
 - **Game design document**. Provide a PDF with clickable contents, bookmarks, pagination and a navigable figure and table index. Attach editable sources, by default offline HTML with relative assets. Add a one-page control guide and source if needed.
@@ -33,18 +33,20 @@ Export under `GDDs/<project>/交付资料/` at the SakuraGame root, creating dir
 - **Data and engineering**. Supply editable configuration, dictionaries, calculations, inventories, asset briefs, UI flows, input mappings, tasks, estimates, milestones, risks and tests. Include reproduction steps as needed. Match document IDs.
 - **Review**. Keep review and retest records. Exclude rejected editions of the full document.
 
+## Export checks
+
 Render every exported PDF page, inspect all thumbnails and zoom in on key figures, dense tables, page breaks and suspect pages. Test links, fonts, cropping, overlap, proportions and small text. Programmatically check parsing, IDs, foreign keys, ranges, formulas and totals. Report only completed checks.
 
-Start from the reading guide and verify the main document, offline resources, relative links, full-size drawings and configuration. Without an explicit packaging request, deliver the document and folder links and stop before packaging.
+Verify the main document, offline resources and relative links. For a GDD also check the reading guide, full-size drawings and configuration. Without an explicit packaging request, deliver the document and folder links and stop before packaging.
 
 ## Optional packaging
 
-Package only on explicit request for a bundle or ZIP. Check every file for distribution eligibility. Run from the SakuraGame root, replacing ProjectName with the actual folder name.
+Package only on explicit request for a bundle or ZIP. Check every file for distribution eligibility. Use the [packaging script](../scripts/package.py) from any working directory. Set `S` to the directory containing this skill’s `SKILL.md` and `DELIVERY` to the prepared delivery folder. Use absolute paths for both.
 
 ```sh
-python3 Skills/gdd-make/scripts/package.py "GDDs/ProjectName/交付资料"
+python3 -B "$S/scripts/package.py" "$DELIVERY"
 ```
 
-The default output is `GDDs/ProjectName/ProjectName_开发资料.zip`. An optional second argument specifies a ZIP outside the delivery directory. The script adds a SHA-256 manifest and rereads entries for verification, leaving sources intact. Use `--replace` only for a confirmed obsolete bundle of this project. The script cannot judge completeness, suitability for distribution or layout.
+For `<project>/交付资料/` the default archive is `<project>/<project>_开发资料.zip`. Other folders default to a sibling `<folder>.zip`. Pass a second argument for a different ZIP path outside the delivery folder. For research reports, use a descriptive name such as `<topic>_调研报告.zip`. The script adds a SHA-256 manifest and rereads entries for verification, leaving sources intact. Use `--replace` only for a confirmed obsolete bundle of this project. The script cannot judge completeness, suitability for distribution or layout.
 
-Extract the new ZIP in a temporary directory and verify the main document, offline resources, relative links, drawings and configuration. Retain the delivery folder and include the verified ZIP link.
+Extract the new ZIP in a temporary directory and verify the main document, offline resources, relative links and any included drawings or configuration. Retain the delivery folder and include the verified ZIP link.

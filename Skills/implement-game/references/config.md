@@ -23,8 +23,8 @@ For example, create `project/configs/game.json` and copy it to `project/packages
 Run from the repository root.
 
 ```bash
-python3 Skills/implement-game/scripts/prepare_config.py
-python3 Skills/implement-game/scripts/prepare_config.py --project /path/to/flutter-workspace
+python3 "$S/scripts/prepare_config.py" --project "$PROJECT_ROOT/project"
+python3 "$S/scripts/prepare_config.py" --project /path/to/flutter-workspace
 ```
 
 The script validates all JSON before atomically updating the CONFIG ASSETS section in `packages/GameConfig/pubspec.yaml` so Flutter bundles subdirectories. It leaves JSON untouched and generates neither a configuration index nor typed code. Validation failures preserve existing declarations. Rerun after deletions to remove obsolete subdirectory declarations.

@@ -10,7 +10,6 @@ import unicodedata
 import zipfile
 
 
-GDD_ROOT = Path(__file__).resolve().parents[3] / "GDDs"
 MANIFEST = "SHA256SUMS.txt"
 
 
@@ -60,10 +59,10 @@ def package(source, target, replace):
     if not root.name or root.name.startswith(".") or any(c in root.name for c in "\\\r\n"):
         raise ValueError("Select a named, non-hidden delivery directory")
     if target is None:
-        project = root.parent
-        if project.parent != GDD_ROOT.resolve():
-            raise ValueError("Use a delivery folder under GDDs/<project-name>/ or specify a target ZIP path")
-        target = project / f"{project.name}_开发资料.zip"
+        if root.name == "交付资料" and root.parent.name:
+            target = root.parent / f"{root.parent.name}_开发资料.zip"
+        else:
+            target = root.with_name(f"{root.name}.zip")
     if target.is_symlink() or target.suffix.lower() != ".zip":
         raise ValueError("The output must be a regular ZIP file")
     out = target.resolve()
@@ -100,7 +99,7 @@ def package(source, target, replace):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="Prepared standalone delivery directory")
-    parser.add_argument("target", nargs="?", type=Path, help="Destination ZIP (defaults to a project-named archive in the parent directory)")
+    parser.add_argument("target", nargs="?", type=Path, help="Destination ZIP (defaults to an archive next to the delivery folder)")
     parser.add_argument("--replace", action="store_true", help="Update the existing package after verification")
     args = parser.parse_args()
     try:

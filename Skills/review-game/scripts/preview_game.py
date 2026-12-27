@@ -12,7 +12,6 @@ import time
 from urllib.request import urlopen
 
 
-WORKSPACE = Path(__file__).resolve().parents[3]
 HOST = '127.0.0.1'
 
 
@@ -73,17 +72,21 @@ def start_preview(web_root, base_href, log_path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--project', type=Path, default=WORKSPACE / 'project',
+    parser.add_argument('--workspace', type=Path, default=Path.cwd(), help='Repository root')
+    parser.add_argument('--project', type=Path,
                         help='Game project root (defaults to project/)')
     parser.add_argument('--base-href', default='/', help='Browser entry path, for example /my-game/')
     args = parser.parse_args()
 
     try:
         relative_path = web_path(args.base_href)
-        app = args.project.resolve() / 'game'
+        workspace = args.workspace.resolve()
+        app = (args.project or workspace / 'project').resolve() / 'game'
         if not (app / 'pubspec.yaml').is_file():
             raise ValueError(f'Flutter project not found: {app / "pubspec.yaml"}')
-        previews = WORKSPACE / 'Tools/Agent/review-game'
+        previews = workspace / 'Tools/Agent/review-game'
+        if previews.resolve() != previews:
+            raise ValueError(f'Unexpected symlink in preview path: {previews}')
         previews.mkdir(parents=True, exist_ok=True)
         run_dir = Path(tempfile.mkdtemp(prefix='preview-', dir=previews))
         web_root = run_dir / 'web'

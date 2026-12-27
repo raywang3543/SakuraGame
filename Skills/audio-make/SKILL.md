@@ -5,6 +5,8 @@ description: Design game and UI effects with original PlinkFX recipes, WAV sampl
 
 # Game music and sound effects (audio-make)
 
+Set `S` to the absolute directory containing this `SKILL.md`. Run commands from the selected project root. The virtual environment, scripts and bundled assets belong to `S`. The default output is `Tools/Agent/audio-make/` under the working directory. Follow the host's temporary workspace rules and pass `--out-dir` for other destinations. Resolve repository guides and PlinkFX from the project root. Never search parent directories.
+
 For music, turn a description or score into six deliverable types — **final MusicXML, SVG sheet music, WAV, MIDI, MP3, and Report.md**. By default, the pipeline removes source, arranged, and repaired intermediates and per-step JSON reports before completion.
 
 For event effects, use the [independent stereo WAV pipeline](#create-event-sounds). It produces a WAV and a production report. All score setup, arrangement, six-file delivery and music review rules below apply to music.
@@ -66,29 +68,29 @@ The score rendering pipeline requires **only Python and pip packages**. Only eff
 | MP3 | `lameenc` | Encode PCM in process. Fall back to `pydub` and the binary bundled with `imageio-ffmpeg`. |
 | SoundFont | `assets/soundfonts/basic/GeneralUser-GS.sf2` | Default bank travels with the skill directory. If missing, `setup_env.py` downloads it. Put optional banks in `assets/soundfonts/advanced/`. |
 
-To move machines, copy the skill directory, run `python3 scripts/setup_env.py`, then `python3 scripts/env_check.py`. Exclude `scripts/.venv` from the copy because it contains absolute paths. Let setup recreate it.
+To move machines, copy the skill directory, run `python3 "$S/scripts/setup_env.py"`, then `python3 "$S/scripts/env_check.py"`. Exclude `scripts/.venv` from the copy because it contains absolute paths. Let setup recreate it.
 
 ## Check the virtual environment before every script
 
-`ensure_runtime()` switches to `scripts/.venv` when the current interpreter is too old or dependencies are missing. If the environment is absent, the script exits with code 2 without recreating it. Run this check in the skill root first.
+`ensure_runtime()` switches to `scripts/.venv` when the current interpreter is too old or dependencies are missing. If the environment is absent, the script exits with code 2 without recreating it. Run this check from the project root first.
 
 ```bash
-test -x scripts/.venv/bin/python || python3 scripts/setup_env.py
-python3 scripts/env_check.py   # Optional check of interpreter, dependencies, engines and bank
+test -x "$S/scripts/.venv/bin/python" || python3 "$S/scripts/setup_env.py"
+python3 "$S/scripts/env_check.py"   # Optional check of interpreter, dependencies, engines and bank
 ```
 
-For `Runtime requirements not met`, run `setup_env.py` before retrying the original script. If the skill moved with an old environment, run `python3 scripts/setup_env.py --force-venv`. Setup detects existing SoundFonts and skips unnecessary downloads.
+For `Runtime requirements not met`, run `setup_env.py` before retrying the original script. If the skill moved with an old environment, run `python3 "$S/scripts/setup_env.py" --force-venv`. Setup detects existing SoundFonts and skips unnecessary downloads.
 
 ## First use
 
 ```bash
-python3 scripts/setup_env.py          # Create a Python 3.12 venv, install dependencies and download the default bank
-python3 scripts/env_check.py --full   # Check Python, packages, WAV, SoundFont, MP3, corpus and API
+python3 "$S/scripts/setup_env.py"          # Create a Python 3.12 venv, install dependencies and download the default bank
+python3 "$S/scripts/env_check.py" --full   # Check Python, packages, WAV, SoundFont, MP3, corpus and API
 ```
 
-Use `python3 scripts/xxx.py` for scripts and `scripts/.venv/bin/python` for direct `music21` imports. Both scoreproof and music21 ≥10 require Python ≥3.12.
+Use `python3 "$S/scripts/pipeline.py"` for scripts and `"$S/scripts/.venv/bin/python"` for direct `music21` imports. Both scoreproof and music21 ≥10 require Python ≥3.12.
 
-Setup defaults to Python 3.12. Override with `setup_env.py --python 3.13`. Always create the local environment with the standard library's `venv` and install with `pip`. No `uv` is needed. Python 3.13 and 3.14 also work. The version-specific `audioop-lts` dependency in `requirements.txt` supplies the `audioop` shim required by pydub 0.25.1 on 3.13+.
+Setup defaults to Python 3.12. Override with `setup_env.py --python 3.13`. The setup script creates `scripts/.venv` with Python's `venv` and installs [requirements.txt](requirements.txt) with the environment's pip. Rerun setup after changes to the dependency list. Python 3.13 and 3.14 also work. The version-specific `audioop-lts` dependency in `requirements.txt` supplies the `audioop` shim required by pydub 0.25.1 on 3.13+.
 
 ## Search sources
 
@@ -99,7 +101,7 @@ Treat requests to search the skill's music library as searches of the **built-in
 1. **Search for a matching effect.** Use the trigger, material, and desired feedback to search by category and English keywords with PlinkFX MCP `list_sounds` (`category`, `query`) or the installed CLI. If no exact match exists, broaden categories, try synonyms, or seek separate attack, body, and tail references.
 2. **Extract useful characteristics.** Inspect the closest candidate's recipe and measurements with `show_sound(name="coin-soft")` and `measure_sound(sound="coin-soft")` or CLI equivalents. Substitute the chosen name. Account for trigger frequency. For repeated coin pickups, for example, study a quick rising pair of notes and shorten the tail to reduce overlap. Names or descriptions alone are insufficient.
 3. **Design independent layers.** Follow [Event sound mixing](references/event-sounds.md). Choose original PlinkFX recipes for synthesized attacks, sweeps, textures and tails, permitted local WAVs for sampled detail and optional original short scores or MIDI for pitched accents. Combine only the layers needed. Keep catalogue presets and their renders as references. Do not convert synthesized or sampled layers to MIDI.
-4. **Mix and render.** Write an event JSON manifest and run `python3 scripts/sfx/pipeline.py --input <event.json> --name <effect>`. Edit timing, pitch, speed, balance and effects in the manifest and rerender as needed. A scored layer may use the existing score tools for arrangement first. Keep music on `scripts/pipeline.py`.
+4. **Mix and render.** Write an event JSON manifest and run `python3 "$S/scripts/sfx/pipeline.py" --input <event.json> --name <effect>`. Edit timing, pitch, speed, balance and effects in the manifest and rerender as needed. A scored layer may use the existing score tools for arrangement first. Keep music on `scripts/pipeline.py`.
 5. **Review the final WAV.** Inspect stereo loudness, true peak, timing and warnings in `Report.md`. When available, compare the mono fold-down with PlinkFX `measure <output.wav> --like <reference>` and run `check <output.wav> --cat <category>`. Listen at the event cadence. Check attack, overlap, tail and mix with gameplay. Resolve problems and repeat. Record sources, reference characteristics and original decisions in manifest `notes`. Update the listening section after the last render and disclose any missing checks.
 
 For a soft coin pickup, try `list_sounds(category="pickup", query="coin")`, then inspect a chosen recipe and measurements. CLI equivalents include `list pickup`, `show coin-soft`, and `measure coin-soft --json`. Respect explicit source restrictions and requests to skip references. If references are unavailable, record the limitation and design from the brief with available sources.
@@ -111,26 +113,26 @@ For a soft coin pickup, try `list_sounds(category="pickup", query="coin")`, then
 3. **Write and render independently.** Start with an empty `music21` score and write new MusicXML part by part. New ABC is suitable for a single melody. Use `pipeline.py --input` and add parameters only if the new score needs accompaniment or other processing. Never pass off variations, transpositions, splices, or reinstrumentation of retrieved scores as original.
 4. **Compare, listen, and score.** Compare the final score with references under 07. Listen, score each criterion, and update `Report.md` under 08. Note retrieval limits. Flag overly similar passages and risks. Never deliver a work that maps phrase by phrase to a reference as independently original.
 
-Run from the skill directory with the completed multipart source.
+Run from the project root with the completed multipart source.
 
 ```bash
-python3 scripts/pipeline.py --input original.musicxml --name original
+python3 "$S/scripts/pipeline.py" --input original.musicxml --name original
 ```
 
 ## Three ways to work with an existing score
 
 ```bash
 # 1) Local score (.abc / .musicxml / .mxl / .mid)
-python3 scripts/pipeline.py --input tune.abc --name my-tune
+python3 "$S/scripts/pipeline.py" --input tune.abc --name my-tune
 
 # 2) Search by keyword (default order is thesession.org, then the music21 corpus)
-python3 scripts/pipeline.py --query "drowsy maggie" --source session
-python3 scripts/pipeline.py --query "bach" --source corpus --limit 5 --pick 0
+python3 "$S/scripts/pipeline.py" --query "drowsy maggie" --source session
+python3 "$S/scripts/pipeline.py" --query "bach" --source corpus --limit 5 --pick 0
 
 # 3) List candidates without writing files
-python3 scripts/pipeline.py --query "cooley's" --list
+python3 "$S/scripts/pipeline.py" --query "cooley's" --list
 
-# Change the output root while keeping subdirectories with --out-dir ~/Music/scores
+# Change the output root while keeping subdirectories with --out-dir "$WORK"
 # Keep intermediates for debugging with --keep-intermediates
 ```
 
@@ -138,15 +140,15 @@ Common combinations include the following.
 
 ```bash
 # Transpose to A major, add arpeggios, introduction and ending, and request a PNG
-python3 scripts/pipeline.py --input tune.abc \
+python3 "$S/scripts/pipeline.py" --input tune.abc \
   --to-key "A major" --harmonize arpeggio --intro 1 --outro 1 --png
 
 # Extract bars 1–8, switch to violin and increase tempo
-python3 scripts/pipeline.py --input tune.abc \
+python3 "$S/scripts/pipeline.py" --input tune.abc \
   --bars 1-8 --instrument Violin --tempo 132
 
 # Join two pieces into a suite
-python3 scripts/pipeline.py --input a.abc --append b.abc --suite-title "Set"
+python3 "$S/scripts/pipeline.py" --input a.abc --append b.abc --suite-title "Set"
 ```
 
 Individual scripts include `fetch_score.py` for retrieval, `compose.py` for arrangement, `repair_render.py` for repair, SVG, and reporting, and `render_audio.py` for MIDI/WAV/MP3. Each supports `--json` and `--help`. **Only `pipeline.py` finalizes outputs.** Set individual scripts' `--out-dir` to a temporary location when debugging to keep intermediates out of final delivery.
@@ -175,7 +177,7 @@ Specify `--soundfont "assets/soundfonts/advanced/<filename>.sf2"`, quoting space
 If the caller provides configuration, pass it via `--manifest` to infer bank and normalization. Otherwise skip configuration discovery.
 
 ```bash
-python3 scripts/pipeline.py --input level1.mid --name level1 \
+python3 "$S/scripts/pipeline.py" --input level1.mid --name level1 \
   --manifest manifest.json
 ```
 
@@ -200,7 +202,7 @@ Raw peaks can vary sevenfold (measured SGM_V2_01 at 0.067 and Arachno at 0.468),
 
 ```bash
 # Normalize BGM to 0.89, leaving 11% headroom
-python3 scripts/pipeline.py --input level1.mid --name level1 \
+python3 "$S/scripts/pipeline.py" --input level1.mid --name level1 \
   --soundfont "assets/soundfonts/advanced/SGM_V2_01.sf2" \
   --normalize-to 0.89 --tail-seconds 0
 ```

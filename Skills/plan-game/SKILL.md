@@ -1,9 +1,11 @@
 ---
 name: plan-game
-description: Use a questionnaire to plan a new SakuraGame web game or a complete remake, or update an existing plan based on scope or specific requirements. Edit individual answers by question number, title, or natural language. Produce configuration and behavior tree AI plans as needed.
+description: Use a questionnaire to plan a new SakuraGame web game or a complete remake, or update an existing plan based on scope or specific requirements. Edit individual answers by question number, title, or natural language. Plan configuration, behavior trees and runtime language model features as needed.
 ---
 
 # Plan a game
+
+Set `S` to the absolute directory containing this `SKILL.md` and `PROJECT_ROOT` to the selected repository root. Run project commands from `PROJECT_ROOT`. Resolve bundled files within their owning skill. Resolve repository links to `AGENTS.md`, `Books/`, templates and project data from `PROJECT_ROOT` even if the skills are installed elsewhere. Do not search parent directories. Follow the repository's shared temporary workspace rules. For the development budget run `python3 -B "$S/scripts/time_budget.py" --manifest "$PROJECT_ROOT/project/plans/manifest.json"` after recording the answer.
 
 Use the user's language for questions, options, recommendations, explanations, and replies unless they specify another language. For Chinese, use the [Chinese questionnaire strings](references/zh-CN.json) verbatim, including option labels. For English, use the wording in the intake guide and options table. Keep the same question numbers and manifest IDs in every language.
 
@@ -30,6 +32,7 @@ When entering from `remake-game`, decide whether to create images in every branc
 1. Read the [questionnaire and normalization rules](references/intake.md) and [options](references/options.json). If plans exist, read `manifest.json` and affected documents. Retain applicable answers and hand-written content.
 2. Carry forward answers already supplied and cover all ten core questions. For 3D in question 3, ask about display modes (3A), then spatial interactions (3B) if any XR mode is selected. Follow the [conditional 3D questions](references/intake.md#conditional-3d-questions) before question 4. For unanswered questions 1–9 use the fixed wording for the user’s language verbatim in order, list all applicable options, mark a recommendation, and offer “Other (manual entry).” Apply the [multiple-input rules](references/intake.md#select-multiple-input-methods) to question 9. When a requirement clearly cannot be met, immediately [explain limitations and alternatives](references/intake.md#handle-manual-answers) and ask the user to choose. Record original intent, assumptions, and implementation obligations.
 3. The target platform is always web. Infer perspective, core loop, and LAN gameplay from existing requirements. When unspecified, make reasonable choices and record them as assumptions. Keep these out of the fixed questionnaire.
+4. For new or changed gameplay involving runtime language models, apply the [conditional GameLLM follow-up](references/intake.md#runtime-language-models) before the time question. Recheck [plugin selection](references/plugins.md#package-selection) when adding or removing these features in any workflow.
 
 Finish every new game and remake with [question 10](references/intake.md#total-development-time) after all other questions, including scope and single-answer branches. Reuse an explicit answer for this effort. Otherwise mark exactly one of the five durations as recommended for the current scope, keeping the original order. Start tracking active planning when intake closes and carry the [selected total](../../Books/QualityStandards.md#active-development-time) into the plan. For standalone edits to unrelated answers, leave the budget alone.
 

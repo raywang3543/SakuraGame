@@ -11,7 +11,13 @@ import sys
 import time
 
 
-BASE = Path(__file__).resolve().parents[3] / 'Tools/Agent/brief-search'
+def preview_base(workspace):
+    base = workspace.resolve() / 'Tools/Agent/brief-search'
+    if base.resolve() != base:
+        raise ValueError(f'Unexpected symlink in preview path: {base}')
+    return base
+
+
 HOST = '127.0.0.1'
 IDLE_SECONDS = 10 * 60
 
@@ -55,8 +61,8 @@ class PreviewHandler(SimpleHTTPRequestHandler):
         self.end_headers()
 
 
-def serve(run, revision, port=0):
-    if run.parent != BASE or not run.name.startswith('preview-') or run.is_symlink():
+def serve(run, revision, base, port=0):
+    if run.parent != base or not run.name.startswith('preview-') or run.is_symlink():
         raise ValueError('Invalid preview directory')
     web = run / 'web'
     index = web / 'index.html'
@@ -87,5 +93,6 @@ def serve(run, revision, port=0):
 
 if __name__ == '__main__':
     run = Path.cwd()
-    os.chdir(BASE)
-    serve(run, sys.argv[1])
+    base = preview_base(Path(sys.argv[2]))
+    os.chdir(base)
+    serve(run, sys.argv[1], base)

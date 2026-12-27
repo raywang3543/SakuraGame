@@ -4,11 +4,11 @@ Use this path for one-shot effects. Keep music composition, arrangement, loops a
 
 ## Run
 
-From the skill directory, use the same Python environment as the score tools. Audio processing uses NumPy and FFmpeg via the existing `imageio-ffmpeg` dependency. The mixer uses floating-point stereo at 48 kHz. Only PlinkFX tracks need Node and a built CLI. In SakuraGame see [PlinkFX setup](../../../Books/thirdParty/plinkfx.md#startup). Elsewhere set `PLINKFX_CLI` to the absolute path of the built `dist/cli.js`. Only score tracks load a SoundFont.
+From the project root, use the same Python environment as the score tools. Audio processing uses NumPy and FFmpeg via the existing `imageio-ffmpeg` dependency. The mixer uses floating-point stereo at 48 kHz. Only PlinkFX tracks need Node and a built CLI. In SakuraGame see [PlinkFX setup](../../../Books/thirdParty/plinkfx.md#startup). Elsewhere set `PLINKFX_CLI` to the absolute path of the built `dist/cli.js`. Only score tracks load a SoundFont.
 
 ```sh
-test -x scripts/.venv/bin/python || python3 scripts/setup_env.py
-python3 scripts/sfx/pipeline.py --input path/to/event.json --json
+test -x "$S/scripts/.venv/bin/python" || python3 "$S/scripts/setup_env.py"
+python3 "$S/scripts/sfx/pipeline.py" --input path/to/event.json --json
 ```
 
 Replace `path/to/event.json` with your [manifest](#manifest). The default outputs are `Tools/Agent/audio-make/sfx/<name>/<name>.wav` and `Report.md` relative to the repository. Follow workspace registration and cleanup rules for temporary outputs. Override the root with `--out-dir` and the slug with `--name`. Use separate names for variations. A successful rerender replaces both files for that effect. Keep editable inputs outside its output directory. Copy only the chosen WAV into game assets.

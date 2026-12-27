@@ -7,7 +7,7 @@ description: Plan illustration style and composition, create or refine editable 
 
 ## Initialize the environment on invocation
 
-Each time, set `SKILL_DIR` to the absolute directory containing this file and run the command below. The script uses Python 3.10+ to create or reuse `scripts/.venv` under the skill directory. It installs CairoSVG and Pillow if missing. No manual activation is needed.
+Each time, set `SKILL_DIR` to the absolute directory containing this file and run the command below. The script uses Python 3.10+ to create or reuse `scripts/.venv` under the skill directory. It installs [requirements.txt](requirements.txt) with that environment's pip. No manual activation is needed.
 
 ```bash
 PYTHON="$(sh "$SKILL_DIR/scripts/ensure_env.sh")" || exit 1
@@ -24,7 +24,7 @@ Use the returned interpreter path for subsequent commands. Repeat initialization
 
 ## Choose a workflow by deliverable
 
-For SakuraGame assets, keep SVG sources, scene mappings, scripts, and previews in `Tools/Agent/svg-make/<asset-name>/`. Follow the [asset directory conventions](../implement-game/references/assets.md#asset-directories). Copy only final exports approved for game use to `project/arts/`.
+Resolve project paths from the selected project root. Follow the host repository’s temporary workspace rules for SVG sources, scene mappings, scripts and previews. For SakuraGame assets, use the registered `svg-make/<asset-name>/` subdirectory there. Follow the [asset directory conventions](../implement-game/references/assets.md#asset-directories). Copy only final exports approved for game use to `project/arts/`.
 
 | User goal | Starting point | When to stop |
 | --- | --- | --- |

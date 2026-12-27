@@ -15,7 +15,7 @@ Use this workflow for new games, full remakes and incomplete plans. For one exis
    | `development-plan.md` | Finish core design and `plugin-plan.md`. Link directly to the plugin list. |
    | `art-plan.md` | Finalize design and complete art reference preparation. |
    | `audio-plan.md` | Once `game-design.md` defines gameplay and scenes, proceed alongside plugins and art references. |
-   | Configuration and behavior tree AI | Finish design and plugins. Determine files per [optional supplementary plans](plugins.md#optional-supplementary-plans). |
+   | Configuration, behavior trees and runtime language models | Finish design and plugins. Determine files per [optional supplementary plans](plugins.md#optional-supplementary-plans). |
 
 4. **Deliver on completion.** Register adopted references in `manifest.json` and link applicable supplements from `game-design.md`. Use shared feature IDs for mandatory checks. Follow [file delivery](plan-contract.md#file-delivery) for retired sections and record open questions.
 
@@ -73,6 +73,6 @@ Apply [mandatory checks](acceptance.md#mandatory-acceptance-and-state-tests) to 
 
 ## 5. Save the plans
 
-Follow the [artifact contract](plan-contract.md) for manifest, design, plugin, development, art, audio and applicable configuration and AI plans. Put gameplay, difficulty and mandatory checks in design. Link plugins from development and detail implementation and testing there. Put visual requirements in art and music/effect usage, intent and reuse or production specifications in audio.
+Follow the [artifact contract](plan-contract.md) for the six main files and applicable supplementary plans. Put gameplay, difficulty and mandatory checks in design. Link plugins from development and detail implementation and testing there. Put visual requirements in art and music/effect usage, intent and reuse or production specifications in audio.
 
 Include locks, compatibility notes, feature references, asset and configuration paths, specialist details and level data in their files. Deliver `project/plans/` and adopted references.

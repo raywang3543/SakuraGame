@@ -33,9 +33,6 @@ PLATFORMS = {
     'steam-windows': 'Steam Windows', 'steam-macos': 'Steam macOS',
 }
 
-# --workspace may contain just project/. Always use the SDK from the script repository.
-SDK_ROOT = Path(__file__).resolve().parents[3] / 'Templates/SDK'
-
 ANDROID_KEYSTORE = 'sakuraGame-release.jks'
 ANDROID_ALIAS = 'SakuraGame'
 ANDROID_PASSWORD = 'wl316214'
@@ -47,8 +44,10 @@ ANDROID_PROPERTIES = (
 )
 
 
-def load_sdk(relative):
-    entry = SDK_ROOT / relative
+def load_sdk(project_root, relative):
+    entry = project_root / 'Templates/SDK' / relative
+    if not entry.resolve().is_relative_to(project_root):
+        raise ValueError(f'Platform build script outside the project root: {entry}')
     if not entry.is_file():
         raise ValueError(f'Platform build script missing: {entry}')
     spec = importlib.util.spec_from_file_location(entry.stem, entry)
@@ -330,7 +329,7 @@ def one_output(root, pattern):
     return matches[0]
 
 
-def build(app, platform, package, plan, properties, certificate, *, flutter, network, steam=None, app_id=None, dll=None):
+def build(app, platform, package, plan, properties, certificate, *, flutter, network, project_root, steam=None, app_id=None, dll=None):
     title = plan.get('title') or package
     if not isinstance(title, str):
         raise ValueError('The title in manifest.json must be a string.')
@@ -353,7 +352,7 @@ def build(app, platform, package, plan, properties, certificate, *, flutter, net
     elif platform == 'windows':
         configure_windows(app, package, steam)
     elif platform == 'toy':
-        toy = load_sdk('bilibiliToy/toy_web.py')
+        toy = load_sdk(project_root, 'bilibiliToy/toy_web.py')
         uv_assets = toy.stage_uv_assets(app)
         toy.stage_dart(app)
         options.extend(toy.BUILD_OPTIONS)
@@ -397,12 +396,18 @@ def build(app, platform, package, plan, properties, certificate, *, flutter, net
 
 def release(args, platform):
     network = network_options(args)
-    workspace = args.workspace.resolve()
+    workspace = (args.workspace or args.project_root or Path.cwd()).resolve()
+    # Older commands pass just --workspace Tools/Agent/<copy> from the project root.
+    # Never walk up from a staging directory or a skill installation to locate SDKs.
+    project_root = args.project_root
+    if project_root is None and workspace.is_relative_to(Path.cwd() / 'Tools/Agent'):
+        project_root = Path.cwd()
+    project_root = (project_root or workspace).resolve()
     steam = None
     app_id = dll = None
     target = platform.removeprefix('steam-')
     if platform.startswith('steam-'):
-        steam = load_sdk('GameSteam/steam_release.py')
+        steam = load_sdk(project_root, 'GameSteam/steam_release.py')
         app_id = steam.validate_app_id(args.steam_app_id)
         print(f'Steam AppID: {app_id}' + (' (Spacewar test only)' if app_id == 480 else ''), flush=True)
     elif args.steam_app_id is not None:
@@ -414,7 +419,9 @@ def release(args, platform):
     if steam and target == 'windows':
         dll = steam.windows_runtime(os.environ.get('STEAM_API_DLL'))
     project = workspace / 'project'
-    temporary = workspace / 'Tools/Agent'
+    temporary = project_root / 'Tools/Agent'
+    if temporary.resolve() != temporary:
+        raise ValueError(f'Unexpected symlink in temporary directory: {temporary}')
     temporary.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix='release-', dir=temporary) as staging:
         with publication_lock(workspace):
@@ -435,8 +442,9 @@ def release(args, platform):
             prepare = Path(__file__).resolve().parents[2] / 'implement-game/scripts/prepare_config.py'
             subprocess.run([sys.executable, '-B', str(prepare), '--project', str(staged)], check=True)
         artifact = build(app, target, package, plan, properties, certificate,
-                         flutter=flutter, network=network, steam=steam, app_id=app_id, dll=dll)
-        root = args.output_dir or workspace / 'Releases'
+                         flutter=flutter, network=network, project_root=project_root,
+                         steam=steam, app_id=app_id, dll=dll)
+        root = args.output_dir or project_root / 'Releases'
         channel = platform + '-test' if app_id == 480 else platform
         directory = root.expanduser().resolve() / slug / channel
         directory.mkdir(parents=True, exist_ok=True)
@@ -462,7 +470,9 @@ def main():
                         help='Network multiplayer mode. For off, prepare the offline copy per SKILL.md first')
     parser.add_argument('--gamenet-signal', help='Public HTTPS signaling base URL for --network on')
     parser.add_argument('--gamenet-stun', help='Public stun:host[:port] for --network on')
-    parser.add_argument('--workspace', type=Path, default=Path.cwd(), help='SakuraGame repository root')
+    parser.add_argument('--workspace', type=Path, help='Source containing project/ (defaults to the project root)')
+    parser.add_argument('--project-root', type=Path,
+                        help='Root for SDKs, staging and Releases. Run from the repository root for staged copies.')
     parser.add_argument('--project-slug', help='Override projectSlug from the manifest')
     parser.add_argument('--steam-app-id', help='Required for Steam targets. 480 is for Spacewar tests only')
     parser.add_argument('--android-key-properties', type=Path, help='Path to Android release signing properties')

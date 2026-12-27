@@ -1,5 +1,6 @@
-# Score pipeline dependencies for Python >= 3.12
+# Score and event sound dependencies for Python >= 3.12
 # Pip packages suffice without system fluidsynth or ffmpeg commands.
+numpy>=2.0,<3
 music21>=10
 scoreproof==0.2.0
 pydub>=0.25
@@ -8,7 +9,7 @@ requests>=2.31
 tinysoundfont>=0.3
 # lameenc bundles LAME for in-process MP3 encoding.
 lameenc>=1.7
-# Bundled ffmpeg binary for fallback MP3 encoding.
+# Bundled FFmpeg for event processing, loudness measurement and fallback MP3 encoding.
 imageio-ffmpeg>=0.5
 # Python 3.13 removed audioop and pydub 0.25.1 declares no dependencies.
 # Install its replacement to avoid a missing pyaudioop module.

@@ -26,6 +26,9 @@ First list all [mandatory plugins](#mandatory-plugins). Use questionnaire answer
 | Any of `mobile_vr`, `webxr_vr`, `webxr_ar`, `webxr_mr` in 3A, or explicit XR requirements in an [older plan](plan-contract.md#manifestjson) | Keep `kinetic_engine_3d` (directory `engine3d`). Automatically add [`game_xr`](../../../Books/packages/GameXR.md) (directory `GameXR`). List each once. Skip GameXR for ordinary 2D or standard 3D alone. |
 | Play mode | For LAN add `GameNet` (`game_net`). For the built-in WebRTC route also add `GameNet/flutter_adapter` (`game_net_flutter`). |
 | Gameplay requirements | Select `GameConfig` (`game_config`) for per-level data or other configuration needs. Use `GameAI` (`game_ai`) when behavior trees coordinate agent decisions. |
+| Runtime language models | Select [GameLLM](../../../Books/packages/GameLLM.md) (`game_llm`, directory `GameLLM`) for in-game model profiles, generated NPC dialogue or narrative, natural-language commands, or model-driven decisions and tool calls. |
+
+GameLLM is optional. Omit it for scripted dialogue, behavior trees alone, and content generated only during development. Select GameAI and GameLLM independently. A single-player game can call a model without GameNet. For a selected GameLLM feature, follow the [access decision](intake.md#runtime-language-models) and [planning requirements](plan-contract.md#runtime-language-models). Include `game_llm (directory GameLLM)` once as a direct dependency with `None` in the local dependencies column.
 
 Link each plugin in `plugin-plan.md` to specific features. Reference the list in the development plan. Include applicable integration and acceptance needs for web gamepads, pointer and touch, room signaling, and multi-client synchronization. Integrate pointer interactions through Flutter or the engine host.
 
@@ -44,3 +47,5 @@ List `game_audio` as depending locally on `game_asset` and give `game_asset` its
 ## Optional supplementary plans
 
 Determine scope from individual package entries in the first column of `plugin-plan.md`. Include the [configuration plan](plan-contract.md#config-planmd) when `game_config` is listed and the [behavior tree AI plan](plan-contract.md#ai-planmd) for `game_ai`. Omit plans for unlisted packages.
+
+For `game_llm`, keep simple calls in `development-plan.md`. Use a separate [llm-plan.md](plan-contract.md#runtime-language-models) for complex interactions such as multiple personas with shared memory or multi-step tool calls. GameLLM alone requires no behavior tree plan.

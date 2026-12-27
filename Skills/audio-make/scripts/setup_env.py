@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """Create a skill environment, install dependencies and download the GM SoundFont.
 
-No system installations of brew, fluidsynth, ffmpeg or uv are needed.
-  * Use the standard venv module for scripts/.venv and install via pip.
+No system installations of brew, fluidsynth or ffmpeg are needed.
+  * Use the standard venv module for scripts/.venv and install requirements.txt via pip.
   * Render WAV via tinysoundfont and encode MP3 via lameenc in process.
   * Move assets/soundfonts/basic/ and optional advanced/ banks with the skill.
 
 Examples
-  python3 scripts/setup_env.py                    # Create scripts/.venv, install dependencies and prepare the bank
-  python3 scripts/setup_env.py --skip-soundfont   # Install Python dependencies only
-  python3 scripts/setup_env.py --force-soundfont  # Download the bank again
-  python3 scripts/setup_env.py --force-venv       # Replace the virtual environment
+  python3 "$S/scripts/setup_env.py"                    # Create scripts/.venv, install dependencies and prepare the bank
+  python3 "$S/scripts/setup_env.py" --skip-soundfont   # Install Python dependencies only
+  python3 "$S/scripts/setup_env.py" --force-soundfont  # Download the bank again
+  python3 "$S/scripts/setup_env.py" --force-venv       # Replace the virtual environment
 """
 from __future__ import annotations
 
@@ -23,15 +23,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from msp_common import (  # noqa: E402
+    MIN_PYTHON,
     REQUIREMENTS,
     SKILL_DIR,
     SOUNDFONT_LOCAL,
     VENV_DIR,
+    VENV_PYTHON,
     download_soundfont,
     log,
 )
-
-MIN_PYTHON = (3, 12)
 
 
 def run(cmd: list[str], **kwargs) -> subprocess.CompletedProcess:
@@ -84,7 +84,7 @@ def create_venv(python_version: str, force: bool) -> Path:
     """Create a standard virtual environment and install dependencies via pip."""
     if VENV_DIR.exists() and force:
         shutil.rmtree(VENV_DIR)
-    venv_python = VENV_DIR / "bin" / "python"
+    venv_python = VENV_PYTHON
 
     base = find_base_python(python_version)
     log(f"Creating a standard venv with {base}")
@@ -123,7 +123,7 @@ def main() -> int:
         download_soundfont(SOUNDFONT_LOCAL, force=args.force_soundfont)
 
     print("\nNext step: check the environment")
-    print(f"  {venv_python} {SKILL_DIR / 'scripts' / 'env_check.py'}")
+    print(f'  "{venv_python}" "{SKILL_DIR / "scripts" / "env_check.py"}"')
     return 0
 
 

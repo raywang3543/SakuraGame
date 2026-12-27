@@ -5,6 +5,8 @@ description: Build and deploy a GameHub release, archive its source, and verify 
 
 # Publish a game
 
+Set `S` to the absolute directory containing this `SKILL.md` and `PROJECT_ROOT` to the selected repository root. Run project commands from `PROJECT_ROOT`. Resolve bundled files within their owning skill. Resolve repository links to `AGENTS.md`, `Books/`, templates and project data from `PROJECT_ROOT` even if the skills are installed elsewhere. Do not search parent directories. Follow the repository's shared temporary workspace rules.
+
 Start when the user authorizes publication. The calling workflow handles acceptance before handoff. Do not request or evaluate review reports, start or resume `review-game`, or run game tests during publication. This includes playthroughs, input checks, visual scoring, audio playback, performance checks, networking tests and device tests. These boundaries apply to new games and remakes.
 
 Check release inputs during preparation and verify the published result once in step 5. If a publishing step fails, address that failure and retry only the affected steps. A publication result describes deployment and archiving only.
@@ -27,7 +29,7 @@ Report any missing manifest or invalid release fields as metadata errors. Honor 
 Once the slug and game ID are known, run this from the repository root. The script reads the manifest and creates `project/.build-deployment.json`.
 
 ```sh
-python3 -B Skills/publish-game/scripts/prepare_release.py "$slug" --game-id "$game_id"
+python3 -B "$S/scripts/prepare_release.py" --workspace "$PROJECT_ROOT" "$slug" --game-id "$game_id"
 ```
 
 On macOS, set `source_icon` to the square source image and `staging_dir` to the existing staging directory, then run these commands.
@@ -40,10 +42,12 @@ sips -g pixelWidth -g pixelHeight -g hasAlpha "$staging_dir/icon.png" "$staging_
 
 ## 2. Build and publish
 
+For games using [GameLLM](../../Books/packages/GameLLM.md), check release inputs and archived source inputs for embedded credentials or saved model profiles before deployment. Confirm the intended GameHub origin supports the planned HTTPS and browser access requirements against [review evidence](../review-game/references/checklist.md#gamellm). Report any unverified provider access separately.
+
 Build and deploy with the slug from step 1.
 
 ```sh
-python3 -B Skills/publish-game/scripts/publish_game.py "$slug"
+python3 -B "$S/scripts/publish_game.py" --workspace "$PROJECT_ROOT" "$slug"
 ```
 
 The script reads `.build-deployment.json` from step 1, updates the web entry title and description, builds the Flutter web release, and deploys it to `GameHub/apps/<slug>/`. It checks the entry file and its base URL before deployment.
@@ -53,7 +57,7 @@ The script reads `.build-deployment.json` from step 1, updates the web entry tit
 Install both verified icons using the slug and staging directory from step 1.
 
 ```sh
-python3 -B Skills/publish-game/scripts/install_icon.py "$slug" "$staging_dir"
+python3 -B "$S/scripts/install_icon.py" --workspace "$PROJECT_ROOT" "$slug" "$staging_dir"
 ```
 
 The script installs both files in `GameHub/apps/<slug>/icons/` and preserves Flutter's existing `Icon-*.png`. It stops on filename conflicts. Inspect those files first. The archive script checks both files.
@@ -69,7 +73,7 @@ Inspect test scripts and temporary outputs in nonstandard directories. Remove on
 Archive with the same slug and game ID from step 1.
 
 ```sh
-python3 -B Skills/publish-game/scripts/archive_game.py "$slug" --game-id "$game_id"
+python3 -B "$S/scripts/archive_game.py" --workspace "$PROJECT_ROOT" "$slug" --game-id "$game_id"
 ```
 
 The script identifies final exports by GameAsset keys and file contents in this web build. Audio matches paths relative to `shared/audio/`. Art supports full category paths and older layouts without prefixes. Build-transformed files can be compared with plugin copies sharing the same key. Unmatched files move to `Tools/Agent/<slug>-exports-<unique-id>/`, preserving relative paths. The script prints the actual path. Inspect each unmatched file for missing deliverables before step 5.
@@ -85,6 +89,8 @@ The script stages cleanup targets, moves the project to `Products/<slug>/`, and 
 ## 5. Verify publication and clear temporary files
 
 After archiving, verify the release once using files and HTTP requests without executing the game. Use the running GameHub address, normally `http://localhost:9000`. If necessary, start it with `./GameHub/start.sh --no-openbrowser`.
+
+For GameLLM releases, check the deployed files and source archive for bundled credentials and saved player profiles without printing sensitive values. Keep model calls in the review workflow.
 
 - Fetch the library HTML and confirm the card for the release UUID links to `/<slug>/` and references `/<slug>/icons/icon.webp`. If `mainBgm` is set, confirm its URL matches the packaged path.
 - Fetch `/<slug>/` and confirm the response is the release HTML with the expected base URL. Check that the deployed web entry scripts and both icon URLs return successful HTTP responses. Use file metadata or HTTP HEAD for optional music. Do not play it.

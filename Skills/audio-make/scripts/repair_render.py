@@ -2,7 +2,7 @@
 """Repair scores, report validation and export SVG notation with scoreproof.
 
 Examples
-  python3 scripts/repair_render.py --input tune.abc --out-dir out --name my-tune --png
+  python3 "$S/scripts/repair_render.py" --input tune.abc --out-dir out --name my-tune --png
 """
 from __future__ import annotations
 

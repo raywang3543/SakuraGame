@@ -7,7 +7,7 @@ Default rendering and encoding run in Python.
     preferring imageio-ffmpeg over the system PATH.
 
 Examples
-  python3 scripts/render_audio.py --input out/tune.repaired.musicxml --out-dir out --name tune
+  python3 "$S/scripts/render_audio.py" --input out/tune.repaired.musicxml --out-dir out --name tune
 """
 from __future__ import annotations
 
@@ -223,7 +223,7 @@ def render_audio(
     if font is None:
         raise SystemExit(
             "No GM SoundFont found. Cannot render WAV.\n"
-            "  Run python3 scripts/setup_env.py to download a bank to assets/soundfonts/basic/\n"
+            f'  Run python3 "{Path(__file__).resolve().with_name("setup_env.py")}" to download a bank to assets/soundfonts/basic/\n'
             "  Or run: export MSP_SOUNDFONT=/path/to/your.sf2"
         )
 

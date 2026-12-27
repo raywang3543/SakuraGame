@@ -8,9 +8,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 
-ROOT = Path(__file__).resolve().parents[3]
-APP = ROOT / 'Templates/style/catalog/briefs/apidemo'
-sys.path.insert(0, str(ROOT / 'Skills/publish-game/scripts'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'publish-game/scripts'))
 from archive_game import PACKAGE_EXCLUDES, PLATFORM_EXCLUDES, raise_error
 
 
@@ -42,22 +40,25 @@ def cleanup_paths(app):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--dry-run', action='store_true', help='List cleanup targets without removing them')
+    parser.add_argument('--workspace', type=Path, default=Path.cwd(), help='Repository root')
     args = parser.parse_args()
+    workspace = args.workspace.resolve()
+    app = workspace / 'Templates/style/catalog/briefs/apidemo'
     try:
-        paths = list(cleanup_paths(APP))
+        paths = list(cleanup_paths(app))
         if args.dry_run:
             for path in paths:
-                print(path.relative_to(APP))
+                print(path.relative_to(app))
             return 0
 
         # Stage first and restore in reverse order if moving or verification fails.
-        with TemporaryDirectory(dir=ROOT, prefix='.brief-clean-') as staging, ExitStack() as rollback:
+        with TemporaryDirectory(dir=workspace, prefix='.brief-clean-') as staging, ExitStack() as rollback:
             for path in paths:
-                saved = Path(staging) / path.relative_to(APP)
+                saved = Path(staging) / path.relative_to(app)
                 saved.parent.mkdir(parents=True, exist_ok=True)
                 path.rename(saved)
                 rollback.callback(saved.rename, path)
-            if any(cleanup_paths(APP)):
+            if any(cleanup_paths(app)):
                 raise RuntimeError('Generated files remain. Check that the demo build has stopped.')
             rollback.pop_all()
     except (OSError, ValueError, RuntimeError) as error:

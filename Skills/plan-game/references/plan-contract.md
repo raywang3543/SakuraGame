@@ -75,9 +75,15 @@ Include Design, Implementation, and Acceptance sections.
 - For features using local plugins, identify reused packages, public interfaces, and host integration or game logic. Reuse existing capabilities directly. Plan additional app work only for concrete gaps and document their scope.
 - In Acceptance map [mandatory checks](acceptance.md#mandatory-acceptance-and-state-tests) to design acceptance and feature IDs and include every [required quality check](acceptance.md#required-quality-checks). Plan rules verification, automated state checks, and browser playtests for chosen inputs and states. For multiplayer specify signaling startup and connections. Test synchronization, reconnection, and departure at target capacity.
 
+### Runtime language models
+
+When `plugin-plan.md` lists [GameLLM](../../../Books/packages/GameLLM.md), describe each feature's trigger, player interaction, expected outcome and behavior without a working model in `game-design.md`. In `development-plan.md` specify the settings or service entry point, request lifecycle, game-state changes and [browser acceptance checks](../../review-game/references/checklist.md#gamellm).
+
+For each feature ID, define the role and prompt, context sources and reset rules, output handling, usage limits and fallback. For tool calls, specify allowed actions, argument validation and duplicate prevention. Keep these details in the development plan for simple calls. For [complex interactions](plugins.md#optional-supplementary-plans), put them in `llm-plan.md` and link it from the design and development plans. Keep credentials out of plans.
+
 ## Supplementary plan completeness
 
-Index configuration, art, audio, and AI plans by target file. Use one entry per filename, disambiguating with relative paths. Give full data or production specs, purpose, scenes, and triggers per file. For example, list `pickup.wav` once with both coin and gem pickup events.
+Index [runtime language model plans](#runtime-language-models) by feature ID. Reserve `asset-scope.ai` for behavior trees. Index configuration, art, audio, and behavior tree plans by target file. Use one entry per filename, disambiguating with relative paths. Give full data or production specs, purpose, scenes, and triggers per file. For example, list `pickup.wav` once with both coin and gem pickup events.
 
 List every in-scope file and data item in full. Examples illustrate format only. Never skip entries with ellipses or “and so on.”
 

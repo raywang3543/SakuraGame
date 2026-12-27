@@ -18,7 +18,12 @@ def find_archive(workspace, game_id):
     name = next((name for key, name in index.items() if key.lower() == game_id), None)
     if name is None:
         raise ValueError(f'No entry for gameId {game_id} in the archive index: {index_path}')
-    return product / name
+    if not isinstance(name, str) or not name or Path(name).name != name or name in ('.', '..'):
+        raise ValueError(f'Invalid archive directory for gameId {game_id}')
+    archive = product / name
+    if archive.resolve() != archive:
+        raise ValueError(f'Unexpected symlink in archive path: {archive}')
+    return archive
 
 
 @contextmanager
