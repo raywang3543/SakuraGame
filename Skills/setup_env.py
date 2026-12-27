@@ -17,8 +17,8 @@ def main() -> None:
     banks.add_argument("--force-soundfont", action="store_true", help="Download the default GM SoundFont again")
     args = parser.parse_args()
 
-    if sys.version_info < (3, 12):
-        parser.error("Run setup with Python 3.12 or later.")
+    if sys.version_info[:2] != (3, 12):
+        parser.error("Run setup with Python 3.12.x.")
     if not ENV.exists():
         venv.create(ENV, with_pip=True)
 
