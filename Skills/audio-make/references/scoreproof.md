@@ -8,10 +8,10 @@ Dependencies include `music21>=10`, `verovio`, `typst` and `pretty_midi`. Use Py
 
 ## Command line
 
-Set `S` to the absolute directory of the audio-make skill and [prepare its environment](../SKILL.md#first-use). Use the same virtual environment for the CLI and Python API. The scripts call `sys.executable -m scoreproof`. In PowerShell, use `& "$S\scripts\.venv\Scripts\python.exe" -m scoreproof` with the same arguments.
+Set `S` to the absolute directory of the audio-make skill and [prepare its environment](../SKILL.md#first-use). Use the same virtual environment for the CLI and Python API. The scripts call `sys.executable -m scoreproof`. In PowerShell, use `& "$S\..\.venv\Scripts\python.exe" -m scoreproof` with the same arguments.
 
 ```bash
-P="$S/scripts/.venv/bin/python"
+P="$S/../.venv/bin/python"
 "$P" -m scoreproof validate  tune.abc --json          # Detect incomplete bars, range errors and export defects
 "$P" -m scoreproof convert   tune.abc out.musicxml    # Convert and check each note
 "$P" -m scoreproof convert   tune.abc --to midi

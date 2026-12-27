@@ -6,6 +6,14 @@
 
 示例中的 `S` 是当前技能的 `SKILL.md` 所在目录的绝对路径，`PROJECT_ROOT` 是选定的项目根目录。项目命令从项目根目录运行。脚本、资源和参考资料从所属技能目录读取，迁移相互依赖的游戏技能时保留同级目录结构。工程、模板和交付物从项目根目录向下定位，不向上级目录搜索。中间产物遵循[仓库公共规则](../AGENTS.md#temporary-workspace-and-cleanup)。系统工具、签名材料及明确指定的外部路径沿用各自的位置。
 
+## 公共 Python 环境
+
+`audio-analyze`、`audio-make`、`pv-make`、`sprite-stack-make` 和 `svg-make` 共用 `Skills/.venv`。各技能在自己的 `requirements.txt` 中维护依赖，[汇总清单](requirements.txt) 引用这五份文件，供 pip 一次性解析版本约束。
+
+首次使用或依赖变更后，在仓库根目录执行 `python3.12 -B Skills/setup_env.py`，PowerShell 使用 `py -3.12 -B Skills\setup_env.py`。[初始化脚本](setup_env.py) 需要 Python 3.12 或更高版本，会检查已安装的依赖并准备默认音色库。只安装 Python 依赖时可加 `--skip-soundfont`。
+
+日常直接用 `Skills/.venv/bin/python` 运行脚本，PowerShell 使用 `& .\Skills\.venv\Scripts\python.exe`，无需激活。迁移时保留技能目录结构，跳过 `.venv`，在新位置重新初始化。若环境损坏，先停止使用它的任务，移走旧环境后再初始化。单独复制某个技能到仓库外时，可在另建的环境中安装该技能自己的依赖，并改用对应解释器。
+
 ## 游戏设计与开发
 
 | 想做什么 | 技能 | 作用与产物 |

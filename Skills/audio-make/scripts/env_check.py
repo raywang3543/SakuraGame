@@ -19,6 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from msp_common import (  # noqa: E402
     MIN_PYTHON,
+    SETUP,
     SOUNDFONT_DIR,
     find_ffmpeg,
     find_soundfont,
@@ -26,7 +27,6 @@ from msp_common import (  # noqa: E402
 )
 
 REQUIRED_MODULES = ("numpy", "music21", "scoreproof", "pydub", "requests", "tinysoundfont", "imageio_ffmpeg")
-SETUP = f'python3.12 -B "{Path(__file__).resolve().with_name("setup_env.py")}"'
 SESSION_PROBE = "https://thesession.org/tunes/1?format=json"
 
 

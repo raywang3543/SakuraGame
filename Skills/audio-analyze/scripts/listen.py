@@ -42,7 +42,7 @@ def find_ffmpeg() -> str:
             continue
         if probe.returncode == 0:
             return binary
-    setup = Path(__file__).resolve().with_name("setup_env.py")
+    setup = Path(__file__).resolve().parents[2] / "setup_env.py"
     raise RuntimeError(f'No working FFmpeg found. Run python3.12 -B "{setup}" or set AUDIO_ANALYZE_FFMPEG.')
 
 

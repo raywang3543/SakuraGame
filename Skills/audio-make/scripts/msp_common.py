@@ -2,7 +2,7 @@
 """Shared runtime, paths, scoreproof, SoundFont and encoder discovery, and reporting.
 
 Only Python and pip packages are required on the host.
-setup_env.py installs the default bank in assets/soundfonts/basic/. Optional banks use advanced/.
+Skills/setup_env.py installs the default bank in assets/soundfonts/basic/. Optional banks use advanced/.
 tinysoundfont renders WAV and lameenc encodes MP3 in process.
 """
 from __future__ import annotations
@@ -21,6 +21,7 @@ from pathlib import Path
 SKILL_DIR = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = SKILL_DIR / "scripts"
 MIN_PYTHON = (3, 12)
+SETUP = f'python3.12 -B "{SKILL_DIR.parent / "setup_env.py"}"'
 PROJECT_ROOT = Path.cwd()
 DEFAULT_OUT_DIR = PROJECT_ROOT / "Tools" / "Agent" / "audio-make"
 
@@ -49,7 +50,7 @@ def run_cli(main):
     try:
         return main()
     except ModuleNotFoundError as exc:
-        log(f'{exc}. Run python3.12 -B "{SCRIPTS_DIR / "setup_env.py"}" and retry.')
+        log(f'{exc}. Run {SETUP} and retry.')
         return 2
 
 
@@ -62,7 +63,7 @@ def run_scoreproof(args: list[str], check: bool = True) -> subprocess.CompletedP
     if check and proc.returncode != 0:
         detail = (proc.stderr or proc.stdout).strip()[:600]
         if "No module named" in detail:
-            detail += f'. Run python3.12 -B "{SCRIPTS_DIR / "setup_env.py"}" and retry.'
+            detail += f'. Run {SETUP} and retry.'
         raise RuntimeError(f"scoreproof {' '.join(args)} failed (rc={proc.returncode}): {detail}")
     return proc
 

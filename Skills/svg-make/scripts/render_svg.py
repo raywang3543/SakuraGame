@@ -57,7 +57,7 @@ def main():
         if result.returncode:
             detail = result.stderr.decode("utf-8", errors="replace")[:2000].strip()
             if backend == "cairosvg" and "No module named" in detail:
-                detail += ". Rerun scripts/setup_env.py or use rsvg-convert"
+                detail += ". Rerun Skills/setup_env.py or use rsvg-convert"
             raise SVGError(f"{backend} failed: {detail}")
         output = result.stdout
         if len(output) < 24 or output[:8] != b"\x89PNG\r\n\x1a\n":

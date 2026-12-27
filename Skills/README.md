@@ -6,6 +6,14 @@ Open the SakuraGame repository root in your AI agent and describe what you want 
 
 Set `S` to the absolute folder containing the active skill's `SKILL.md` and `PROJECT_ROOT` to the selected project's root. Run project commands there. Resolve each skill's own resources from its installation and each dependency from the corresponding skill. Keep related game skills together when moving them. Resolve project files, templates and outputs within the selected project without searching its parents. Follow the [shared workspace rules](../AGENTS.md#temporary-workspace-and-cleanup) for intermediates. Platform tools, signing material and explicitly supplied external paths retain their own locations.
 
+## Shared Python environment
+
+`audio-analyze`, `audio-make`, `pv-make`, `sprite-stack-make` and `svg-make` share `Skills/.venv`. Keep each skill's dependencies in its own `requirements.txt`. The [combined list](requirements.txt) references those files so pip resolves all constraints together.
+
+From the repository root, run `python3.12 -B Skills/setup_env.py` (PowerShell `py -3.12 -B Skills\setup_env.py`) once and after dependency changes. [Setup](setup_env.py) requires Python 3.12 or later, checks the installed packages and prepares the default audio SoundFont. Use `--skip-soundfont` to install only Python dependencies.
+
+Run scripts with `Skills/.venv/bin/python` (PowerShell `& .\Skills\.venv\Scripts\python.exe`). No activation is needed. When moving the skills, keep the directory structure and omit `.venv`. To rebuild a broken environment, stop tasks using it, move it aside and rerun setup. To work with a single skill outside this tree, install its own requirements in a separate environment and use that interpreter.
+
 ## Game design and development
 
 | Task | Skill | What it does |

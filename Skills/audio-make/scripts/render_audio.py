@@ -19,6 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from msp_common import (  # noqa: E402
+    SETUP,
     add_out_dir_arg,
     ensure_music_dir,
     run_cli,
@@ -180,7 +181,7 @@ def export_mp3(segment, mp3_path: Path, bitrate: str = "192k", encoder: str = "a
     if encoder in ("auto", "ffmpeg"):
         ffmpeg, ffprobe = patch_pydub_converters()
         if ffmpeg is None:
-            failures.append("No working FFmpeg. Rerun scripts/setup_env.py or set MSP_FFMPEG")
+            failures.append(f"No working FFmpeg. Run {SETUP} or set MSP_FFMPEG")
         else:
             try:
                 segment.export(mp3_path, format="mp3", bitrate=bitrate)
@@ -223,7 +224,7 @@ def render_audio(
     if font is None:
         raise SystemExit(
             "No GM SoundFont found. Cannot render WAV.\n"
-            f'  Run python3.12 -B "{Path(__file__).resolve().with_name("setup_env.py")}" to download a bank to assets/soundfonts/basic/\n'
+            f'  Run {SETUP} to download a bank to assets/soundfonts/basic/\n'
             "  Or run: export MSP_SOUNDFONT=/path/to/your.sf2"
         )
 

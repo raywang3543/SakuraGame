@@ -4,7 +4,7 @@ from functools import cache
 
 import numpy as np
 
-from msp_common import find_ffmpeg
+from msp_common import SETUP, find_ffmpeg
 
 RATE = 48000
 MAX_SECONDS = 30
@@ -32,7 +32,7 @@ def frames(ms):
 def ffmpeg():
     path = find_ffmpeg()
     if not path:
-        raise RuntimeError("Rerun scripts/setup_env.py or set MSP_FFMPEG")
+        raise RuntimeError(f"Run {SETUP} or set MSP_FFMPEG")
     return path
 
 

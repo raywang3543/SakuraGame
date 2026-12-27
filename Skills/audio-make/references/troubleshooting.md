@@ -3,7 +3,7 @@
 If a command fails, use the optional diagnostic from [first use](../SKILL.md#first-use). Add `--full` only when checking corpus and network access.
 
 ```bash
-P="$S/scripts/.venv/bin/python"
+P="$S/../.venv/bin/python"
 "$P" "$S/scripts/env_check.py"
 ```
 
@@ -13,12 +13,12 @@ P="$S/scripts/.venv/bin/python"
 
 | Symptom | Cause | Action |
 | --- | --- | --- |
-| Missing interpreter or `ModuleNotFoundError` | Missing environment or dependencies | Run `python3.12 -B "$S/scripts/setup_env.py"` and retry |
-| Cannot install `scoreproof` / `music21` | Python < 3.12 | `setup_env.py` finds Python ≥3.12 and installs `requirements.txt` with pip in the local venv |
-| `No GM SoundFont found` | Missing `.sf2/.sf3` in `assets/soundfonts/` | Download locally via `python3.12 -B "$S/scripts/setup_env.py"` or set `export MSP_SOUNDFONT=/path/to.sf2` |
-| `tinysoundfont unavailable` | Incomplete dependencies | `python3.12 -B "$S/scripts/setup_env.py"` |
-| `MP3 encoding failed` | Neither lameenc nor usable ffmpeg | `python3.12 -B "$S/scripts/setup_env.py"` or `export MSP_FFMPEG=/path/to/ffmpeg` |
-| Missing dependencies after moving | `scripts/.venv` launchers contain old absolute paths | Rebuild with `python3.12 -B "$S/scripts/setup_env.py" --force-venv` from the project root |
+| Missing interpreter or `ModuleNotFoundError` | Missing environment or dependencies | Run `python3.12 -B "$S/../setup_env.py"` and retry |
+| Cannot install `scoreproof` / `music21` | Python < 3.12 | Run `python3.12 -B "$S/../setup_env.py"` with Python 3.12 or later |
+| `No GM SoundFont found` | Missing `.sf2/.sf3` in `assets/soundfonts/` | Download locally via `python3.12 -B "$S/../setup_env.py"` or set `export MSP_SOUNDFONT=/path/to.sf2` |
+| `tinysoundfont unavailable` | Incomplete dependencies | `python3.12 -B "$S/../setup_env.py"` |
+| `MP3 encoding failed` | Neither lameenc nor usable ffmpeg | `python3.12 -B "$S/../setup_env.py"` or `export MSP_FFMPEG=/path/to/ffmpeg` |
+| Missing dependencies after moving | `Skills/.venv` launchers contain old absolute paths | Follow the [shared environment rebuild instructions](../../README.md#shared-python-environment) |
 | Slow initial music21 search | Corpus indexing | Allow tens of seconds initially. Later queries use cache |
 | `../…` or broken report paths | Paths are relative to the report. External inputs or banks use `../…` | Moving output alone breaks external paths. Regenerate with `--out-dir` at the final location |
 | Absolute paths in report | Old scripts | Update and rerun for relative paths |

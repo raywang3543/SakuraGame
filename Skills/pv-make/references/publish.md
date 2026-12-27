@@ -9,7 +9,7 @@ Proceed only after an explicit Yes for this request. Use [the skill and workspac
 - Run read-only matching below. Repeat `--evidence` once per verified full title or proven direct Toy URL. Omit when unavailable. The helper uses normalized exact matches only.
 
 ```sh
-P="$S/scripts/.venv/bin/python"
+P="$S/../.venv/bin/python"
 T="$S/scripts/toy_post.py"
 "$P" -B "$T" match --evidence "$GAME_TITLE" > "$W/match.json"
 ```

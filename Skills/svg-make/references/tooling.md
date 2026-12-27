@@ -2,7 +2,7 @@
 
 Resolve `S` to this skill's actual directory before running commands.
 Inputs are local UTF-8 files; artwork helpers never download assets.
-Python 3.10+ is needed. Validation, measurement, and normalization use only the
+The shared environment requires Python 3.12 or later. Validation, measurement, and normalization use only the
 standard library. Rendering requires an installed `rsvg-convert` or CairoSVG;
 comparison requires Pillow.
 
@@ -18,7 +18,7 @@ structural checks and visual review.
 current Python interpreter. It does not retry a failed render with a different
 backend, because that could conceal an SVG or renderer problem.
 
-Use [the skill interpreter](../SKILL.md#first-use). Set `P="$S/scripts/.venv/bin/python"` for the commands below. Initial installation may require network access.
+Use [the shared interpreter](../SKILL.md#first-use). Set `P="$S/../.venv/bin/python"` for the commands below. Initial installation may require network access.
 
 CairoSVG also needs a working native Cairo library; consult its
 [installation documentation](https://cairosvg.org/documentation/) if import fails.

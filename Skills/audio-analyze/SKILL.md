@@ -30,14 +30,14 @@ description: 直接听取用户上传或指定的本地音频，按时间戳分�
 
 ### 本地文件试听
 
-只有文件路径时，将 `S` 设为本技能 `SKILL.md` 所在目录的绝对路径。首次使用或 [requirements.txt](requirements.txt) 变更后执行 `python3.12 -B "$S/scripts/setup_env.py"`。[初始化脚本](scripts/setup_env.py) 创建或复用本技能的 `scripts/.venv`，并在其中安装依赖。首次安装可能需要联网。
+只有文件路径时，将 `S` 设为本技能 `SKILL.md` 所在目录的绝对路径。首次使用或 [requirements.txt](requirements.txt) 变更后执行 `python3.12 -B "$S/../setup_env.py"`。[公共初始化脚本](../setup_env.py) 将[各技能的依赖](../requirements.txt) 一并安装到 `Skills/.venv`。
 
-日常直接使用专属 Python 运行 [listen.py](scripts/listen.py)，无需激活、检查环境或安装依赖。Windows PowerShell 下用 `py -3.12 -B "$S\scripts\setup_env.py"` 初始化，日常用 `& "$S\scripts\.venv\Scripts\python.exe"` 运行脚本。若解释器缺失或依赖导入失败，报告错误并提示重新初始化。环境损坏时先移走旧环境。复制技能时跳过 `scripts/.venv`，在新位置重新初始化。
+日常直接使用公共解释器运行 [listen.py](scripts/listen.py)，无需激活。Windows PowerShell 下用 `py -3.12 -B "$S\..\setup_env.py"` 初始化，用 `& "$S\..\.venv\Scripts\python.exe"` 运行脚本。若解释器或依赖缺失，重新执行初始化。迁移和重建方法见[公共 Python 环境](../README.zh-CN.md#公共-python-环境)。
 
 试听脚本依次尝试 `AUDIO_ANALYZE_FFMPEG` 指定的可执行文件、`imageio-ffmpeg` 提供的 FFmpeg 和系统 `PATH` 中的 `ffmpeg`。通常无需另外安装 FFmpeg。音频仅在本机解码，WAV 片段保存在内存中。起点和时长均以秒为单位，默认从第 0 秒开始取 20 秒，单次最长 30 秒。
 
 ```sh
-P="$S/scripts/.venv/bin/python"
+P="$S/../.venv/bin/python"
 "$P" -B "$S/scripts/listen.py" "/absolute/path/to/recording.mp3" 48 8
 ```
 
@@ -48,7 +48,7 @@ P="$S/scripts/.venv/bin/python"
 ```js
 const { execFileSync } = await import("node:child_process")
 const S = "/absolute/path/to/audio-analyze"
-const P = S + (process.platform === "win32" ? "/scripts/.venv/Scripts/python.exe" : "/scripts/.venv/bin/python")
+const P = S + (process.platform === "win32" ? "/../.venv/Scripts/python.exe" : "/../.venv/bin/python")
 const track = "/absolute/path/to/recording.mp3"
 async function listen(...times) {
   const args = ["-B", `${S}/scripts/listen.py`, track, ...times.map(String)]

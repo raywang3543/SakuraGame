@@ -7,7 +7,7 @@ Use this path for one-shot effects. Keep music composition, arrangement, loops a
 From the project root, use the same Python environment as the score tools. Audio processing uses NumPy and FFmpeg via the existing `imageio-ffmpeg` dependency. The mixer uses floating-point stereo at 48 kHz. Only PlinkFX tracks need Node and a built CLI. In SakuraGame see [PlinkFX setup](../../../Books/thirdParty/plinkfx.md#startup). Elsewhere set `PLINKFX_CLI` to the absolute path of the built `dist/cli.js`. Only score tracks load a SoundFont.
 
 ```sh
-P="$S/scripts/.venv/bin/python"
+P="$S/../.venv/bin/python"
 "$P" "$S/scripts/sfx/pipeline.py" --input path/to/event.json --json
 ```
 

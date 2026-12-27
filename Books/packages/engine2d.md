@@ -218,7 +218,7 @@ In `Templates/style/catalog/briefs/apidemo/`, run `flutter pub get` and `flutter
 ```sh
 S="$PWD/Skills/sprite-stack-make"
 D=Templates/style/catalog/briefs/apidemo/lib/spriteStack
-P="$S/scripts/.venv/bin/python"
+P="$S/../.venv/bin/python"
 "$P" -B "$S/scripts/sprite_stack.py" \
   --source "$D/input/source.png" --heightmap "$D/input/heightmap.png" \
   --bottom "$D/input/bottom.png" --config "$D/input/config.json" \

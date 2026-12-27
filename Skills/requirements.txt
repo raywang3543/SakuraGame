@@ -1,0 +1,6 @@
+# Resolve all skill requirements together. Keep package constraints in each skill.
+-r audio-analyze/requirements.txt
+-r audio-make/requirements.txt
+-r pv-make/requirements.txt
+-r sprite-stack-make/requirements.txt
+-r svg-make/requirements.txt

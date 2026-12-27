@@ -5,7 +5,7 @@ description: Design game and UI effects with original PlinkFX recipes, WAV sampl
 
 # Game music and sound effects (audio-make)
 
-Set `S` to the absolute directory containing this `SKILL.md`. Run commands from the selected project root. The virtual environment, scripts and bundled assets belong to `S`. The default output is `Tools/Agent/audio-make/` under the working directory. Follow the host's temporary workspace rules and pass `--out-dir` for other destinations. Resolve repository guides and PlinkFX from the project root. Never search parent directories.
+Set `S` to the absolute directory containing this `SKILL.md`. Run commands from the selected project root. Scripts and bundled assets belong to `S`. The Python environment is shared under `Skills/`. The default output is `Tools/Agent/audio-make/` under the working directory. Follow the host's temporary workspace rules and pass `--out-dir` for other destinations. Resolve repository guides and PlinkFX from the project root. Never search parent directories.
 
 For music, turn a description or score into six deliverable types — **final MusicXML, SVG sheet music, WAV, MIDI, MP3, and Report.md**. By default, the pipeline removes source, arranged, and repaired intermediates and per-step JSON reports before completion.
 
@@ -71,13 +71,11 @@ The score rendering pipeline requires **only Python and pip packages**. Only eff
 
 ## First use
 
-Run `python3.12 -B "$S/scripts/setup_env.py"` on first use or after [requirements.txt](requirements.txt) changes. [Setup](scripts/setup_env.py) creates or reuses this skill's `scripts/.venv` and installs dependencies there.
+Run `python3.12 -B "$S/../setup_env.py"` on first use or after [requirements.txt](requirements.txt) changes. [Shared setup](../setup_env.py) installs all [skill dependencies](../requirements.txt) together in `Skills/.venv`.
 
-For normal commands set `P="$S/scripts/.venv/bin/python"` and run `"$P"` directly. Skip activation, environment checks and installation. In PowerShell use `py -3.12 -B "$S\scripts\setup_env.py"` for setup and `& "$S\scripts\.venv\Scripts\python.exe"` for normal commands.
+Set `P="$S/../.venv/bin/python"` and run `"$P"` directly without activation. In PowerShell use `py -3.12 -B "$S\..\setup_env.py"` for setup and `& "$S\..\.venv\Scripts\python.exe"` to run scripts. Rerun setup if the interpreter or a dependency is missing. See [shared Python environment](../README.md#shared-python-environment) for moving or rebuilding it.
 
-If the interpreter is missing or a dependency fails to import, report the error and suggest rerunning setup. If the environment is broken, move it aside first. When copying the skill, omit `scripts/.venv` and run setup at the destination.
-
-Setup prefers Python 3.12. Both scoreproof and music21 ≥10 require Python ≥3.12. Use `--python 3.13` to select a different version for creation. The dependency list includes `audioop-lts` for Python 3.13+. Setup reuses the local SoundFont or downloads the default bank if missing. Use `--skip-soundfont` for dependencies alone or `--force-venv` to explicitly replace a broken environment.
+Use Python 3.12 or later. Setup reuses the local SoundFont or downloads the default bank if missing. Use `--skip-soundfont` for Python dependencies alone or `--force-soundfont` to download the bank again.
 
 For troubleshooting only, run `"$P" "$S/scripts/env_check.py"`. The default covers both workflows, including scored effects. Use `--mode score` for music alone or `--mode sfx` for unscored effects. Add `--full` for corpus and network diagnostics.
 
@@ -278,9 +276,7 @@ audio-make/
 ├── SKILL.md
 ├── requirements.txt
 ├── scripts/
-│   ├── .venv/             # Local environment created by setup_env.py, ignored by Git
 │   ├── msp_common.py      # Runtime, scoreproof, SoundFont and encoder selection
-│   ├── setup_env.py       # Environment setup, dependencies and bank download
 │   ├── env_check.py       # Dependency checks
 │   ├── fetch_score.py     # Score search and retrieval
 │   ├── study_score.py     # Read-only bar inspection and melody comparison

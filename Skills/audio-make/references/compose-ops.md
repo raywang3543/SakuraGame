@@ -81,7 +81,7 @@ Intros, endings and motif variations use melody only. Rest padding keeps other p
 ## Combined examples
 
 ```bash
-P="$S/scripts/.venv/bin/python"
+P="$S/../.venv/bin/python"
 # Arrange a 3/4 waltz by changing meter before adding accompaniment
 "$P" "$S/scripts/pipeline.py" --input tune.abc --meter 3/4 --harmonize waltz
 

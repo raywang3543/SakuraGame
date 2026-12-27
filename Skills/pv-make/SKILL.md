@@ -13,11 +13,9 @@ Use the host repository's shared rules for placing, tracking and cleaning up int
 
 ## First use
 
-Run `python3.12 -B "$S/scripts/setup_env.py"` on first use or after [requirements.txt](requirements.txt) changes. [Setup](scripts/setup_env.py) creates or reuses this skill's `scripts/.venv` and installs dependencies there.
+Run `python3.12 -B "$S/../setup_env.py"` on first use or after [requirements.txt](requirements.txt) changes. [Shared setup](../setup_env.py) installs all [skill dependencies](../requirements.txt) together in `Skills/.venv`.
 
-For normal commands set `P="$S/scripts/.venv/bin/python"` and run `"$P"` directly. Skip activation, environment checks and installation. In PowerShell use `py -3.12 -B "$S\scripts\setup_env.py"` for setup and `& "$S\scripts\.venv\Scripts\python.exe"` for normal commands.
-
-If the interpreter is missing or a dependency fails to import, report the error and suggest rerunning setup. If the environment is broken, move it aside first. When copying the skill, omit `scripts/.venv` and run setup at the destination.
+Set `P="$S/../.venv/bin/python"` and run `"$P"` directly without activation. In PowerShell use `py -3.12 -B "$S\..\setup_env.py"` for setup and `& "$S\..\.venv\Scripts\python.exe"` to run scripts. Rerun setup if the interpreter or a dependency is missing. See [shared Python environment](../README.md#shared-python-environment) for moving or rebuilding it.
 
 ## Start
 

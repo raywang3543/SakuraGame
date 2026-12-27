@@ -6,10 +6,10 @@ Study only editing and camera technique in reference videos. Timestamp reference
 
 ## Tools
 
-Use [the skill and workspace paths](../SKILL.md#paths-and-workspace) for `S` and `W`. Keep the source inventory, contact sheets, edit plans, drafts and audit files in `W`. Existing editing tools are fine. For bundled scripts use the [skill's own interpreter](../SKILL.md#first-use), which survives workspace cleanup.
+Use [the skill and workspace paths](../SKILL.md#paths-and-workspace) for `S` and `W`. Keep the source inventory, contact sheets, edit plans, drafts and audit files in `W`. Existing editing tools are fine. For bundled scripts use the [shared Python interpreter](../SKILL.md#first-use), which survives workspace cleanup.
 
 ```sh
-P="$S/scripts/.venv/bin/python"
+P="$S/../.venv/bin/python"
 "$P" -B "$S/scripts/media.py" scan "$SOURCE_DIR" > "$W/sources.json"
 "$P" -B "$S/scripts/media.py" sheet "$CLIP" "$W/overview.jpg" --count 24
 "$P" -B "$S/scripts/media.py" sheet "$CLIP" "$W/detail.jpg" --start 12.5 --end 15 --count 20

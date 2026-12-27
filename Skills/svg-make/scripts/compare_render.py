@@ -9,7 +9,7 @@ def compare_images(before_path, after_path):
     try:
         from PIL import Image, ImageChops, ImageStat
     except ImportError as error:
-        raise SVGError("Comparison needs Pillow. Rerun scripts/setup_env.py") from error
+        raise SVGError("Comparison needs Pillow. Rerun Skills/setup_env.py") from error
 
     with warnings.catch_warnings():
         warnings.simplefilter("error", Image.DecompressionBombWarning)

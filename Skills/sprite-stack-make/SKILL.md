@@ -14,18 +14,16 @@ description: Convert aligned top-down PNGs and grayscale heightmaps into Flame-r
 
 ## First use
 
-Set `S` to the absolute directory containing this `SKILL.md`. Run `python3.12 -B "$S/scripts/setup_env.py"` on first use or after [requirements.txt](requirements.txt) changes. [Setup](scripts/setup_env.py) creates or reuses this skill's `scripts/.venv` and installs dependencies there.
+Set `S` to the absolute directory containing this `SKILL.md`. Run `python3.12 -B "$S/../setup_env.py"` on first use or after [requirements.txt](requirements.txt) changes. [Shared setup](../setup_env.py) installs all [skill dependencies](../requirements.txt) together in `Skills/.venv`.
 
-For normal commands set `P="$S/scripts/.venv/bin/python"` and run `"$P"` directly. Skip activation, environment checks and installation. In PowerShell use `py -3.12 -B "$S\scripts\setup_env.py"` for setup and `& "$S\scripts\.venv\Scripts\python.exe"` for normal commands.
-
-If the interpreter is missing or a dependency fails to import, report the error and suggest rerunning setup. If the environment is broken, move it aside first. When copying the skill, omit `scripts/.venv` and run setup at the destination.
+Set `P="$S/../.venv/bin/python"` and run `"$P"` directly without activation. In PowerShell use `py -3.12 -B "$S\..\setup_env.py"` for setup and `& "$S\..\.venv\Scripts\python.exe"` to run scripts. Rerun setup if the interpreter or a dependency is missing. See [shared Python environment](../README.md#shared-python-environment) for moving or rebuilding it.
 
 ## Export
 
 Set `W` to this task's temporary directory under the host repository's shared rules. Run from the repository root. Substitute the actual paths. Keep game intermediates in `W` and final files in the requested location or follow the [asset conventions](../implement-game/references/assets.md#asset-directories).
 
 ```sh
-P="$S/scripts/.venv/bin/python"
+P="$S/../.venv/bin/python"
 "$P" -B "$S/scripts/sprite_stack.py" \
   --source source.png --heightmap heightmap.png --normal --shadow --preview \
   --output "$W/output"

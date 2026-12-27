@@ -8,10 +8,10 @@ Follow this workflow for original music, new melodies and game composition. For 
 2. If needed search by title, composer or form. Default `--source auto` checks The Session then music21. Use `session` for traditional dances and `corpus` for multipart study or offline work. Submit public search terms only. Inspect candidates and fetch relevant versions, changing terms or sources as needed. Prefer two or three complementary works. Count variants of one piece once.
 3. Check readable notes and required parts first. Single lines show phrasing but cannot establish original bass or orchestration. Timestamp audible evidence in recordings. Use descriptions as leads only. Try alternate sources on failure. Without suitable scores explain limits and compose independently from evidence. Identify missing mandatory references.
 
-Use [the skill interpreter](../../SKILL.md#first-use) from the project root. Adapt search terms, indices and filenames below. Set `WORK` to a dedicated temporary directory. Separate research, audition drafts and new scores outside delivery.
+Use [the shared interpreter](../../SKILL.md#first-use) from the project root. Adapt search terms, indices and filenames below. Set `WORK` to a dedicated temporary directory. Separate research, audition drafts and new scores outside delivery.
 
 ```bash
-P="$S/scripts/.venv/bin/python"
+P="$S/../.venv/bin/python"
 # List candidates first, then fetch with the same search parameters and a zero-based index
 "$P" "$S/scripts/fetch_score.py" --query "Drowsy Maggie" --source session --list
 "$P" "$S/scripts/fetch_score.py" --query "Drowsy Maggie" --source session --pick 0 --setting 0 \

@@ -13,5 +13,3 @@ Tools/Agent/
 !/GDDs/.gitkeep
 __pycache__/
 *.py[cod]
-
-/ThirdParty/.electron/
