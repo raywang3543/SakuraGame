@@ -50,8 +50,10 @@ flutter:
     - ../yanhuiFord.webp
     - ../adaptiveMusic.webp
     - ../shrineShell.webp
+    - ../roadPulse.webp
     - assets/voxelWoodland/
     - lib/adaptiveMusic/audio/
+    - lib/roadPulse/audio/
     - lib/vikingLongship/textures/
     - lib/giantTreehouse/assets/
     - lib/tidelightIsle/assets/

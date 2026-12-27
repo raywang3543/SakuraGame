@@ -12,6 +12,7 @@ import 'moonlightSalvo/main.dart' as moonlight_salvo;
 import 'paperCity/main.dart' as paper_city;
 import 'paperCourier/main.dart' as paper_courier;
 import 'qingchengRain/main.dart' as qingcheng_rain;
+import 'roadPulse/main.dart' as road_pulse;
 import 'sakuraCrossing/main.dart' as sakura_crossing;
 import 'shrineShell/main.dart' as shrine_shell;
 import 'spriteStack/main.dart' as sprite_stack;
@@ -104,6 +105,7 @@ const scenes = <String, (String, Widget, {VoidCallback launch})>{
     shrine_shell.ShrineShell(),
     launch: shrine_shell.main,
   ),
+  'roadPulse': ('夜驰电台 · 路况配乐', road_pulse.RoadPulse(), launch: road_pulse.main),
 };
 
 class Brief {
