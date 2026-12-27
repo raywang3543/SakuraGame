@@ -20,7 +20,7 @@ The Flutter toolchain was checked on 2026-12-19. Other versions come from the 20
   - Run these scripts with `Skills/.venv/bin/python` (PowerShell `& .\Skills\.venv\Scripts\python.exe`). Rerun setup if the interpreter or a dependency is missing.
   - Both audio skills and `pv-make` share FFmpeg via `imageio-ffmpeg`. Setup also prepares the [audio-make SoundFont](../Skills/audio-make/SKILL.md#first-use) unless passed `--skip-soundfont`. See the [SVG rendering prerequisites](../Skills/svg-make/references/tooling.md#runtime-selection) for native Cairo.
 - **Node.js 24.x** is recommended. Locally verified versions were Node.js 24.22.1, npm 11.19.1 and pnpm 10.30.1. `GameHub` continues to use npm.
-- The tools under `ThirdParty/` specify `pnpm@10.30.1`. Install pnpm with `npm install --global pnpm@10.30.1` if needed. Run `pnpm install --frozen-lockfile` in each required tool's root and check the shared store with `pnpm store path`. [BehaviorTrees](thirdParty/behaviortrees.md) installs only MCP dependencies by default. Run `pnpm run mcp:test` for a self-test. Web and desktop launchers install additional dependencies automatically. The classic editor has its own npm and gulp 3 toolchain.
+- The tools under `ThirdParty/` specify `pnpm@10.30.1`. Install pnpm with `npm install --global pnpm@10.30.1` if needed. Run `pnpm install --frozen-lockfile` in each required tool's root and check the shared store with `pnpm store path`. [BehaviorTrees](thirdParty/behaviortrees.md) installs only MCP dependencies by default. Run `pnpm run mcp:test` for a self-test. Web and desktop launchers install additional dependencies automatically. BehaviorTrees uses Node.js 24.x throughout.
 - [Piskel](../ThirdParty/piskel/README.md#dependency-profiles) installs runtime dependencies by default and builds on demand. Run `pnpm run setup:runtime` after testing to drop local development dependencies.
 
 To serve prebuilt web games, the server needs only Node.js and the npm dependencies for `GameHub`. Have a browser available for development and playtesting.
@@ -159,7 +159,7 @@ Initialize submodules and prepare Node.js 24 and pnpm 10.30.1 as described above
 | Project directory | Batch entry point | Purpose |
 | --- | --- | --- |
 | `ThirdParty\BehaviorTrees` | `start-service.bat [port]`, `start-client.bat` | Web defaults to 7007. Desktop uses Electron. |
-| `ThirdParty\BehaviorTrees` | `build-deploy.bat` | Merge the classic editor and content site into `deploy`. Use Node.js 24 and pnpm. Set `CLASSIC_NODE_DIR` to a Node.js 16–22 directory containing `node.exe` and npm for gulp. |
+| `ThirdParty\BehaviorTrees` | `build-deploy.bat` | Build the React editor and guides into `deploy` with Node.js 24.x and pnpm 10.30.1. |
 | `ThirdParty\BehaviorTrees\apps\editor\scripts\btcpp-check` | `run.bat` | Check BT.CPP export using curl, Vitest and Docker Linux containers. Run `pnpm run setup:web` in the submodule root first. |
 | `ThirdParty\MidiConverter` | `start-service.bat [port]`, `start-client.bat` | Web defaults to 7002. Desktop accepts Electron arguments. |
 | `ThirdParty\Material2D` | `start-service.bat [port]`, `start-client.bat` | Web defaults to 7010. Development uses 7009. [Material tool guide](thirdParty/material2d.md) |
