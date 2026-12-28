@@ -1,4 +1,4 @@
 interface:
-  display_name: "音乐精听与分析"
-  short_description: "直接聆听音频，按时间戳拆解曲式、配器、情绪变化和杂谈亮点"
-  default_prompt: "请用 $audio-analyze 直接分析我提供的音频，按六个维度标注时间戳，区分听到的事实、理论推断和主观感受，不搜索外部资料。"
+  display_name: "Music Analysis by Ear"
+  short_description: "Explore musical form, arrangement, and mood with timestamps"
+  default_prompt: "Use $audio-analyze to answer the six analysis questions with timestamps, using only my recording. Distinguish audible details, inferences based on music theory, and personal impressions."
