@@ -11,5 +11,7 @@ Tools/Agent/
 !/Releases/.gitkeep
 /GDDs/*
 !/GDDs/.gitkeep
+/Medias/*
+!/Medias/.gitkeep
 __pycache__/
 *.py[cod]

@@ -2,6 +2,10 @@
 
 Use [audio planning](../../../../../Skills/plan-game/references/audio-planning.md) for source selection, naming, prompts and the library track. Map each cue to a player action or scene change. Include approved silence and music-free scenes. Preserve the [mandatory package requirements](../../../../../Skills/plan-game/references/plugins.md#mandatory-plugins) for every game.
 
+## Music with a shared theme
+
+For a new series, an existing master or a scene variation, start with [series production](game-music-series.md). Follow the guide for the current stage and the project's approved musical decisions. **Listen to the actual audio and give specific feedback during analysis and after every render under review.** A series work cannot pass [listening review](game-music-review.md) without both.
+
 ## Build a scene mix
 
 | Layer | What to design | What to hear in play |
