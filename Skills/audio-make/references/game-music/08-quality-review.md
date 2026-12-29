@@ -4,6 +4,8 @@ Listen, score and document each original, accompaniment, adaptation, rearrangeme
 
 ## Listen to the current version
 
+For production, complete [05 SoundFont auditions](05-orchestration.md#soundfont-auditions) before formal scoring. Theme sketches and SoundFont comparisons serve different decisions. Score only the finished selection. If the required comparison is incomplete, mark it **Unverified**, give the reason and withhold an overall pass. Review-only tasks assess the supplied recording without rerendering.
+
 1. Document purpose, intended sound, duration, playback and retained material. Separate requirements from assumptions. Compare original candidates per [07 Score study](07-score-study.md) and formally score finished work.
 2. Perform one self-review per finished track. Use a tool that delivers audible output and listen through the chosen version once. Default to WAV or listen directly to MP3 when specified. Consecutive segments are fine. Record filename and coverage. Score afterward without replaying per dimension or repeating another encoding.
 3. For loops listen across the seam once per [06 Adaptive music](06-adaptive-music.md). Hear key produced transitions too. Judge only audible musical qualities. Leave gameplay, visual and effect interaction and long sessions for in-game tests. Skip game launch and separate mix tests here.
@@ -40,7 +42,7 @@ Score applicable dimensions from 0 to 100 with a line of timestamped listening e
 After successful processing append Music design and listening scores to the track's existing `Report.md`, retaining technical results and inventory. Reruns overwrite reports. Refill for the current version. For review only use this structure without new files.
 
 1. **Track and goals**. Purpose, assumptions, theme, sections, tempo and unit, mode, orchestration and actual SoundFont. For originals record sources, bars, techniques, candidate listening decisions and final comparison per 07. Identify retained and changed material in adaptations.
-2. **Listening record**. Filename, version, playback method and coverage. For loops include range, target and actual length, frame difference and seam impression. Identify actual adaptive transitions heard.
+2. **Listening record**. For production, list banks and presets checked, missing sounds or substitutions, matched settings, audition timestamps and audible strengths or weaknesses per candidate. Explain the winner against the scene, mood and orchestration, including any choice outside `advanced/`. Confirm the final rendered bank. Record the final filename, version, playback method and coverage. For loops include range, target and actual length, frame difference and seam impression. Identify actual adaptive transitions heard.
 3. **Scores**. List dimension, score or status, file and time, impression and reason. Include applicable count, total calculation or reason unavailable, lowest applicable score and verdict.
 4. **Findings**. Summarize issues, suggestions and evidence gaps. Reply with each track's score, verdict, main issues and report location without repeating tables.
 

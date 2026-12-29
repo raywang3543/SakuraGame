@@ -1,6 +1,6 @@
 ---
 name: audio-make
-description: Design game and UI effects with original recipes rendered through PlinkFX MCP, WAV samples, optional scored layers and multitrack mixing. Study reference scores before composing original music unless instructed otherwise. Listen to, score, and report on each track without automatically reworking low scores. Supports game BGM, full soundtracks, exploration and boss music, looping, adaptive layers, reviews, music21 and thesession.org searches, accompaniment, transposition, and conversion of ABC, MusicXML, or MIDI to audio and notation.
+description: Design game and UI effects with original recipes rendered through PlinkFX MCP, WAV samples, optional scored layers and multitrack mixing. Study reference scores before composing original music unless instructed otherwise. Audition multiple SoundFonts per track, prioritizing advanced banks. Select the best fit by ear, score the finished track and report without automatically reworking low scores. Supports game BGM, full soundtracks, exploration and boss music, looping, adaptive layers, reviews, music21 and thesession.org searches, accompaniment, transposition, and conversion of ABC, MusicXML, or MIDI to audio and notation.
 ---
 
 # Game music and sound effects (audio-make)
@@ -13,7 +13,7 @@ For event effects, use the [independent stereo WAV pipeline](#create-event-sound
 
 ## Choose the task and music guides
 
-**Music production requires listening and scoring.** For composition, accompaniment, adaptation, rearrangement, and music refinement, [listen to and score each track](references/game-music/08-quality-review.md) once. Deliver the current version and verdict. A low score does not trigger automatic rework. If listening is impossible, disclose the gap without estimating a score. Exclude search alone, format-only conversion, mechanical parameter changes, and event effects from track scoring.
+**Music production requires SoundFont comparison and final review.** For composition, accompaniment, adaptation, rearrangement and music refinement, [audition multiple banks for each track](#choose-by-ear-for-each-track), including every track on an OST. Then [listen to and score the selected version](references/game-music/08-quality-review.md) once. A low score does not trigger automatic rework. Search alone, format-only conversion, mechanical parameter changes and event effects are outside this production workflow.
 
 **Use this skill independently.** The skill directory contains its standards and instructions. Work from requirements, assets, and parameters supplied by the user or caller. Avoid searching or rewriting unrelated project files.
 
@@ -36,7 +36,7 @@ Combine guides as needed. All paths are relative to this skill.
 
 For game music, complete an internal design brief using scene descriptions and research. Natural language is sufficient. No mandatory configuration or step-by-step approval is needed. `--manifest` controls only SoundFont selection and peak targets. For a full OST, share research, establish an original theme, then write, render, and review each track.
 
-For fully orchestrated sources, default to `pipeline.py --input`. Avoid duplicate `--harmonize`, `--vary`, introductions, endings, or rewriting protected parts. After rendering, listen and score according to 08. Append to the existing `Report.md`, preserving technical results and all six deliverable types. Multipart scores can support layering designs. The music pipeline renders a full mix without automatic WAV stem export or in-engine switching.
+For fully orchestrated sources, default to `pipeline.py --input`. Avoid duplicate `--harmonize`, `--vary`, introductions, endings, or rewriting protected parts. During production compare banks on the finished arrangement before final review under 08. Append to the existing `Report.md`, preserving technical results and all six deliverable types. Multipart scores can support layering designs. The music pipeline renders a full mix without automatic WAV stem export or in-engine switching.
 
 ## Pipeline
 
@@ -97,12 +97,13 @@ Treat requests to search the skill's music library as searches of the **built-in
 1. **Set goals and find scores.** Define research questions from purpose, mood, duration, and performance limits. Follow [07 Score study](references/game-music/07-score-study.md) and read supplied materials first. Otherwise search, filter, and fetch scores with `fetch_score.py`. Titles alone are insufficient.
 2. **Study techniques and select a theme.** Use `study_score.py` or readable notation to cite specific bars. Compare rhythm, harmony, parts, and form across pieces. Record applicable techniques in the design brief. Independently draft different themes and compare by listening under 07 before expanding bass, sections, and orchestration.
 3. **Write and render independently.** Start with an empty `music21` score and write new MusicXML part by part. New ABC is suitable for a single melody. Use `pipeline.py --input` and add parameters only if the new score needs accompaniment or other processing. Never pass off variations, transpositions, splices, or reinstrumentation of retrieved scores as original.
-4. **Compare, listen, and score.** Compare the final score with references under 07. Listen, score each criterion, and update `Report.md` under 08. Note retrieval limits. Flag overly similar passages and risks. Never deliver a work that maps phrase by phrase to a reference as independently original.
+4. **Select the sound and review.** [Compare SoundFonts](#choose-by-ear-for-each-track) on the finished arrangement, even if theme sketches were already auditioned. Compare the final score with references under 07. Listen, score each criterion, and update `Report.md` under 08. Note retrieval limits. Flag overly similar passages and risks. Never deliver a work that maps phrase by phrase to a reference as independently original.
 
-Run from the project root with the completed multipart source.
+For the final render use the winning bank and the settings heard in the comparison.
 
 ```bash
-"$P" "$S/scripts/pipeline.py" --input original.musicxml --name original
+"$P" -B "$S/scripts/pipeline.py" --input original.musicxml --name original \
+  --soundfont "${WINNER:?Set the selected SoundFont path}" --normalize-to 0.89
 ```
 
 ## Three ways to work with an existing score
@@ -141,22 +142,30 @@ Individual scripts include `fetch_score.py` for retrieval, `compose.py` for arra
 
 ## Game music SoundFonts and peak alignment
 
-Banks affect style, timbre, and raw loudness. Align peaks as needed and check perceived loudness separately.
+### Choose by ear for each track
+
+**Check real presets before substituting instruments.** Read the matching [preset catalogs](references/soundfonts/) linked below and query the installed banks with [audition_soundfonts.py](scripts/audition_soundfonts.py). Check every available advanced bank before concluding a sound is missing. Never replace a requested instrument with a synth because the basic bank lacks it. Follow [05](references/game-music/05-orchestration.md#soundfont-auditions) for missing presets and intentional synth parts.
+
+1. **Shortlist by scene, mood and orchestration.** Identify the action, emotional changes, exposed instruments and densest passages. Inspect `assets/soundfonts/advanced/` first. Choose at least two distinct advanced banks when suitable ones are available. Include `basic/` as a useful comparison or to complete the shortlist when advanced choices are limited. Treat genre, manifest settings and renderer defaults as starting points. Respect explicit user constraints.
+2. **Render and listen.** Follow [05 SoundFont auditions](references/game-music/05-orchestration.md#soundfont-auditions) to render the same finished MIDI through at least two distinct banks. Verify the actual paths, match listening levels and hear the same passages in every candidate. Compare how each serves the scene and emotion, preserves instrumental detail and leaves room for cues.
+3. **Select the best performance by ear.** Prefer `advanced/` when equally convincing. A basic bank may win on audible merit. Pass the winner explicitly to the final render and document the comparison in [08 Listening and scoring](references/game-music/08-quality-review.md). Keep only the selected version in delivery.
+
+If fewer than two distinct banks can be heard, try other suitable available banks. If still blocked, record the cause and any provisional choice as **Unverified**. Never claim a listening winner from tags, file size, peak readings or an unheard render.
 
 ### Select a SoundFont by genre
 
 | Game or scene | Recommended bank | Reason |
 | --- | --- | --- |
-| General, mixed styles, undecided | `FluidR3 GM` (~148 MB, MIT) | Warm piano, rich strings, balanced instruments |
-| Retro, pixel art, 8–16 bit | `TimGM6mb` (6 MB), SC-55-style SF2 | Compact vintage sound |
-| JRPG, anime, J-pop | `SGM_V2_01.sf2` (~97 MB) | Tuned for Japanese pop and game timbres |
-| Rock, action, shooter | `Arachno SoundFont - Version 1.0.sf2` (~148 MB) | Punchy dynamics from classic game MIDI sounds |
+| General, mixed styles, undecided | [FluidR3 GM](references/soundfonts/FluidR3_GM_GS.md) | Warm piano, rich strings, balanced instruments |
+| Retro, pixel art, 8–16 bit | [TimGM6mb](references/soundfonts/TimGM6mb.md), SC-55-style SF2 | Compact vintage sound |
+| JRPG, anime, J-pop | [SGM_V2_01](references/soundfonts/SGM_V2_01.md) | The cataloged copy covers only bank 0 programs 0–30. Check every part before use. |
+| Rock, action, shooter | [Arachno SoundFont](references/soundfonts/Arachno%20SoundFont%20-%20Version%201.0.md) | Punchy dynamics from classic game MIDI sounds |
 | Epic, fantasy, full orchestra | `Timbres of Heaven` (~430 MB), `MuseScore General` | Detailed strings and orchestral textures |
-| Limited resources or fast iteration | `GeneralUser-GS.sf2` (~31 MB, default) | Fast loading, many GS variations |
+| Limited resources or fast iteration | [GeneralUser-GS](references/soundfonts/GeneralUser-GS.md) | Fast loading, many GS variations. Single-render default. |
 
-Under `assets/soundfonts/`, keep only the default `GeneralUser-GS.sf2` in `basic/`. Put additional banks like `FluidR3_GM_GS`, `TimGM6mb`, `SGM_V2_01`, and `Arachno` in `advanced/`.
+Under `assets/soundfonts/`, keep only the default bank `GeneralUser-GS.sf2` in `basic/`. Put additional banks in `advanced/`. When adding or replacing a bank, update its Markdown catalog in `references/soundfonts/` using the same base filename. Include original names, zero-based bank and program numbers, English instrument families and coverage gaps. Verify against the installed file. Catalogs can exist without the optional bank binaries.
 
-Specify `--soundfont "assets/soundfonts/advanced/<filename>.sf2"`, quoting spaces, or use a bare filename such as `--soundfont TimGM6mb.sf2` to search advanced before basic. Use `MSP_SOUNDFONT` across runs. **Adding files to advanced alone never switches banks.** Select explicitly or through manifest inference. Only `.sf2` and `.sf3` are supported. Kontakt and SFZ are unsupported.
+Specify `--soundfont "$S/assets/soundfonts/advanced/<filename>.sf2"`, quoting spaces, or use a bare filename such as `--soundfont TimGM6mb.sf2` to search advanced before basic. Use `MSP_SOUNDFONT` across runs. **Adding files to advanced alone never switches banks.** Select explicitly or through manifest inference. Only `.sf2` and `.sf3` are supported. Kontakt and SFZ are unsupported.
 
 ### Optional manifest inference
 
@@ -180,7 +189,7 @@ Explicit audio settings take precedence within the manifest.
 
 Without explicit audio settings, infer from project tags, preferring `artStyle` over `genre`. Examples include `pixel` → `TimGM6mb`, `anime` → `SGM_V2_01`, `action`/`shooter` → `Arachno`, `rpg` → `SGM_V2_01`, and `casual`/`puzzle` → `GeneralUser-GS`. Matching tags select normalization at `0.89`. If the inferred file is absent from both SoundFont directories, fall back to the default bank.
 
-**Priority from highest to lowest** is CLI `--soundfont` / `--normalize-to`, explicit manifest `audio`, tag inference, `MSP_SOUNDFONT`, then `basic/GeneralUser-GS.sf2`. Verify origins in `audio.engine.soundfont_source` and `normalize_source`.
+**Single-render priority from highest to lowest** is CLI `--soundfont` / `--normalize-to`, explicit manifest `audio`, tag inference, `MSP_SOUNDFONT`, then `basic/GeneralUser-GS.sf2`. Verify origins in `audio.engine.soundfont_source` and `normalize_source`. These rules resolve one render. Music production still requires the per-track comparison above.
 
 ### Peak normalization
 
@@ -189,7 +198,7 @@ Raw peaks can vary sevenfold (measured SGM_V2_01 at 0.067 and Arachno at 0.468),
 ```bash
 # Normalize BGM to 0.89, leaving 11% headroom
 "$P" "$S/scripts/pipeline.py" --input level1.mid --name level1 \
-  --soundfont "assets/soundfonts/advanced/SGM_V2_01.sf2" \
+  --soundfont "$S/assets/soundfonts/advanced/FluidR3_GM_GS.sf2" \
   --normalize-to 0.89 --tail-seconds 0
 ```
 
@@ -252,7 +261,7 @@ Report paths are relative to the report directory. Sibling files use filenames a
 7. **Rights.** Rights vary by piece in thesession.org and music21. Remind users to verify them before publication.
 8. **Engine.** The Audio section or `audio.engine` lists the actual WAV engine (tinysoundfont), MP3 encoder (lameenc or pydub+ffmpeg), and SoundFont path. Disclose any ffmpeg fallback.
 9. **Paths.** Open all six deliverable types relative to `Report.md`.
-10. **Music review.** Under 08 check listening coverage, scores, evidence, and verdict for each track. State evidence gaps. Technical checks cannot replace listening.
+10. **Music review.** For each produced track verify the candidate listening record, selection rationale and match between the selected bank and final audio. Under 08 check listening coverage, scores, evidence and verdict. State evidence gaps. Technical checks cannot replace listening.
 
 ## Known limits and troubleshooting
 
@@ -282,6 +291,7 @@ audio-make/
 │   ├── compose.py         # Arrangement
 │   ├── repair_render.py   # scoreproof repair, report and SVG
 │   ├── render_audio.py    # MIDI → WAV (tinysoundfont) → MP3 (lameenc)
+│   ├── audition_soundfonts.py # Search presets and render candidate WAVs from one MIDI
 │   ├── pipeline.py        # Music entry point
 │   └── sfx/               # Independent event WAV pipeline, effects and metering
 ├── assets/
@@ -291,6 +301,7 @@ audio-make/
 │       └── advanced/              # Optional FluidR3_GM_GS, TimGM6mb, SGM_V2_01, Arachno
 ├── references/
 │   ├── game-music/        # Eight guides and ATTRIBUTION.md
+│   ├── soundfonts/        # English preset catalogs for basic and advanced banks
 │   ├── event-sounds.md    # Event manifest and mixing guide
 │   ├── compose-ops.md     # Arrangement parameters
 │   ├── scoreproof.md      # API and report fields

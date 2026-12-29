@@ -13,7 +13,7 @@ For original work first select and analyze scores per [07 Score study](07-score-
 - Purpose, scene, action, emotional arc, sounds to accommodate, one-shot or loop and expected continuous play time.
 - Meter, tempo and beat unit, mode and characteristic tones, bars, calculated duration and section boundaries. Preserve hard constraints when duration conflicts with the grid, adjust flexible parameters and explain differences.
 - Theme intervals and rhythm, response and variation points, harmonic rhythm, bass movement, inner voices, density changes and handoffs.
-- SoundFont, available parts, loop seam, optional layers, retained material and risks to test.
+- Per-track SoundFont shortlist from [05 SoundFont auditions](05-orchestration.md#soundfont-auditions). Match the scene, emotional arc and instruments to available advanced presets. Note exposed parts, dense passages, loop seam, optional layers, retained material and risks to test.
 
 Example in D Dorian, 4/4, quarter note at 88 BPM, 32 bars lasting about 87.27 seconds. Use eight-bar sections. A asks D–F–A–G short-short-long-long. A′ gives the answer to bass. B emphasizes B natural with G major. Shorten the final phrase on return and lead from A in the bass to D. Fit interaction cues into lead rests.
 
@@ -25,4 +25,4 @@ For originals audition candidate themes and bass briefly per 07. Test whether si
 
 List triggers, duration, theme sources, variations and endings by track. Design a rhythmic or interval signature recognizable across tempi. Stretch it in town, keep the onset but compress durations in battle and restore it with a delayed cadence in the ending. Change at least one structural feature across tracks.
 
-Preserve supplied themes. Record pitches, lengths, mode, orchestration and relationships in each report. Run the pipeline under unique names. Check family resemblance, dynamic contrast and transitions while listening to each track. Avoid redundant suite scoring.
+Preserve supplied themes. Record pitches, lengths, mode, orchestration and relationships in each report. Run the pipeline under unique names. Audition banks independently for every finished arrangement, even when tracks share a motif or manifest. Check family resemblance, dynamic contrast and transitions while listening to each track. Avoid redundant suite scoring.
