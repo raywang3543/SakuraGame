@@ -4,6 +4,8 @@
 
 - Before answering, assess whether the request makes sense and identify any gaps or ambiguities.
 
+- Distinguish questions from instructions. When the user asks a question, answer it without carrying out the action under discussion. Only take that action if the user explicitly requests it.
+
 - Consider the entire workspace when answering. Fill in gaps, correct unreasonable assumptions and ask the user to clarify anything ambiguous.
 
 - If the current question contradicts earlier context, ask the user to resolve the conflict and wait for confirmation before acting.
