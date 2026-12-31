@@ -1,16 +1,17 @@
 # MidiConverter score conversion tool
 
-`ThirdParty/MidiConverter` processes scores locally. Open MusicXML (`.xml`, `.musicxml`, `.mxl`) or ABC notation (`.abc`) to parse, validate, edit and export standard MIDI in the browser, with a piano roll and live preview. Use the same page through a web server or Electron, or connect an AI client via MCP. Version 1.0.0 (`private`, ESM) uses Vite 8, TypeScript 5.9, musicxml-io and Tone.js with Electron 45 for desktop. Parsing, editing, preview and export run locally without a backend or network service. The local stdio MCP process also keeps data on the device. [Page entry point](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/index.html) · [Package definition](https://github.com/raywang3543/MidiConverter/blob/14aff78db1ba0940ca0d78a45b688442ebe51a22/package.json) · [Page logic](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/src/main.ts) · [Editing operations](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/src/editor-ops.ts) · [Desktop shell](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/electron/main.cjs) · [MCP tools](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/mcp/index.ts)
+`ThirdParty/MidiConverter` processes scores locally. Open MusicXML (`.xml`, `.musicxml`, `.mxl`) or ABC notation (`.abc`) to parse, validate, edit and export standard MIDI in the browser, with a piano roll and live preview. Web and desktop also accept standard MIDI for playback and render any of these inputs to stereo WAV with a local SoundFont. Use the same page through a web server or Electron, or connect an AI client via MCP. Version 1.0.0 (`private`, ESM) uses Vite 8, TypeScript 5.9, musicxml-io and Tone.js with Electron 45 for desktop. Parsing, editing, preview and export run locally without a backend or network service. The local stdio MCP process also keeps data on the device. [Page entry point](https://github.com/raywang3543/MidiConverter/blob/3d957d69ed3a19d21a4bfdc4ea1da79ba29cd032/index.html) · [Package definition](https://github.com/raywang3543/MidiConverter/blob/3d957d69ed3a19d21a4bfdc4ea1da79ba29cd032/package.json) · [Page logic](https://github.com/raywang3543/MidiConverter/blob/3d957d69ed3a19d21a4bfdc4ea1da79ba29cd032/src/main.ts) · [Editing operations](https://github.com/raywang3543/MidiConverter/blob/3d957d69ed3a19d21a4bfdc4ea1da79ba29cd032/src/editor-ops.ts) · [Desktop shell](https://github.com/raywang3543/MidiConverter/blob/3d957d69ed3a19d21a4bfdc4ea1da79ba29cd032/electron/main.cjs) · [MCP tools](https://github.com/raywang3543/MidiConverter/blob/3d957d69ed3a19d21a4bfdc4ea1da79ba29cd032/mcp/index.ts)
 
 ## Features
 
 | Feature | Behavior | Implementation |
 | --- | --- | --- |
-| Score parsing | Detect by **file contents** regardless of extension. ZIP signature `PK\x03\x04` identifies compressed `.mxl` for `parseAuto(Uint8Array)`. Roots `score-partwise` or `score-timewise` route MusicXML text to `parseAuto(text)`. An `X:` field (after optional BOM, blank lines and `%` comments) or `K:` field routes ABC to `parseAbc`. Otherwise `parseAuto` reports a specific error. Limit 25 MB per file. | [src/main.ts](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/src/main.ts) `parseFile` / `loadFile` |
+| Score parsing | Detect by **file contents** regardless of extension. ZIP signature `PK\x03\x04` identifies compressed `.mxl` for `parseAuto(Uint8Array)`. Roots `score-partwise` or `score-timewise` route MusicXML text to `parseAuto(text)`. An `X:` field (after optional BOM, blank lines and `%` comments) or `K:` field routes ABC to `parseAbc`. Otherwise `parseAuto` reports a specific error. An initial `MThd` selects playback-only MIDI import. Limit 25 MB per source file. | [src/main.ts](https://github.com/raywang3543/MidiConverter/blob/3d957d69ed3a19d21a4bfdc4ea1da79ba29cd032/src/main.ts) `parseBytes` / `loadFile` |
 | Score information | The file bar shows title and filename. The player shows duration. Advanced tools → Score details lists part, measure and note counts and detected format. | `refreshDerived` |
 | Structural validation | Errors and empty-score warnings appear below export controls. Structural errors disable MIDI export. Empty scores disable both exports. Nonblocking notices appear under Advanced tools. | `refreshDerived` |
 | MIDI export | `exportMidiWithTimingMap(score, { defaultTempo: 120 })` produces SMF Type 1 MIDI bytes at 480 TPQ by default and a timing sidecar mapping MIDI time to measures and beats in both directions. | `loadFile` |
-| Live preview | `@tonejs/midi` reads the exported bytes back for Tone.js playback so users hear the exported MIDI. Melodic tracks use `PolySynth` with up to 64 voices. Percussion uses `MembraneSynth`. | `ensureSynths` / `buildSchedule` |
+| Local SoundFont | Read SF2/SF3, select presets by MIDI channel, render in a dedicated worker and reuse the same WAV for preview and download. | [Panel](https://github.com/raywang3543/MidiConverter/blob/3d957d69ed3a19d21a4bfdc4ea1da79ba29cd032/src/soundfont-panel.ts) · [Renderer](https://github.com/raywang3543/MidiConverter/blob/3d957d69ed3a19d21a4bfdc4ea1da79ba29cd032/src/soundfont.ts) |
+| Built-in preview | `@tonejs/midi` reads the exported bytes back for Tone.js playback so users hear the exported MIDI. Melodic tracks use `PolySynth` with up to 64 voices. Percussion uses `MembraneSynth`. | `ensureSynths` / `buildSchedule` |
 | Playback controls | Play, pause, stop, seek, adjust speed (0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×), timbre (soft piano, mellow, organ, electronic) and volume. Playback stops and resets to 0:00 at the end. | `togglePlay` / `stopPlayback` / event handlers |
 | Piano roll | The lower canvas draws notes across the score's actual pitch range with translucent percussion. The upper canvas draws the playhead. Both scale by device pixel ratio and redraw on resize. | `drawRoll` / `drawPlayhead` |
 | Editing | Choose a part, measure, note or pitch and supply parameters for 88 data-driven operations in 8 groups (`src/editor-ops.ts`). Each edit pushes undo history, marks changes and recomputes validation, MIDI, metadata and the roll. Undo with Ctrl/Cmd+Z. | `applyEdit` / `refreshDerived` |
@@ -21,9 +22,9 @@ Keep these details in mind when exporting or previewing.
 - **Speed affects playback only.** Scheduling divides note times and durations by `rate` (e.g. `note.time / rate`). MIDI retains original speed. Changing speed rebuilds the schedule and restores position in score time.
 - **Use the longer duration.** The page uses `max(sidecar.durationSec, midi.duration)` to handle differences between the tempo map in `@tonejs/midi` and the export timeline.
 - **The sidecar stays in the page.** `TimingSidecar` includes `durationSec`, `ticksPerQuarterNote`, measure and tempo `breakpoints` and `expressions` such as sustained notes and ritardando. The page currently uses it only for duration and offers no download.
-- **Percussion follows export.** `@tonejs/midi` reports `track.instrument.percussion`, which selects the drum synth. Drum duration is capped at 0.3 seconds and velocity has a minimum of 0.05.
+- **Built-in percussion follows export.** `@tonejs/midi` reports `track.instrument.percussion`, which selects the drum synth. Drum duration is capped at 0.3 seconds and velocity has a minimum of 0.05.
 - **The roll adapts to pitch.** Extend the lowest and highest notes by 2 semitones on each side. Expand symmetrically to at least 24 semitones and clamp to MIDI 0–127. Empty scores use A0–C8. Draw guides at each C. Note height stays near 1/88 of canvas height (minimum 1.5 pixels). Only width varies with duration.
-- **Validation errors block MIDI download.** MIDI generation, playback and roll inspection remain available for diagnosis. The export area shows errors and disables MIDI export.
+- **Validation errors block MIDI and WAV downloads.** MIDI generation, playback and roll inspection remain available for diagnosis. The export area shows errors and disables MIDI export.
 - **Empty scores cannot be exported.** A zero-note score, such as plain text misidentified as ABC because of a `K:` line, disables downloads and displays “The score contains no notes and cannot be exported” to prevent empty MIDI files.
 
 ## Startup
@@ -53,10 +54,20 @@ Two startup constraints apply.
 
 ## Usage
 
-1. Click Import score or drag a file into the import area. The picker accepts `.xml`, `.musicxml`, `.mxl` and `.abc`. Dragged files are identified by content.
-2. Click Export MIDI for `.mid` or Export score for the current score in its original format. Preview playback and seek with the progress bar first if desired.
+1. Click Import score or drag a file into the import area. The picker accepts `.xml`, `.musicxml`, `.mxl`, `.abc`, `.mid` and `.midi`. Dragged files are identified by content.
+2. For editable scores, click Export MIDI for `.mid` or Export score for the current score in its original format. Preview playback and seek with the progress bar first if desired.
 3. Expand Advanced tools to adjust speed, timbre and volume, inspect score details or select a target and edit. Undo with Ctrl/Cmd+Z. Choose an output format and click Export edited score.
 4. Click Replace score or drag another file onto the file bar to switch.
+
+### Local SoundFont playback and WAV export
+
+Click **加载本地音色库** with or without a score and select an SF2 or SF3 file up to 256 MB. In SakuraGame, one option is `Skills/audio-make/assets/soundfonts/basic/GeneralUser-GS.sf2` when installed. No bank is bundled with MidiConverter.
+
+The [preset browser](https://github.com/raywang3543/MidiConverter/blob/3d957d69ed3a19d21a4bfdc4ea1da79ba29cd032/src/preset-browser.ts) lists Chinese and English names with bank and program numbers. Search either language or a number, filter drum kits or melodic presets, and click a row to hear a short sample. Click again or press Escape in the list to stop. Arrow keys move focus and Enter or Space triggers the selected row. Auditioning pauses playback while preserving the song position and cached WAV. The [local name dictionary](https://github.com/raywang3543/MidiConverter/blob/3d957d69ed3a19d21a4bfdc4ea1da79ba29cd032/src/preset-names.ts) recognizes common abbreviations and variations. Unknown entries retain the source name with a custom label for the missing language.
+
+After importing a score or MIDI file, keep the original MIDI programs or override individual channels. Tracks sharing a channel use the same selection. Channel 10 lists drum kits. The three numbers after a preset name are bank MSB, bank LSB and program. Press Play to preview or **导出 WAV** to download. A worker renders up to 10 minutes of music to normalized 44.1 kHz, 16-bit stereo PCM with a two-second release tail. You can cancel during rendering. Preview speed and volume leave the downloaded samples unchanged.
+
+Changing the score or a preset invalidates the audio. Replacing the source retains the bank and clears the channel choices. Removing the bank restores the built-in synth. Direct MIDI imports have no score editor. SoundFonts, channel overrides and WAV files stay local and are excluded from share links, score exports and MIDI downloads. MCP does not render WAV. Run `pnpm run audio:test` for the synthetic SoundFont regression tests.
 
 On parse failure the page restores the import control and prompts you to check the file format.
 
@@ -68,11 +79,11 @@ MCP follows the layers used in `ThirdParty/BehaviorTrees`, **pure logic → offi
 
 | File | Role |
 | --- | --- |
-| [mcp/core.ts](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/mcp/core.ts) | Core logic for content-based XML/MXL/ABC detection and parsing, `validate` checks, statistics, four-format conversion, operation listing and execution, and link encoding with `deflateRaw` and base64url. |
-| [mcp/index.ts](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/mcp/index.ts) | Use the `@modelcontextprotocol/server` package's `McpServer` to register 7 tools with zod validation, `annotations` and `instructions`. |
-| [mcp/server.mjs](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/mcp/server.mjs) | The stdio entry point bundles `mcp/index.ts` and its dependency `src/editor-ops.ts` in memory using esbuild. Load via `module.registerHooks` and pass to `serveStdio`. Requires no disk writes or prebuild. Exports `loadMcpEntry` for tests. |
-| [mcp/test.mjs](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/mcp/test.mjs) | 7 end-to-end tests (`node:test`), including a real subprocess connection with `StdioClientTransport`. |
-| [mcp/mcp.json](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/mcp/mcp.json) | Example client configuration. |
+| [mcp/core.ts](https://github.com/raywang3543/MidiConverter/blob/3d957d69ed3a19d21a4bfdc4ea1da79ba29cd032/mcp/core.ts) | Core logic for content-based XML/MXL/ABC detection and parsing, `validate` checks, statistics, four-format conversion, operation listing and execution, and link encoding with `deflateRaw` and base64url. |
+| [mcp/index.ts](https://github.com/raywang3543/MidiConverter/blob/3d957d69ed3a19d21a4bfdc4ea1da79ba29cd032/mcp/index.ts) | Use the `@modelcontextprotocol/server` package's `McpServer` to register 7 tools with zod validation, `annotations` and `instructions`. |
+| [mcp/server.mjs](https://github.com/raywang3543/MidiConverter/blob/3d957d69ed3a19d21a4bfdc4ea1da79ba29cd032/mcp/server.mjs) | The stdio entry point bundles `mcp/index.ts` and its dependency `src/editor-ops.ts` in memory using esbuild. Load via `module.registerHooks` and pass to `serveStdio`. Requires no disk writes or prebuild. Exports `loadMcpEntry` for tests. |
+| [mcp/test.mjs](https://github.com/raywang3543/MidiConverter/blob/3d957d69ed3a19d21a4bfdc4ea1da79ba29cd032/mcp/test.mjs) | 7 end-to-end tests (`node:test`), including a real subprocess connection with `StdioClientTransport`. |
+| [mcp/mcp.json](https://github.com/raywang3543/MidiConverter/blob/3d957d69ed3a19d21a4bfdc4ea1da79ba29cd032/mcp/mcp.json) | Example client configuration. |
 
 The server is **stateless**. Each call supplies a score and returns data or a new score. It saves no session and leaves original files untouched. No web server or `pnpm run build` is required.
 
@@ -153,16 +164,16 @@ Pass the returned `score` to `convert_score` as `score` and set `to` to `"midi"`
 
 ## Code structure
 
-Most page logic lives in `src/main.ts` (998 lines). The 88 operation definitions live in `src/editor-ops.ts` (859 lines). The standalone `mcp/` directory shares `editor-ops.ts` with the page. One Electron main process file implements the desktop shell.
+Most page logic lives in `src/main.ts`. The 88 operation definitions live in `src/editor-ops.ts` (859 lines). The standalone `mcp/` directory shares `editor-ops.ts` with the page. One Electron main process file implements the desktop shell.
 
 | File | Lines | Role |
 | --- | --- | --- |
-| `index.html` | 170 | Page structure, controls and accessible labels for four cards covering upload, score information, editing, and playback and export. |
-| `src/main.ts` | 998 | DOM access, state, file loading with detection, validation and MIDI export, editing panel, undo history, scheduling, piano roll, `#score=` link loading and event binding. |
+| `index.html` | 184 | Page structure, controls and accessible labels for four cards covering upload, score information, editing, and playback and export. |
+| `src/main.ts` | 1064 | DOM access, state, file loading with detection, validation and MIDI export, editing panel, undo history, scheduling, piano roll, `#score=` link loading and event binding. |
 | `src/editor-ops.ts` | 859 | Data definitions for 88 operations in 8 groups, including field metadata, prerequisites `needs` and `OperationResult` / `Score` normalization shared by page and MCP. |
-| `src/style.css` | 266 | Dark theme and responsive layout. At widths ≤ 640px the information grid uses two columns and exports stack vertically. The `[hidden]` rule prevents an element's `display` from overriding hidden state. |
+| `src/style.css` | 303 | Dark theme and responsive layout. At widths ≤ 640px the information grid uses two columns and exports stack vertically. The `[hidden]` rule prevents an element's `display` from overriding hidden state. |
 | `vite.config.ts` | 8 | Set development port 7001 and preview port 7002 with `strictPort`. |
-| `electron/main.cjs` | 193 | Register `midi-converter://app/` to read `dist/` under a CSP restricting file access to `dist/`. Manage windows, Chinese menus, single-instance behavior, external browser links and `second-instance` links containing `#score=`. Load the development server when `ELECTRON_DEV_URL` is set. |
+| `electron/main.cjs` | 197 | Register `midi-converter://app/` to read `dist/` under a CSP restricting file access to `dist/`. Manage windows, Chinese menus, single-instance behavior, external browser links and `second-instance` links containing `#score=`. Load the development server when `ELECTRON_DEV_URL` is set. |
 | `start-client.sh` | 17 | Check dependencies, rebuild when sources are newer than `dist/` and launch Electron. |
 | `start-service.sh` | 30 | Validate ports, probe existing servers, delegate preparation and serving to `tooling/serve.mjs`. |
 | `mcp/core.ts` | 363 | Core MCP parsing, validation, information, four-format conversion, operation discovery and execution, and link encoding. |
@@ -174,7 +185,7 @@ Most page logic lives in `src/main.ts` (998 lines). The 88 operation definitions
 The desktop shell uses the following settings.
 
 - **No port required.** A custom protocol reads local files. Call `registerSchemesAsPrivileged` before `app.whenReady()` to register it as a standard secure origin.
-- **Allow blob: in CSP.** The `Content-Security-Policy` header includes `script-src` and `worker-src` directives that both allow `blob:`. Tone.js creates Worker and AudioWorklet modules from blobs. Blocking them stalls playback.
+- **Allow blob: in CSP.** The `Content-Security-Policy` header includes `script-src` and `worker-src` directives that both allow `blob:`. Tone.js creates Worker and AudioWorklet modules from blobs. Blocking them stalls playback. Only the SoundFont worker script receives `'wasm-unsafe-eval'` for the SF3 decoder.
 - **Isolation by default.** Windows use `contextIsolation: true`, `nodeIntegration: false` and `sandbox: true` without preload. The shell blocks internal and external navigation and new windows. Only `http(s)` links open in the system browser.
 
 ## Dependencies
@@ -183,6 +194,7 @@ The desktop shell uses the following settings.
 | --- | --- | --- |
 | `musicxml-io` | 0.14.0 | Parse MusicXML, `.mxl` and ABC, validate structure and export MIDI with timing maps. MIT license. |
 | `@tonejs/midi` | 2.0.28 | Read exported MIDI bytes for tracks, note timing and duration in the preview and roll. |
+| `spessasynth_core` | 4.4.16 | SoundFont parsing, MIDI sequencing, offline synthesis and WAV encoding in the worker. |
 | `tone` | 15.1.22 | Web Audio synthesis and Transport scheduling. |
 | `typescript` | 5.9.3 | Strict type checking (`strict`, `noUnusedLocals`, `noUnusedParameters`). |
 | `vite` | 8.4.4 | Development server and production builds. |
