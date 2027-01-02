@@ -7,7 +7,9 @@ import 'package:game_asset/game_asset.dart';
 
 import 'backend.dart';
 
-AudioBackend createBackend() => _SoLoudAudio();
+typedef AssetLoader = Future<ByteData> Function(AssetRef asset);
+
+AudioBackend createBackend(AssetLoader? loader) => _SoLoudAudio(loader);
 
 // SoLoud's device is process-wide. Sessions share initialization and only tear
 // down a device opened by GameAudio, after the final session has released it.
@@ -46,6 +48,8 @@ final class _Device {
 }
 
 final class _SoLoudAudio implements AudioBackend {
+  _SoLoudAudio(this.loader);
+  final AssetLoader? loader;
   final engine = _Device.engine;
   final _buffers = <_Buffer>{};
   final _pending = <Future<void>>{};
@@ -115,7 +119,7 @@ final class _SoLoudAudio implements AudioBackend {
 
   Future<_Buffer> _load(AssetRef asset) async {
     final key = asset.bundleKey;
-    final data = await rootBundle.load(key);
+    final data = await (loader?.call(asset) ?? rootBundle.load(key));
     _requireDevice();
     final bytes = Uint8List.sublistView(data);
     final source = await engine.loadMem('GameAudio/${_serial++}/$key', bytes);
@@ -129,7 +133,7 @@ final class _SoLoudAudio implements AudioBackend {
   }
 
   @override
-  AudioVoice start(
+  _Voice start(
     Object buffer, {
     required bool loop,
     required double offset,
@@ -137,6 +141,7 @@ final class _SoLoudAudio implements AudioBackend {
     required double fade,
     required void Function() ended,
     required void Function() failed,
+    bool paused = false,
   }) {
     _requireDevice();
     final source = (buffer as _Buffer).source;
@@ -146,7 +151,7 @@ final class _SoLoudAudio implements AudioBackend {
       looping: loop,
       paused: true,
     );
-    final voice = _Voice(this, handle, gain, fade);
+    final voice = _Voice(this, source, handle, gain, fade);
     try {
       voice.events = source.soundEvents.listen(
         (event) {
@@ -162,19 +167,77 @@ final class _SoLoudAudio implements AudioBackend {
         },
       );
       engine.setInaudibleBehavior(handle, true, false);
-      if (offset > 0) {
-        final us = (offset * Duration.microsecondsPerSecond).round();
-        final length = engine.getLength(source).inMicroseconds;
-        engine.seek(
-          handle,
-          Duration(microseconds: loop && length > 0 ? us % length : us),
-        );
-      }
-      engine.setPause(handle, false);
+      if (loop) engine.setProtectVoice(handle, true);
+      if (offset > 0) voice.seek(offset, loop: loop);
+      if (!paused) engine.setPause(handle, false);
       return voice;
     } catch (_) {
       voice.stop();
       rethrow;
+    }
+  }
+
+  @override
+  List<AudioVoice> startGroup(
+    List<Object> buffers, {
+    required double offset,
+    required double gain,
+    required List<double> levels,
+    required void Function() failed,
+  }) {
+    _requireDevice();
+    final lengths = {
+      for (final buffer in buffers)
+        engine.getLength((buffer as _Buffer).source),
+    };
+    if (lengths.length != 1 || lengths.single <= Duration.zero) {
+      throw StateError('All stems must have the same positive decoded length');
+    }
+    final voices = <_Voice>[];
+    try {
+      for (var i = 0; i < buffers.length; i++) {
+        voices.add(
+          start(
+            buffers[i],
+            loop: true,
+            offset: offset,
+            gain: gain,
+            fade: levels[i],
+            paused: true,
+            failed: failed,
+            ended: failed,
+          ),
+        );
+      }
+      _sync(voices, null);
+      return voices;
+    } catch (_) {
+      for (final voice in voices) {
+        voice.stop();
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  void seekGroup(List<AudioVoice> voices, double offset) =>
+      _sync(voices.cast<_Voice>(), offset);
+
+  // One group command releases the paused handles at the same mixer frame.
+  // Destroying the temporary group leaves its individual voices alive.
+  void _sync(List<_Voice> voices, double? seek) {
+    final group = engine.createVoiceGroup();
+    try {
+      engine.addVoicesToGroup(group, [for (final v in voices) v.handle]);
+      if (seek != null) {
+        engine.setPause(group, true);
+        for (final voice in voices) {
+          voice.seek(seek, loop: true);
+        }
+      }
+      engine.setPause(group, false);
+    } finally {
+      engine.destroyVoiceGroup(group);
     }
   }
 
@@ -210,11 +273,12 @@ final class _Buffer implements ReleasableAudioBuffer {
 }
 
 final class _Voice implements AudioVoice {
-  _Voice(this.backend, this.handle, this.gain, double fade)
+  _Voice(this.backend, this.source, this.handle, this.gain, double fade)
     : from = fade,
       target = fade;
   final _SoLoudAudio backend;
   SoLoud get engine => backend.engine;
+  final AudioSource source;
   final SoundHandle handle;
   StreamSubscription<StreamSoundEvent>? events;
   bool stopped = false;
@@ -227,6 +291,16 @@ final class _Voice implements AudioVoice {
       engine.getPosition(handle).inMicroseconds /
       Duration.microsecondsPerSecond;
 
+  void seek(double seconds, {required bool loop}) {
+    final us = (seconds * Duration.microsecondsPerSecond).round();
+    final length = engine.getLength(source).inMicroseconds;
+    engine.seek(
+      handle,
+      Duration(microseconds: loop && length > 0 ? us % length : us),
+    );
+  }
+
+  @override
   double get fade {
     if (span == Duration.zero || clock.elapsed >= span) return target;
     return from +

@@ -14,6 +14,10 @@ dependencies:
   material_ui: ^1.14.0
   flutter_scene: 0.25.1
   flutter_soloud: ^5.6.0
+  game_audio:
+    path: ../../../../project/packages/GameAudio
+  game_asset:
+    path: ../../../../project/packages/GameAsset
   hooks: ^2.2.0
   kinetic_engine_2d:
     path: ../../../../project/packages/engine2d

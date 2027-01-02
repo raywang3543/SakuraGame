@@ -1,6 +1,7 @@
 import 'dart:async';
+import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show listEquals, visibleForTesting;
 import 'package:game_asset/game_asset.dart';
 
 import 'audio_catalog.dart';
@@ -21,18 +22,38 @@ final class SoundPlayback {
 }
 
 final class _Music {
-  _Music(this.id, this.cue, this.entry, this.buffer);
+  _Music(
+    this.id,
+    this.entries,
+    this.buffers,
+    this.gain,
+    this.loop,
+    this.adaptive,
+    this.levels,
+    this.offset,
+  );
   final String id;
-  final MusicCue cue;
-  final SourceEntry entry;
-  final Object buffer;
-  AudioVoice? voice;
-  double offset = 0;
+  final List<SourceEntry> entries;
+  final List<Object> buffers;
+  final double gain;
+  final bool loop;
+  final AdaptiveMusicCue? adaptive;
+  List<double> levels;
+  double offset;
+  List<AudioVoice> voices = const [];
+
+  void ramp(Duration duration, {bool out = false}) {
+    for (var i = 0; i < voices.length; i++) {
+      voices[i].ramp(out ? 0 : levels[i], duration);
+    }
+  }
 
   void stopVoice() {
-    final current = voice;
-    voice = null;
-    current?.stop();
+    final current = voices;
+    voices = const [];
+    for (final voice in current) {
+      voice.stop();
+    }
   }
 }
 
@@ -68,8 +89,9 @@ final class GameAudio {
     required AudioCatalog catalog,
     int maxVoices = 16,
     AudioMix initialMix = const AudioMix(),
+    Future<ByteData> Function(AssetRef asset)? loadAsset,
   }) : this.withBackend(
-         createBackend(),
+         createBackend(loadAsset),
          catalog: catalog,
          maxVoices: maxVoices,
          initialMix: initialMix,
@@ -195,7 +217,9 @@ final class GameAudio {
     _ready();
     final assets = <(String, AssetRef)>[];
     for (final id in ids) {
-      assets.add((id, catalog.assetFor(id)));
+      for (final asset in catalog.assetsFor(id)) {
+        assets.add((id, asset));
+      }
     }
     await Future.wait(
       assets.map((pair) async {
@@ -214,7 +238,9 @@ final class GameAudio {
 
   Future<void> unload(String id) async {
     _alive();
-    _cache.unload(catalog.assetFor(id).bundleKey);
+    for (final asset in catalog.assetsFor(id)) {
+      _cache.unload(asset.bundleKey);
+    }
   }
 
   void _invalidateMusic() {
@@ -226,35 +252,57 @@ final class GameAudio {
     String id, {
     Duration crossfade = Duration.zero,
     bool restart = false,
+    Map<String, double>? stemGains,
+    Duration offset = Duration.zero,
   }) async {
     _ready();
     if (crossfade.isNegative) throw ArgumentError.value(crossfade, 'crossfade');
-    final cue = catalog.musicFor(id);
+    if (offset.isNegative) throw ArgumentError.value(offset, 'offset');
+    final adaptive = catalog.adaptiveMusic[id];
+    final cue = adaptive == null ? catalog.musicFor(id) : null;
+    if (adaptive == null && stemGains != null) {
+      throw ArgumentError('Single tracks do not accept stemGains');
+    }
+    if (adaptive != null && stemGains == null) {
+      throw ArgumentError('Adaptive music requires stemGains');
+    }
+    final levels = adaptive?.levels(stemGains!) ?? <double>[1];
     _invalidateMusic();
     if (!restart && _music?.id == id && _musicState != MusicState.failed) {
       return MusicPlayResult.unchanged;
     }
     final request = _musicRequest = _Request();
-    final entry = _cache.acquire(cue.asset);
+    final entries = catalog.assetsFor(id).map(_cache.acquire).toList();
     var adopted = false;
     try {
-      final buffer = await _load(entry, id, request);
+      final buffers = await Future.wait(
+        entries.map((entry) => _load(entry, id, request)),
+        eagerError: true,
+      );
       if (request.reason != null) return MusicPlayResult.superseded;
       _ready();
-      final next = _Music(id, cue, entry, buffer);
+      final next = _Music(
+        id,
+        entries,
+        buffers,
+        adaptive?.gain ?? cue!.gain,
+        cue?.loop ?? true,
+        adaptive,
+        levels,
+        offset.inMicroseconds / 1e6,
+      );
       final fade = crossfade > Duration.zero;
       _clearRetiring();
-      _startMusic(next, fade ? 0 : 1);
+      _startMusic(next, crossfade);
       final old = _music;
       _music = next;
       adopted = true;
       _autoResume = false;
       _musicState = MusicState.playing;
-      if (fade) next.voice!.ramp(1, crossfade);
       if (old != null) {
-        if (fade && old.voice != null) {
+        if (fade && old.voices.isNotEmpty) {
           _retiring = old;
-          old.voice!.ramp(0, crossfade);
+          old.ramp(crossfade, out: true);
           _fadeTimer = Timer(crossfade, _clearRetiring);
         } else {
           _dropMusic(old);
@@ -266,25 +314,44 @@ final class GameAudio {
       if (request.reason != null) return MusicPlayResult.superseded;
       rethrow;
     } finally {
-      if (!adopted) _cache.release(entry);
+      if (!adopted) {
+        for (final entry in entries) {
+          _cache.release(entry);
+        }
+      }
       if (identical(_musicRequest, request)) _musicRequest = null;
     }
   }
 
-  void _startMusic(_Music track, double fade) {
+  void _startMusic(_Music track, Duration crossfade) {
+    final gain = track.gain * _mix.musicLevel;
+    final fade = crossfade > Duration.zero;
+    late final List<AudioVoice> voices;
+    void failed() => _finishMusicVoice(track, voices, MusicState.failed);
     try {
-      late final AudioVoice voice;
-      voice = _backend.start(
-        track.buffer,
-        loop: track.cue.loop,
-        offset: track.offset,
-        gain: track.cue.gain * _mix.musicLevel,
-        fade: fade,
-        failed: () => _finishMusicVoice(track, voice, MusicState.failed),
-        ended: () => _finishMusicVoice(track, voice, MusicState.idle),
-      );
-      track.voice = voice;
+      voices = track.adaptive != null
+          ? _backend.startGroup(
+              track.buffers,
+              offset: track.offset,
+              gain: gain,
+              levels: fade ? List.filled(track.levels.length, 0) : track.levels,
+              failed: failed,
+            )
+          : [
+              _backend.start(
+                track.buffers.single,
+                loop: track.loop,
+                offset: track.offset,
+                gain: gain,
+                fade: fade ? 0 : 1,
+                failed: failed,
+                ended: () => _finishMusicVoice(track, voices, MusicState.idle),
+              ),
+            ];
+      track.voices = voices;
+      if (fade) track.ramp(crossfade);
     } catch (error) {
+      track.stopVoice();
       throw AudioException(
         AudioErrorCode.playbackFailed,
         cueId: track.id,
@@ -293,8 +360,67 @@ final class GameAudio {
     }
   }
 
-  void _finishMusicVoice(_Music track, AudioVoice voice, MusicState state) {
-    if (!identical(track.voice, voice)) return;
+  /// The shared playhead, retained while paused.
+  Duration get musicPosition {
+    final track = _music;
+    final seconds = track?.voices.firstOrNull?.position ?? track?.offset ?? 0;
+    return Duration(microseconds: (seconds * 1e6).round());
+  }
+
+  _Music get _score {
+    _alive();
+    final track = _music;
+    if (track == null ||
+        track.adaptive == null ||
+        _musicState == MusicState.failed) {
+      throw StateError('No active adaptive music');
+    }
+    return track;
+  }
+
+  /// Current stem multiplier before cue and session volume.
+  double stemGain(String stem) {
+    final track = _score;
+    final i = track.adaptive!.indexOf(stem);
+    return track.voices.isEmpty ? track.levels[i] : track.voices[i].fade;
+  }
+
+  /// Replace the target mix without restarting any voice. Omitted stems mute.
+  void setStemMix(
+    Map<String, double> gains, {
+    Duration fade = const Duration(milliseconds: 420),
+  }) {
+    final track = _score;
+    if (fade.isNegative) throw ArgumentError.value(fade, 'fade');
+    final levels = track.adaptive!.levels(gains);
+    if (fade > Duration.zero && listEquals(track.levels, levels)) return;
+    track.levels = levels;
+    track.ramp(fade);
+  }
+
+  void seekStems(Duration position) {
+    final track = _score;
+    if (position.isNegative) throw ArgumentError.value(position, 'position');
+    track.offset = position.inMicroseconds / 1e6;
+    if (track.voices.isEmpty) return;
+    try {
+      _backend.seekGroup(track.voices, track.offset);
+    } catch (error) {
+      _finishMusicVoice(track, track.voices, MusicState.failed);
+      throw AudioException(
+        AudioErrorCode.playbackFailed,
+        cueId: track.id,
+        cause: error,
+      );
+    }
+  }
+
+  void _finishMusicVoice(
+    _Music track,
+    List<AudioVoice> voices,
+    MusicState state,
+  ) {
+    if (!identical(track.voices, voices)) return;
     if (identical(track, _retiring)) {
       _clearRetiring();
       return;
@@ -314,7 +440,9 @@ final class GameAudio {
 
   void _dropMusic(_Music track) {
     track.stopVoice();
-    _cache.release(track.entry);
+    for (final entry in track.entries) {
+      _cache.release(entry);
+    }
   }
 
   void _clearRetiring() {
@@ -329,8 +457,8 @@ final class GameAudio {
     _invalidateMusic();
     _clearRetiring();
     final track = _music;
-    if (track == null || track.voice == null) return;
-    track.offset = track.voice!.position;
+    if (track == null || track.voices.isEmpty) return;
+    track.offset = track.voices.first.position;
     track.stopVoice();
     _musicState = MusicState.paused;
   }
@@ -348,7 +476,7 @@ final class GameAudio {
     _ready();
     _autoResume = false;
     try {
-      _startMusic(_music!, 1);
+      _startMusic(_music!, Duration.zero);
       _musicState = MusicState.playing;
     } catch (_) {
       _musicState = MusicState.failed;
@@ -460,7 +588,9 @@ final class GameAudio {
     mix.validate();
     _mix = mix;
     for (final track in [_music, _retiring].nonNulls) {
-      track.voice?.setGain(track.cue.gain * mix.musicLevel);
+      for (final voice in track.voices) {
+        voice.setGain(track.gain * mix.musicLevel);
+      }
     }
     for (final sound in _sounds) {
       sound.voice.setGain(sound.gain * mix.soundLevel);

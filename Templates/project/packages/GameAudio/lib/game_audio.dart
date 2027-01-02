@@ -1,6 +1,7 @@
 library;
 
-export 'src/audio_catalog.dart' show AudioCatalog, MusicCue, SoundCue;
+export 'src/audio_catalog.dart'
+    show AudioCatalog, MusicCue, AdaptiveMusicCue, SoundCue;
 export 'src/audio_state.dart'
     show
         AudioMix,

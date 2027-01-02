@@ -21,6 +21,8 @@ For a rapid pickup chain, try a short rising motif and a reset after a gap. Limi
 
 Follow [music and sound effects](../../../../../Skills/implement-game/references/assets.md#music-and-sound-effects) for reuse and production with [audio-make](../../../../../Skills/audio-make/SKILL.md). Register final files through [GameAsset](../../../../../Books/packages/GameAsset.md#organize-and-bundle-assets). Map catalog IDs to [GameAudio](../../../../../Books/packages/GameAudio.md#playback-and-mixing) cues. Decide which effects can overlap, which one wins at capacity and when a track should continue, crossfade or restart.
 
+For [adaptive music](../../../../../Books/packages/GameAudio.md#adaptive-music), register aligned stems as an `AdaptiveMusicCue`. Let the game select a preset and call `setStemMix` when the state changes. Verify that silent stems rejoin on beat, including after a seek or a loop. Try the [six-stem example](../../../catalog/briefs/apidemo/lib/adaptiveMusic/README.md).
+
 Follow [session handling](../../../../../Books/packages/GameAudio.md#enable-audio-and-manage-sessions) for user activation, suspension, recovery and disposal. Exercise mute during a transition, restart during a long tail and resume after focus loss. A failed load should preserve playability and surface enough information for diagnosis.
 
 ## Listen to the result

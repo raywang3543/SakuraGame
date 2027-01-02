@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'music_director.dart';
 import 'score.dart';
 import 'skyline.dart';
-import 'native_player.dart' if (dart.library.js_interop) 'web_player.dart';
+import 'player.dart';
 
 void main() => runApp(
   const MaterialApp(
